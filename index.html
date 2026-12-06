@@ -23,7 +23,7 @@ figure{margin:0}
 video{width:100%;border-radius:8px;background:#000;box-shadow:0 6px 24px rgba(60,40,20,.18)}
 figcaption{font-style:italic;color:var(--brun);margin-top:6px}
 .grille{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:22px}
-.grille img{width:100%;border-radius:6px;box-shadow:0 4px 16px rgba(60,40,20,.15)}
+.grille img,.apercu{width:100%;border-radius:6px;box-shadow:0 4px 16px rgba(60,40,20,.15)}
 .carnets a,.bouton{display:inline-block;font-family:"Caveat",cursive;font-size:27px;color:#fff;background:var(--vert);border-radius:10px;padding:6px 18px;margin:6px 10px 6px 0;text-decoration:none}
 table{border-collapse:collapse;width:100%;font-size:17px}
 td,th{border-bottom:1px solid var(--trait);padding:6px 8px;text-align:left;vertical-align:top}
@@ -50,6 +50,9 @@ footer{margin-top:64px;font-size:15px;color:var(--brun)}
 <p>Chaque carnet est une seule page HTML : ouvre-la et clique sur un sonogramme pour écouter le chant.</p>
 <p class="carnets"><a href="exemple/pc-rtx5080/fontainebleau-8b.html">Forêt de Fontainebleau</a><a href="exemple/pc-rtx5080/camargue-8b.html">Camargue</a></p>
 <p>Versions écrites par Ministral 3 14B : <a href="exemple/pc-rtx5080/fontainebleau-14b.html">Fontainebleau</a> · <a href="exemple/pc-rtx5080/camargue-14b.html">Camargue</a>.</p>
+<p id="pdf">À imprimer, en PDF A4 : couverture illustrée, carte dépliée à l'italienne, relevé des observations, une planche par espèce, journal de l'agent. Chaque chant y est dessiné en sonogramme, avec un QR code qui le fait jouer sur ton téléphone.</p>
+<p class="carnets"><a href="exemple/pc-rtx5080/fontainebleau-8b.pdf">Fontainebleau (PDF)</a><a href="exemple/pc-rtx5080/camargue-8b.pdf">Camargue (PDF)</a></p>
+<figure><a href="exemple/pc-rtx5080/camargue-8b.pdf"><img class="apercu" loading="lazy" src="exemple/captures/camargue-09-pdf.jpg" alt="Le carnet de Camargue imprimé : couverture, carte, relevé, planches, chants"></a><figcaption>Le carnet de Camargue imprimé, page par page</figcaption></figure>
 
 <h2>Captures</h2>
 <div class="grille">
@@ -76,7 +79,7 @@ footer{margin-top:64px;font-size:15px;color:var(--brun)}
 <p>Sur deux vraies balades : <strong>9/12</strong> photos et <strong>5/6</strong> chants justes à Fontainebleau, <strong>12/14</strong> photos et <strong>4/6</strong> chants en Camargue. Chaque identification affiche sa certitude (« sûr », « probable », « à confirmer »).</p>
 
 <h2>L'installer</h2>
-<p>Sous Windows, avec <a href="https://ollama.com">Ollama</a> installé : télécharge le dépôt, puis double-clic sur <strong>lancer-demo.bat</strong>. Il installe tout (Python 3.11, PyTorch pour la carte NVIDIA, Ministral 3 8B), fabrique le carnet de Fontainebleau et l'ouvre. Environ 4 minutes d'installation, puis le premier carnet.</p>
+<p>Sous Windows, avec <a href="https://ollama.com">Ollama</a> installé : télécharge le dépôt, puis double-clic sur <strong>lancer-demo.bat</strong>. Il installe tout (Python 3.11, PyTorch pour la carte NVIDIA, Ministral 3 8B), fabrique le carnet de Fontainebleau (page HTML et PDF à imprimer) et l'ouvre. Environ 4 minutes d'installation, puis le premier carnet.</p>
 <pre>git clone https://github.com/swinn37/AACC_Carnet-de-terrain
 cd AACC_Carnet-de-terrain
 lancer-demo.bat</pre>

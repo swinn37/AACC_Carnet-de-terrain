@@ -13,6 +13,8 @@ gpxpy
 shapely
 networkx
 mapbox-vector-tile
+# PDF (--pdf) : imprimé par Edge ou Chrome déjà installés ; qrcode sert seulement avec --url-sons
+qrcode
 # photos : BioCLIP 2 (PyTorch, CPU ou GPU ; pour une carte NVIDIA, installer d'abord torch ET torchvision depuis
 # https://download.pytorch.org/whl/cu128, comme le fait lancer-demo.bat : sinon le torchvision de PyPI ramène un torch CPU)
 torch

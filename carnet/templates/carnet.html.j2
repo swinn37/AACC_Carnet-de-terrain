@@ -96,22 +96,66 @@ footer a{color:inherit}
   .plates{grid-template-columns:1fr} .map-frame{padding:6px;transform:none} .tape{display:none}
 }
 @media print{
-  @page{size:A4;margin:12mm}
-  body{background:var(--paper);-webkit-print-color-adjust:exact;print-color-adjust:exact;font-size:17px}
-  main{max-width:none;padding-block:0;padding-left:0;padding-right:0} h2{font-size:34px;margin-top:22px;break-after:avoid}
-  .recit{font-size:20px} .plates{grid-template-columns:repeat(2,1fr);gap:12px 22px}
-  .plate{break-inside:avoid} .name{font-size:28px} .note{font-size:18px} .song .play{display:none}
-  .map-frame{break-inside:avoid;transform:none} .journal,.aside{break-inside:avoid}
-  .vus{break-before:page}
+  /* A4 façon carnet : couverture pleine page, puis une partie par page, numéro de page manuscrit */
+  @page{size:A4;margin:14mm 15mm 16mm;background:#f3ead6;
+    @bottom-center{content:counter(page);font-family:"Caveat",cursive;font-size:15pt;color:#7a5c42}}
+  @page couverture{margin:0}
+  /* papier uni : le grain et les dégradés de l'écran seraient tramés page par page (2 Mo chacune) */
+  html,body{background:var(--paper);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  body{font-size:15pt}
+  main{max-width:none;padding:0}
+  header.cover{page:couverture;position:relative;height:296mm;padding:24mm 24mm 20mm;display:flex;flex-direction:column;justify-content:center;break-after:page}
+  header.cover:before{content:"";position:absolute;inset:9mm;border:1.2pt solid rgba(122,92,66,.6);box-shadow:inset 0 0 0 2.2mm var(--paper),inset 0 0 0 2.7mm rgba(122,92,66,.35)}
+  h1{font-size:56pt}
+  .vignettes{display:flex;justify-content:center;gap:4mm;margin:9mm 0 3mm}
+  .vignettes img{width:52mm;height:46mm;object-fit:contain}
+  {% if pdf %}.plate .art img{mix-blend-mode:normal} /* JPEG déjà fondus sur la couleur du papier (render.datauri) */{% endif %}
+  .vignettes img:nth-child(2){transform:translateY(3mm) rotate(1.5deg)} .vignettes img:nth-child(odd){transform:rotate(-1.5deg)}
+  .stats{margin:5mm 0 0} .stat{font-size:15pt} .stat b{font-size:19pt}
+  .recit{font-size:16pt;margin:8mm 4mm 0} .recit:first-letter{font-size:40pt}
+  section{break-before:page}
+  h2{font-size:28pt;margin:0 0 2mm;break-after:avoid} h2 small{font-size:11pt}
+  @page paysage{size:A4 landscape}
+  .itineraire{page:paysage} /* la carte se déplie sur une page à l'italienne */
+  .map-frame{width:fit-content;margin-top:5mm;padding:3mm;transform:none;break-inside:avoid} .map-frame svg,.carte-img{display:block;width:auto;max-width:100%;max-height:146mm;margin:0 auto}
+  .legend{font-size:12pt;margin-top:2mm}
+  .releve{width:100%;border-collapse:collapse;margin-top:4mm;font-family:"Fell",Georgia,serif;font-size:9.5pt}
+  .releve th{font-weight:400;font-style:italic;color:var(--sepia);text-align:left;border-bottom:1pt solid rgba(122,92,66,.6);padding:0 2mm 1mm}
+  .releve td{border-bottom:.6pt dotted rgba(122,92,66,.5);padding:.6mm 2mm;vertical-align:baseline}
+  .releve tr{break-inside:avoid} .releve td,.releve th{line-height:1.1} .releve td:not(:nth-child(3)):not(:nth-child(5)){white-space:nowrap} .releve b{font-family:"Caveat",cursive;font-size:12.5pt}
+  .releve .n{font-family:"Caveat",cursive;font-weight:700;font-size:13pt;color:var(--green);text-align:center} .releve .n.son{color:var(--blue)}
+  .releve .conf{font-family:"Caveat",cursive;font-size:12pt;padding:0 2mm}
+  .plates{grid-template-columns:repeat(2,1fr);gap:5mm 9mm;margin-top:3mm}
+  .plate{padding:1mm 0 2mm} .plate .art{aspect-ratio:auto;height:56mm} .plate.son .art{aspect-ratio:auto;height:34mm} .plate.noart{padding-top:12mm}
+  .num{width:9mm;height:9mm;font-size:14pt;border-width:1.4pt} .when{font-size:12pt;top:1mm}
+  .name{font-size:20pt} .latin{font-size:10.5pt} .meta{font-size:11pt;margin:1mm 0} .note{font-size:13pt;line-height:1.2}
+  .doute{font-size:12pt} .how{font-size:8pt;margin-top:1mm} .credit{font-size:7pt}
+  .song{display:flex;align-items:center;gap:3mm;padding:0;min-height:0;margin-top:2mm;cursor:auto}
+  .song img{flex:1;min-width:0;height:19mm} .song .play,.song .cursor{display:none}
+  .qr{flex:none;width:20mm;text-align:center;font-size:10pt;line-height:1;color:var(--blue)} .qr svg{display:block;width:20mm;height:20mm;margin-bottom:.5mm} .qr path{fill:var(--ink)}
+  .aside{margin:10mm auto 0;padding:5mm 7mm;transform:none;break-inside:avoid} .aside h3{font-size:20pt} .aside p{font-size:14pt}
+  .journal{font-size:9.5pt;line-height:1.25} .journal ol{margin-top:2mm} .journal li{padding:.3mm 0 1.6mm 5mm;break-inside:avoid}
+  .journal li:before{top:1.6mm} .journal .t{font-size:13pt}
+  .local{font-size:14pt;margin-top:3mm;break-inside:avoid}
+  footer{margin-top:8mm;font-size:7.5pt;break-inside:avoid}
+  details.credits summary{list-style:none} details.credits::details-content{content-visibility:visible;display:block}
 }
 </style>
 </head>
 <body>
+{% if carte_seule %}
+<style>html,body{margin:0;background:#faf5e7}.carte{display:block;width:100vw;height:100vh}</style>
+{{ c.carte.svg|safe }}
+{% else %}
 <main>
+{% set vus = c.entries|selectattr('kind', 'ne', 'son')|list %}
+{% set entendus = c.entries|selectattr('kind', 'equalto', 'son')|list %}
 <header class="cover">
   <div class="kicker">Carnet de terrain</div>
   <h1>{{ c.titre }}</h1>
   <div class="sub">{{ c.date|capitalize }}{% if c.lieu %} · {{ c.lieu }}{% endif %}</div>
+  {% if pdf %}{% set peintes = vus|selectattr('image_uri')|list %}{% set sures = peintes|selectattr('confidence', 'equalto', 'sûr')|list %}
+  <div class="vignettes">{% for e in (sures if sures|length >= 3 else peintes)[:3] %}<img src="{{ e.image_uri }}" alt="">{% endfor %}</div>{% endif %}
   <div class="stats">
     <span class="stat" style="--r:-2deg"><b>{{ c.duree }}</b> de balade</span>
     <span class="stat" style="--r:1.5deg"><b>{{ '%.1f'|format(c.km)|replace('.', ',') }} km</b> de sentiers</span>
@@ -121,14 +165,25 @@ footer a{color:inherit}
   {% if c.recit %}<p class="recit">{{ c.recit }}</p>{% endif %}
 </header>
 
-<section>
+<section class="itineraire">
   <h2>L'itinéraire <small>de {{ c.debut }} à {{ c.fin }}, reconstitué sur les sentiers</small></h2>
-  <div class="map-frame"><span class="tape tl"></span><span class="tape tr"></span>{{ c.carte.svg|safe }}</div>
+  <div class="map-frame"><span class="tape tl"></span><span class="tape tr"></span>{% if carte_img %}<img class="carte-img" src="{{ carte_img }}" alt="Carte aquarelle de la balade">{% else %}{{ c.carte.svg|safe }}{% endif %}</div>
   <div class="legend"><span><i style="border-color:var(--green)"></i>photo</span><span><i style="border-color:var(--blue)"></i>enregistrement</span><span style="color:var(--red)">··· itinéraire</span></div>
 </section>
 
-{% set vus = c.entries|selectattr('kind', 'ne', 'son')|list %}
-{% set entendus = c.entries|selectattr('kind', 'equalto', 'son')|list %}
+{% set mot %}{% if c.mot %}<div class="aside"><h3>Le mot de ton carnet</h3><p>{{ c.mot }}</p></div>{% endif %}{% endset %}
+{% if pdf %}
+<section>
+  <h2>Relevé des observations <small>{{ c.entries|length }} espèces, dans l'ordre de la balade</small></h2>
+  <table class="releve">
+    <thead><tr><th>n°</th><th>heure</th><th>espèce</th><th></th><th>lieu-dit</th><th>certitude</th></tr></thead>
+    <tbody>{% for e in c.entries %}<tr><td class="n{% if e.kind == 'son' %} son{% endif %}">{{ e.n }}</td><td>{{ e.time }}</td><td><b>{{ e.fr }}</b> <i>{{ e.sci }}</i></td>
+      <td>{{ {'photo': 'vu', 'son': 'entendu'}.get(e.kind, 'vu et entendu') }}</td><td>{{ e.near or '' }}</td><td><span class="conf {{ e.conf_class }}">{{ e.confidence }}</span></td></tr>{% endfor %}</tbody>
+  </table>
+  {{ mot }}
+</section>
+{% endif %}
+
 <section class="vus">
   <h2>Ce que j'ai vu <small>{{ vus|length }} planches peintes d'après tes photos</small></h2>
   <div class="plates">
@@ -142,7 +197,7 @@ footer a{color:inherit}
       <div class="meta"><span class="tag">{{ e.group }}</span><span class="conf {{ e.conf_class }}">{{ e.confidence }}</span></div>
       <p class="note">{{ e.note }}</p>
       {% if e.doute %}<p class="doute">{{ e.doute }}</p>{% endif %}
-      {% if e.audio_uri %}<div class="song" tabindex="0" role="button" aria-label="Écouter le chant" data-src="{{ e.audio_uri }}"><span class="play">▶</span><img src="{{ e.sonogram_uri }}" alt="Sonogramme"><span class="cursor"></span></div>{% endif %}
+      {% if e.audio_uri %}<div class="song" tabindex="0" role="button" aria-label="Écouter le chant" data-src="{{ e.audio_uri }}"><span class="play">▶</span><img src="{{ e.sonogram_uri }}" alt="Sonogramme"><span class="cursor"></span>{% if e.qr %}<span class="qr">{{ e.qr|safe }}écouter</span>{% endif %}</div>{% endif %}
       <div class="how">{{ e.how }}</div>
     </article>
   {% endfor %}
@@ -151,7 +206,7 @@ footer a{color:inherit}
 
 {% if entendus %}
 <section>
-  <h2>Ce que j'ai entendu <small>clique sur un chant pour l'écouter</small></h2>
+  <h2>Ce que j'ai entendu <small>{% if not pdf %}clique sur un chant pour l'écouter{% elif entendus|selectattr('qr')|list %}scanne un QR code pour écouter le chant{% else %}chaque chant dessiné en sonogramme{% endif %}</small></h2>
   <div class="plates">
   {% for e in entendus %}
     <article class="plate son{% if not e.image_uri %} noart{% endif %}">
@@ -161,7 +216,7 @@ footer a{color:inherit}
       <div class="name">{{ e.fr }}</div>
       <div class="latin">{{ e.sci }}</div>
       <div class="meta"><span class="tag">{{ e.group }}</span><span class="conf {{ e.conf_class }}">{{ e.confidence }}</span></div>
-      {% if e.audio_uri %}<div class="song" tabindex="0" role="button" aria-label="Écouter le chant de {{ e.fr }}" data-src="{{ e.audio_uri }}"><span class="play">▶</span><img src="{{ e.sonogram_uri }}" alt="Sonogramme du chant"><span class="cursor"></span></div>{% endif %}
+      {% if e.audio_uri %}<div class="song" tabindex="0" role="button" aria-label="Écouter le chant de {{ e.fr }}" data-src="{{ e.audio_uri }}"><span class="play">▶</span><img src="{{ e.sonogram_uri }}" alt="Sonogramme du chant"><span class="cursor"></span>{% if e.qr %}<span class="qr">{{ e.qr|safe }}écouter</span>{% endif %}</div>{% endif %}
       <p class="note">{{ e.note }}</p>
       {% if e.doute %}<p class="doute">{{ e.doute }}</p>{% endif %}
       <div class="how">{{ e.how }}</div>
@@ -172,9 +227,7 @@ footer a{color:inherit}
 </section>
 {% endif %}
 
-{% if c.mot %}
-<div class="aside"><h3>Le mot de ton carnet</h3><p>{{ c.mot }}</p></div>
-{% endif %}
+{% if not pdf %}{{ mot }}{% endif %}
 
 <section class="journal">
   <h2>Journal de l'agent <small>ce que l'IA a fait, étape par étape, sur cet ordinateur</small></h2>
@@ -211,5 +264,6 @@ footer a{color:inherit}
   });
 })();
 </script>
+{% endif %}
 </body>
 </html>
