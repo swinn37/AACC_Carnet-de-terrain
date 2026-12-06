@@ -1,0 +1,126 @@
+{
+ "photos": {
+  "IMG_20260524_135100.jpg": {
+   "sci": "Chroicocephalus genei",
+   "fr": "Goéland railleur",
+   "rank": "species",
+   "inat": "https://www.inaturalist.org/observations/369452613"
+  },
+  "IMG_20260524_135300.jpg": {
+   "sci": "Sternula albifrons",
+   "fr": "Sterne naine",
+   "rank": "species",
+   "inat": "https://www.inaturalist.org/observations/369452622"
+  },
+  "IMG_20260524_135900.jpg": {
+   "sci": "Helichrysum stoechas",
+   "fr": "Immortelle commune",
+   "rank": "species",
+   "inat": "https://www.inaturalist.org/observations/369452631"
+  },
+  "IMG_20260524_135940.jpg": {
+   "sci": "Bellardia trixago",
+   "fr": "Bellardie trixago",
+   "rank": "species",
+   "inat": "https://www.inaturalist.org/observations/369452628"
+  },
+  "IMG_20260524_140300.jpg": {
+   "sci": "Cisticola juncidis cisticola",
+   "fr": null,
+   "rank": "subspecies",
+   "inat": "https://www.inaturalist.org/observations/369452633"
+  },
+  "IMG_20260524_140500.jpg": {
+   "sci": "Linum strictum",
+   "fr": "Lin raide",
+   "rank": "species",
+   "inat": "https://www.inaturalist.org/observations/369452639"
+  },
+  "IMG_20260524_141000.jpg": {
+   "sci": "Centaurea aspera",
+   "fr": "Centaurée rude",
+   "rank": "species",
+   "inat": "https://www.inaturalist.org/observations/369832952"
+  },
+  "IMG_20260524_141100.jpg": {
+   "sci": "Galerida cristata",
+   "fr": "Cochevis huppé",
+   "rank": "species",
+   "inat": "https://www.inaturalist.org/observations/369472075"
+  },
+  "IMG_20260524_141200.jpg": {
+   "sci": "Himantopus himantopus",
+   "fr": "Échasse blanche",
+   "rank": "species",
+   "inat": "https://www.inaturalist.org/observations/369832960"
+  },
+  "IMG_20260524_141800.jpg": {
+   "sci": "Curruca melanocephala",
+   "fr": "Fauvette mélanocéphale",
+   "rank": "species",
+   "inat": "https://www.inaturalist.org/observations/369832976"
+  },
+  "IMG_20260524_142100.jpg": {
+   "sci": "Atriplex halimus",
+   "fr": "Arroche halime",
+   "rank": "species",
+   "inat": "https://www.inaturalist.org/observations/369832981"
+  },
+  "IMG_20260524_145600.jpg": {
+   "sci": "Pistacia lentiscus",
+   "fr": "Lentisque",
+   "rank": "species",
+   "inat": "https://www.inaturalist.org/observations/369833007"
+  },
+  "IMG_20260524_145700.jpg": {
+   "sci": "Curruca conspicillata",
+   "fr": "Fauvette à lunettes",
+   "rank": "species",
+   "inat": "https://www.inaturalist.org/observations/369833012"
+  },
+  "IMG_20260524_150100.jpg": {
+   "sci": "Anthemis maritima",
+   "fr": "Anthémis maritime",
+   "rank": "species",
+   "inat": "https://www.inaturalist.org/observations/369833023"
+  }
+ },
+ "sons": {
+  "REC_20260524_135020.mp3": {
+   "sci": "Botaurus stellaris",
+   "fr": "Butor étoilé",
+   "inat": "https://www.inaturalist.org/observations/366733667",
+   "recorded_on": "2026-05-24"
+  },
+  "REC_20260524_140140.mp3": {
+   "sci": "Acrocephalus arundinaceus",
+   "fr": "Rousserolle turdoïde",
+   "inat": "https://www.inaturalist.org/observations/291298782",
+   "recorded_on": "2025-06-18"
+  },
+  "REC_20260524_141430.mp3": {
+   "sci": "Cuculus canorus",
+   "fr": "Coucou gris",
+   "inat": "https://www.inaturalist.org/observations/279687479",
+   "recorded_on": "2025-05-09"
+  },
+  "REC_20260524_142510.mp3": {
+   "sci": "Curruca melanocephala",
+   "fr": "Fauvette mélanocéphale",
+   "inat": "https://www.inaturalist.org/observations/416689837",
+   "recorded_on": "2026-10-06"
+  },
+  "REC_20260524_143950.mp3": {
+   "sci": "Streptopelia turtur",
+   "fr": "Tourterelle des bois",
+   "inat": "https://www.inaturalist.org/observations/289385916",
+   "recorded_on": "2025-06-13"
+  },
+  "REC_20260524_145205.mp3": {
+   "sci": "Ichthyaetus melanocephalus",
+   "fr": "Mouette mélanocéphale",
+   "inat": "https://www.inaturalist.org/observations/122333968",
+   "recorded_on": "2022-06-18"
+  }
+ }
+}

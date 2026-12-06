@@ -1,0 +1,290 @@
+[
+ {
+  "n": 1,
+  "sci": "Polygonatum odoratum",
+  "fr": "Sceau-de-Salomon odorant",
+  "rank": "espèce",
+  "kind": "photo",
+  "confidence": "probable",
+  "how": "BioCLIP 2, score 0,14",
+  "time": "10 h 24",
+  "near": "Roche-Éponge",
+  "files": [
+   "IMG_20230518_102414.jpg"
+  ],
+  "note": "Cette plante herbacée vivace se propage par des rhizomes souterrains, formant un réseau végétal discret au sein de la famille des Asparagacées.",
+  "doute": "Probable : ce pourrait aussi être sceau-de-Salomon multiflore."
+ },
+ {
+  "n": 2,
+  "sci": "Sylvia atricapilla",
+  "fr": "Fauvette à tête noire",
+  "rank": "espèce",
+  "kind": "son",
+  "confidence": "sûr",
+  "how": "BirdNET, confiance 78 %",
+  "time": "10 h 31",
+  "near": "Croix du Calvaire",
+  "files": [
+   "REC_20230518_103112.mp3"
+  ],
+  "note": "En France, la Fauvette à tête noire a vu ses populations croître de manière notable entre 2001 et 2021.",
+  "doute": ""
+ },
+ {
+  "n": 3,
+  "sci": "Melolontha hippocastani",
+  "fr": "Hanneton forestier",
+  "rank": "espèce",
+  "kind": "photo",
+  "confidence": "sûr",
+  "how": "BioCLIP 2, score 0,71",
+  "time": "11 h 10",
+  "near": "Mont Ussy",
+  "files": [
+   "IMG_20230518_111051.jpg"
+  ],
+  "note": "À 11 h 10 près de Mont Ussy, j’ai croisé un hanneton forestier, Melolontha hippocastani, coléoptère appartenant à la famille des Scarabaeidae, autrefois classée dans les Melolonthidae.",
+  "doute": ""
+ },
+ {
+  "n": 4,
+  "sci": "Lullula arborea",
+  "fr": "Alouette lulu",
+  "rank": "espèce",
+  "kind": "son",
+  "confidence": "à confirmer",
+  "how": "BirdNET, confiance 40 %",
+  "time": "12 h 14",
+  "near": null,
+  "files": [
+   "REC_20230518_121405.mp3"
+  ],
+  "note": "À 12 h 14, son chant a inspiré Olivier Messiaen pour une œuvre intitulée L'Alouette lulu dans son Catalogue d'oiseaux.",
+  "doute": "À confirmer : BirdNET n'en est sûr qu'à 40 %."
+ },
+ {
+  "n": 5,
+  "sci": "Aquilegia vulgaris",
+  "fr": "Ancolie commune",
+  "rank": "espèce",
+  "kind": "photo",
+  "confidence": "probable",
+  "how": "BioCLIP 2, score 0,20",
+  "time": "12 h 21",
+  "near": null,
+  "files": [
+   "IMG_20230518_122126.jpg"
+  ],
+  "note": "Ses multiples noms vernaculaires révèlent une grande diversité culturelle et populaire autour de cette plante de la famille des Ranunculaceae, connue sous les appellations d’aiglantine, ancolie des jardins ou encore bonnets de grand-mère.",
+  "doute": "Probable : ce pourrait aussi être ancolie des buissons ou Aquilegia nigricans."
+ },
+ {
+  "n": 6,
+  "sci": "Anthocharis cardamines",
+  "fr": "Aurore",
+  "rank": "espèce",
+  "kind": "photo",
+  "confidence": "sûr",
+  "how": "BioCLIP 2, score 0,91",
+  "time": "12 h 29",
+  "near": null,
+  "files": [
+   "IMG_20230518_122956.jpg"
+  ],
+  "note": "À 12 h 29, l’Aurore appartient aux Pierinae, sous-famille des Pieridae, et se classe parmi les lépidoptères du genre Anthocharis.",
+  "doute": ""
+ },
+ {
+  "n": 7,
+  "sci": "Geranium sanguineum",
+  "fr": "Géranium sanguin",
+  "rank": "espèce",
+  "kind": "photo",
+  "confidence": "sûr",
+  "how": "BioCLIP 2, score 0,60",
+  "time": "12 h 52",
+  "near": null,
+  "files": [
+   "IMG_20230518_125234.jpg"
+  ],
+  "note": "Cette plante herbacée, classée parmi les Geraniaceae, porte le nom vernaculaire de Géranium rouge sang ou Herbe à becquet.",
+  "doute": ""
+ },
+ {
+  "n": 8,
+  "sci": "Dryocopus martius",
+  "fr": "Pic noir",
+  "rank": "espèce",
+  "kind": "son",
+  "confidence": "sûr",
+  "how": "BirdNET, confiance 87 %",
+  "time": "13 h 44",
+  "near": null,
+  "files": [
+   "REC_20230518_134430.mp3"
+  ],
+  "note": "À 13 h 44, le chant puissant du Pic noir révèle l’identité de la plus imposante espèce de pic présente en Europe.",
+  "doute": ""
+ },
+ {
+  "n": 9,
+  "sci": "Viola canina",
+  "fr": "Violette des chiens",
+  "rank": "espèce",
+  "kind": "photo",
+  "confidence": "à confirmer",
+  "how": "BioCLIP 2, score 0,13",
+  "time": "13 h 52",
+  "near": null,
+  "files": [
+   "IMG_20230518_135201.jpg"
+  ],
+  "note": "Originaire d’Eurasie, la Violette des chiens appartient à la famille des Violacées, une répartition géographique et botanique qui en fait une espèce distincte des autres violettes locales.",
+  "doute": "À confirmer : ce pourrait aussi être violette de Rivinius ou violette des marécages."
+ },
+ {
+  "n": 10,
+  "sci": "Chirocephalidae",
+  "fr": "Branchipe",
+  "rank": "famille",
+  "kind": "photo",
+  "confidence": "à confirmer",
+  "how": "BioCLIP 2, score 0,08",
+  "time": "14 h 40",
+  "near": "La Roche qui pleure",
+  "files": [
+   "IMG_20230518_144057.jpg"
+  ],
+  "note": "Ce crustacé, apparenté aux anostracés, appartient à la famille des Chirocephalidae, des branchiopodes remarquables par leur adaptation aquatique primitive.",
+  "doute": "À confirmer : ce pourrait aussi être branchipe de Schaeffer ou chirocéphale diaphane."
+ },
+ {
+  "n": 11,
+  "sci": "Lonicera periclymenum",
+  "fr": "Chèvrefeuille des bois",
+  "rank": "espèce",
+  "kind": "photo",
+  "confidence": "sûr",
+  "how": "BioCLIP 2, score 0,56",
+  "time": "14 h 52",
+  "near": "La Roche qui pleure",
+  "files": [
+   "IMG_20230518_145228.jpg"
+  ],
+  "note": "Son parfum envoûtant émane des fleurs du Chèvrefeuille des bois, liane arbustive de la famille des Caprifoliacées, dont l’arôme capte l’attention dès l’approche.",
+  "doute": ""
+ },
+ {
+  "n": 12,
+  "sci": "Aria",
+  "fr": "Alisier",
+  "rank": "genre",
+  "kind": "photo",
+  "confidence": "à confirmer",
+  "how": "BioCLIP 2, score 0,25",
+  "time": "14 h 59",
+  "near": "La Roche qui pleure",
+  "files": [
+   "IMG_20230518_145936.jpg"
+  ],
+  "note": "La classification botanique a séparé les alisiers à feuilles simples, anciennement du genre Sorbus, en un genre distinct nommé Aria, tandis que les sorbiers à feuilles composées conservent le nom Sorbus.",
+  "doute": "À confirmer : ce pourrait aussi être alisier blanc ou alisier de Mougeot."
+ },
+ {
+  "n": 13,
+  "sci": "Dendrocopos major",
+  "fr": "Pic épeiche",
+  "rank": "espèce",
+  "kind": "son",
+  "confidence": "sûr",
+  "how": "BirdNET, confiance 95 %",
+  "time": "15 h 06",
+  "near": "La Roche qui pleure",
+  "files": [
+   "REC_20230518_150650.mp3"
+  ],
+  "note": "Le mâle Pic épeiche reste fidèle à son territoire toute l’année, même en hiver, sans jamais s’en éloigner, contrairement à certains individus qui migrent par manque de nourriture.",
+  "doute": ""
+ },
+ {
+  "n": 14,
+  "sci": "Oriolus oriolus",
+  "fr": "Loriot d'Europe",
+  "rank": "espèce",
+  "kind": "son",
+  "confidence": "sûr",
+  "how": "BirdNET, confiance 86 %",
+  "time": "15 h 06",
+  "near": "La Roche qui pleure",
+  "files": [
+   "REC_20230518_150650.mp3"
+  ],
+  "note": "À La Roche qui pleure, son chant vibrant a retenti à 15 h 06, révélant la présence fugace de ce passereau migrateur aux plumages distinctifs, emblème des Oriolidae.",
+  "doute": ""
+ },
+ {
+  "n": 15,
+  "sci": "Arceuthobium oxycedri",
+  "fr": "Arceuthobe",
+  "rank": "espèce",
+  "kind": "photo",
+  "confidence": "à confirmer",
+  "how": "BioCLIP 2, score 0,00",
+  "time": "16 h 30",
+  "near": null,
+  "files": [
+   "IMG_20230518_163036.jpg"
+  ],
+  "note": "À 16 h 30, l’Arceuthobium oxycedri, hémiparasite, s’accroche exclusivement aux genévriers Juniperus oxycedrus et Juniperus communis pour puiser leur sève.",
+  "doute": "À confirmer : la photo ne suffit pas à trancher."
+ },
+ {
+  "n": 16,
+  "sci": "Luscinia megarhynchos",
+  "fr": "Rossignol philomèle",
+  "rank": "espèce",
+  "kind": "son",
+  "confidence": "sûr",
+  "how": "BirdNET, confiance 95 %",
+  "time": "16 h 41",
+  "near": "mont Aigu",
+  "files": [
+   "REC_20230518_164120.mp3"
+  ],
+  "note": "Le mâle de Rossignol philomèle compose des séquences vocales distinctes, jusqu’à 260, pour marquer son territoire ou séduire, en s’inspirant des chants des oiseaux plus âgés.",
+  "doute": ""
+ },
+ {
+  "n": 17,
+  "sci": "Pyrgus malvae",
+  "fr": "Hespérie de l’Ormière",
+  "rank": "espèce",
+  "kind": "photo",
+  "confidence": "probable",
+  "how": "BioCLIP 2, score 0,60",
+  "time": "17 h 02",
+  "near": "Centre pédagogique Forestier de Fontainebleau",
+  "files": [
+   "IMG_20230518_170255.jpg"
+  ],
+  "note": "Cette espèce appartient aux lépidoptères de la famille des Hesperiidae, distincte des papillons classiques, et se rattache à la sous-famille des Pyrginae.",
+  "doute": "Probable : ce pourrait aussi être hespérie de l'aigremoine ou hespérie des potentilles."
+ },
+ {
+  "n": 18,
+  "sci": "Muscari comosum",
+  "fr": "Muscari à toupet",
+  "rank": "espèce",
+  "kind": "photo",
+  "confidence": "sûr",
+  "how": "BioCLIP 2, score 0,50",
+  "time": "17 h 45",
+  "near": "Bouquet de la Reine Amélie",
+  "files": [
+   "IMG_20230518_174554.jpg"
+  ],
+  "note": "Ce bulbe méditerranéen, autrefois rangé parmi les Hyacinthacées, a vu sa classification évoluer vers les Asparagacées selon les études phylogénétiques récentes.",
+  "doute": ""
+ }
+]

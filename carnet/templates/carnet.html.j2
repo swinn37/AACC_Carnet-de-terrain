@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Carnet de terrain · {{ c.date }}</title>
+<style>
+@font-face{font-family:"Caveat";src:url({{ fonts.caveat }}) format("woff2");font-weight:400 700}
+@font-face{font-family:"Fell";src:url({{ fonts.fell }}) format("woff2")}
+@font-face{font-family:"Fell";font-style:italic;src:url({{ fonts.fell_italic }}) format("woff2")}
+:root{
+  --paper:#f3ead6; --paper-2:#efe3c8; --ink:#33271d; --ink-soft:#5b4a3a; --sepia:#7a5c42;
+  --green:#2f6b4f; --blue:#2f5d8a; --red:#a3333d; --ochre:#b07a1e; --tape:rgba(226,211,160,.72);
+}
+*{box-sizing:border-box}
+html{background:var(--paper)}
+body{margin:0;color:var(--ink);font-family:"Caveat",cursive;font-size:22px;line-height:1.28;
+  background-color:var(--paper);
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' seed='3'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .36 0 0 0 0 .22 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='400' height='400' filter='url(%23p)'/%3E%3C/svg%3E"),
+    radial-gradient(ellipse at 50% 0%,rgba(255,255,255,.5),transparent 60%),
+    radial-gradient(ellipse at 50% 120%,rgba(120,90,50,.16),transparent 60%);
+  background-attachment:fixed}
+main{max-width:1120px;margin:0 auto;padding-block:28px 60px;padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px))}
+.serif{font-family:"Fell",Georgia,serif}
+.latin{font-family:"Fell",Georgia,serif;font-style:italic;color:var(--ink-soft);font-size:18px}
+header.cover{text-align:center;padding:26px 0 8px}
+.kicker{font-family:"Fell",Georgia,serif;letter-spacing:.32em;text-transform:uppercase;font-size:14px;color:var(--sepia)}
+h1{font-weight:700;font-size:clamp(44px,7vw,76px);line-height:1;margin:.18em 0 .12em;color:var(--ink)}
+.sub{font-family:"Fell",Georgia,serif;font-style:italic;font-size:21px;color:var(--ink-soft)}
+.stats{display:flex;flex-wrap:wrap;justify-content:center;gap:12px 26px;margin:22px 0 8px}
+.stat{border:2px solid rgba(122,92,66,.55);border-radius:46% 54% 50% 50%/55% 45% 55% 45%;padding:4px 18px;
+  transform:rotate(var(--r,-1deg));font-size:24px;color:var(--sepia);background:rgba(255,255,255,.18)}
+.stat b{font-size:30px;color:var(--ink)}
+.recit{max-width:760px;margin:22px auto 6px;font-size:26px;text-align:left}
+.recit:first-letter{font-family:"Fell",Georgia,serif;font-size:62px;float:left;line-height:.9;margin:6px 8px 0 0;color:var(--red)}
+h2{font-weight:700;font-size:44px;margin:46px 0 4px;display:flex;align-items:baseline;gap:14px}
+h2 small{font-family:"Fell",Georgia,serif;font-style:italic;font-size:18px;font-weight:400;color:var(--ink-soft)}
+h2:after{content:"";flex:1;border-bottom:1.5px dashed rgba(122,92,66,.45);transform:translateY(-8px)}
+.map-frame{position:relative;margin:18px auto 0;padding:14px;background:rgba(255,253,245,.55);
+  box-shadow:0 1px 0 rgba(0,0,0,.04),0 10px 30px -18px rgba(60,40,20,.5);transform:rotate(-.35deg)}
+.map-frame svg{display:block;width:100%;height:auto}
+.tape{position:absolute;width:120px;height:30px;background:var(--tape);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.tape.tl{top:-12px;left:28px;transform:rotate(-6deg)} .tape.tr{top:-10px;right:34px;transform:rotate(5deg)}
+.carte .lieu{font-family:"Fell",Georgia,serif;font-style:italic;font-size:15px;fill:#4a3a2c;paint-order:stroke;stroke:rgba(243,234,214,.7);stroke-width:3px}
+.carte .lieu-eau{font-family:"Fell",Georgia,serif;font-style:italic;font-size:14px;fill:#2f5d8a;paint-order:stroke;stroke:rgba(243,234,214,.7);stroke-width:3px}
+.carte .repere text{font-family:"Caveat",cursive;font-weight:700;font-size:18px}
+.carte .depart,.carte .echelle text,.carte .nord text{font-family:"Caveat",cursive;font-size:19px;fill:#a3333d;font-weight:700}
+.carte .credit-carte{font-family:"Fell",Georgia,serif;font-size:10px;fill:#7a6a5a}
+.legend{display:flex;gap:22px;justify-content:center;flex-wrap:wrap;font-size:19px;color:var(--ink-soft);margin-top:10px}
+.legend i{display:inline-block;width:18px;height:18px;border-radius:50%;border:2px solid;vertical-align:-3px;margin-right:6px}
+.plates{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:26px 30px;margin-top:20px}
+.plate{position:relative;padding:8px 6px 12px;break-inside:avoid}
+.plate .art{position:relative;aspect-ratio:4/3;display:flex;align-items:center;justify-content:center}
+.plate .art img{width:100%;height:100%;object-fit:contain;mix-blend-mode:multiply}
+.num{position:absolute;top:4px;left:2px;width:40px;height:40px;border-radius:50%;border:2.2px solid var(--green);
+  display:flex;align-items:center;justify-content:center;font-weight:700;font-size:24px;color:var(--green);background:rgba(251,246,234,.8);z-index:2}
+.plate.son .num{border-color:var(--blue);color:var(--blue)}
+.when{position:absolute;top:10px;right:4px;font-size:19px;color:var(--sepia);transform:rotate(2deg);z-index:2;text-align:right;max-width:60%}
+.name{font-size:34px;font-weight:700;line-height:1;margin-top:4px}
+.meta{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin:6px 0 4px;font-size:18px}
+.tag{border:1.5px solid rgba(91,74,58,.45);border-radius:12px 10px 13px 9px;padding:0 9px;color:var(--ink-soft)}
+.conf{font-weight:700;padding:0 9px;border-radius:10px 13px 9px 12px;border:1.8px solid}
+.conf.sur{color:var(--green);border-color:var(--green)} .conf.probable{color:var(--ochre);border-color:var(--ochre)}
+.conf.aconfirmer{color:var(--red);border-color:var(--red)}
+.note{font-size:22px;margin:6px 0 0}
+.doute{font-size:19px;margin:4px 0 0;color:var(--red)}
+.how{font-family:"Fell",Georgia,serif;font-style:italic;font-size:14px;color:#8a7763;margin-top:6px}
+.song{position:relative;margin-top:6px;cursor:pointer;border-radius:6px;padding:2px 0 2px 54px;min-height:92px}
+.song img{width:100%;height:92px;display:block;object-fit:fill}
+.song .play{position:absolute;left:4px;top:24px;width:42px;height:42px;border-radius:50%;border:2px solid var(--blue);
+  background:rgba(251,246,234,.9);color:var(--blue);font-size:18px;display:flex;align-items:center;justify-content:center}
+.song .cursor{position:absolute;top:0;bottom:0;width:2px;background:var(--red);opacity:0;left:54px}
+.song.playing .cursor{opacity:.8}
+.song:focus-visible{outline:2px dashed var(--blue);outline-offset:3px}
+.plate.son .art{aspect-ratio:16/10}
+.plate.noart{padding-top:52px}
+details.credits summary{cursor:pointer;font-style:italic}
+.credit{font-family:"Fell",Georgia,serif;font-size:11px;color:#9a8875;margin-top:4px}
+.aside{max-width:820px;margin:44px auto 0;padding:20px 28px;border:2px solid rgba(163,51,61,.5);
+  border-radius:18px 26px 20px 30px/26px 18px 30px 20px;transform:rotate(-.4deg);background:rgba(255,253,245,.35)}
+.aside h3{margin:0 0 6px;font-size:32px;color:var(--red)}
+.aside p{margin:0;font-size:24px}
+.journal{margin-top:50px;font-family:"Fell",Georgia,serif;font-size:15px;color:var(--ink-soft)}
+.journal h2{font-family:"Caveat",cursive}
+.journal ol{list-style:none;padding:0;margin:14px 0 0;border-left:2px dotted rgba(122,92,66,.5)}
+.journal li{position:relative;padding:4px 0 10px 22px}
+.journal li:before{content:"";position:absolute;left:-7px;top:9px;width:12px;height:12px;border-radius:50%;background:var(--paper);border:2px solid var(--sepia)}
+.journal .t{font-family:"Caveat",cursive;font-size:22px;color:var(--ink);font-weight:700}
+.journal .tool{font-style:italic;color:var(--sepia)}
+.journal .s{float:right;font-variant-numeric:tabular-nums;color:#9a8875}
+.local{margin:14px 0 0;padding:10px 16px;border:1.5px dashed var(--green);border-radius:10px;color:var(--green);font-family:"Caveat",cursive;font-size:22px}
+footer{margin-top:40px;font-family:"Fell",Georgia,serif;font-size:12px;color:#8a7763;line-height:1.5}
+footer a{color:inherit}
+@media (max-width:640px){
+  main{padding-block:16px 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))} body{font-size:20px} .recit{font-size:22px} h2{font-size:36px}
+  .plates{grid-template-columns:1fr} .map-frame{padding:6px;transform:none} .tape{display:none}
+}
+@media print{
+  @page{size:A4;margin:12mm}
+  body{background:var(--paper);-webkit-print-color-adjust:exact;print-color-adjust:exact;font-size:17px}
+  main{max-width:none;padding-block:0;padding-left:0;padding-right:0} h2{font-size:34px;margin-top:22px;break-after:avoid}
+  .recit{font-size:20px} .plates{grid-template-columns:repeat(2,1fr);gap:12px 22px}
+  .plate{break-inside:avoid} .name{font-size:28px} .note{font-size:18px} .song .play{display:none}
+  .map-frame{break-inside:avoid;transform:none} .journal,.aside{break-inside:avoid}
+  .vus{break-before:page}
+}
+</style>
+</head>
+<body>
+<main>
+<header class="cover">
+  <div class="kicker">Carnet de terrain</div>
+  <h1>{{ c.titre }}</h1>
+  <div class="sub">{{ c.date|capitalize }}{% if c.lieu %} · {{ c.lieu }}{% endif %}</div>
+  <div class="stats">
+    <span class="stat" style="--r:-2deg"><b>{{ c.duree }}</b> de balade</span>
+    <span class="stat" style="--r:1.5deg"><b>{{ '%.1f'|format(c.km)|replace('.', ',') }} km</b> de sentiers</span>
+    <span class="stat" style="--r:-1deg"><b>{{ c.n_photo }}</b> espèces vues</span>
+    <span class="stat" style="--r:2deg"><b>{{ c.n_son }}</b> entendues</span>
+  </div>
+  {% if c.recit %}<p class="recit">{{ c.recit }}</p>{% endif %}
+</header>
+
+<section>
+  <h2>L'itinéraire <small>de {{ c.debut }} à {{ c.fin }}, reconstitué sur les sentiers</small></h2>
+  <div class="map-frame"><span class="tape tl"></span><span class="tape tr"></span>{{ c.carte.svg|safe }}</div>
+  <div class="legend"><span><i style="border-color:var(--green)"></i>photo</span><span><i style="border-color:var(--blue)"></i>enregistrement</span><span style="color:var(--red)">··· itinéraire</span></div>
+</section>
+
+{% set vus = c.entries|selectattr('kind', 'ne', 'son')|list %}
+{% set entendus = c.entries|selectattr('kind', 'equalto', 'son')|list %}
+<section class="vus">
+  <h2>Ce que j'ai vu <small>{{ vus|length }} planches peintes d'après tes photos</small></h2>
+  <div class="plates">
+  {% for e in vus %}
+    <article class="plate">
+      <span class="num">{{ e.n }}</span>
+      <span class="when">{{ e.time }}{% if e.near %}<br>{{ e.near }}{% endif %}</span>
+      <div class="art"><img src="{{ e.image_uri }}" alt="Aquarelle : {{ e.fr }}"></div>
+      <div class="name">{{ e.fr }}</div>
+      <div class="latin">{{ e.sci }}{% if e.rank != 'espèce' %} ({{ e.rank }}){% endif %}</div>
+      <div class="meta"><span class="tag">{{ e.group }}</span><span class="conf {{ e.conf_class }}">{{ e.confidence }}</span></div>
+      <p class="note">{{ e.note }}</p>
+      {% if e.doute %}<p class="doute">{{ e.doute }}</p>{% endif %}
+      {% if e.audio_uri %}<div class="song" tabindex="0" role="button" aria-label="Écouter le chant" data-src="{{ e.audio_uri }}"><span class="play">▶</span><img src="{{ e.sonogram_uri }}" alt="Sonogramme"><span class="cursor"></span></div>{% endif %}
+      <div class="how">{{ e.how }}</div>
+    </article>
+  {% endfor %}
+  </div>
+</section>
+
+{% if entendus %}
+<section>
+  <h2>Ce que j'ai entendu <small>clique sur un chant pour l'écouter</small></h2>
+  <div class="plates">
+  {% for e in entendus %}
+    <article class="plate son{% if not e.image_uri %} noart{% endif %}">
+      <span class="num">{{ e.n }}</span>
+      <span class="when">{{ e.time }}{% if e.near %}<br>{{ e.near }}{% endif %}</span>
+      {% if e.image_uri %}<div class="art"><img src="{{ e.image_uri }}" alt="Portrait aquarelle : {{ e.fr }}"></div>{% endif %}
+      <div class="name">{{ e.fr }}</div>
+      <div class="latin">{{ e.sci }}</div>
+      <div class="meta"><span class="tag">{{ e.group }}</span><span class="conf {{ e.conf_class }}">{{ e.confidence }}</span></div>
+      {% if e.audio_uri %}<div class="song" tabindex="0" role="button" aria-label="Écouter le chant de {{ e.fr }}" data-src="{{ e.audio_uri }}"><span class="play">▶</span><img src="{{ e.sonogram_uri }}" alt="Sonogramme du chant"><span class="cursor"></span></div>{% endif %}
+      <p class="note">{{ e.note }}</p>
+      {% if e.doute %}<p class="doute">{{ e.doute }}</p>{% endif %}
+      <div class="how">{{ e.how }}</div>
+      {% if e.image_credit %}<div class="credit">{{ e.image_credit }}</div>{% endif %}
+    </article>
+  {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+{% if c.mot %}
+<div class="aside"><h3>Le mot de ton carnet</h3><p>{{ c.mot }}</p></div>
+{% endif %}
+
+<section class="journal">
+  <h2>Journal de l'agent <small>ce que l'IA a fait, étape par étape, sur cet ordinateur</small></h2>
+  <ol>
+  {% for s in c.journal %}
+    <li><span class="s">{{ '%.1f'|format(s.seconds)|replace('.', ',') }} s</span><span class="t">{{ s.title }}</span><br>{{ s.detail }}{% if s.tool %} · <span class="tool">{{ s.tool }}</span>{% endif %}</li>
+  {% endfor %}
+  </ol>
+  <div class="local">Tes photos et tes enregistrements n'ont jamais quitté ton ordinateur : les trois modèles d'IA tournent en local. La carte, les fiches et les portraits viennent d'un cache local, rempli une fois.</div>
+</section>
+
+<footer>
+  Modèles : {{ c.modeles.oiseaux }} (Cornell Lab / Chemnitz), {{ c.modeles.photos }} (Imageomics), {{ c.modeles.texte }} (Mistral AI).
+  Carte : © contributeurs OpenStreetMap (ODbL), tuiles OpenFreeMap. Fiches : Wikipédia (CC BY-SA). Liste des espèces : iNaturalist.
+  {% if c.credits %}<details class="credits"><summary>Crédits de la balade de démonstration</summary>{{ c.credits|safe }}</details>{% endif %}
+</footer>
+</main>
+<script>
+(function(){
+  var current=null;
+  document.querySelectorAll('.song').forEach(function(el){
+    var audio=new Audio(el.dataset.src), cur=el.querySelector('.cursor'), play=el.querySelector('.play'), raf;
+    function tick(){ if(!audio.duration){raf=requestAnimationFrame(tick);return;}
+      var w=el.clientWidth-54; cur.style.left=(54+w*audio.currentTime/audio.duration)+'px'; raf=requestAnimationFrame(tick); }
+    function stop(){ el.classList.remove('playing'); play.textContent='▶'; cancelAnimationFrame(raf); }
+    audio.addEventListener('ended',stop);
+    function toggle(){
+      if(current && current!==audio){ current.pause(); current.currentTime=0; current.dispatchEvent(new Event('ended')); }
+      if(audio.paused){ audio.play(); current=audio; el.classList.add('playing'); play.textContent='❚❚'; tick(); }
+      else { audio.pause(); stop(); }
+    }
+    el.addEventListener('click',toggle);
+    el.addEventListener('keydown',function(ev){ if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();toggle();} });
+  });
+})();
+</script>
+</body>
+</html>

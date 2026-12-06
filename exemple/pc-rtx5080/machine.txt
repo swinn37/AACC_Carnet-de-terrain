@@ -1,0 +1,79 @@
+Machine de test (mesures du 2 décembre 2026, 23 h 15 à 23 h 57)
+================================================================
+GPU      : NVIDIA GeForce RTX 5080, 16 303 Mio de VRAM, pilote 621.40 (CUDA UMD 13.5), mode WDDM
+CPU      : AMD Ryzen 7 9800X3D, 8 cœurs / 16 threads
+RAM      : 64 Go DDR5-6600 (61,6 Go visibles)
+Windows  : Windows 11 Professionnel 26H2, build 26300.10075
+Python   : 3.11.16 (CPython géré par uv 0.13.12). Le lanceur « py » ne connaît que Python 3.13.17 : « py -3.11 » échoue,
+           le bat corrigé passe alors par « uv venv --seed --python 3.11 ».
+Ollama   : 0.40.19
+           ministral-3:8b  : 8,9 B paramètres, Q4_K_M, 6,0 Go, capacités completion + vision + tools
+           ministral-3:14b : 13,9 B paramètres, Q4_K_M, 9,1 Go, capacités completion + vision
+torch    : 2.11.0+cu128, torchvision 0.26.0+cu128 ; torch.cuda.is_available() = True, « NVIDIA GeForce RTX 5080 »,
+           capacité 12.0 (sm_120 présent dans les architectures compilées)
+Autres   : tensorflow-cpu 2.22.0 (BirdNET), birdnetlib 0.18.1, pybioclip 2.1.6, open_clip_torch 4.2.2,
+           imageio-ffmpeg 0.8.2, librosa 0.11.0, opencv-python-headless 5.1.0.95, numpy 2.4.6
+ffmpeg   : retiré du PATH pendant tous les tests (comme sur un PC neuf) ; le carnet utilise celui d'imageio-ffmpeg.
+
+Partage du GPU pendant les mesures
+----------------------------------
+Les premiers runs (fichiers 14B et *-8b-contention.log) ont tourné pendant que d'autres programmes utilisaient
+la même carte et le même Ollama : les temps « J'écris le carnet » mesurés à l'horloge y sont surtout de l'attente ;
+la vitesse « en génération pure » (eval_duration renvoyé par Ollama) est le chiffre qui reflète la carte.
+
+Runs 8B propres (3 décembre 2026, 0 h 46 à 0 h 49)
+--------------------------------------------------
+Les fichiers fontainebleau-8b.* et camargue-8b.* viennent d'une deuxième série de runs, faite quand le GPU était
+libre : 0 %, aucun processus de calcul, aucun modèle chargé dans Ollama au départ, et seul ministral-3:8b chargé
+pendant les runs. Avant chaque run, « ollama stop » sur les deux modèles, pour inclure leur chargement comme à une
+première utilisation. Cache : sans les textes ni les verdicts de vision (étapes d'IA mesurées à froid ; tuiles,
+fiches et portraits déjà en cache).
+
+ÉTATS AVANT / APRÈS (runs propres)
+=== 2026-12-03 00:46:50 : état du GPU avant le run fontainebleau-8b-propre ===
+NVIDIA GeForce RTX 5080, 0 %, 2019 MiB, 16303 MiB
+Processus de calcul (type C) sur le GPU :
+  aucun
+Modèles chargés dans Ollama :
+NAME    ID    SIZE    PROCESSOR    CONTEXT    RUNNER    UNTIL 
+
+=== 2026-12-03 00:48:04 : état du GPU après le run fontainebleau-8b-propre ===
+NVIDIA GeForce RTX 5080, 0 %, 10147 MiB, 16303 MiB
+Processus de calcul (type C) sur le GPU :
+|    0   N/A  N/A           39400      C   ...a\lib\ollama\llama-server.exe      N/A      |
+Modèles chargés dans Ollama :
+NAME              ID              SIZE      PROCESSOR    CONTEXT    RUNNER      UNTIL              
+ministral-3:8b    1922accd5827    7.5 GB    100% GPU     16384      llamacpp    4 minutes from now    
+
+=== 2026-12-03 00:48:07 : état du GPU avant le run camargue-8b-propre ===
+NVIDIA GeForce RTX 5080, 0 %, 1974 MiB, 16303 MiB
+Processus de calcul (type C) sur le GPU :
+  aucun
+Modèles chargés dans Ollama :
+NAME    ID    SIZE    PROCESSOR    CONTEXT    RUNNER    UNTIL 
+
+=== 2026-12-03 00:48:57 : état du GPU après le run camargue-8b-propre ===
+NVIDIA GeForce RTX 5080, 0 %, 9962 MiB, 16303 MiB
+Processus de calcul (type C) sur le GPU :
+|    0   N/A  N/A           37564      C   ...a\lib\ollama\llama-server.exe      N/A      |
+Modèles chargés dans Ollama :
+NAME              ID              SIZE      PROCESSOR    CONTEXT    RUNNER      UNTIL              
+ministral-3:8b    1922accd5827    7.5 GB    100% GPU     16384      llamacpp    4 minutes from now    
+
+
+=== Relevé toutes les 10 s pendant le run fontainebleau-8b-propre ===
+00:46:51 | GPU 0 %, 2019 MiB | Ollama : 
+00:47:01 | GPU 0 %, 2048 MiB | Ollama : 
+00:47:11 | GPU 0 %, 2053 MiB | Ollama : 
+00:47:21 | GPU 13 %, 3974 MiB | Ollama : 
+00:47:31 | GPU 29 %, 11477 MiB | Ollama : 
+00:47:41 | GPU 0 %, 14639 MiB | Ollama : ministral-3:8b | 1922accd5827 | 7.5 GB | 100% GPU | 16384 | llamacpp | 4 minutes from now |
+00:47:51 | GPU 0 %, 14650 MiB | Ollama : ministral-3:8b | 1922accd5827 | 7.5 GB | 100% GPU | 16384 | llamacpp | 4 minutes from now |
+00:48:01 | GPU 92 %, 14681 MiB | Ollama : ministral-3:8b | 1922accd5827 | 7.5 GB | 100% GPU | 16384 | llamacpp | 4 minutes from now |
+
+=== Relevé toutes les 10 s pendant le run camargue-8b-propre ===
+00:48:08 | GPU 0 %, 1974 MiB | Ollama : 
+00:48:18 | GPU 0 %, 1708 MiB | Ollama : 
+00:48:28 | GPU 0 %, 6274 MiB | Ollama : 
+00:48:38 | GPU 0 %, 6246 MiB | Ollama : 
+00:48:48 | GPU 93 %, 14476 MiB | Ollama : ministral-3:8b | 1922accd5827 | 7.5 GB | 100% GPU | 16384 | llamacpp | 4 minutes from now |

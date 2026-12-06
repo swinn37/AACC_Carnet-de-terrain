@@ -1,0 +1,73 @@
+"""Local language model backends: llama.cpp (GGUF file), Ollama, or none.
+
+  --llm gguf:models/Ministral-3-8B-Instruct-2512-Q4_K_M.gguf
+  --llm ollama:ministral-3:8b
+  --llm none            (template sentences, for a quick dry run)
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import pathlib
+import time
+import urllib.request
+
+
+class LLM:
+    def __init__(self, spec: str, cache_dir: str | os.PathLike | None = None):
+        self.spec = spec
+        self.cache = pathlib.Path(cache_dir) / "textes" if cache_dir else None
+        if self.cache:
+            self.cache.mkdir(parents=True, exist_ok=True)
+        self.kind, _, self.target = spec.partition(":")
+        self.tokens = 0
+        self.seconds = 0.0
+        self.gen_seconds = 0.0
+        self.hits = 0
+        self.model = None
+        if self.kind == "gguf":
+            self.name = os.path.basename(self.target).replace(".gguf", "")
+        elif self.kind == "ollama":
+            self.host = os.environ.get("OLLAMA_HOST", "http://127.0.0.1:11434")
+            self.name = self.target
+        else:
+            self.name = "aucun (phrases types)"
+
+    def chat(self, system: str, user: str, max_tokens: int = 160, temperature: float = 0.6) -> str:
+        key = hashlib.sha1(f"{self.spec}|{system}|{user}|{max_tokens}|{temperature}".encode()).hexdigest()[:20]
+        hit = self.cache / f"{key}.txt" if self.cache else None
+        if hit and hit.exists():
+            self.hits += 1
+            return hit.read_text(encoding="utf-8")
+        text = self._chat(system, user, max_tokens, temperature)
+        if hit and text:
+            hit.write_text(text, encoding="utf-8")
+        return text
+
+    def _chat(self, system: str, user: str, max_tokens: int, temperature: float) -> str:
+        t = time.time()
+        if self.kind == "gguf":
+            if self.model is None:
+                from llama_cpp import Llama
+                self.model = Llama(model_path=self.target, n_ctx=4096, n_threads=os.cpu_count(),
+                                   n_gpu_layers=-1, verbose=False)
+            out = self.model.create_chat_completion(
+                messages=[{"role": "system", "content": system}, {"role": "user", "content": user}],
+                max_tokens=max_tokens, temperature=temperature, top_p=0.9, repeat_penalty=1.1)
+            text = out["choices"][0]["message"]["content"]
+            self.tokens += out["usage"]["completion_tokens"]
+        elif self.kind == "ollama":
+            body = json.dumps({"model": self.target, "stream": False,
+                               "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}],
+                               "options": {"num_predict": max_tokens, "temperature": temperature}}).encode()
+            req = urllib.request.Request(self.host + "/api/chat", body, {"Content-Type": "application/json"})
+            with urllib.request.urlopen(req, timeout=600) as r:
+                j = json.loads(r.read())
+            text = j["message"]["content"]
+            self.tokens += j.get("eval_count", 0)
+            self.gen_seconds += j.get("eval_duration", 0) / 1e9  # sans chargement du modèle ni file d'attente
+        else:
+            text = ""
+        self.seconds += time.time() - t
+        return text.strip()

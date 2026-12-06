@@ -1,0 +1,6 @@
+sortie/
+_atelier/
+__pycache__/
+*.pyc
+.venv/
+models/

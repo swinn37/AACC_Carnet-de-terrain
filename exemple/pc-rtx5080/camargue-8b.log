@@ -1,0 +1,77 @@
+[   0.0 s] Je lis ta balade — 14 photos, 6 enregistrements, de 13 h 50 à 15 h 01, position GPS lue dans les photos [EXIF + horodatage]
+[   0.0 s] J'ouvre la liste des espèces de France — 30 121 espèces connues, hors-ligne [liste régionale (iNaturalist)]
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1796255288.810511   33184 port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1796255292.835295   33184 port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+.venv\Lib\site-packages\tensorflow\lite\python\interpreter.py:468: UserWarning:     Warning: tf.lite.Interpreter is deprecated and is scheduled for deletion in
+    TF 2.20. Please use the LiteRT interpreter from the ai_edge_litert package.
+    See the [migration guide](https://ai.google.dev/edge/litert/migration)
+    for details.
+    
+  warnings.warn(_INTERPRETER_DELETION_WARNING)
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+Labels loaded.
+load model True
+Model loaded.
+Labels loaded.
+load_species_list_model
+Meta model loaded.
+[   7.5 s] J'écoute les enregistrements — 7 espèces d'oiseaux reconnues au chant : Motacilla flava, Acrocephalus arundinaceus, Luscinia megarhynchos, Cuculus canorus, Sylvia borin, Curruca melanocephala, Streptopelia turtur [BirdNET 2.4 (TFLite, CPU)]
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+W1203 00:48:22.347000 31768 .venv\Lib\site-packages\torch\utils\flop_counter.py:29] triton not found; flop counting will not work for triton kernels
+
+  0%|          | 0/1 [00:00<?, ?images/s]
+100%|██████████| 1/1 [00:00<00:00,  1.45images/s]
+100%|██████████| 1/1 [00:00<00:00,  1.45images/s]
+
+  0%|          | 0/1 [00:00<?, ?images/s]
+100%|██████████| 1/1 [00:00<00:00, 42.51images/s]
+
+  0%|          | 0/1 [00:00<?, ?images/s]
+100%|██████████| 1/1 [00:00<00:00, 46.29images/s]
+
+  0%|          | 0/1 [00:00<?, ?images/s]
+100%|██████████| 1/1 [00:00<00:00, 47.47images/s]
+
+  0%|          | 0/1 [00:00<?, ?images/s]
+100%|██████████| 1/1 [00:00<00:00, 46.62images/s]
+
+  0%|          | 0/1 [00:00<?, ?images/s]
+100%|██████████| 1/1 [00:00<00:00, 47.22images/s]
+
+  0%|          | 0/1 [00:00<?, ?images/s]
+100%|██████████| 1/1 [00:00<00:00, 48.81images/s]
+
+  0%|          | 0/1 [00:00<?, ?images/s]
+100%|██████████| 1/1 [00:00<00:00, 54.46images/s]
+
+  0%|          | 0/1 [00:00<?, ?images/s]
+100%|██████████| 1/1 [00:00<00:00, 42.68images/s]
+
+  0%|          | 0/1 [00:00<?, ?images/s]
+100%|██████████| 1/1 [00:00<00:00, 51.73images/s]
+
+  0%|          | 0/1 [00:00<?, ?images/s]
+100%|██████████| 1/1 [00:00<00:00, 50.42images/s]
+
+  0%|          | 0/1 [00:00<?, ?images/s]
+100%|██████████| 1/1 [00:00<00:00, 41.37images/s]
+
+  0%|          | 0/1 [00:00<?, ?images/s]
+100%|██████████| 1/1 [00:00<00:00, 47.73images/s]
+
+  0%|          | 0/1 [00:00<?, ?images/s]
+100%|██████████| 1/1 [00:00<00:00, 48.50images/s]
+[  11.0 s] Je regarde les photos — 14 photos analysées parmi 950 000 espèces du vivant [BioCLIP 2 (ViT-L/14, GPU NVIDIA GeForce RTX 5080)]
+[   0.0 s] Je vérifie que chaque espèce vit bien en France — 27 propositions écartées car absentes de France (ex. : Chroicocephalus brunnicephalus, Chroicocephalus cirrocephalus, Sternula saundersi) ; les espèces fréquentes sont favorisées [liste régionale + a priori de fréquence]
+[   0.0 s] Je relis les photos douteuses avec mes propres yeux — aucune photo douteuse [ministral-3:8b vision (Ollama)]
+[   0.5 s] Je dessine la carte — itinéraire reconstitué sur les sentiers : 3,5 km [OpenStreetMap hors-ligne + aquarelle SVG]
+[  18.4 s] Je peins les planches — 14 aquarelles d'après tes photos, 6 portraits d'oiseaux, 7 sonogrammes à l'encre [OpenCV + librosa]
+[   0.0 s] Je consulte l'encyclopédie — 19 fiches trouvées sur 20 [Wikipédia FR (cache local)]
+[  10.3 s] J'écris le carnet — 22 textes rédigés à partir des seuls faits, 931 jetons générés en 10 s (145 jetons/s en génération pure) [ministral-3:8b]
+[   0.0 s] Je me relis — 0 phrase(s) retirée(s) car elles citaient un chiffre absent des faits et des fiches [garde-fou anti-invention]
+
+Carnet écrit : sortie-pc\camargue-8b-propre\carnet.html  (2.7 Mo, 48 s au total)
+
+--- mesuré de l'extérieur : début 2026-12-03 00:48:08, fin 00:48:57, 49.3 s au total (horloge murale), code de sortie 0 ---

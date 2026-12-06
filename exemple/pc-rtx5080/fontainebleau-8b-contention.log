@@ -1,0 +1,78 @@
+[   0.0 s] Je lis ta balade — 12 photos, 6 enregistrements, de 10 h 24 à 17 h 45, position GPS lue dans les photos [EXIF + horodatage]
+[   0.0 s] J'ouvre la liste des espèces de France — 30 121 espèces connues, hors-ligne [liste régionale (iNaturalist)]
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1796251424.526346   39472 port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1796251431.043523   39472 port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+.venv\Lib\site-packages\tensorflow\lite\python\interpreter.py:468: UserWarning:     Warning: tf.lite.Interpreter is deprecated and is scheduled for deletion in
+    TF 2.20. Please use the LiteRT interpreter from the ai_edge_litert package.
+    See the [migration guide](https://ai.google.dev/edge/litert/migration)
+    for details.
+    
+  warnings.warn(_INTERPRETER_DELETION_WARNING)
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+Labels loaded.
+load model True
+Model loaded.
+Labels loaded.
+load_species_list_model
+Meta model loaded.
+[  14.3 s] J'écoute les enregistrements — 6 espèces d'oiseaux reconnues au chant : Sylvia atricapilla, Lullula arborea, Dryocopus martius, Dendrocopos major, Oriolus oriolus, Luscinia megarhynchos [BirdNET 2.4 (TFLite, CPU)]
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+W1202 23:44:10.692000 39080 .venv\Lib\site-packages\torch\utils\flop_counter.py:29] triton not found; flop counting will not work for triton kernels
+
+  0%|          | 0/1 [00:00<?, ?images/s]
+100%|██████████| 1/1 [00:03<00:00,  3.43s/images]
+100%|██████████| 1/1 [00:03<00:00,  3.43s/images]
+
+  0%|          | 0/1 [00:00<?, ?images/s]
+100%|██████████| 1/1 [00:00<00:00, 14.24images/s]
+
+  0%|          | 0/1 [00:00<?, ?images/s]
+100%|██████████| 1/1 [00:00<00:00,  4.32images/s]
+100%|██████████| 1/1 [00:00<00:00,  4.32images/s]
+
+  0%|          | 0/1 [00:00<?, ?images/s]
+100%|██████████| 1/1 [00:00<00:00,  3.94images/s]
+100%|██████████| 1/1 [00:00<00:00,  3.94images/s]
+
+  0%|          | 0/1 [00:00<?, ?images/s]
+100%|██████████| 1/1 [00:01<00:00,  1.79s/images]
+100%|██████████| 1/1 [00:01<00:00,  1.79s/images]
+
+  0%|          | 0/1 [00:00<?, ?images/s]
+100%|██████████| 1/1 [00:00<00:00, 17.51images/s]
+
+  0%|          | 0/1 [00:00<?, ?images/s]
+100%|██████████| 1/1 [00:00<00:00, 20.75images/s]
+
+  0%|          | 0/1 [00:00<?, ?images/s]
+100%|██████████| 1/1 [00:00<00:00, 35.46images/s]
+
+  0%|          | 0/1 [00:00<?, ?images/s]
+100%|██████████| 1/1 [00:00<00:00, 37.10images/s]
+
+  0%|          | 0/1 [00:00<?, ?images/s]
+100%|██████████| 1/1 [00:00<00:00, 36.70images/s]
+
+  0%|          | 0/1 [00:00<?, ?images/s]
+100%|██████████| 1/1 [00:00<00:00, 42.16images/s]
+
+  0%|          | 0/1 [00:00<?, ?images/s]
+100%|██████████| 1/1 [00:00<00:00, 36.80images/s]
+[  32.3 s] Je regarde les photos — 12 photos analysées parmi 950 000 espèces du vivant [BioCLIP 2 (ViT-L/14, GPU NVIDIA GeForce RTX 5080)]
+[   0.0 s] Je vérifie que chaque espèce vit bien en France — 19 propositions écartées car absentes de France (ex. : Polygonatum glaberrimum, Polygonatum griffithii, Melolontha permira) ; les espèces fréquentes sont favorisées [liste régionale + a priori de fréquence]
+
+  0%|          | 0/1 [00:00<?, ?images/s]
+100%|██████████| 1/1 [00:01<00:00,  1.35s/images]
+100%|██████████| 1/1 [00:01<00:00,  1.35s/images]
+[   2.3 s] Je relis les photos douteuses avec mes propres yeux — IMG_20230518_135201.jpg : d'accord, c'est bien une plante ; IMG_20230518_144057.jpg : d'accord, c'est bien un autre animal ; IMG_20230518_145936.jpg : d'accord, c'est bien une plante ; IMG_20230518_163036.jpg : BioCLIP proposait Oligotrophus juniperinus, mais je vois une plante, je cherche donc parmi les plantes → Arceuthobium oxycedri [ministral-3:8b vision (Ollama)]
+[   3.0 s] Je dessine la carte — itinéraire reconstitué sur les sentiers : 18,8 km [OpenStreetMap hors-ligne + aquarelle SVG]
+[  34.7 s] Je peins les planches — 12 aquarelles d'après tes photos, 6 portraits d'oiseaux, 6 sonogrammes à l'encre [OpenCV + librosa]
+[   2.7 s] Je consulte l'encyclopédie — 18 fiches trouvées sur 18 [Wikipédia FR (cache local)]
+[ 136.3 s] J'écris le carnet — 20 textes rédigés à partir des seuls faits, 973 jetons générés en 136 s (120 jetons/s en génération pure) [ministral-3:8b]
+[   0.0 s] Je me relis — 0 phrase(s) retirée(s) car elles citaient un chiffre absent des faits et des fiches [garde-fou anti-invention]
+
+Carnet écrit : sortie-pc\fontainebleau-8b\carnet.html  (2.8 Mo, 226 s au total)
+
+--- mesuré de l'extérieur : début 2026-12-02 23:43:42, fin 23:47:31, 228.7 s au total (horloge murale), code de sortie 0 ---

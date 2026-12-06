@@ -1,0 +1,26 @@
+# Carnet de terrain : dépendances (Python 3.10 à 3.12)
+numpy
+scipy
+pillow
+piexif
+opencv-python-headless
+librosa
+imageio-ffmpeg
+requests
+jinja2
+beautifulsoup4
+gpxpy
+shapely
+networkx
+mapbox-vector-tile
+# photos : BioCLIP 2 (PyTorch, CPU ou GPU ; pour une carte NVIDIA, installer d'abord torch ET torchvision depuis
+# https://download.pytorch.org/whl/cu128, comme le fait lancer-demo.bat : sinon le torchvision de PyPI ramène un torch CPU)
+torch
+open_clip_torch
+pybioclip
+# chants : BirdNET
+birdnetlib
+ai-edge-litert; platform_system != "Windows"
+tensorflow-cpu; platform_system == "Windows"
+# écriture : rien à installer avec Ollama ; pour lire un fichier .gguf directement :
+# llama-cpp-python

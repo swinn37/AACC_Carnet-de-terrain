@@ -1,0 +1,500 @@
+Installation « comme sur un PC neuf » : double-clic équivalent sur lancer-demo.bat (version corrigée), PC RTX 5080.
+Conditions : aucun Python 3.11 pour le lanceur py (seul Python 3.13 est installé), ffmpeg retiré du PATH,
+cache pip désactivé (PIP_NO_CACHE_DIR=1), aucun cache Carnet ni BioCLIP : tout est téléchargé.
+Ollama 0.40.19 déjà installé, ministral-3:8b déjà présent (le bat le vérifie avec ollama pull).
+Début : 2026-12-02 23:31:10
+Fin : 2026-12-02 23:42:36
+Durée : 686 s (environ 230 s d'installation, dont 2,75 Go pour torch cu128, puis 456 s pour le premier carnet,
+        téléchargement de BioCLIP 2 compris, sur un GPU partagé avec d'autres programmes : voir machine.txt)
+Code de sortie : 0
+
+Essais précédents (avant les correctifs du bat et du code)
+-----------------------------------------------------------
+0. lancer-demo.bat d'origine : « py -3.11 » répond « No suitable Python runtime found » sur ce PC (seul Python 3.13 est
+   installé). Le bat d'origine continuait quand même : il aurait installé torch et toutes les dépendances dans le Python
+   global 3.13. Non lancé tel quel ; le bat crée maintenant le venv avec uv (« uv venv --seed --python 3.11 »).
+1. Essai 1 (bat avec repli uv, 383 s, carnet produit) : torch 2.11.0+cu128 est installé, puis « pip install -r
+   requirements.txt » le remplace par le torch CPU de PyPI, parce que torchvision 0.29.2 (PyPI) exige torch 2.15.0 :
+    Downloading torchvision-0.29.2-py3-none-win_amd64.whl.metadata (5.7 kB)
+    Downloading torch-2.15.0-cp311-cp311-win_amd64.whl.metadata (36 kB)
+    Downloading torchvision-0.29.2-py3-none-win_amd64.whl (1.4 MB)
+    Downloading torch-2.15.0-cp311-cp311-win_amd64.whl (126.7 MB)
+    Found existing installation: torch 2.11.0+cu128
+    Uninstalling torch-2.11.0+cu128:
+   BioCLIP a donc tourné sur le CPU. Correctif : installer torch ET torchvision depuis l'index cu128.
+2. Essai 2 (torch CUDA conservé, 236 s, échec) : BioCLIP plante juste après BirdNET :
+    raise AssertionError("Invalid device id")
+    AssertionError: Invalid device id
+   Cause : birdnetlib/analyzer.py fait os.environ["CUDA_VISIBLE_DEVICES"] = "" à l'import (pour forcer TensorFlow sur
+   le CPU), ce qui cache aussi le GPU à torch. Correctif dans carnet/birds.py : la variable est remise à son état
+   d'origine juste après l'import. Ce plantage touche tout PC équipé d'une carte NVIDIA.
+3. Essai 3 = l'installation ci-dessous, avec les deux correctifs : réussie.
+
+Remarque : uv était déjà installé sur ce PC, avec CPython 3.11.16 dans son cache. Sur un PC neuf, le bat installe
+d'abord uv (script officiel astral.sh), puis uv télécharge Python 3.11 (environ 30 Mo). Cette branche n'a pas été
+exécutée ici.
+Sortie console complète ci-dessous (codes d'échappement ANSI retirés).
+================================================================================
+pulling manifest 
+pulling 3ea32f882c99: 100% ▕██████████████████▏ 6.0 GB                         
+pulling 5b74c26b9e0b: 100% ▕██████████████████▏ 3.4 KB                         
+pulling 43070e2d4e53: 100% ▕██████████████████▏  11 KB                         
+pulling e0daf17ff83e: 100% ▕██████████████████▏   21 B                         
+pulling 22eb5c960e5f: 100% ▕██████████████████▏  514 B                         
+verifying sha256 digest 
+writing manifest 
+removing unused layers 
+success 
+Python 3.11 introuvable : je le télécharge avec uv.
+Using CPython 3.11.16
+Creating virtual environment with seed packages at: .venv
+warning: Failed to hardlink files; falling back to full copy. This may lead to degraded performance.
+         If the cache and target directories are on different filesystems, hardlinking may not be supported.
+         If this is intentional, set `export UV_LINK_MODE=copy` or use `--link-mode=copy` to suppress this warning.
+ + packaging==26.4
+ + pip==26.3
+ + setuptools==84.2.1
+ + wheel==0.48.0
+Activate with: .venv\Scripts\activate
+Requirement already satisfied: pip in .\.venv\Lib\site-packages (26.3)
+Looking in indexes: https://download.pytorch.org/whl/cu128
+Collecting torch
+  Downloading torch-2.11.0%2Bcu128-cp311-cp311-win_amd64.whl.metadata (29 kB)
+Collecting torchvision
+  Downloading torchvision-0.26.0%2Bcu128-cp311-cp311-win_amd64.whl.metadata (5.6 kB)
+Collecting filelock (from torch)
+  Downloading filelock-4.2.4-py3-none-any.whl.metadata (2.0 kB)
+Collecting typing-extensions>=4.10.0 (from torch)
+  Downloading typing_extensions-4.16.0-py3-none-any.whl.metadata (3.3 kB)
+Collecting setuptools<82 (from torch)
+  Downloading setuptools-78.1.0-py3-none-any.whl.metadata (6.6 kB)
+Collecting sympy>=1.13.3 (from torch)
+  Downloading sympy-1.14.0-py3-none-any.whl.metadata (12 kB)
+Collecting networkx>=2.5.1 (from torch)
+  Downloading networkx-3.6.1-py3-none-any.whl.metadata (6.8 kB)
+Collecting jinja2 (from torch)
+  Downloading jinja2-3.1.6-py3-none-any.whl.metadata (2.9 kB)
+Collecting fsspec>=0.8.5 (from torch)
+  Downloading fsspec-2026.9.0-py3-none-any.whl.metadata (10 kB)
+Collecting numpy (from torchvision)
+  Downloading numpy-2.4.6-cp311-cp311-win_amd64.whl.metadata (6.6 kB)
+Collecting pillow!=8.3.*,>=5.3.0 (from torchvision)
+  Downloading pillow-13.0.0-cp311-cp311-win_amd64.whl.metadata (9.3 kB)
+Collecting mpmath<1.4,>=1.1.0 (from sympy>=1.13.3->torch)
+  Downloading mpmath-1.3.0-py3-none-any.whl.metadata (8.6 kB)
+Collecting MarkupSafe>=2.0 (from jinja2->torch)
+  Downloading markupsafe-3.0.3-cp311-cp311-win_amd64.whl.metadata (2.8 kB)
+Downloading torch-2.11.0%2Bcu128-cp311-cp311-win_amd64.whl (2753.1 MB)
+   ---------------------------------------- 2.8/2.8 GB 223.3 MB/s  0:00:12
+Downloading setuptools-78.1.0-py3-none-any.whl (1.3 MB)
+   ---------------------------------------- 1.3/1.3 MB 62.1 MB/s  0:00:00
+Downloading torchvision-0.26.0%2Bcu128-cp311-cp311-win_amd64.whl (9.3 MB)
+   ---------------------------------------- 9.3/9.3 MB 114.6 MB/s  0:00:00
+Downloading fsspec-2026.9.0-py3-none-any.whl (221 kB)
+Downloading networkx-3.6.1-py3-none-any.whl (2.1 MB)
+   ---------------------------------------- 2.1/2.1 MB 39.3 MB/s  0:00:00
+Downloading pillow-13.0.0-cp311-cp311-win_amd64.whl (7.3 MB)
+   ---------------------------------------- 7.3/7.3 MB 21.4 MB/s  0:00:00
+Downloading sympy-1.14.0-py3-none-any.whl (6.3 MB)
+   ---------------------------------------- 6.3/6.3 MB 48.3 MB/s  0:00:00
+Downloading mpmath-1.3.0-py3-none-any.whl (536 kB)
+   ---------------------------------------- 536.2/536.2 kB ?  0:00:00
+Downloading typing_extensions-4.16.0-py3-none-any.whl (45 kB)
+Downloading filelock-4.2.4-py3-none-any.whl (162 kB)
+Downloading jinja2-3.1.6-py3-none-any.whl (134 kB)
+Downloading markupsafe-3.0.3-cp311-cp311-win_amd64.whl (15 kB)
+Downloading numpy-2.4.6-cp311-cp311-win_amd64.whl (12.6 MB)
+   ---------------------------------------- 12.6/12.6 MB 49.4 MB/s  0:00:00
+Installing collected packages: mpmath, typing-extensions, sympy, setuptools, pillow, numpy, networkx, MarkupSafe, fsspec, filelock, jinja2, torch, torchvision
+  Attempting uninstall: setuptools
+    Found existing installation: setuptools 84.2.1
+    Uninstalling setuptools-84.2.1:
+      Successfully uninstalled setuptools-84.2.1
+
+Successfully installed MarkupSafe-3.0.3 filelock-4.2.4 fsspec-2026.9.0 jinja2-3.1.6 mpmath-1.3.0 networkx-3.6.1 numpy-2.4.6 pillow-13.0.0 setuptools-78.1.0 sympy-1.14.0 torch-2.11.0+cu128 torchvision-0.26.0+cu128 typing-extensions-4.16.0
+Ignoring ai-edge-litert: markers 'platform_system != "Windows"' don't match your environment
+Requirement already satisfied: numpy in .\.venv\Lib\site-packages (from -r requirements.txt (line 2)) (2.4.6)
+Collecting scipy (from -r requirements.txt (line 3))
+  Downloading scipy-1.17.1-cp311-cp311-win_amd64.whl.metadata (60 kB)
+Requirement already satisfied: pillow in .\.venv\Lib\site-packages (from -r requirements.txt (line 4)) (13.0.0)
+Collecting piexif (from -r requirements.txt (line 5))
+  Downloading piexif-1.1.3-py2.py3-none-any.whl.metadata (3.7 kB)
+Collecting opencv-python-headless (from -r requirements.txt (line 6))
+  Downloading opencv_python_headless-5.1.0.95-cp37-abi3-win_amd64.whl.metadata (21 kB)
+Collecting librosa (from -r requirements.txt (line 7))
+  Downloading librosa-0.11.0-py3-none-any.whl.metadata (8.7 kB)
+Collecting imageio-ffmpeg (from -r requirements.txt (line 8))
+  Downloading imageio_ffmpeg-0.8.2-py3-none-win_amd64.whl.metadata (1.5 kB)
+Collecting requests (from -r requirements.txt (line 9))
+  Downloading requests-2.34.2-py3-none-any.whl.metadata (4.8 kB)
+Requirement already satisfied: jinja2 in .\.venv\Lib\site-packages (from -r requirements.txt (line 10)) (3.1.6)
+Collecting beautifulsoup4 (from -r requirements.txt (line 11))
+  Downloading beautifulsoup4-4.15.0-py3-none-any.whl.metadata (3.8 kB)
+Collecting gpxpy (from -r requirements.txt (line 12))
+  Downloading gpxpy-1.6.2-py3-none-any.whl.metadata (5.9 kB)
+Collecting shapely (from -r requirements.txt (line 13))
+  Downloading shapely-2.2.0-cp311-cp311-win_amd64.whl.metadata (6.8 kB)
+Requirement already satisfied: networkx in .\.venv\Lib\site-packages (from -r requirements.txt (line 14)) (3.6.1)
+Collecting mapbox-vector-tile (from -r requirements.txt (line 15))
+  Downloading mapbox_vector_tile-2.2.0-py3-none-any.whl.metadata (16 kB)
+Requirement already satisfied: torch in .\.venv\Lib\site-packages (from -r requirements.txt (line 18)) (2.11.0+cu128)
+Collecting open_clip_torch (from -r requirements.txt (line 19))
+  Downloading open_clip_torch-4.2.2-py3-none-any.whl.metadata (42 kB)
+Collecting pybioclip (from -r requirements.txt (line 20))
+  Downloading pybioclip-2.1.6-py3-none-any.whl.metadata (4.4 kB)
+Collecting birdnetlib (from -r requirements.txt (line 22))
+  Downloading birdnetlib-0.18.1-py3-none-any.whl.metadata (4.3 kB)
+Collecting tensorflow-cpu (from -r requirements.txt (line 24))
+  Downloading tensorflow_cpu-2.22.0-cp311-cp311-win_amd64.whl.metadata (4.6 kB)
+Collecting audioread>=2.1.9 (from librosa->-r requirements.txt (line 7))
+  Downloading audioread-3.1.0-py3-none-any.whl.metadata (9.0 kB)
+Collecting numba>=0.51.0 (from librosa->-r requirements.txt (line 7))
+  Downloading numba-0.68.1-cp311-cp311-win_amd64.whl.metadata (2.9 kB)
+Collecting scikit-learn>=1.1.0 (from librosa->-r requirements.txt (line 7))
+  Downloading scikit_learn-1.9.1-cp311-cp311-win_amd64.whl.metadata (9.3 kB)
+Collecting joblib>=1.0 (from librosa->-r requirements.txt (line 7))
+  Downloading joblib-1.6.0-py3-none-any.whl.metadata (6.5 kB)
+Collecting decorator>=4.3.0 (from librosa->-r requirements.txt (line 7))
+  Downloading decorator-5.3.2-py3-none-any.whl.metadata (4.1 kB)
+Collecting soundfile>=0.12.1 (from librosa->-r requirements.txt (line 7))
+  Downloading soundfile-0.14.0-py2.py3-none-win_amd64.whl.metadata (18 kB)
+Collecting pooch>=1.1 (from librosa->-r requirements.txt (line 7))
+  Downloading pooch-1.9.0-py3-none-any.whl.metadata (10 kB)
+Collecting soxr>=0.3.2 (from librosa->-r requirements.txt (line 7))
+  Downloading soxr-1.2.0-cp311-cp311-win_amd64.whl.metadata (6.0 kB)
+Requirement already satisfied: typing_extensions>=4.1.1 in .\.venv\Lib\site-packages (from librosa->-r requirements.txt (line 7)) (4.16.0)
+Collecting lazy_loader>=0.1 (from librosa->-r requirements.txt (line 7))
+  Downloading lazy_loader-0.6-py3-none-any.whl.metadata (6.0 kB)
+Collecting msgpack>=1.0 (from librosa->-r requirements.txt (line 7))
+  Downloading msgpack-1.2.4-cp311-cp311-win_amd64.whl.metadata (8.5 kB)
+Collecting charset_normalizer<4,>=2 (from requests->-r requirements.txt (line 9))
+  Downloading charset_normalizer-3.5.3-cp311-cp311-win_amd64.whl.metadata (44 kB)
+Collecting idna<4,>=2.5 (from requests->-r requirements.txt (line 9))
+  Downloading idna-3.20-py3-none-any.whl.metadata (7.2 kB)
+Collecting urllib3<3,>=1.26 (from requests->-r requirements.txt (line 9))
+  Downloading urllib3-2.8.0-py3-none-any.whl.metadata (7.4 kB)
+Collecting certifi>=2023.5.7 (from requests->-r requirements.txt (line 9))
+  Downloading certifi-2026.11.20-py3-none-any.whl.metadata (2.5 kB)
+Requirement already satisfied: MarkupSafe>=2.0 in .\.venv\Lib\site-packages (from jinja2->-r requirements.txt (line 10)) (3.0.3)
+Collecting soupsieve>=1.6.1 (from beautifulsoup4->-r requirements.txt (line 11))
+  Downloading soupsieve-4.1.4-py3-none-any.whl.metadata (4.4 kB)
+Collecting protobuf<7.0.0,>=6.31.1 (from mapbox-vector-tile->-r requirements.txt (line 15))
+  Downloading protobuf-6.33.6-cp310-abi3-win_amd64.whl.metadata (593 bytes)
+Collecting pyclipper<2.0.0,>=1.3.0 (from mapbox-vector-tile->-r requirements.txt (line 15))
+  Downloading pyclipper-1.4.0-cp311-cp311-win_amd64.whl.metadata (8.8 kB)
+Requirement already satisfied: filelock in .\.venv\Lib\site-packages (from torch->-r requirements.txt (line 18)) (4.2.4)
+Requirement already satisfied: setuptools<82 in .\.venv\Lib\site-packages (from torch->-r requirements.txt (line 18)) (78.1.0)
+Requirement already satisfied: sympy>=1.13.3 in .\.venv\Lib\site-packages (from torch->-r requirements.txt (line 18)) (1.14.0)
+Requirement already satisfied: fsspec>=0.8.5 in .\.venv\Lib\site-packages (from torch->-r requirements.txt (line 18)) (2026.9.0)
+Requirement already satisfied: torchvision in .\.venv\Lib\site-packages (from open_clip_torch->-r requirements.txt (line 19)) (0.26.0+cu128)
+Collecting regex (from open_clip_torch->-r requirements.txt (line 19))
+  Downloading regex-2026.12.2-cp311-cp311-win_amd64.whl.metadata (42 kB)
+Collecting ftfy (from open_clip_torch->-r requirements.txt (line 19))
+  Downloading ftfy-6.3.1-py3-none-any.whl.metadata (7.3 kB)
+Collecting tqdm (from open_clip_torch->-r requirements.txt (line 19))
+  Downloading tqdm-4.70.1-py3-none-any.whl.metadata (57 kB)
+Collecting huggingface-hub (from open_clip_torch->-r requirements.txt (line 19))
+  Downloading huggingface_hub-2.5.0-py3-none-any.whl.metadata (16 kB)
+Collecting safetensors (from open_clip_torch->-r requirements.txt (line 19))
+  Downloading safetensors-0.8.0-cp310-abi3-win_amd64.whl.metadata (4.2 kB)
+Collecting timm>=1.0.30 (from open_clip_torch->-r requirements.txt (line 19))
+  Downloading timm-1.0.31-py3-none-any.whl.metadata (42 kB)
+Collecting tiktoken (from open_clip_torch->-r requirements.txt (line 19))
+  Downloading tiktoken-0.14.0-cp311-cp311-win_amd64.whl.metadata (6.8 kB)
+Collecting pandas (from pybioclip->-r requirements.txt (line 20))
+  Downloading pandas-3.1.2-cp311-cp311-win_amd64.whl.metadata (16 kB)
+Collecting prettytable (from pybioclip->-r requirements.txt (line 20))
+  Downloading prettytable-3.19.0-py3-none-any.whl.metadata (37 kB)
+Collecting matplotlib>=3.5.3 (from birdnetlib->-r requirements.txt (line 22))
+  Downloading matplotlib-3.11.2-cp311-cp311-win_amd64.whl.metadata (80 kB)
+Collecting pydub==0.25.1 (from birdnetlib->-r requirements.txt (line 22))
+  Downloading pydub-0.25.1-py2.py3-none-any.whl.metadata (1.4 kB)
+Collecting watchdog==2.1.9 (from birdnetlib->-r requirements.txt (line 22))
+  Downloading watchdog-2.1.9-py3-none-win_amd64.whl.metadata (33 kB)
+Collecting absl-py>=1.0.0 (from tensorflow-cpu->-r requirements.txt (line 24))
+  Downloading absl_py-2.5.1-py3-none-any.whl.metadata (3.3 kB)
+Collecting astunparse>=1.6.0 (from tensorflow-cpu->-r requirements.txt (line 24))
+  Downloading astunparse-1.6.3-py2.py3-none-any.whl.metadata (4.4 kB)
+Collecting flatbuffers>=25.9.23 (from tensorflow-cpu->-r requirements.txt (line 24))
+  Downloading flatbuffers-25.12.19-py2.py3-none-any.whl.metadata (1.0 kB)
+Collecting gast!=0.5.0,!=0.5.1,!=0.5.2,>=0.2.1 (from tensorflow-cpu->-r requirements.txt (line 24))
+  Downloading gast-0.7.0-py3-none-any.whl.metadata (1.5 kB)
+Collecting google_pasta>=0.1.1 (from tensorflow-cpu->-r requirements.txt (line 24))
+  Downloading google_pasta-0.2.0-py3-none-any.whl.metadata (814 bytes)
+Collecting libclang>=13.0.0 (from tensorflow-cpu->-r requirements.txt (line 24))
+  Downloading libclang-18.1.1-py2.py3-none-win_amd64.whl.metadata (5.3 kB)
+Collecting opt_einsum>=2.3.2 (from tensorflow-cpu->-r requirements.txt (line 24))
+  Downloading opt_einsum-3.4.0-py3-none-any.whl.metadata (6.3 kB)
+Requirement already satisfied: packaging in .\.venv\Lib\site-packages (from tensorflow-cpu->-r requirements.txt (line 24)) (26.4)
+Collecting six>=1.12.0 (from tensorflow-cpu->-r requirements.txt (line 24))
+  Downloading six-1.17.0-py2.py3-none-any.whl.metadata (1.7 kB)
+Collecting termcolor>=1.1.0 (from tensorflow-cpu->-r requirements.txt (line 24))
+  Downloading termcolor-3.3.0-py3-none-any.whl.metadata (6.5 kB)
+Collecting wrapt>=1.11.0 (from tensorflow-cpu->-r requirements.txt (line 24))
+  Downloading wrapt-2.5.2-cp311-cp311-win_amd64.whl.metadata (7.7 kB)
+Collecting grpcio<2.0,>=1.24.3 (from tensorflow-cpu->-r requirements.txt (line 24))
+  Downloading grpcio-1.86.0-cp311-cp311-win_amd64.whl.metadata (3.9 kB)
+Collecting keras>=3.12.0 (from tensorflow-cpu->-r requirements.txt (line 24))
+  Downloading keras-3.15.1-py3-none-any.whl.metadata (6.4 kB)
+Collecting h5py<3.15.0,>=3.11.0 (from tensorflow-cpu->-r requirements.txt (line 24))
+  Downloading h5py-3.14.0-cp311-cp311-win_amd64.whl.metadata (2.7 kB)
+Collecting ml_dtypes<1.0.0,>=0.5.1 (from tensorflow-cpu->-r requirements.txt (line 24))
+  Downloading ml_dtypes-0.7.0-cp311-cp311-win_amd64.whl.metadata (11 kB)
+Requirement already satisfied: wheel<1.0,>=0.23.0 in .\.venv\Lib\site-packages (from astunparse>=1.6.0->tensorflow-cpu->-r requirements.txt (line 24)) (0.48.0)
+Collecting cloudpickle>=3.0 (from joblib>=1.0->librosa->-r requirements.txt (line 7))
+  Downloading cloudpickle-3.1.3-py3-none-any.whl.metadata (7.1 kB)
+Collecting rich (from keras>=3.12.0->tensorflow-cpu->-r requirements.txt (line 24))
+  Downloading rich-15.0.0-py3-none-any.whl.metadata (18 kB)
+Collecting namex (from keras>=3.12.0->tensorflow-cpu->-r requirements.txt (line 24))
+  Downloading namex-0.1.0-py3-none-any.whl.metadata (322 bytes)
+Collecting optree (from keras>=3.12.0->tensorflow-cpu->-r requirements.txt (line 24))
+  Downloading optree-0.20.0-cp311-cp311-win_amd64.whl.metadata (33 kB)
+Collecting contourpy>=1.0.1 (from matplotlib>=3.5.3->birdnetlib->-r requirements.txt (line 22))
+  Downloading contourpy-1.3.3-cp311-cp311-win_amd64.whl.metadata (5.5 kB)
+Collecting cycler>=0.10 (from matplotlib>=3.5.3->birdnetlib->-r requirements.txt (line 22))
+  Downloading cycler-0.12.1-py3-none-any.whl.metadata (3.8 kB)
+Collecting fonttools>=4.28.2 (from matplotlib>=3.5.3->birdnetlib->-r requirements.txt (line 22))
+  Downloading fonttools-4.69.1-cp311-cp311-win_amd64.whl.metadata (150 kB)
+Collecting kiwisolver>=1.3.1 (from matplotlib>=3.5.3->birdnetlib->-r requirements.txt (line 22))
+  Downloading kiwisolver-1.5.1-cp311-cp311-win_amd64.whl.metadata (5.2 kB)
+Collecting pyparsing>=3 (from matplotlib>=3.5.3->birdnetlib->-r requirements.txt (line 22))
+  Downloading pyparsing-3.3.3-py3-none-any.whl.metadata (5.9 kB)
+Collecting python-dateutil>=2.7 (from matplotlib>=3.5.3->birdnetlib->-r requirements.txt (line 22))
+  Downloading python_dateutil-4.0.0-py3-none-any.whl.metadata (7.3 kB)
+Collecting llvmlite<0.51,>=0.50.0dev0 (from numba>=0.51.0->librosa->-r requirements.txt (line 7))
+  Downloading llvmlite-0.50.0-cp311-cp311-win_amd64.whl.metadata (5.0 kB)
+Collecting platformdirs>=2.5.0 (from pooch>=1.1->librosa->-r requirements.txt (line 7))
+  Downloading platformdirs-4.14.9-py3-none-any.whl.metadata (5.7 kB)
+Collecting tzdata (from python-dateutil>=2.7->matplotlib>=3.5.3->birdnetlib->-r requirements.txt (line 22))
+  Downloading tzdata-2026.6-py2.py3-none-any.whl.metadata (1.4 kB)
+Collecting narwhals>=2.0.1 (from scikit-learn>=1.1.0->librosa->-r requirements.txt (line 7))
+  Downloading narwhals-2.30.0-py3-none-any.whl.metadata (15 kB)
+Collecting threadpoolctl>=3.5.0 (from scikit-learn>=1.1.0->librosa->-r requirements.txt (line 7))
+  Downloading threadpoolctl-3.8.0-py3-none-any.whl.metadata (29 kB)
+Collecting cffi>=1.0 (from soundfile>=0.12.1->librosa->-r requirements.txt (line 7))
+  Downloading cffi-2.1.1-cp311-cp311-win_amd64.whl.metadata (2.6 kB)
+Collecting pycparser (from cffi>=1.0->soundfile>=0.12.1->librosa->-r requirements.txt (line 7))
+  Downloading pycparser-3.12-py3-none-any.whl.metadata (9.7 kB)
+Requirement already satisfied: mpmath<1.4,>=1.1.0 in .\.venv\Lib\site-packages (from sympy>=1.13.3->torch->-r requirements.txt (line 18)) (1.3.0)
+Collecting pyyaml (from timm>=1.0.30->open_clip_torch->-r requirements.txt (line 19))
+  Downloading pyyaml-6.0.4-cp311-cp311-win_amd64.whl.metadata (2.4 kB)
+Collecting wcwidth (from ftfy->open_clip_torch->-r requirements.txt (line 19))
+  Downloading wcwidth-0.9.5-cp310-abi3-win_amd64.whl.metadata (26 kB)
+Collecting click<9.0.0,>=8.4.2 (from huggingface-hub->open_clip_torch->-r requirements.txt (line 19))
+  Downloading click-8.5.1-py3-none-any.whl.metadata (2.6 kB)
+Collecting hf-xet<2.0.0,>=1.6.0 (from huggingface-hub->open_clip_torch->-r requirements.txt (line 19))
+  Downloading hf_xet-1.8.0-cp38-abi3-win_amd64.whl.metadata (4.9 kB)
+Collecting httpx2<3,>=2.0.0 (from huggingface-hub->open_clip_torch->-r requirements.txt (line 19))
+  Downloading httpx2-2.17.0-py3-none-any.whl.metadata (12 kB)
+Collecting anyio>=4.10 (from httpx2<3,>=2.0.0->huggingface-hub->open_clip_torch->-r requirements.txt (line 19))
+  Downloading anyio-4.16.0-py3-none-any.whl.metadata (4.7 kB)
+Collecting httpcore2==2.17.0 (from httpx2<3,>=2.0.0->huggingface-hub->open_clip_torch->-r requirements.txt (line 19))
+  Downloading httpcore2-2.17.0-py3-none-any.whl.metadata (29 kB)
+Collecting truststore>=0.10 (from httpx2<3,>=2.0.0->huggingface-hub->open_clip_torch->-r requirements.txt (line 19))
+  Downloading truststore-0.10.5-py3-none-any.whl.metadata (4.5 kB)
+Collecting h11>=0.16 (from httpcore2==2.17.0->httpx2<3,>=2.0.0->huggingface-hub->open_clip_torch->-r requirements.txt (line 19))
+  Downloading h11-0.16.0-py3-none-any.whl.metadata (8.3 kB)
+Collecting colorama (from tqdm->open_clip_torch->-r requirements.txt (line 19))
+  Downloading colorama-0.4.6-py2.py3-none-any.whl.metadata (17 kB)
+Collecting markdown-it-py>=2.2.0 (from rich->keras>=3.12.0->tensorflow-cpu->-r requirements.txt (line 24))
+  Downloading markdown_it_py-4.3.0-py3-none-any.whl.metadata (7.9 kB)
+Collecting pygments<3.0.0,>=2.13.0 (from rich->keras>=3.12.0->tensorflow-cpu->-r requirements.txt (line 24))
+  Downloading pygments-2.21.0-py3-none-any.whl.metadata (2.5 kB)
+Collecting mdurl~=0.1 (from markdown-it-py>=2.2.0->rich->keras>=3.12.0->tensorflow-cpu->-r requirements.txt (line 24))
+  Downloading mdurl-0.1.2-py3-none-any.whl.metadata (1.6 kB)
+Downloading scipy-1.17.1-cp311-cp311-win_amd64.whl (36.6 MB)
+   ---------------------------------------- 36.6/36.6 MB 7.4 MB/s  0:00:05
+Downloading piexif-1.1.3-py2.py3-none-any.whl (20 kB)
+Downloading opencv_python_headless-5.1.0.95-cp37-abi3-win_amd64.whl (47.8 MB)
+   ---------------------------------------- 47.8/47.8 MB 126.7 MB/s  0:00:00
+Downloading librosa-0.11.0-py3-none-any.whl (260 kB)
+Downloading imageio_ffmpeg-0.8.2-py3-none-win_amd64.whl (38.9 MB)
+   ---------------------------------------- 38.9/38.9 MB 205.5 MB/s  0:00:00
+Downloading requests-2.34.2-py3-none-any.whl (73 kB)
+Downloading charset_normalizer-3.5.3-cp311-cp311-win_amd64.whl (212 kB)
+Downloading idna-3.20-py3-none-any.whl (69 kB)
+Downloading urllib3-2.8.0-py3-none-any.whl (135 kB)
+Downloading beautifulsoup4-4.15.0-py3-none-any.whl (109 kB)
+Downloading gpxpy-1.6.2-py3-none-any.whl (42 kB)
+Downloading shapely-2.2.0-cp311-cp311-win_amd64.whl (1.8 MB)
+   ---------------------------------------- 1.8/1.8 MB 102.2 MB/s  0:00:00
+Downloading mapbox_vector_tile-2.2.0-py3-none-any.whl (23 kB)
+Downloading protobuf-6.33.6-cp310-abi3-win_amd64.whl (437 kB)
+Downloading pyclipper-1.4.0-cp311-cp311-win_amd64.whl (104 kB)
+Downloading open_clip_torch-4.2.2-py3-none-any.whl (1.8 MB)
+   ---------------------------------------- 1.8/1.8 MB ?  0:00:00
+Downloading pybioclip-2.1.6-py3-none-any.whl (18 kB)
+Downloading birdnetlib-0.18.1-py3-none-any.whl (61.1 MB)
+   ---------------------------------------- 61.1/61.1 MB 95.1 MB/s  0:00:00
+Downloading pydub-0.25.1-py2.py3-none-any.whl (32 kB)
+Downloading watchdog-2.1.9-py3-none-win_amd64.whl (78 kB)
+Downloading tensorflow_cpu-2.22.0-cp311-cp311-win_amd64.whl (375.0 MB)
+   ---------------------------------------- 375.0/375.0 MB 80.1 MB/s  0:00:04
+Downloading grpcio-1.86.0-cp311-cp311-win_amd64.whl (5.4 MB)
+   ---------------------------------------- 5.4/5.4 MB 164.8 MB/s  0:00:00
+Downloading h5py-3.14.0-cp311-cp311-win_amd64.whl (2.9 MB)
+   ---------------------------------------- 2.9/2.9 MB 174.2 MB/s  0:00:00
+Downloading ml_dtypes-0.7.0-cp311-cp311-win_amd64.whl (462 kB)
+Downloading absl_py-2.5.1-py3-none-any.whl (137 kB)
+Downloading astunparse-1.6.3-py2.py3-none-any.whl (12 kB)
+Downloading six-1.17.0-py2.py3-none-any.whl (11 kB)
+Downloading audioread-3.1.0-py3-none-any.whl (23 kB)
+Downloading certifi-2026.11.20-py3-none-any.whl (127 kB)
+Downloading decorator-5.3.2-py3-none-any.whl (11 kB)
+Downloading flatbuffers-25.12.19-py2.py3-none-any.whl (26 kB)
+Downloading gast-0.7.0-py3-none-any.whl (22 kB)
+Downloading google_pasta-0.2.0-py3-none-any.whl (57 kB)
+Downloading joblib-1.6.0-py3-none-any.whl (306 kB)
+Downloading cloudpickle-3.1.3-py3-none-any.whl (22 kB)
+Downloading keras-3.15.1-py3-none-any.whl (2.4 MB)
+   ---------------------------------------- 2.4/2.4 MB 133.5 MB/s  0:00:00
+Downloading lazy_loader-0.6-py3-none-any.whl (8.8 kB)
+Downloading libclang-18.1.1-py2.py3-none-win_amd64.whl (26.4 MB)
+   ---------------------------------------- 26.4/26.4 MB 186.8 MB/s  0:00:00
+Downloading matplotlib-3.11.2-cp311-cp311-win_amd64.whl (9.3 MB)
+   ---------------------------------------- 9.3/9.3 MB 192.9 MB/s  0:00:00
+Downloading contourpy-1.3.3-cp311-cp311-win_amd64.whl (225 kB)
+Downloading cycler-0.12.1-py3-none-any.whl (8.3 kB)
+Downloading fonttools-4.69.1-cp311-cp311-win_amd64.whl (1.9 MB)
+   ---------------------------------------- 1.9/1.9 MB ?  0:00:00
+Downloading kiwisolver-1.5.1-cp311-cp311-win_amd64.whl (70 kB)
+Downloading msgpack-1.2.4-cp311-cp311-win_amd64.whl (76 kB)
+Downloading numba-0.68.1-cp311-cp311-win_amd64.whl (2.8 MB)
+   ---------------------------------------- 2.8/2.8 MB 160.7 MB/s  0:00:00
+Downloading llvmlite-0.50.0-cp311-cp311-win_amd64.whl (41.9 MB)
+   ---------------------------------------- 41.9/41.9 MB 241.9 MB/s  0:00:00
+Downloading opt_einsum-3.4.0-py3-none-any.whl (71 kB)
+Downloading pooch-1.9.0-py3-none-any.whl (67 kB)
+Downloading platformdirs-4.14.9-py3-none-any.whl (94 kB)
+Downloading pyparsing-3.3.3-py3-none-any.whl (126 kB)
+Downloading python_dateutil-4.0.0-py3-none-any.whl (92 kB)
+Downloading scikit_learn-1.9.1-cp311-cp311-win_amd64.whl (8.3 MB)
+   ---------------------------------------- 8.3/8.3 MB 46.9 MB/s  0:00:00
+Downloading narwhals-2.30.0-py3-none-any.whl (510 kB)
+Downloading soundfile-0.14.0-py2.py3-none-win_amd64.whl (1.0 MB)
+   ---------------------------------------- 1.0/1.0 MB ?  0:00:00
+Downloading cffi-2.1.1-cp311-cp311-win_amd64.whl (185 kB)
+Downloading soupsieve-4.1.4-py3-none-any.whl (62 kB)
+Downloading soxr-1.2.0-cp311-cp311-win_amd64.whl (395 kB)
+Downloading termcolor-3.3.0-py3-none-any.whl (7.7 kB)
+Downloading threadpoolctl-3.8.0-py3-none-any.whl (32 kB)
+Downloading timm-1.0.31-py3-none-any.whl (2.8 MB)
+   ---------------------------------------- 2.8/2.8 MB 158.5 MB/s  0:00:00
+Downloading wrapt-2.5.2-cp311-cp311-win_amd64.whl (106 kB)
+Downloading ftfy-6.3.1-py3-none-any.whl (44 kB)
+Downloading huggingface_hub-2.5.0-py3-none-any.whl (863 kB)
+   ---------------------------------------- 863.6/863.6 kB 37.6 MB/s  0:00:00
+Downloading click-8.5.1-py3-none-any.whl (126 kB)
+Downloading hf_xet-1.8.0-cp38-abi3-win_amd64.whl (3.9 MB)
+   ---------------------------------------- 3.9/3.9 MB 243.3 MB/s  0:00:00
+Downloading httpx2-2.17.0-py3-none-any.whl (100 kB)
+Downloading httpcore2-2.17.0-py3-none-any.whl (86 kB)
+Downloading anyio-4.16.0-py3-none-any.whl (134 kB)
+Downloading h11-0.16.0-py3-none-any.whl (37 kB)
+Downloading pyyaml-6.0.4-cp311-cp311-win_amd64.whl (161 kB)
+Downloading tqdm-4.70.1-py3-none-any.whl (80 kB)
+Downloading truststore-0.10.5-py3-none-any.whl (19 kB)
+Downloading colorama-0.4.6-py2.py3-none-any.whl (25 kB)
+Downloading namex-0.1.0-py3-none-any.whl (5.9 kB)
+Downloading optree-0.20.0-cp311-cp311-win_amd64.whl (560 kB)
+   ---------------------------------------- 560.5/560.5 kB ?  0:00:00
+Downloading pandas-3.1.2-cp311-cp311-win_amd64.whl (10.9 MB)
+   ---------------------------------------- 10.9/10.9 MB 226.3 MB/s  0:00:00
+Downloading prettytable-3.19.0-py3-none-any.whl (37 kB)
+Downloading wcwidth-0.9.5-cp310-abi3-win_amd64.whl (619 kB)
+   ---------------------------------------- 620.0/620.0 kB ?  0:00:00
+Downloading pycparser-3.12-py3-none-any.whl (62 kB)
+Downloading regex-2026.12.2-cp311-cp311-win_amd64.whl (283 kB)
+Downloading rich-15.0.0-py3-none-any.whl (310 kB)
+Downloading pygments-2.21.0-py3-none-any.whl (1.3 MB)
+   ---------------------------------------- 1.3/1.3 MB 61.8 MB/s  0:00:00
+Downloading markdown_it_py-4.3.0-py3-none-any.whl (96 kB)
+Downloading mdurl-0.1.2-py3-none-any.whl (10.0 kB)
+Downloading safetensors-0.8.0-cp310-abi3-win_amd64.whl (355 kB)
+Downloading tiktoken-0.14.0-cp311-cp311-win_amd64.whl (944 kB)
+   ---------------------------------------- 944.4/944.4 kB 42.6 MB/s  0:00:00
+Downloading tzdata-2026.6-py2.py3-none-any.whl (348 kB)
+Installing collected packages: pydub, namex, libclang, flatbuffers, wrapt, wcwidth, watchdog, urllib3, tzdata, truststore, threadpoolctl, termcolor, soxr, soupsieve, six, shapely, scipy, safetensors, regex, pyyaml, pyparsing, pygments, pycparser, pyclipper, protobuf, platformdirs, piexif, optree, opt_einsum, opencv-python-headless, narwhals, msgpack, ml_dtypes, mdurl, llvmlite, lazy_loader, kiwisolver, imageio-ffmpeg, idna, hf-xet, h5py, h11, grpcio, gpxpy, gast, fonttools, decorator, cycler, contourpy, colorama, cloudpickle, click, charset_normalizer, certifi, audioread, absl-py, tqdm, requests, python-dateutil, prettytable, numba, markdown-it-py, mapbox-vector-tile, joblib, httpcore2, google_pasta, ftfy, cffi, beautifulsoup4, astunparse, anyio, tiktoken, soundfile, scikit-learn, rich, pooch, pandas, matplotlib, httpx2, librosa, keras, huggingface-hub, birdnetlib, timm, tensorflow-cpu, open_clip_torch, pybioclip
+
+Successfully installed absl-py-2.5.1 anyio-4.16.0 astunparse-1.6.3 audioread-3.1.0 beautifulsoup4-4.15.0 birdnetlib-0.18.1 certifi-2026.11.20 cffi-2.1.1 charset_normalizer-3.5.3 click-8.5.1 cloudpickle-3.1.3 colorama-0.4.6 contourpy-1.3.3 cycler-0.12.1 decorator-5.3.2 flatbuffers-25.12.19 fonttools-4.69.1 ftfy-6.3.1 gast-0.7.0 google_pasta-0.2.0 gpxpy-1.6.2 grpcio-1.86.0 h11-0.16.0 h5py-3.14.0 hf-xet-1.8.0 httpcore2-2.17.0 httpx2-2.17.0 huggingface-hub-2.5.0 idna-3.20 imageio-ffmpeg-0.8.2 joblib-1.6.0 keras-3.15.1 kiwisolver-1.5.1 lazy_loader-0.6 libclang-18.1.1 librosa-0.11.0 llvmlite-0.50.0 mapbox-vector-tile-2.2.0 markdown-it-py-4.3.0 matplotlib-3.11.2 mdurl-0.1.2 ml_dtypes-0.7.0 msgpack-1.2.4 namex-0.1.0 narwhals-2.30.0 numba-0.68.1 open_clip_torch-4.2.2 opencv-python-headless-5.1.0.95 opt_einsum-3.4.0 optree-0.20.0 pandas-3.1.2 piexif-1.1.3 platformdirs-4.14.9 pooch-1.9.0 prettytable-3.19.0 protobuf-6.33.6 pybioclip-2.1.6 pyclipper-1.4.0 pycparser-3.12 pydub-0.25.1 pygments-2.21.0 pyparsing-3.3.3 python-dateutil-4.0.0 pyyaml-6.0.4 regex-2026.12.2 requests-2.34.2 rich-15.0.0 safetensors-0.8.0 scikit-learn-1.9.1 scipy-1.17.1 shapely-2.2.0 six-1.17.0 soundfile-0.14.0 soupsieve-4.1.4 soxr-1.2.0 tensorflow-cpu-2.22.0 termcolor-3.3.0 threadpoolctl-3.8.0 tiktoken-0.14.0 timm-1.0.31 tqdm-4.70.1 truststore-0.10.5 tzdata-2026.6 urllib3-2.8.0 watchdog-2.1.9 wcwidth-0.9.5 wrapt-2.5.2
+[   0.0 s] Je lis ta balade — 12 photos, 6 enregistrements, de 10 h 24 à 17 h 45, position GPS lue dans les photos
+[   0.1 s] J'ouvre la liste des espèces de France — 30 121 espèces connues, hors-ligne
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1796250897.737538   17184 port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1796250902.819656   17184 port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+.venv\Lib\site-packages\tensorflow\lite\python\interpreter.py:468: UserWarning:     Warning: tf.lite.Interpreter is deprecated and is scheduled for deletion in
+    TF 2.20. Please use the LiteRT interpreter from the ai_edge_litert package.
+    See the [migration guide](https://ai.google.dev/edge/litert/migration)
+    for details.
+    
+  warnings.warn(_INTERPRETER_DELETION_WARNING)
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+Labels loaded.
+load model True
+Model loaded.
+Labels loaded.
+load_species_list_model
+Meta model loaded.
+[  21.8 s] J'écoute les enregistrements — 6 espèces d'oiseaux reconnues au chant : Sylvia atricapilla, Lullula arborea, Dryocopus martius, Dendrocopos major, Oriolus oriolus, Luscinia megarhynchos
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+.venv\Lib\site-packages\huggingface_hub\file_download.py:150: UserWarning: `huggingface_hub` cache-system uses symlinks by default to efficiently store duplicated files but your machine does not support them in %USERPROFILE%\.cache\huggingface\hub\models--imageomics--bioclip-2. Caching files will still work but in a degraded version that might require more space on your disk. This warning can be disabled by setting the `HF_HUB_DISABLE_SYMLINKS_WARNING` environment variable. For more details, see https://huggingface.co/docs/huggingface_hub/how-to-cache#limitations.
+To support symlinks on Windows, you either need to activate Developer Mode or to run Python as an administrator. In order to activate developer mode, see this article: https://docs.microsoft.com/en-us/windows/apps/get-started/enable-your-device-for-development
+  warnings.warn(message)
+.venv\Lib\site-packages\huggingface_hub\file_download.py:150: UserWarning: `huggingface_hub` cache-system uses symlinks by default to efficiently store duplicated files but your machine does not support them in %USERPROFILE%\.cache\huggingface\hub. Caching files will still work but in a degraded version that might require more space on your disk. This warning can be disabled by setting the `HF_HUB_DISABLE_SYMLINKS_WARNING` environment variable. For more details, see https://huggingface.co/docs/huggingface_hub/how-to-cache#limitations.
+To support symlinks on Windows, you either need to activate Developer Mode or to run Python as an administrator. In order to activate developer mode, see this article: https://docs.microsoft.com/en-us/windows/apps/get-started/enable-your-device-for-development
+  warnings.warn(message)
+W1202 23:35:58.073000 36716 .venv\Lib\site-packages\torch\utils\flop_counter.py:29] triton not found; flop counting will not work for triton kernels
+
+  0%|          | 0/1 [00:00<?, ?images/s]
+100%|██████████| 1/1 [00:02<00:00,  2.52s/images]
+100%|██████████| 1/1 [00:02<00:00,  2.52s/images]
+
+  0%|          | 0/1 [00:00<?, ?images/s]
+100%|██████████| 1/1 [00:00<00:00,  1.04images/s]
+100%|██████████| 1/1 [00:00<00:00,  1.04images/s]
+
+  0%|          | 0/1 [00:00<?, ?images/s]
+100%|██████████| 1/1 [00:00<00:00,  1.28images/s]
+100%|██████████| 1/1 [00:00<00:00,  1.28images/s]
+
+  0%|          | 0/1 [00:00<?, ?images/s]
+100%|██████████| 1/1 [00:00<00:00, 34.88images/s]
+
+  0%|          | 0/1 [00:00<?, ?images/s]
+100%|██████████| 1/1 [00:00<00:00, 27.15images/s]
+
+  0%|          | 0/1 [00:00<?, ?images/s]
+100%|██████████| 1/1 [00:00<00:00, 36.61images/s]
+
+  0%|          | 0/1 [00:00<?, ?images/s]
+100%|██████████| 1/1 [00:00<00:00, 35.37images/s]
+
+  0%|          | 0/1 [00:00<?, ?images/s]
+100%|██████████| 1/1 [00:00<00:00, 33.01images/s]
+
+  0%|          | 0/1 [00:00<?, ?images/s]
+100%|██████████| 1/1 [00:00<00:00, 37.26images/s]
+
+  0%|          | 0/1 [00:00<?, ?images/s]
+100%|██████████| 1/1 [00:00<00:00, 37.09images/s]
+
+  0%|          | 0/1 [00:00<?, ?images/s]
+100%|██████████| 1/1 [00:00<00:00, 38.03images/s]
+
+  0%|          | 0/1 [00:00<?, ?images/s]
+100%|██████████| 1/1 [00:00<00:00, 36.76images/s]
+[  57.6 s] Je regarde les photos — 12 photos analysées parmi 950 000 espèces du vivant
+[   0.0 s] Je vérifie que chaque espèce vit bien en France — 19 propositions écartées car absentes de France (ex. : Polygonatum glaberrimum, Polygonatum griffithii, Melolontha permira) ; les espèces fréquentes sont favorisées
+
+  0%|          | 0/1 [00:00<?, ?images/s]
+100%|██████████| 1/1 [00:00<00:00,  4.58images/s]
+100%|██████████| 1/1 [00:00<00:00,  4.58images/s]
+[  54.6 s] Je relis les photos douteuses avec mes propres yeux — IMG_20230518_135201.jpg : d'accord, c'est bien une plante ; IMG_20230518_144057.jpg : d'accord, c'est bien un autre animal ; IMG_20230518_145936.jpg : d'accord, c'est bien une plante ; IMG_20230518_163036.jpg : BioCLIP proposait Oligotrophus juniperinus, mais je vois une plante, je cherche donc parmi les plantes → Arceuthobium oxycedri
+[   3.3 s] Je dessine la carte — itinéraire reconstitué sur les sentiers : 18,8 km
+[  38.6 s] Je peins les planches — 12 aquarelles d'après tes photos, 6 portraits d'oiseaux, 6 sonogrammes à l'encre
+[   2.9 s] Je consulte l'encyclopédie — 18 fiches trouvées sur 18
+[ 276.8 s] J'écris le carnet — 20 textes rédigés à partir des seuls faits, 912 jetons générés en 277 s
+[   0.0 s] Je me relis — 0 phrase(s) retirée(s) car elles citaient un chiffre absent des faits et des fiches
+
+Carnet écrit : sortie\carnet.html  (2.8 Mo, 456 s au total)

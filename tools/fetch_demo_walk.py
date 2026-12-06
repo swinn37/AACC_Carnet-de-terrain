@@ -1,0 +1,100 @@
+"""Build a demo walk folder from real, openly licensed field data.
+
+    python tools/fetch_demo_walk.py fontainebleau      (or: camargue)
+
+Photos: one naturalist's real walk in the forest of Fontainebleau on 18 May 2023
+(iNaturalist user "clementm", CC-BY). GPS and time come from the observation
+records and are written back into the JPEG EXIF, as a phone would do.
+Sounds: real bird recordings made in the forest of Fontainebleau (iNaturalist,
+CC0 / CC-BY), renamed with a time slot of the walk as a phone recorder would.
+
+The species names from iNaturalist are kept ONLY in ground_truth.json, used to
+score the agent afterwards. The agent never sees them.
+"""
+import io, json, subprocess, sys, pathlib, datetime as dt
+import requests, piexif
+from PIL import Image
+
+WALKS = {
+    "fontainebleau": {
+        "out": "demo/balade-fontainebleau", "day": "2023-05-18",
+        "photos": [162322752, 162302736, 162329854, 162997030, 162332529, 162337497,
+                   162338458, 162339695, 162340804, 162342975, 162343077, 162343325],
+        # (iNat observation id, time slot on the walk)
+        "sounds": [(157532022, "10:31:12"), (164472031, "11:05:40"), (109098334, "12:14:05"),
+                   (345044409, "13:44:30"), (298744156, "15:06:50"), (356765295, "16:41:20")],
+        "intro": ("Photos : balade réelle du 18 mai 2023 en forêt de Fontainebleau par l'utilisateur iNaturalist *clementm*. "
+                  "L'heure et la position GPS de chaque observation ont été réécrites dans l'EXIF des JPEG.\n\n"
+                  "Sons : enregistrements réels faits en forêt de Fontainebleau par d'autres naturalistes (dates diverses), "
+                  "renommés sur un horaire de la balade, coupés à 75 s et convertis en MP3."),
+    },
+    "camargue": {
+        "out": "demo/balade-camargue", "day": "2026-05-24",
+        "photos": [369452613, 369452622, 369452631, 369452628, 369452633, 369452639, 369832952,
+                   369472075, 369832960, 369832976, 369832981, 369833007, 369833012, 369833023],
+        "sounds": [(366733667, "13:50:20"), (291298782, "14:01:40"), (279687479, "14:14:30"),
+                   (416689837, "14:25:10"), (289385916, "14:39:50"), (122333968, "14:52:05")],
+        "intro": ("Photos : balade réelle du 24 mai 2026 en Camargue, au bord des salins, par l'utilisateur iNaturalist "
+                  "*donalddavesne*. L'heure et la position GPS de chaque observation ont été réécrites dans l'EXIF des JPEG.\n\n"
+                  "Sons : enregistrements réels faits en Camargue par des naturalistes (dates diverses, dont le butor étoilé "
+                  "enregistré le même jour par le même promeneur), renommés sur un horaire de la balade, coupés à 75 s et convertis en MP3."),
+    },
+}
+NAME = sys.argv[1] if len(sys.argv) > 1 else "fontainebleau"
+W = WALKS[NAME]
+OUT = pathlib.Path(sys.argv[2] if len(sys.argv) > 2 else W["out"])
+PHOTO_OBS, SOUND_OBS, DAY = W["photos"], W["sounds"], W["day"]
+API = "https://api.inaturalist.org/v1/observations/"
+S = requests.Session(); S.headers["User-Agent"] = "carnet-de-terrain-demo/0.1"
+
+def deg_to_dms(x):
+    x = abs(x); d = int(x); m = int((x - d) * 60); s = round(((x - d) * 60 - m) * 60 * 100)
+    return ((d, 1), (m, 1), (s, 100))
+
+def get_obs(ids):
+    r = S.get(API + ",".join(map(str, ids)), params={"locale": "fr"}, timeout=30); r.raise_for_status()
+    return {o["id"]: o for o in r.json()["results"]}
+
+def main():
+    (OUT / "photos").mkdir(parents=True, exist_ok=True); (OUT / "sons").mkdir(exist_ok=True)
+    truth, credits = {"photos": {}, "sons": {}}, []
+    obs = get_obs(PHOTO_OBS)
+    for i, oid in enumerate(PHOTO_OBS, 1):
+        o = obs[oid]; p = o["photos"][0]
+        url = p["url"].replace("square", "large")
+        img = Image.open(io.BytesIO(S.get(url, timeout=60).content)).convert("RGB")
+        t = dt.datetime.fromisoformat(o["time_observed_at"])
+        while (OUT / "photos" / f"IMG_{t.strftime('%Y%m%d_%H%M%S')}.jpg").exists():
+            t += dt.timedelta(seconds=40)  # two photos noted in the same minute
+        lat, lon = map(float, o["location"].split(","))
+        exif = {"0th": {piexif.ImageIFD.Software: b"carnet-de-terrain demo"},
+                "Exif": {piexif.ExifIFD.DateTimeOriginal: t.strftime("%Y:%m:%d %H:%M:%S").encode(),
+                         piexif.ExifIFD.OffsetTimeOriginal: t.strftime("%z")[:3].encode() + b":" + t.strftime("%z")[3:].encode()},
+                "GPS": {piexif.GPSIFD.GPSLatitudeRef: b"N" if lat >= 0 else b"S", piexif.GPSIFD.GPSLatitude: deg_to_dms(lat),
+                        piexif.GPSIFD.GPSLongitudeRef: b"E" if lon >= 0 else b"W", piexif.GPSIFD.GPSLongitude: deg_to_dms(lon)}}
+        name = f"IMG_{t.strftime('%Y%m%d_%H%M%S')}.jpg"
+        img.save(OUT / "photos" / name, quality=88, exif=piexif.dump(exif))
+        tx = o["taxon"]
+        truth["photos"][name] = {"sci": tx["name"], "fr": tx.get("preferred_common_name"), "rank": tx["rank"], "inat": o["uri"]}
+        credits.append(f"| photos/{name} | {o['user']['login']} | {p['license_code'].upper()} | {o['uri']} |")
+        print("photo", name, tx["name"])
+    obs = get_obs([s[0] for s in SOUND_OBS])
+    for oid, hhmmss in SOUND_OBS:
+        o = obs[oid]; s = o["sounds"][0]
+        raw = OUT / "sons" / "_tmp"
+        raw.write_bytes(S.get(s["file_url"], timeout=120).content)
+        name = f"REC_{DAY.replace('-', '')}_{hhmmss.replace(':', '')}.mp3"
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(raw), "-t", "75", "-ac", "1", "-ar", "48000",
+                        "-b:a", "96k", str(OUT / "sons" / name)], check=True)
+        raw.unlink()
+        tx = o["taxon"]
+        truth["sons"][name] = {"sci": tx["name"], "fr": tx.get("preferred_common_name"), "inat": o["uri"], "recorded_on": o.get("observed_on")}
+        credits.append(f"| sons/{name} | {o['user']['login']} | {s['license_code'].upper()} | {o['uri']} |")
+        print("son", name, tx["name"])
+    (OUT / "ground_truth.json").write_text(json.dumps(truth, ensure_ascii=False, indent=1), encoding="utf-8")
+    (OUT / "CREDITS.md").write_text(encoding="utf-8", data=
+        "# Crédits de la balade de démonstration\n\n" + W["intro"] + "\n\n"
+        "| Fichier | Auteur (iNaturalist) | Licence | Source |\n|---|---|---|---|\n" + "\n".join(credits) + "\n")
+
+if __name__ == "__main__":
+    main()
