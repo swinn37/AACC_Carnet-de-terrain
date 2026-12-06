@@ -32,7 +32,9 @@ def main():
     ap.add_argument("--lieu", default=None, help="nom du lieu affiché en titre (sinon : le premier lieu-dit traversé)")
     ap.add_argument("--cache", default=None, help="dossier du cache hors-ligne (tuiles, fiches, portraits)")
     ap.add_argument("--hors-ligne", action="store_true", help="n'utiliser que le cache, aucune connexion")
-    ap.add_argument("--pdf", action="store_true", help="imprimer aussi le carnet en PDF A4 (nécessite Playwright)")
+    ap.add_argument("--pdf", action="store_true", help="imprimer aussi le carnet en PDF A4 (avec Edge, Chrome ou Chromium déjà installé)")
+    ap.add_argument("--url-sons", default=None, metavar="URL",
+                    help="adresse en ligne du dossier des enregistrements : dans le PDF, chaque chant reçoit un QR code pour l'écouter")
     ap.add_argument("--sans-questions", action="store_true",
                     help="ne rien demander : l'agent garde ses doutes dans le carnet (c'est aussi le cas hors d'une console)")
     a = ap.parse_args()
@@ -54,8 +56,8 @@ def main():
     render.render(c, str(out), credits_html)
     print(f"\nCarnet écrit : {out}  ({out.stat().st_size / 1e6:.1f} Mo, {time.time() - t:.0f} s au total)")
     if a.pdf:
-        pdf = render.to_pdf(str(out), str(out.with_suffix(".pdf")))
-        print("PDF :", pdf or "Playwright n'est pas installé (pip install playwright && playwright install chromium)")
+        pdf = render.to_pdf(c, str(out.with_suffix(".pdf")), credits_html, a.url_sons)
+        print("Carnet à imprimer :", pdf or "échec : il faut Edge, Chrome ou Chromium sur cet ordinateur")
 
 
 if __name__ == "__main__":
