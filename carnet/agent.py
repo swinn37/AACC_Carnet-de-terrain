@@ -89,7 +89,7 @@ class Journal:
 
 
 def run(folder: str, out_dir: str, llm_spec: str = "none", lieu: str | None = None, cache_dir: str | None = None,
-        online: bool = True, vision_check: str | None = None) -> dict:
+        online: bool = True, vision_check: str | None = None, poser: bool = False) -> dict:
     out = pathlib.Path(out_dir); out.mkdir(parents=True, exist_ok=True)
     work = out / "_atelier"; work.mkdir(exist_ok=True)
     cache = pathlib.Path(cache_dir or (pathlib.Path.home() / ".cache" / "carnet-de-terrain"))
@@ -138,6 +138,11 @@ def run(folder: str, out_dir: str, llm_spec: str = "none", lieu: str | None = No
         del vc
         import gc; gc.collect()
 
+    # 3 bis. when in doubt, ask the walker; remember the answers for the next walks
+    from . import questions
+    titre_q, detail_q = questions.relire(seen, heard, cl, cache, poser)
+    J.log(titre_q, detail_q, "toi + ma mémoire locale (memoire.json)")
+
     # 4. build the entries (one per species)
     entries: dict[str, dict] = {}
     for d in seen:
@@ -147,12 +152,12 @@ def run(folder: str, out_dir: str, llm_spec: str = "none", lieu: str | None = No
             alt_fr = cl.french(d["alternatives"][0])
             fr = (alt_fr.split()[0] if alt_fr else "")
         e = entries.setdefault(sci, {"sci": sci, "fr": fr, "rank": d["rank"], "kind": "photo", "group": group_label(d),
-                                     "confidence": d["confidence"], "how": f"BioCLIP 2, score {d['score']:.2f}".replace(".", ","),
+                                     "confidence": d["confidence"], "how": f"BioCLIP 2, score {d['score']:.2f}".replace(".", ",") + d.get("toi", ""),
                                      "time_dt": d["media"].time, "media": [], "alternatives": d["alternatives"]})
         e["media"].append(d["media"])
     for h in heard:
         e = entries.get(h["sci"])
-        how = f"BirdNET, confiance {round(h['best'] * 100)} %"
+        how = f"BirdNET, confiance {round(h['best'] * 100)} %" + h.get("toi", "")
         if e:
             e["kind"] = "photo+son"; e["how"] += " ; " + how; e["bird"] = h
             e["media"].append(h["media"])  # l'enregistrement aussi : carte numérotée et carnet.json complet
