@@ -120,15 +120,19 @@ def run(folder: str, out_dir: str, llm_spec: str = "none", lieu: str | None = No
     pid = PhotoIdentifier()
     seen = []
     removed = []
+    renamed = []
     for m in walk.photos:
-        d = pid.identify(m.path, cl)
+        d = pid.identify(m.path, cl, m.lat if m.lat is not None else lat, m.lon if m.lon is not None else lon, m.time.date())
         d["media"] = m
         seen.append(d)
         removed += [f"{c['sci']}" for c in d["rejected_out_of_range"]]
+        renamed += [f"{c['sci']} = {pid.renamed[c['sci']]}" for c in d["raw_top"][:1] if pid.renamed.get(c["sci"]) == d["sci"]]
     J.log("Je regarde les photos", f"{len(seen)} photos analysées parmi 950 000 espèces du vivant", f"BioCLIP 2 (ViT-L/14, {pid.device})")
     J.log("Je vérifie que chaque espèce vit bien en France",
           f"{len(removed)} propositions écartées car absentes de France (ex. : {', '.join(removed[:3])}) ; "
-          f"les espèces fréquentes sont favorisées", "liste régionale + a priori de fréquence")
+          f"je favorise les espèces souvent vues dans la région en {MOIS[walk.start.month - 1]}"
+          + (f" ; genre renommé reconnu : {', '.join(dict.fromkeys(renamed))}" if renamed else ""),
+          "liste régionale + fréquences par lieu et par mois")
 
     if vision_check:
         from .vlm import VisionChecker
@@ -190,7 +194,10 @@ def run(folder: str, out_dir: str, llm_spec: str = "none", lieu: str | None = No
 
         def check(img):
             from bioclip import Rank
-            ok = any(taxon in (p["genus"], p.get("family")) for p in pid.clf.predict([img], Rank.SPECIES, k=10))
+            def genera(p):  # BioCLIP's genus, and today's when it still uses an old name (Sylvia for Curruca)
+                sci = f"{p['genus']} {p['species_epithet']}"
+                return {p["genus"], p.get("family"), ((cl.get(sci) or {}).get("sci") or pid.renamed.get(sci, sci)).split()[0]}
+            ok = any(taxon in genera(p) for p in pid.clf.predict([img], Rank.SPECIES, k=10))
             e["ratees"] = e.get("ratees", 0) + (not ok)  # 1: painted again, 2: back to the OpenCV filter
             return ok
         return check

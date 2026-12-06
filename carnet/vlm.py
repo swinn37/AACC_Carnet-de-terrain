@@ -1,9 +1,9 @@
 """Second opinion from a local vision-language model (Ministral 3 with its vision encoder).
 
-The VLM is good at saying *what kind* of thing is on a photo (a plant, an insect...)
-but it often invents species names. So the agent only uses it as an arbiter:
-when BioCLIP's choice is doubtful AND the VLM disagrees on the kingdom, the agent
-searches BioCLIP's deeper candidates again, restricted to the right kingdom.
+The VLM can say *what kind* of thing is on a photo (a plant, an insect...), not always
+rightly, and it invents species names. So it only gives a second opinion: when BioCLIP's
+choice is doubtful AND the VLM disagrees on the kingdom, the agent searches BioCLIP's
+candidates again in that kingdom and offers the best one as the first alternative.
 """
 from __future__ import annotations
 
@@ -22,11 +22,13 @@ def with_article(sujet: str) -> str:
     return ("une " if sujet.startswith("plante") else "un ") + sujet
 
 
-KINGDOM = {"plante": "Plantae", "arbre": "Plantae", "fleur": "Plantae", "champignon": "Fungi"}
+KINGDOM = {"plante": "Plantae", "arbre": "Plantae", "fleur": "Plantae", "fougère": "Plantae", "champignon": "Fungi",
+           "lichen": "Fungi", "insecte": "Animalia", "papillon": "Animalia", "oiseau": "Animalia", "crustacé": "Animalia",
+           "animal": "Animalia", "araignée": "Animalia"}  # « autre » tout court : pas d'avis, l'agent garde BioCLIP
 
 
 PROMPT = ("Quel est le sujet principal de cette photo de nature ? Réponds seulement en JSON : "
-          "{\"sujet\": \"plante|champignon|insecte|papillon|oiseau|crustacé|autre animal\"}")
+          "{\"sujet\": \"plante|champignon|lichen|insecte|papillon|oiseau|crustacé|autre animal\"}")
 
 
 class VisionChecker:
@@ -42,7 +44,7 @@ class VisionChecker:
             self.cache.mkdir(parents=True, exist_ok=True)
 
     def subject(self, path) -> dict:
-        key = hashlib.sha1(self.spec.encode() + pathlib.Path(path).read_bytes()).hexdigest()[:20]  # un verdict par modèle
+        key = hashlib.sha1((self.spec + PROMPT).encode() + pathlib.Path(path).read_bytes()).hexdigest()[:20]  # un verdict par modèle
         hit = self.cache / f"{key}.json" if self.cache else None
         if hit and hit.exists():
             return json.loads(hit.read_text(encoding="utf-8"))
@@ -82,7 +84,7 @@ class VisionChecker:
             sujet = json.loads(m.group(0))["sujet"].lower() if m else txt.lower()
         except (ValueError, KeyError):
             sujet = txt.lower()
-        return {"sujet": sujet, "kingdom": next((v for k, v in KINGDOM.items() if k in sujet), "Animalia")}
+        return {"sujet": sujet, "kingdom": next((v for k, v in KINGDOM.items() if k in sujet), None)}
 
     def check_all(self, seen: list[dict], checklist, identifier=None) -> str:
         notes = []
@@ -94,15 +96,21 @@ class VisionChecker:
             except Exception as err:  # the model cannot see images, or Ollama is not running
                 notes.append(f"relecture impossible ({type(err).__name__})")
                 break
+            if s["kingdom"] is None:
+                notes.append(f"{d['media'].path.name} : je ne sais pas dire, je garde l'avis de BioCLIP")
+                continue
             if s["kingdom"] == d.get("group"):
                 notes.append(f"{d['media'].path.name} : d'accord, c'est bien {with_article(s['sujet'])}")
                 continue
             if identifier is None:
                 continue
-            alt = identifier.best_in_kingdom(d["media"].path, s["kingdom"], checklist)
+            alt = identifier.best_in_kingdom(d["media"].path, s["kingdom"], checklist, *d.get("place", ()))
             if alt:
-                notes.append(f"{d['media'].path.name} : BioCLIP proposait {d['sci']}, mais je vois {with_article(s['sujet'])}, je cherche donc parmi les {'plantes' if s['kingdom'] == 'Plantae' else 'animaux'} → {alt['sci']}")
-                d.update({"sci": alt["sci"], "rank": "espèce", "confidence": "à confirmer", "score": alt["score"],
-                          "group": alt["kingdom"], "class": alt["class"], "order": alt["order"], "family": alt["family"],
-                          "alternatives": [], "vlm": s["sujet"]})
+                # mesuré sur 200 photos jamais vues : remplacer BioCLIP par cette piste ne corrigeait rien et cassait
+                # une à trois bonnes réponses (un lichen vu comme « autre animal »). La piste devient donc l'alternative
+                # proposée en premier, et la question posée au promeneur.
+                notes.append(f"{d['media'].path.name} : BioCLIP propose {d['sci']}, mais j'y vois {with_article(s['sujet'])} ; "
+                             f"je note {alt['sci']} comme autre piste")
+                d["alternatives"] = [alt["sci"]] + [a for a in d["alternatives"] if a != alt["sci"]][:1]
+                d["vlm"] = s["sujet"]
         return " ; ".join(notes) or "aucune photo douteuse"
