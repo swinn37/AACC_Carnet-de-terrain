@@ -32,6 +32,9 @@ def main():
     ap.add_argument("--lieu", default=None, help="nom du lieu affiché en titre (sinon : le premier lieu-dit traversé)")
     ap.add_argument("--cache", default=None, help="dossier du cache hors-ligne (tuiles, fiches, portraits)")
     ap.add_argument("--hors-ligne", action="store_true", help="n'utiliser que le cache, aucune connexion")
+    ap.add_argument("--peinture", default="auto", choices=["auto", "ia", "opencv"],
+                    help="aquarelles : ia (FLUX.2 [klein] 4B sur une carte NVIDIA), opencv (filtre classique) ou auto "
+                         "(l'IA si la carte graphique a la place, sinon le filtre ; défaut)")
     ap.add_argument("--pdf", action="store_true", help="imprimer aussi le carnet en PDF A4 (avec Edge, Chrome ou Chromium déjà installé)")
     ap.add_argument("--url-sons", default=None, metavar="URL",
                     help="adresse en ligne du dossier des enregistrements : dans le PDF, chaque chant reçoit un QR code pour l'écouter")
@@ -45,7 +48,7 @@ def main():
         a.vision = None
     t = time.time()
     c = agent.run(a.balade, a.sortie, llm_spec=a.llm, lieu=a.lieu, cache_dir=a.cache, online=not a.hors_ligne,
-                  vision_check=a.vision, poser=not a.sans_questions and sys.stdin.isatty())
+                  vision_check=a.vision, poser=not a.sans_questions and sys.stdin.isatty(), peinture=a.peinture)
     credits = pathlib.Path(a.balade) / "CREDITS.md"
     credits_html = ""
     if credits.exists():
