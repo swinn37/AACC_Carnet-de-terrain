@@ -20,6 +20,10 @@ qrcode
 torch
 open_clip_torch
 pybioclip
+# aquarelles : FLUX.2 [klein] 4B sur une carte NVIDIA (sinon, filtre OpenCV)
+diffusers>=0.37
+transformers
+accelerate
 # chants : BirdNET
 birdnetlib
 ai-edge-litert; platform_system != "Windows"

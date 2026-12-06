@@ -89,7 +89,7 @@ class Journal:
 
 
 def run(folder: str, out_dir: str, llm_spec: str = "none", lieu: str | None = None, cache_dir: str | None = None,
-        online: bool = True, vision_check: str | None = None, poser: bool = False) -> dict:
+        online: bool = True, vision_check: str | None = None, poser: bool = False, peinture: str = "auto") -> dict:
     out = pathlib.Path(out_dir); out.mkdir(parents=True, exist_ok=True)
     work = out / "_atelier"; work.mkdir(exist_ok=True)
     cache = pathlib.Path(cache_dir or (pathlib.Path.home() / ".cache" / "carnet-de-terrain"))
@@ -184,11 +184,24 @@ def run(folder: str, out_dir: str, llm_spec: str = "none", lieu: str | None = No
         e["near"] = near.get(str(e["media"][0].path))
     J.log("Je dessine la carte", f"itinéraire reconstitué sur les sentiers : {carte['km']:.1f} km".replace(".", ","), "OpenStreetMap hors-ligne + aquarelle SVG")
 
-    # 6. paint
+    # 6. paint, then have BioCLIP reread each painting: the genus seen on the photo must still be recognisable
+    def recognisable(e):
+        taxon = e["sci"].split()[0]  # genus, or family when the photo was only identified that far
+
+        def check(img):
+            from bioclip import Rank
+            ok = any(taxon in (p["genus"], p.get("family")) for p in pid.clf.predict([img], Rank.SPECIES, k=10))
+            e["ratees"] = e.get("ratees", 0) + (not ok)  # 1: painted again, 2: back to the OpenCV filter
+            return ok
+        return check
+
+    painter = paint.Painter(peinture)
+    if painter.why:
+        J.log("Je prépare mes pinceaux", "pas d'aquarelle par IA : " + painter.why + " ; je peins avec le filtre classique", "OpenCV")
     for e in ordered:
         if "photo" in e["kind"]:
             m = e["media"][0]
-            e["image"] = paint.watercolor(str(m.path), str(work / f"planche_{e['n']:02d}.webp"), seed=e["n"])
+            e["image"] = painter.paint(str(m.path), str(work / f"planche_{e['n']:02d}.webp"), seed=e["n"], check=recognisable(e))
         if "bird" in e:
             src, s, t = birds.best_window(e["bird"])
             clip = birds.extract_clip(src.path, s, t, work / f"chant_{e['n']:02d}.mp3")
@@ -200,11 +213,21 @@ def run(folder: str, out_dir: str, llm_spec: str = "none", lieu: str | None = No
         if e["kind"] == "son":
             ref = portraits.get(e["sci"])
             if ref:
-                e["image"] = paint.watercolor(ref["photo"], str(work / f"portrait_{e['n']:02d}.webp"), seed=100 + e["n"])
+                e["image"] = painter.paint(ref["photo"], str(work / f"portrait_{e['n']:02d}.webp"), seed=100 + e["n"],
+                                           check=recognisable(e))
                 e["image_credit"] = "Portrait peint d'après une photo de référence : " + ref["credit"]
                 n_port += 1
+    painter.close()
     J.log("Je peins les planches", f"{sum(1 for e in ordered if 'photo' in e['kind'])} aquarelles d'après tes photos, "
-          f"{n_port} portraits d'oiseaux, {sum(1 for e in ordered if 'audio' in e)} sonogrammes à l'encre", "OpenCV + librosa")
+          f"{n_port} portraits d'oiseaux, {sum(1 for e in ordered if 'audio' in e)} sonogrammes à l'encre", painter.name + " + librosa")
+    relues = [e for e in ordered if "ratees" in e]
+    if relues:
+        again = [e["fr"] for e in relues if e["ratees"] == 1]
+        lost = [e["fr"] for e in relues if e["ratees"] == 2]
+        J.log("Je vérifie mes aquarelles", f"BioCLIP relit chaque aquarelle : {len(relues) - len(lost)} sur {len(relues)} gardées"
+              + (f" (repeinte{'s' if len(again) > 1 else ''} une deuxième fois : {', '.join(again)})" if again else "")
+              + (f" ; l'espèce n'était plus reconnaissable sur {', '.join(lost)} : peinte au filtre classique" if lost else ""),
+              "BioCLIP 2")
 
     # 7. read the encyclopedia
     enc = Encyclopedia(cache, online)

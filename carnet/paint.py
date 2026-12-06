@@ -1,15 +1,22 @@
-"""Turn a field photo into a watercolor plate, with classic image processing only.
+"""Turn a field photo into a watercolor plate.
 
-No GPU and no diffusion model are needed: the look comes from flat washes
-(mean-shift), pigment pooling at the edges of each wash, paper granulation,
-a light ink line, and an organic vignette that fades into the paper around
-the subject, like a naturalist's sketchbook.
+With an NVIDIA graphics card, `Painter` has a local diffusion model, FLUX.2 [klein] 4B,
+repaint the photo as a watercolor while keeping its drawing: same framing, same subject.
+Without one, `watercolor()` does it with classic image processing only: flat washes
+(mean-shift), pigment pooling at the edges of each wash, paper granulation, a light
+ink line, and an organic vignette that fades into the paper around the subject,
+like a naturalist's sketchbook.
 """
 from __future__ import annotations
 
+import json
+import os
+import pathlib
+import urllib.request
+
 import cv2
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageOps
 
 
 def fbm(h: int, w: int, rng: np.random.Generator, octaves=(4, 8, 16, 32, 64), falloff=0.55) -> np.ndarray:
@@ -141,6 +148,150 @@ def watercolor(path: str, out_path: str, seed: int = 0, max_side: int = 880) -> 
     rgba = np.dstack([paint[..., ::-1], mask])
     Image.fromarray((np.clip(rgba, 0, 1) * 255).astype(np.uint8), "RGBA").save(out_path, quality=86, method=5)
     return out_path
+
+
+MODEL = "black-forest-labs/FLUX.2-klein-4B"  # Black Forest Labs, Apache 2.0
+# "true colors" or "as vivid as" let the model paint the species from memory (an orange cap on a stilt):
+# it is told to copy the photo instead
+PROMPT = ("Repaint this photo as a watercolor plate from a naturalist's field sketchbook. It is a faithful copy: same "
+          "framing, same subject with the same shape, pose and proportions, and exactly the same colors and markings as "
+          "in the photo, hue for hue, at full strength on the subject. Do not add, remove or recolor anything. Layered "
+          "transparent watercolor washes, a fine sepia pencil outline on the subject, the background simplified into pale "
+          "washes on white cotton paper.")
+# The prompt never changes, so it is encoded once and shipped: no need to download and load the
+# model's 7.5 GB text encoder (Qwen3 4B) at each run.
+EMBEDS = pathlib.Path(__file__).parent / "data" / "aquarelle_prompt.safetensors"
+AREA = 1024 * 768  # pixels painted; the plate is then reduced to max_side
+VRAM = 9.5 * 2**30  # measured peak at AREA, weights included
+
+
+def prompt_embeds():
+    import torch
+    from safetensors import safe_open
+    from safetensors.torch import save_file
+    if EMBEDS.exists():
+        with safe_open(str(EMBEDS), "pt") as f:
+            if f.metadata().get("prompt") == PROMPT:
+                return f.get_tensor("embeds")
+    from diffusers import Flux2KleinPipeline  # the prompt changed: encode it again, with the text encoder this time
+    pipe = Flux2KleinPipeline.from_pretrained(MODEL, transformer=None, vae=None, torch_dtype=torch.bfloat16)
+    pipe.text_encoder.to("cuda")
+    with torch.no_grad():
+        emb = pipe.encode_prompt(PROMPT, device="cuda")[0].cpu().contiguous()
+    del pipe
+    torch.cuda.empty_cache()
+    save_file({"embeds": emb}, str(EMBEDS), metadata={"prompt": PROMPT})
+    return emb
+
+
+def free_ollama():
+    """Ollama keeps its last model in VRAM for 5 minutes: ask it to let go (it reloads it when needed)."""
+    host = os.environ.get("OLLAMA_HOST", "http://127.0.0.1:11434")
+    host = host if host.startswith("http") else "http://" + host
+    try:
+        with urllib.request.urlopen(host + "/api/ps", timeout=5) as r:
+            for m in json.load(r).get("models", []):
+                body = json.dumps({"model": m["name"], "keep_alive": 0}).encode()
+                urllib.request.urlopen(urllib.request.Request(host + "/api/generate", body, {"Content-Type": "application/json"}),
+                                       timeout=60).read()
+    except OSError:
+        pass
+
+
+def recolor(photo: np.ndarray, painting: np.ndarray) -> np.ndarray:
+    """Bring the painting's colours back to the photo's, where there is pigment.
+
+    The model tends to fade or warm up the colours (a blue columbine turns pink, a blue sky beige). Only the
+    local mean colour (a and b in Lab) moves; the brushwork and the values stay those of the painting, and
+    white paper stays white."""
+    h, w = painting.shape[:2]
+    lp = cv2.cvtColor(cv2.resize(photo, (w, h), interpolation=cv2.INTER_AREA), cv2.COLOR_RGB2LAB).astype(np.float32)
+    lw = cv2.cvtColor(painting, cv2.COLOR_RGB2LAB).astype(np.float32)
+    s = 0.006 * max(h, w)
+    pigment = np.clip((250 - lw[..., 0]) / 70, 0, 1)
+    mean_w = cv2.GaussianBlur(lw[..., 1:] * pigment[..., None], (0, 0), s) / (cv2.GaussianBlur(pigment, (0, 0), s)[..., None] + 1e-3)
+    lw[..., 1:] += pigment[..., None] * (cv2.GaussianBlur(lp[..., 1:], (0, 0), s) - mean_w)
+    return cv2.cvtColor(np.clip(lw, 0, 255).astype(np.uint8), cv2.COLOR_LAB2RGB)
+
+
+class Painter:
+    """Paints the plates of a walk. mode "auto": FLUX.2 [klein] 4B if an NVIDIA card has room for it, else the
+    OpenCV filter; "ia": the model or an error; "opencv": the filter only."""
+
+    def __init__(self, mode: str = "auto"):
+        self.pipe, self.name, self.why = None, "OpenCV", ""
+        if mode == "opencv":
+            return
+        try:
+            self._load()
+        except Exception as ex:
+            if mode == "ia":
+                raise
+            self.why = str(ex).splitlines()[0][:160]
+
+    def _load(self):
+        import torch
+        if not torch.cuda.is_available():
+            raise RuntimeError("pas de carte graphique NVIDIA")
+        if torch.cuda.mem_get_info()[0] < VRAM:
+            free_ollama()
+        free = torch.cuda.mem_get_info()[0]
+        if free < VRAM:
+            raise RuntimeError(f"carte graphique occupée : {free / 2**30:.1f} Go libres sur {VRAM / 2**30:.1f} nécessaires")
+        try:
+            from diffusers import Flux2KleinPipeline
+            from huggingface_hub import snapshot_download
+        except ImportError:
+            raise RuntimeError("diffusers n'est pas installé (pip install -r requirements.txt)") from None
+        self.emb = prompt_embeds().to("cuda")
+        local = snapshot_download(MODEL, allow_patterns=["model_index.json", "scheduler/*", "transformer/*", "vae/*"])
+        self.pipe = Flux2KleinPipeline.from_pretrained(local, text_encoder=None, tokenizer=None, torch_dtype=torch.bfloat16)
+        self.pipe.to("cuda")
+        self.pipe.set_progress_bar_config(disable=True)
+        self.name = "FLUX.2 [klein] 4B, " + torch.cuda.get_device_name(0)
+
+    def paint(self, path: str, out_path: str, seed: int = 0, max_side: int = 880, check=None) -> str:
+        """check(image) -> bool says whether the species can still be recognised on the painting: if it cannot,
+        the painting is redone once with another seed, then the OpenCV filter takes over."""
+        if self.pipe is None:
+            return watercolor(path, out_path, seed, max_side)
+        import torch
+        im = ImageOps.exif_transpose(Image.open(path)).convert("RGB")
+        w, h = im.size
+        s = (AREA / (w * h)) ** 0.5
+        W, H = round(w * s / 16) * 16, round(h * s / 16) * 16  # the model works on 16-pixel patches
+        ref = im.resize((W, H), Image.LANCZOS)
+        for attempt in range(2):
+            out = self.pipe(image=ref, prompt_embeds=self.emb, height=H, width=W, num_inference_steps=4,
+                            guidance_scale=1.0, generator=torch.Generator("cuda").manual_seed(seed + 1000 * attempt)).images[0]
+            # each photo size leaves its own blocks in PyTorch's cache; on Windows the card then spills into
+            # system memory instead of failing, and a plate takes minutes instead of seconds
+            torch.cuda.empty_cache()
+            out = Image.fromarray(recolor(np.asarray(ref), np.asarray(out)))
+            if check is None or check(out):
+                break
+        else:
+            return watercolor(path, out_path, seed, max_side)
+        sc = max_side / max(W, H)
+        out = np.asarray(out.resize((round(W * sc), round(H * sc)), Image.LANCZOS), np.float32) / 255
+        # the model already leaves white paper around the subject (the page blends it with mix-blend-mode:
+        # multiply); only soften the frame, so that no straight edge shows
+        h, w = out.shape[:2]
+        yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+        edge = np.minimum.reduce([xx, yy, w - 1 - xx, h - 1 - yy]) / (0.08 * min(h, w))
+        alpha = np.clip(edge * (0.6 + 0.8 * fbm(h, w, np.random.default_rng(seed), octaves=(4, 8, 16, 32))) - 0.1, 0, 1)
+        rgba = np.dstack([out, cv2.GaussianBlur(alpha, (0, 0), 1.5)])
+        Image.fromarray((rgba * 255).astype(np.uint8), "RGBA").save(out_path, quality=86, method=5)
+        return out_path
+
+    def close(self):
+        """Give the VRAM back before the writer model (Ollama) needs it."""
+        if self.pipe is not None:
+            import gc
+            import torch
+            self.pipe = None
+            gc.collect()
+            torch.cuda.empty_cache()
 
 
 if __name__ == "__main__":
