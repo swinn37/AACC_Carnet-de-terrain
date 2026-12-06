@@ -156,7 +156,7 @@ def main():
         "song": "Les oiseaux entendus ont leur sonogramme, à l'encre. Écoute.",
         "mot": "À la fin, un mot pour la prochaine sortie, avec un petit défi.",
         "journal2": "Et le journal de l'agent garde chaque étape et chaque outil. Tout a tourné en local.",
-        "fin": "Carnet de terrain. Trois modèles d'intelligence artificielle, Bird Net, Bio Clip 2 et Ministral 3 de Mistral, "
+        "fin": "Carnet de terrain. Trois modèles d'intelligence artificielle, Bird Net, Bio Clip 2, et Ministral 3, de Mistral, "
                "tous sur ton ordinateur.",
     }
     if a.partie == "presentation":
@@ -170,7 +170,7 @@ def main():
     voice = {}
     if a.voix:
         (work / "narr.json").write_text(json.dumps(NARR, ensure_ascii=False), encoding="utf-8")
-        subprocess.run(["uv", "run", "--with", "pocket-tts", "python", str(pathlib.Path(__file__).with_name("voix_off.py")),
+        subprocess.run(["uv", "run", "--python", "3.12", "--with", "pocket-tts", "--with", "faster-whisper", "python", str(pathlib.Path(__file__).with_name("voix_off.py")),
                         str(work / "narr.json"), str(work / "voix")], check=True)
         for k in NARR:
             f = work / "voix" / f"{k}.wav"
