@@ -33,6 +33,8 @@ def main():
     ap.add_argument("--cache", default=None, help="dossier du cache hors-ligne (tuiles, fiches, portraits)")
     ap.add_argument("--hors-ligne", action="store_true", help="n'utiliser que le cache, aucune connexion")
     ap.add_argument("--pdf", action="store_true", help="imprimer aussi le carnet en PDF A4 (nécessite Playwright)")
+    ap.add_argument("--sans-questions", action="store_true",
+                    help="ne rien demander : l'agent garde ses doutes dans le carnet (c'est aussi le cas hors d'une console)")
     a = ap.parse_args()
 
     if a.vision == "auto":
@@ -41,7 +43,7 @@ def main():
         a.vision = None
     t = time.time()
     c = agent.run(a.balade, a.sortie, llm_spec=a.llm, lieu=a.lieu, cache_dir=a.cache, online=not a.hors_ligne,
-                  vision_check=a.vision)
+                  vision_check=a.vision, poser=not a.sans_questions and sys.stdin.isatty())
     credits = pathlib.Path(a.balade) / "CREDITS.md"
     credits_html = ""
     if credits.exists():

@@ -1,0 +1,241 @@
+"""Quand l'agent doute, il te demande, puis il retient ta réponse pour les balades suivantes.
+
+Les questions sont écrites par l'agent lui-même à partir des seuls faits (fichier, heure, candidats de
+BioCLIP ou de BirdNET) : aucun modèle de langage n'intervient ici, donc rien d'inventé.
+
+La mémoire est un petit fichier JSON dans le cache local (memoire.json), qui ne quitte pas la machine :
+- « fichiers » : ta réponse pour une photo ou un enregistrement précis, repéré par son empreinte, pour ne
+  jamais te reposer la même question ;
+- « corrections » : « quand BioCLIP propose X, c'était Y », réutilisé sur les photos des balades suivantes,
+  mais seulement là où BioCLIP doute, et en le signalant comme probable.
+Pour tout oublier, il suffit d'effacer memoire.json.
+"""
+from __future__ import annotations
+
+import datetime as dt
+import hashlib
+import json
+import pathlib
+import unicodedata
+import webbrowser
+
+from .agent import MOIS, hhmm
+
+ANIMAUX = {"Insecta", "Aves", "Arachnida", "Mammalia", "Reptilia", "Amphibia", "Actinopterygii"}
+
+
+def _norm(s: str) -> str:
+    s = unicodedata.normalize("NFKD", s.strip().lower().replace("’", "'"))
+    return "".join(c for c in s if not unicodedata.combining(c))
+
+
+def _empreinte(path) -> str:
+    return hashlib.sha1(pathlib.Path(path).read_bytes()).hexdigest()[:16]
+
+
+def _date(iso: str) -> str:
+    d = dt.date.fromisoformat(iso)
+    return f"{d.day} {MOIS[d.month - 1]}"
+
+
+def _nom(sci: str, cl) -> str:
+    fr = cl.french(sci)
+    return f"{fr[:1].upper() + fr[1:]} ({sci})" if fr else sci
+
+
+class Memoire:
+    def __init__(self, cache):
+        self.path = pathlib.Path(cache) / "memoire.json"
+        m = json.loads(self.path.read_text(encoding="utf-8")) if self.path.exists() else {}
+        self.fichiers: dict = m.get("fichiers", {})
+        self.corrections: dict = m.get("corrections", {})
+
+    def save(self):
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        self.path.write_text(json.dumps({"fichiers": self.fichiers, "corrections": self.corrections},
+                                        ensure_ascii=False, indent=1), encoding="utf-8")
+
+
+def resoudre(texte: str, cl) -> tuple[str, str] | None:
+    """Nom tapé par la personne (latin ou français, accents facultatifs, le début du nom suffit)
+    → (nom latin, rang), pris dans la liste des espèces de France ; None si rien ne correspond."""
+    t = _norm(texte)
+    if not t:
+        return None
+    s = cl.get(t)
+    if s:
+        return s["sci"], "espèce"
+    fr = [s for s in cl.species.values() if s["fr"] and _norm(s["fr"]) == t]
+    if not fr and cl.has_genus(t):
+        return t.capitalize(), "genre"
+    # ponytail: parcours linéaire des 30 000 noms, instantané à l'échelle d'une question
+    fr = fr or [s for s in cl.species.values() if s["fr"] and _norm(s["fr"]).startswith(t)]
+    if fr:
+        return max(fr, key=lambda s: s["obs"])["sci"], "espèce"
+    return None
+
+
+def _taxo(d: dict, sci: str, cl) -> dict:
+    """Règne, classe et ordre de l'espèce choisie, pour l'étiquette de la planche (Plante, Papillon...)."""
+    ref = next((c for c in d.get("regional_top", []) if c["sci"] == sci), None)
+    if ref:
+        return {"group": ref["kingdom"], "class": ref["class"], "order": ref["order"]}
+    g = (cl.get(sci) or {}).get("group", "")
+    if g in ANIMAUX:
+        new = {"group": "Animalia", "class": g, "order": ""}
+    elif g in ("Plantae", "Fungi"):
+        new = {"group": g, "class": "", "order": ""}
+    elif g in ("Animalia", "Mollusca"):
+        new = {"group": "Animalia", "class": "", "order": ""}
+    else:
+        return {}  # genre, ou groupe inconnu : on garde ce que BioCLIP avait vu
+    same = d.get("class") == new["class"] if new["class"] else d.get("group") == new["group"]
+    return {} if same else new
+
+
+def _applique(d: dict, sci: str, rang: str, cl, toi: str, confiance: str = "sûr"):
+    if sci != d["sci"]:
+        d.update(_taxo(d, sci, cl))
+        d.update({"sci": sci, "rank": rang, "alternatives": []})
+    d["confidence"] = confiance
+    d["toi"] = toi
+
+
+def _demande(prompt: str) -> str:
+    try:
+        return input(prompt).strip()
+    except EOFError:
+        return ""
+
+
+def _question_photo(d: dict, cl, regle: dict | None) -> tuple[str, str] | None:
+    m = d["media"]
+    cands = list(dict.fromkeys(([regle["sci"]] if regle else []) + [d["sci"]] + d["alternatives"]))[:4]
+    print(f"\n  ? Photo {m.path.name}, prise à {hhmm(m.time)} : BioCLIP 2 hésite (« {d['confidence']} »). Qu'as-tu vu ?")
+    for i, sci in enumerate(cands, 1):
+        rang = f", {d['rank']}" if sci == d["sci"] and d["rank"] != "espèce" else ""
+        mark = ("  ← mon choix" if sci == d["sci"] else "") + \
+               (f"  ← ta correction du {_date(regle['date'])}" if regle and sci == regle["sci"] else "")
+        print(f"     {i}. {_nom(sci, cl)}{rang}{mark}")
+    while True:
+        r = _demande("    Numéro, ou un autre nom (français ou latin) ; v = voir la photo ; Entrée = je ne sais pas : ")
+        if not r:
+            return None
+        if r.lower() == "v":
+            webbrowser.open(m.path.resolve().as_uri())
+            continue
+        if r.isdigit() and 1 <= int(r) <= len(cands):
+            sci = cands[int(r) - 1]
+            return sci, d["rank"] if sci == d["sci"] else ("espèce" if cl.get(sci) else "genre")
+        got = resoudre(r, cl)
+        if got:
+            print(f"    → {_nom(got[0], cl)}")
+            return got
+        print(f"    Je ne trouve pas « {r} » parmi les espèces de France.")
+
+
+def _question_son(h: dict, cl) -> bool | None:
+    m = h["media"]
+    print(f"\n  ? Enregistrement {m.path.name} ({hhmm(m.time)}) : BirdNET croit entendre "
+          f"{_nom(h['sci'], cl)}, mais n'en est sûr qu'à {round(h['best'] * 100)} %.")
+    while True:
+        r = _demande("    Tu confirmes ? o = oui, n = non ; e = écouter ; Entrée = je ne sais pas : ").lower()
+        if r == "e":
+            webbrowser.open(m.path.resolve().as_uri())
+        elif r in ("o", "oui"):
+            return True
+        elif r in ("n", "non"):
+            return False
+        elif not r:
+            return None
+
+
+def relire(seen: list[dict], heard: list[dict], cl, cache, poser: bool) -> tuple[str, str]:
+    """Passe en revue les identifications : réponse déjà connue, question si l'agent doute (et que
+    `poser` le permet), ou doute gardé dans le carnet. Modifie `seen` et `heard` sur place ;
+    renvoie le titre et le détail de l'étape pour le journal de l'agent."""
+    mem = Memoire(cache)
+    today = dt.date.today().isoformat()
+    n_q = confirmes = gardes = 0
+    corriges, retires, souvenus, appris = [], [], [], []
+
+    def entete():
+        if n_q == 1:
+            print("\nJ'ai quelques doutes : réponds si tu sais, sinon appuie sur Entrée.")
+
+    for d in sorted(seen, key=lambda d: d["media"].time):
+        cle, old = _empreinte(d["media"].path), d["sci"]
+        r = mem.fichiers.get(cle)  # déjà répondu pour cette photo : ta réponse prime, même si BioCLIP se croit sûr
+        if r:
+            souvenus.append(d["media"].path.name)
+        elif d["confidence"] == "sûr":
+            continue
+        else:
+            regle = mem.corrections.get(old)
+            choix = None
+            if poser:
+                n_q += 1; entete()
+                choix = _question_photo(d, cl, regle)
+            if choix:
+                sci, rang = choix
+                r = mem.fichiers[cle] = {"sci": sci, "rang": rang, "proposé": old, "fichier": d["media"].path.name,
+                                         "date": today}
+                if sci == old:
+                    confirmes += 1
+                    mem.corrections.pop(old, None)  # cette fois, BioCLIP avait raison
+                else:
+                    mem.corrections[old] = {"sci": sci, "rang": rang, "date": today}
+                    corriges.append(f"{old} → {sci}")
+                mem.save()
+            elif regle and regle["sci"] != old:  # une autre photo m'a appris que X était en fait Y
+                _applique(d, regle["sci"], regle["rang"], cl,
+                          f" ; d'après ta correction du {_date(regle['date'])} (BioCLIP 2 proposait {old})", "probable")
+                d["alternatives"] = [old]
+                appris.append(f"{d['media'].path.name} : {old} → {regle['sci']}")
+                continue
+            else:
+                gardes += 1
+                continue
+        fait = "confirmé" if r["sci"] == r["proposé"] else "corrigé"
+        prop = "" if r["sci"] == r["proposé"] else f" (BioCLIP 2 proposait {r['proposé']})"
+        _applique(d, r["sci"], r["rang"], cl, f" ; {fait} par toi le {_date(r['date'])}{prop}")
+
+    for h in list(heard):
+        cle = _empreinte(h["media"].path) + "|" + h["sci"]
+        r = mem.fichiers.get(cle)
+        if r:
+            souvenus.append(h["media"].path.name)
+        elif h["confidence"] == "sûr":
+            continue
+        elif poser:
+            n_q += 1; entete()
+            oui = _question_son(h, cl)
+            if oui is not None:
+                r = mem.fichiers[cle] = {"sci": h["sci"] if oui else None, "proposé": h["sci"],
+                                         "fichier": h["media"].path.name, "date": today}
+                mem.save()
+                confirmes += oui
+        if not r:
+            gardes += 1
+        elif r["sci"]:
+            h["confidence"], h["toi"] = "sûr", f" ; confirmé par toi le {_date(r['date'])}"
+        else:
+            heard.remove(h)
+            retires.append(h["sci"])
+
+    faits = []
+    if confirmes:
+        faits.append(f"{confirmes} identification(s) confirmée(s) par toi")
+    if corriges:
+        faits.append("corrigé par toi : " + ", ".join(corriges))
+    if retires:
+        faits.append("chant(s) écarté(s) à ta demande : " + ", ".join(retires))
+    if souvenus:
+        faits.append(f"{len(souvenus)} réponse(s) reprise(s) de ma mémoire, sans te reposer la question")
+    if appris:
+        faits.append("appliqué ce que tu m'as appris sur une autre photo, en le gardant probable : " + ", ".join(appris))
+    if gardes:
+        faits.append(f"{gardes} doute(s) gardé(s) dans le carnet" + ("" if poser else " (mode sans questions)"))
+    titre = ("Je te pose mes questions" if n_q else "Je me souviens de tes réponses" if souvenus or appris
+             else "Je garde mes doutes pour le carnet")
+    return titre, " ; ".join(faits) or "aucun doute : rien à te demander"

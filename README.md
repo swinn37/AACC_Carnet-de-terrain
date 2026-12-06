@@ -47,12 +47,50 @@ Tu lui donnes un dossier : les photos (JPEG avec la position GPS, comme tous les
 | Regarder | **BioCLIP 2** (Imageomics), 950 000 espèces du vivant, sur la carte graphique si elle est là | plantes, insectes, papillons, champignons... |
 | Vérifier | liste hors-ligne des 30 000 espèces observées en France | écarte les espèces d'autres continents et favorise les espèces fréquentes |
 | Relire les doutes | **Ministral 3 8B**, qui voit les images (Mistral AI, via Ollama) | dit si c'est une plante ou un animal quand BioCLIP hésite ; l'agent relance alors la recherche dans le bon règne |
+| Te demander | toi, dans la console, et sa mémoire locale | quand il doute encore, il te montre ses candidats et te laisse trancher ; il retient ta réponse pour les balades suivantes ([détails](#quand-lagent-doute-il-te-demande)) |
 | Dessiner la carte | tuiles OpenStreetMap en cache | itinéraire reconstitué sur les vrais sentiers, lavis aquarelle, lieux-dits |
 | Peindre | OpenCV + librosa | une aquarelle par photo, un portrait pour chaque oiseau entendu, un sonogramme à l'encre par chant |
 | Se documenter | fiches Wikipédia FR en cache | les faits que l'écrivain a le droit d'utiliser |
 | Écrire | **Ministral 3 8B** (via Ollama, ou un fichier GGUF avec llama.cpp) | titre, récit de la journée, une note par espèce, un défi pour la prochaine balade |
 
 Garde-fous : l'écrivain ne reçoit que des faits (observation + fiche) et a pour consigne de ne rien inventer. Chaque identification affiche sa certitude (« sûr », « probable », « à confirmer ») et le score du modèle qui l'a produite.
+
+## Quand l'agent doute, il te demande
+
+Après l'écoute et la lecture des photos, l'agent passe en revue tout ce qui n'est pas « sûr ». Pour chaque doute, il s'arrête et te pose la question dans la console, avec ses candidats :
+
+```
+J'ai quelques doutes : réponds si tu sais, sinon appuie sur Entrée.
+
+  ? Photo IMG_20230518_102414.jpg, prise à 10 h 24 : BioCLIP 2 hésite (« probable »). Qu'as-tu vu ?
+     1. Sceau-de-Salomon odorant (Polygonatum odoratum)  ← mon choix
+     2. Sceau-de-Salomon multiflore (Polygonatum multiflorum)
+    Numéro, ou un autre nom (français ou latin) ; v = voir la photo ; Entrée = je ne sais pas : 1
+  [...]
+  ? Photo IMG_20230518_163036.jpg, prise à 16 h 30 : BioCLIP 2 hésite (« à confirmer »). Qu'as-tu vu ?
+     1. Oligotrophus juniperinus  ← mon choix
+     2. Lophodermium juniperinum
+     3. Wachtliella ericina
+    Numéro, ou un autre nom (français ou latin) ; v = voir la photo ; Entrée = je ne sais pas : genévrier
+    → Genévrier commun (Juniperus communis)
+  [...]
+  ? Enregistrement REC_20230518_121405.mp3 (12 h 14) : BirdNET croit entendre Alouette lulu (Lullula arborea), mais n'en est sûr qu'à 40 %.
+    Tu confirmes ? o = oui, n = non ; e = écouter ; Entrée = je ne sais pas : o
+```
+
+Ici, sur la balade de Fontainebleau, on a répondu avec les identifications des naturalistes d'iNaturalist (le carnet était fait sans la relecture par Ministral, d'où des propositions un peu différentes du tableau plus bas). Sur la photo du genévrier, BioCLIP proposait trois petites bêtes qui vivent sur le genévrier, sans le genévrier lui-même. Le journal de l'agent l'a noté ainsi :
+
+> **Je te pose mes questions** — 4 identification(s) confirmée(s) par toi ; corrigé par toi : Chirocephalidae → Tanymastix stagnalis, Aria → Karpatiosorbus latifolia, Oligotrophus juniperinus → Juniperus communis ; 1 doute(s) gardé(s) dans le carnet
+
+Relancé sur la même balade, l'agent n'a reposé qu'une question, celle à laquelle on avait répondu « je ne sais pas » : « 7 réponse(s) reprise(s) de ma mémoire, sans te reposer la question ».
+
+Tu réponds par un numéro, par un autre nom (français ou latin, sans accents si tu veux, le début du nom suffit), `v` pour ouvrir la photo, `e` pour écouter l'enregistrement, ou Entrée si tu ne sais pas. Ensuite :
+
+- **ta réponse passe avant les modèles** : la planche devient « sûr » et dit « confirmé par toi » ou « corrigé par toi (BioCLIP 2 proposait …) » ; un chant que tu écartes disparaît du carnet ;
+- **il s'en souvient** : les réponses vont dans `memoire.json`, dans le cache local (`~/.cache/carnet-de-terrain/`), et ne quittent pas la machine. La même photo ne te sera jamais redemandée. Sur une balade suivante, si BioCLIP hésite encore sur la même proposition, l'agent applique ta correction, mais la garde « probable » et rappelle ce que BioCLIP proposait ; si tu lui dis ensuite que BioCLIP avait raison, il oublie la règle. Pour tout oublier, efface `memoire.json` ;
+- **tout est dans le journal de l'agent**, à la fin du carnet : questions posées, réponses, corrections, réponses reprises de la mémoire, doutes laissés en l'état.
+
+Les questions sont écrites par l'agent lui-même, à partir des seuls faits (fichier, heure, candidats des modèles) : aucun modèle de langage n'intervient à cette étape, il n'y a donc rien à inventer. Sans console (lancement depuis un script) ou avec `--sans-questions`, l'agent ne demande rien : il applique ce qu'il a appris et garde ses doutes, marqués dans le carnet. C'est ce que fait `lancer-demo.bat`, pour que la démo aille au bout sans t'attendre.
 
 ## Résultats sur deux vraies balades
 
@@ -100,7 +138,7 @@ La fauvette mélanocéphale, photographiée et entendue, n'a qu'une planche : ph
 
 ## Lancer la démo
 
-Sous Windows, avec [Ollama](https://ollama.com) installé : double-clic sur **`lancer-demo.bat`**. Il télécharge Ministral 3 8B dans Ollama, crée un environnement Python 3.11 (avec [uv](https://docs.astral.sh/uv/) si Python 3.11 manque), installe PyTorch pour la carte NVIDIA s'il y en a une, puis fabrique le carnet de Fontainebleau et l'ouvre. Testé sur un Windows 11 où seul Python 3.13 était installé : environ 4 minutes d'installation (dont 2,75 Go pour PyTorch), puis le premier carnet.
+Sous Windows, avec [Ollama](https://ollama.com) installé : double-clic sur **`lancer-demo.bat`**. Il télécharge Ministral 3 8B dans Ollama, crée un environnement Python 3.11 (avec [uv](https://docs.astral.sh/uv/) si Python 3.11 manque), installe PyTorch pour la carte NVIDIA s'il y en a une, puis fabrique le carnet de Fontainebleau et l'ouvre, sans rien te demander (ses doutes restent marqués dans le carnet ; pour qu'il te pose ses questions, lance-le à la main, voir plus bas). Testé sur un Windows 11 où seul Python 3.13 était installé : environ 4 minutes d'installation (dont 2,75 Go pour PyTorch), puis le premier carnet.
 
 À la main (Windows, macOS ou Linux, Python 3.11) :
 
@@ -113,7 +151,7 @@ python -m carnet demo/balade-fontainebleau --sortie sortie --lieu "Forêt de Fon
 python -m carnet demo/balade-camargue --sortie sortie-camargue --lieu "Camargue"
 ```
 
-Ta propre balade : mets tes photos et tes enregistrements dans un dossier, puis `python -m carnet mon-dossier --sortie sortie`. Options utiles : `--llm ollama:ministral-3:14b` pour écrire avec le 14B, `--llm gguf:modele.gguf` pour lire un fichier GGUF sans Ollama, `--vision none` pour sauter la relecture des photos douteuses, `--hors-ligne` pour n'utiliser que le cache, `--pdf` pour imprimer en A4.
+Ta propre balade : mets tes photos et tes enregistrements dans un dossier, puis `python -m carnet mon-dossier --sortie sortie` ; quand l'agent doute, il te pose ses questions dans la console. Options utiles : `--sans-questions` pour qu'il aille au bout sans rien demander, `--llm ollama:ministral-3:14b` pour écrire avec le 14B, `--llm gguf:modele.gguf` pour lire un fichier GGUF sans Ollama, `--vision none` pour sauter la relecture des photos douteuses, `--hors-ligne` pour n'utiliser que le cache, `--pdf` pour imprimer en A4.
 
 Au premier lancement, les modèles se téléchargent (BioCLIP 2 : 1,7 Go ; Ministral 3 8B : 6 Go ; BirdNET est inclus), ainsi que les tuiles de carte, fiches et portraits de la région. Ensuite tout marche sans connexion.
 
