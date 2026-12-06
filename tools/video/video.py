@@ -166,7 +166,7 @@ def main():
                 "fin": NARR["fin"]}
     elif a.partie == "exemple":  # le carnet seul, comme le reçoit l'utilisateur : rien sur le projet ni la machine
         NARR = {k: v for k, v in NARR.items() if k in ("cover", "map", "plates", "song", "mot")}
-        NARR["cover"] = f"{titre}. {sous_titre.split('·')[-1].strip()}. Le carnet s'ouvre sur le récit de la journée, et les chiffres de la balade."
+        NARR["cover"] = f"Voici le carnet de la balade : {titre}, en {sous_titre.split('·')[-1].strip()}. Il s'ouvre sur le récit de la journée, et les chiffres de la balade."
     voice = {}
     if a.voix:
         (work / "narr.json").write_text(json.dumps(NARR, ensure_ascii=False), encoding="utf-8")
