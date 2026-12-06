@@ -2,10 +2,21 @@
 from __future__ import annotations
 
 import os
+import pathlib
 import shutil
 import subprocess
 import sys
+import tempfile
 import types
+
+
+LOCAL = 1e-5  # at least 1 in 100 000 of the observations made around the walk, in this season
+
+
+def plausible(cl, sci: str, lat: float, lon: float, date) -> bool:
+    """A bird BirdNET's range map does not expect here: keep it if it is seen in France, around this place,
+    in this season (measured on 72 recordings: keeps the bittern-like rarities, drops the vagrants)."""
+    return cl.get(sci) is not None and cl.prior(sci, lat, lon, date.month) >= LOCAL
 
 
 def _litert_shim():
@@ -39,17 +50,40 @@ class BirdListener:
             os.environ["CUDA_VISIBLE_DEVICES"] = gpus
         self.analyzer = Analyzer()
 
-    def listen(self, sounds, lat: float, lon: float, date, min_conf: float = 0.25) -> list[dict]:
+    def listen(self, sounds, lat: float, lon: float, date, min_conf: float = 0.25, floor: float = 0.15) -> list[dict]:
         from birdnetlib import Recording
+        from . import checklist
+        cl = checklist.load()
         species: dict[str, dict] = {}
-        for s in sounds:
-            rec = Recording(self.analyzer, str(s.path), lat=s.lat or lat, lon=s.lon or lon, date=date, min_conf=min_conf)
-            rec.analyze()
-            for d in rec.detections:
-                sp = species.setdefault(d["scientific_name"], {"sci": d["scientific_name"], "en": d["common_name"],
-                                                               "detections": [], "best": 0.0})
-                sp["detections"].append({"media": s, "start": d["start_time"], "end": d["end_time"], "conf": float(d["confidence"])})
-                sp["best"] = max(sp["best"], float(d["confidence"]))
+        with tempfile.TemporaryDirectory() as tmp:
+            for i, s in enumerate(sounds):
+                # BirdNET attend du 48 kHz mono : ffmpeg convertit d'abord tout enregistrement de téléphone (m4a, wav 44,1 kHz...)
+                wav = pathlib.Path(tmp) / f"{i}.wav"
+                subprocess.run([ffmpeg_exe(), "-y", "-loglevel", "error", "-i", str(s.path), "-ac", "1", "-ar", "48000", str(wav)],
+                               check=True)
+                slat, slon = s.lat or lat, s.lon or lon
+                rec = Recording(self.analyzer, str(wav), lat=slat, lon=slon, date=date, min_conf=floor,
+                                return_all_detections=True)
+                rec.analyze()
+                dets = []
+                for d in rec.detections:
+                    # la carte de répartition de BirdNET écarte des oiseaux rares mais bien présents (un butor en Camargue) :
+                    # un oiseau qu'elle n'attend pas passe aussi s'il est observé en France, autour de ce lieu, à cette saison
+                    if not d["is_predicted_for_location_and_date"] and not plausible(cl, d["scientific_name"], slat, slon, date):
+                        continue
+                    ref = cl.get(d["scientific_name"])  # nom actuel de la liste (BirdNET dit encore Corvus monedula)
+                    dets.append((ref["sci"] if ref else d["scientific_name"], d))
+                best: dict[str, float] = {}
+                for sci, d in dets:
+                    best[sci] = max(best.get(sci, 0.0), float(d["confidence"]))
+                # on enregistre pour un oiseau : si rien n'est net, sa meilleure piste reste, « à confirmer »
+                keep = {k for k, v in best.items() if v >= min_conf} or set(sorted(best, key=best.get)[-1:])
+                for sci, d in dets:
+                    if sci not in keep:
+                        continue
+                    sp = species.setdefault(sci, {"sci": sci, "en": d["common_name"], "detections": [], "best": 0.0})
+                    sp["detections"].append({"media": s, "start": d["start_time"], "end": d["end_time"], "conf": float(d["confidence"])})
+                    sp["best"] = max(sp["best"], float(d["confidence"]))
         out = []
         for sp in species.values():
             sp["detections"].sort(key=lambda d: -d["conf"])

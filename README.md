@@ -47,10 +47,10 @@ Tu lui donnes un dossier : les photos (JPEG avec la position GPS, comme tous les
 | Étape | Outil local | Ce qu'il en sort |
 |---|---|---|
 | Lire la balade | EXIF, horodatage des fichiers | heure et lieu de chaque photo, position des sons déduite du trajet |
-| Écouter | **BirdNET 2.4** (Cornell Lab), sur le processeur | les oiseaux de chaque enregistrement, avec le meilleur passage |
-| Regarder | **BioCLIP 2** (Imageomics), 950 000 espèces du vivant, sur la carte graphique si elle est là | plantes, insectes, papillons, champignons... |
-| Vérifier | liste hors-ligne des 30 000 espèces observées en France | écarte les espèces d'autres continents et favorise les espèces fréquentes |
-| Relire les doutes | **Ministral 3 8B**, qui voit les images (Mistral AI, via Ollama) | dit si c'est une plante ou un animal quand BioCLIP hésite ; l'agent relance alors la recherche dans le bon règne |
+| Écouter | **BirdNET 2.4** (Cornell Lab), sur le processeur | les oiseaux de chaque enregistrement (tous formats de téléphone, convertis par ffmpeg), avec le meilleur passage |
+| Regarder | **BioCLIP 2** (Imageomics), 950 000 espèces du vivant, sur la carte graphique si elle est là | plantes, insectes, papillons, champignons... ; il regarde la photo entière et son centre, où un sujet lointain prend plus de place |
+| Vérifier | liste hors-ligne des 30 000 espèces observées en France, avec leurs observations par mois et par zone de la France | écarte les espèces d'autres continents, favorise celles qu'on voit autour du lieu de la balade à cette saison, reconnaît les anciens noms (*Sylvia* devenu *Curruca*) ; un oiseau que la carte de BirdNET n'attend pas est gardé s'il est vu dans la région à cette saison |
+| Relire les doutes | **Ministral 3 8B**, qui voit les images (Mistral AI, via Ollama) | dit si c'est une plante, un champignon ou un animal quand BioCLIP hésite ; en cas de désaccord, l'agent cherche dans l'autre règne et propose ce qu'il trouve comme autre piste |
 | Te demander | toi, dans la console, et sa mémoire locale | quand il doute encore, il te montre ses candidats et te laisse trancher ; il retient ta réponse pour les balades suivantes ([détails](#quand-lagent-doute-il-te-demande)) |
 | Dessiner la carte | tuiles OpenStreetMap en cache | itinéraire reconstitué sur les vrais sentiers, lavis aquarelle, lieux-dits |
 | Peindre | **FLUX.2 [klein] 4B** (Black Forest Labs), sur la carte graphique ; sans elle, un filtre OpenCV ; librosa | une aquarelle par photo, un portrait pour chaque oiseau entendu, un sonogramme à l'encre par chant |
@@ -145,6 +145,30 @@ La deuxième démo change tout : saison, milieu, et surtout des oiseaux photogra
 
 La fauvette mélanocéphale, photographiée et entendue, n'a qu'une planche : photo, sonogramme et deux scores. BirdNET entend aussi trois espèces de plus, qu'on ne peut pas vérifier (bergeronnette printanière, rossignol philomèle, fauvette des jardins).
 
+### Sur 200 photos et 60 chants jamais vus
+
+Deux balades, c'est trop peu pour savoir si un réglage aide vraiment ou s'il tombe juste par hasard. Les choix de l'agent sont donc mesurés sur un témoin : 200 photos (70 plantes, 50 insectes, 30 oiseaux, des champignons, araignées, reptiles, amphibiens, mollusques, mammifères et poissons) et 60 enregistrements d'oiseaux, tirés au hasard parmi les observations validées par les naturalistes d'iNaturalist, faites en France en 2026. Aucun modèle ne les a vues : elles sont plus récentes que l'entraînement de BioCLIP 2, et l'année 2026 est exclue des fréquences par lieu et par mois. La liste est dans [`tools/eval_2026.json`](tools/eval_2026.json) ; `python tools/eval_2026.py run` télécharge les médias dans le cache et refait la mesure, `--code` la refait sur une autre version du projet.
+
+| | Avant | Après |
+|---|---|---|
+| Photos justes à l'espèce | 144/200 (72 %) | **164/200 (82 %)** |
+| Photos justes au moins au genre | 163/200 | **176/200** |
+| Photos « sûr » justes | 98/102 | **94/95** |
+| Chants où la bonne espèce est trouvée | 16/60 (les 38 autres faisaient planter l'écoute) ; 44/60 une fois cette panne corrigée | **52/60** |
+| Autres espèces annoncées sur ces 60 chants, panne corrigée | 29 | 28 |
+
+Ce qui a changé :
+
+- **Les enregistrements de téléphone sont lus.** BirdNET a besoin de son 48 kHz : un wav à 44,1 kHz ou un m4a arrêtait l'écoute, faute d'un module de rééchantillonnage. ffmpeg convertit désormais chaque fichier avant l'écoute.
+- **BioCLIP regarde aussi le centre de la photo** et fait la moyenne des deux avis : +5 points sur les photos à lui seul.
+- **Quand BioCLIP hésite, l'agent nomme quand même l'espèce de France du genre qu'il préfère** (marquée « à confirmer » si besoin) au lieu de s'arrêter au genre : une huppe reste *Upupa epops*, la seule huppe de France.
+- **La carte de répartition de BirdNET ne décide plus seule.** Elle écartait des oiseaux rares mais bien présents : le pouillot de Bonelli à Fontainebleau, la mouette mélanocéphale en Camargue, le hibou moyen-duc, l'œdicnème criard du témoin. Un oiseau qu'elle n'attend pas est maintenant gardé s'il représente au moins une observation sur 100 000 autour du lieu, à cette saison ; les égarés (pouillot verdâtre, gobemouche nain) restent écartés.
+- **Les anciens noms d'oiseaux sont reconnus** : BirdNET et BioCLIP disent encore *Corvus monedula*, *Troglodytes troglodytes*, *Charadrius dubius*, *Sylvia conspicillata*, quand la liste de France dit *Coloeus*, *Nannus*, *Thinornis*, *Curruca*.
+- **Le lieu et la saison pèsent sur le choix des photos** : chaque espèce est pondérée par sa part des observations iNaturalist (jusqu'à fin 2025) autour du lieu de la balade (une zone d'environ 300 km) et par sa fréquence ce mois-là et les deux voisins, au lieu de sa seule fréquence en France. Le poids reste léger : il départage les cas serrés (deux papillons presque jumeaux, l'un du Nord, l'autre du Sud) sans contredire ce que montre la photo.
+- **La relecture par Ministral 3 8B ne remplace plus l'avis de BioCLIP** : mesurée sur le même témoin, elle ne corrigeait rien.
+
+Les données hors-ligne se refont avec `tools/build_frequences.py` (une heure et demie de requêtes à iNaturalist) et `tools/build_synonymes.py` ; `tools/test_reconnaissance.py` vérifie qu'elles tiennent debout.
+
 ## Lancer la démo
 
 Sous Windows, avec [Ollama](https://ollama.com) installé : double-clic sur **`lancer-demo.bat`**. Il télécharge Ministral 3 8B dans Ollama, crée un environnement Python 3.11 (avec [uv](https://docs.astral.sh/uv/) si Python 3.11 manque), installe PyTorch pour la carte NVIDIA s'il y en a une, puis fabrique le carnet de Fontainebleau (page HTML et PDF à imprimer) et l'ouvre, sans rien te demander (ses doutes restent marqués dans le carnet ; pour qu'il te pose ses questions, lance-le à la main, voir plus bas). Testé sur un Windows 11 où seul Python 3.13 était installé : environ 4 minutes d'installation (dont 2,75 Go pour PyTorch), puis le premier carnet.
@@ -198,9 +222,9 @@ Le 8B reste le choix par défaut : il est plus rapide, et le 14B n'est pas plus 
 ## Limites connues
 
 - BioCLIP 2 se trompe sur les photos où le sujet est peu visible (genévrier pris de loin) ou sur les hybrides rares (alisier de Fontainebleau) ; l'agent affiche alors « à confirmer » et propose l'alternative.
-- BirdNET rate les chants faibles ou courts (pouillot de Bonelli de 22 s sur fond de vent) et les sons très graves (butor étoilé).
-- Quand un genre a changé de nom (*Sylvia* devenu *Curruca*), BioCLIP et la liste de France ne se comprennent plus : l'agent retombe sur le genre.
-- La vision de Ministral sert d'arbitre plante/animal, pas de juge : elle invente des noms d'espèces quand on lui en demande.
+- BirdNET rate les sons très graves (butor étoilé) et certains chants faibles : sur le témoin, 8 enregistrements sur 60 restent sans la bonne espèce. Il annonce aussi des oiseaux en plus, souvent vraiment présents au fond de l'enregistrement, mais invérifiables.
+- Les anciens noms sont reconnus pour les oiseaux (33 synonymes vérifiés sur iNaturalist, `tools/build_synonymes.py`) et pour les genres dont BioCLIP connaît les deux noms. Ailleurs, un genre renommé récemment peut encore faire retomber l'agent sur le genre.
+- La vision de Ministral 3 8B donne un avis, elle ne tranche pas : sur le témoin, quand on la laissait remplacer BioCLIP, elle n'a corrigé aucune photo et en a cassé une à trois (des lichens vus comme « autre animal »). Elle invente aussi des noms d'espèces quand on lui en demande.
 - Les notes peuvent contenir une petite erreur de fait (voir plus haut) : le garde-fou ne contrôle que les chiffres.
 - Une aquarelle reste une interprétation : malgré la consigne, le recalage des couleurs et la relecture par BioCLIP, un détail fin (une tache, une nervure) peut différer de la photo, qui reste la référence. Les aquarelles IA demandent une carte NVIDIA avec 10 Go libres ; sinon, c'est le filtre classique.
 
