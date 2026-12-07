@@ -25,7 +25,7 @@ Carnets complets : chacun est une seule page HTML, lisible directement en ligne 
 | Forêt de Fontainebleau : 12 photos, 6 enregistrements, 7 h 21 de marche | [fontainebleau-8b.html](exemple/pc-rtx5080/fontainebleau-8b.html) | [fontainebleau-14b.html](exemple/pc-rtx5080/fontainebleau-14b.html) |
 | Camargue, digue des salins : 14 photos, 6 enregistrements, 1 h 10 de marche | [camargue-8b.html](exemple/pc-rtx5080/camargue-8b.html) | [camargue-14b.html](exemple/pc-rtx5080/camargue-14b.html) |
 
-Les mêmes carnets, à imprimer (PDF A4, 3 Mo) : [Fontainebleau](exemple/pc-rtx5080/fontainebleau-8b.pdf) · [Camargue](exemple/pc-rtx5080/camargue-8b.pdf). Couverture illustrée, carte dépliée à l'italienne, relevé des observations, une planche par espèce, journal de l'agent ; chaque chant est dessiné en sonogramme, avec un QR code qui fait jouer l'enregistrement sur le téléphone, à partir du bon passage.
+Les mêmes carnets, à imprimer (PDF A4, 4 à 5 Mo) : [Fontainebleau](exemple/pc-rtx5080/fontainebleau-8b.pdf) · [Camargue](exemple/pc-rtx5080/camargue-8b.pdf). Couverture illustrée, carte dépliée à l'italienne, relevé des observations, une planche par espèce, journal de l'agent ; chaque chant est dessiné en sonogramme, avec un QR code qui fait jouer l'enregistrement sur le téléphone, à partir du bon passage.
 
 ![Le carnet de Camargue imprimé : couverture, carte, relevé, planches, chants](exemple/captures/camargue-09-pdf.jpg)
 
@@ -69,7 +69,7 @@ Les aquarelles sont peintes d'après tes photos par un modèle de diffusion qui 
 
 ![Avant / après des aquarelles](exemple/captures/aquarelles-avant-apres.jpg)
 
-Le carnet se lit aussi à voix haute : un bouton « Écouter le carnet » sous les chiffres de la balade, puis une petite barre en bas de la page (pause, passage suivant, arrêt). La voix lit le titre, le récit, chaque planche dans l'ordre de la page, en entourant celle qu'elle lit, puis le mot de la fin ; après chaque oiseau, c'est son vrai chant enregistré qu'on entend. La voix tourne sur le processeur, en parallèle sur quatre cœurs (6 minutes d'écoute pour la Camargue, préparées en 3 minutes quand Whisper a la carte graphique, 5 à 6 minutes sans elle). Elle lit mal les chiffres tels quels : l'agent écrit d'abord les heures, les distances et les pourcentages en toutes lettres, et les noms latins comme ils se prononcent à la française (« Linum strictum », « Linomme strictomme »). Puis Whisper réécoute chaque phrase ; si un nom d'espèce ou de lieu n'y est pas, l'agent la fait relire, jusqu'à quatre fois, et garde la meilleure prise. Il compare à l'oreille, pas à la lettre : « saut de Salomon » vaut « sceau de Salomon », mais « huppé » lu « up » ne passe pas. Les noms encore douteux après quatre prises sont notés dans le journal. `--sans-voix` saute cette étape.
+Le carnet se lit aussi à voix haute : un bouton « Écouter le carnet » sous les chiffres de la balade, puis une petite barre en bas de la page (pause, passage suivant, arrêt). La voix lit le titre, le récit, chaque planche dans l'ordre de la page, en entourant celle qu'elle lit, puis le mot de la fin ; après chaque oiseau, c'est son vrai chant enregistré qu'on entend. La voix tourne sur le processeur, en parallèle sur quatre cœurs (6 minutes d'écoute pour la Camargue, préparées en 2 min 30 s quand Whisper a la carte graphique, 5 à 6 minutes sans elle). Elle lit mal les chiffres tels quels : l'agent écrit d'abord les heures, les distances et les pourcentages en toutes lettres, et les noms latins comme ils se prononcent à la française (« Linum strictum », « Linomme strictomme »). Puis Whisper réécoute chaque phrase ; si un nom d'espèce ou de lieu n'y est pas, l'agent la fait relire, jusqu'à quatre fois, et garde la meilleure prise. Il compare à l'oreille, pas à la lettre : « saut de Salomon » vaut « sceau de Salomon », mais « huppé » lu « up » ne passe pas. Les noms encore douteux après quatre prises sont notés dans le journal. `--sans-voix` saute cette étape.
 
 Garde-fous : l'écrivain ne reçoit que des faits (observation + fiche) et a pour consigne de ne rien inventer. Chaque identification affiche sa certitude (« sûr », « probable », « à confirmer ») et le score du modèle qui l'a produite ; quand l'espèce n'est pas sûre, la planche dit jusqu'où l'agent s'arrête et quelle est sa piste.
 
@@ -102,12 +102,12 @@ Chaque décision s'affiche en direct dans [l'appli](#lappli--glisse-ta-balade-re
 J'enquête sur mes doutes — 3 photo(s) et 2 chant(s) pas sûrs : pour chacun, ministral-3:8b choisit ses outils, 6 au plus, puis conclut ; mes mesures bornent ce qu'il peut affirmer
     Sceau-de-Salomon odorant ? (10 h 24) · je regarde de plus près — Zone centre, cadrage serré : la meilleure piste tient, Sceau-de-Salomon odorant (Polygonatum odoratum) à 95 % ; puis Sceau-de-Salomon multiflore (Polygonatum multiflorum) à 5 %.
     [...]
-    Sceau-de-Salomon odorant ? (10 h 24) · je conclus — Je m'arrête à l'espèce : Sceau-de-Salomon odorant (Polygonatum odoratum). Pourquoi : « les outils confirment une plante du genre Polygonatum et les mesures permettent d'affirmer l'espèce Polygonatum odoratum sans contradiction. »
+    Sceau-de-Salomon odorant ? (10 h 24) · je conclus — Je m'arrête à l'espèce : Sceau-de-Salomon odorant (Polygonatum odoratum). Pourquoi : « les deux espèces sont bien présentes ici à cette saison, mais la photo correspond mieux au Sceau-de-Salomon odorant (Polygonatum odoratum) selon BioCLIP. »
     Alouette lulu ? (12 h 14) · je réécoute — Réécoute (fenêtres qui se chevauchent) : BirdNET entend encore Alouette lulu (Lullula arborea) jusqu'à 53 % (au premier passage : 40 %).
     [...]
     Oligotrophus juniperinus ? (16 h 30) · je demande un deuxième avis — Désaccord : BioCLIP y voit un animal, le deuxième avis une plante. Meilleure piste de BioCLIP dans ce règne : Arceuthobe (Arceuthobium oxycedri) (1 %). L'identification restera « à confirmer ».
     [...]
-Je tranche — 6 espèce(s) affirmée(s), 3 arrêt(s) au genre, 2 arrêt(s) à la famille, 1 arrêt(s) au règne ; 801 jetons, 20 outils appelés
+Je tranche — 6 espèce(s) affirmée(s), 3 arrêt(s) au genre, 2 arrêt(s) à la famille, 1 arrêt(s) au règne ; 693 jetons, 19 outils appelés
 ```
 
 Mesuré sur le même témoin (`python tools/eval_2026.py run --agent ollama:ministral-3:8b`) :
@@ -119,7 +119,7 @@ Mesuré sur le même témoin (`python tools/eval_2026.py run --agent ollama:mini
 | Affirmations fausses, à tous les rangs | 28 | 9 | 9 |
 | Chants : bonne espèce trouvée, espèces en plus | 52/60, 28 | 52/60, 28 | 52/60, 28 |
 
-L'enquête ne change jamais la meilleure piste : elle ne peut que s'arrêter plus haut, avec une raison, ou te demander. Sur le témoin, elle retire une espèce fausse de plus sans perdre de bonne. Sur les démos, elle prend 14 s (Fontainebleau) et 15 s (Camargue).
+L'enquête ne change jamais la meilleure piste : elle ne peut que s'arrêter plus haut, avec une raison, ou te demander. Sur le témoin, elle retire une espèce fausse de plus sans perdre de bonne. Sur les démos, elle prend 11 s (Fontainebleau) et 15 s (Camargue).
 
 ## Quand l'agent doute, il te demande
 
@@ -186,14 +186,14 @@ La première démo rejoue une vraie balade : le 18 mai 2023 en forêt de Fontain
 |---|---|---|---|---|
 | IMG_20230518_102414.jpg | Sceau-de-Salomon odorant (*Polygonatum odoratum*) | Sceau-de-Salomon odorant (*Polygonatum odoratum*) | probable | ✓ espèce |
 | IMG_20230518_111051.jpg |  (*Melolontha*) | Hanneton forestier (*Melolontha hippocastani*) | sûr | ✓ genre |
-| IMG_20230518_122126.jpg | Ancolie commune (*Aquilegia vulgaris*) | Ancolie commune (*Aquilegia vulgaris*) | à confirmer | ✓ espèce |
+| IMG_20230518_122126.jpg | Ancolie commune (*Aquilegia vulgaris*) | Ancolie (*Aquilegia*), genre, piste *Aquilegia vulgaris* | sûr | ✓ espèce |
 | IMG_20230518_122956.jpg | Aurore (*Anthocharis cardamines*) | Aurore (*Anthocharis cardamines*) | sûr | ✓ espèce |
 | IMG_20230518_125234.jpg | Géranium sanguin (*Geranium sanguineum*) | Géranium sanguin (*Geranium sanguineum*) | probable | ✓ espèce |
-| IMG_20230518_135201.jpg | Violette des chiens (*Viola canina*) | Violette des chiens (*Viola canina*) | à confirmer | ✓ espèce |
-| IMG_20230518_144057.jpg | Branchipe stagnal (*Tanymastix stagnalis*) | Branchipe (*Chirocephalidae*) | à confirmer | ✗ |
-| IMG_20230518_145228.jpg | Chèvrefeuille des bois (*Lonicera periclymenum*) | Chèvrefeuille des bois (*Lonicera periclymenum*) | probable | ✓ espèce |
-| IMG_20230518_145936.jpg | Alisier de Fontainebleau (*Karpatiosorbus latifolia*) | Alisier de Mougeot (*Hedlundia mougeotii*) | à confirmer | ✗ |
-| IMG_20230518_163036.jpg | genévrier commun (*Juniperus communis*) | Oligotrophus juniperinus (*Oligotrophus juniperinus*) | probable | ✗ |
+| IMG_20230518_135201.jpg | Violette des chiens (*Viola canina*) | Violette (*Viola*), genre, piste *Viola canina* | sûr | ✓ espèce |
+| IMG_20230518_144057.jpg | Branchipe stagnal (*Tanymastix stagnalis*) | Animal (*Animalia*), règne, piste *Branchipus schaefferi* | sûr | ✗ |
+| IMG_20230518_145228.jpg | Chèvrefeuille des bois (*Lonicera periclymenum*) | Chèvrefeuille (*Lonicera*), genre, piste *Lonicera periclymenum* | sûr | ✓ espèce |
+| IMG_20230518_145936.jpg | Alisier de Fontainebleau (*Karpatiosorbus latifolia*) | Plante (*Rosaceae*), famille, piste *Hedlundia mougeotii* | sûr | ✗ |
+| IMG_20230518_163036.jpg | genévrier commun (*Juniperus communis*) | Insecte (*Cecidomyiidae*), famille, piste *Oligotrophus juniperinus* | à confirmer | ✗ |
 | IMG_20230518_170255.jpg | Hespérie de l’Ormière (*Pyrgus malvae*) | Hespérie de l’Ormière (*Pyrgus malvae*) | sûr | ✓ espèce |
 | IMG_20230518_174554.jpg | Muscari à toupet (*Muscari comosum*) | Muscari à toupet (*Muscari comosum*) | sûr | ✓ espèce |
 | REC_20230518_103112.mp3 | Fauvette à tête noire (*Sylvia atricapilla*) | Fauvette à tête noire (*Sylvia atricapilla*) | sûr | ✓ espèce |
@@ -203,11 +203,12 @@ La première démo rejoue une vraie balade : le 18 mai 2023 en forêt de Fontain
 | REC_20230518_150650.mp3 | Loriot d'Europe (*Oriolus oriolus*) | Pic épeiche (*Dendrocopos major*), Loriot d'Europe (*Oriolus oriolus*) | sûr, sûr | ✓ espèce |
 | REC_20230518_164120.mp3 | Rossignol philomèle (*Luscinia megarhynchos*) | Rossignol philomèle (*Luscinia megarhynchos*) | sûr | ✓ espèce |
 
-Photos : 9/12 justes (8 à l'espèce, 1 au genre, seul niveau connu pour le hanneton).
+Photos : 9/12 justes (8 à l'espèce, 1 au genre, seul niveau connu pour le hanneton), en comptant la meilleure piste.
+Ce que le carnet affirme : 6 espèces justes et aucune fausse, 3 genres justes, 3 arrêts à la famille ou au règne.
 Sons : 6/6 justes à l'espèce.
 Espèces entendues en plus, non vérifiables : Pic épeiche (*Dendrocopos major*)
 
-Ce tableau compte la meilleure piste de l'agent. Depuis qu'il n'affirme que ce qu'il mesure, les trois photos ratées ne donnent plus d'espèce fausse : l'alisier de Fontainebleau (un hybride rare) s'arrête à la famille des Rosacées, avec l'alisier de Mougeot comme piste ; le branchipe s'arrête au règne animal (BioCLIP hésite même sur la classe) ; sur la photo du genévrier, prise de loin, BioCLIP voit la cécidomyie qui fait des galles sur les genévriers : l'agent n'affirme que sa famille, « à confirmer », et la planche dit qu'un deuxième avis y voit plutôt une plante. La contrepartie : l'ancolie, la violette et le chèvrefeuille, justes mais sous les 70 %, s'arrêtent au genre, avec leur espèce en piste. Le pouillot de Bonelli, raté avant, est trouvé : la carte de répartition de BirdNET l'écartait, l'agent le garde parce qu'il est bien observé dans la région en mai. Le pic épeiche « en plus » a été détecté à 95 % au début de l'enregistrement du loriot ; personne ne l'a vérifié à l'oreille.
+Ce tableau compte la meilleure piste de l'agent. Depuis qu'il n'affirme que ce qu'il mesure, les trois photos ratées ne donnent plus d'espèce fausse : l'alisier de Fontainebleau (un hybride rare) s'arrête à la famille des Rosacées, avec l'alisier de Mougeot comme piste ; le branchipe s'arrête au règne animal (BioCLIP hésite même sur la classe) ; sur la photo du genévrier, prise de loin, BioCLIP voit la cécidomyie qui fait des galles sur les genévriers : l'agent n'affirme que sa famille, « à confirmer », et la planche dit qu'un deuxième avis y voit plutôt une plante. La contrepartie : l'ancolie, la violette et le chèvrefeuille, justes mais sous les 70 %, s'arrêtent au genre, avec leur espèce en piste (la certitude affichée est celle du rang affirmé : « sûr » du genre). Le pouillot de Bonelli, raté avant, est trouvé : la carte de répartition de BirdNET l'écartait, l'agent le garde parce qu'il est bien observé dans la région en mai. Le pic épeiche « en plus » a été détecté à 95 % au début de l'enregistrement du loriot ; personne ne l'a vérifié à l'oreille.
 
 ### Camargue
 
@@ -253,6 +254,8 @@ Double-clic sur **`lancer-appli.bat`** (même installation que la démo, ci-dess
 - **quand il doute, il te montre la photo en grand**, ou te fait écouter le bon passage de l'enregistrement, avec ses candidats : tu cliques, tu tapes un autre nom (français ou latin, sans accents, « branchipe stag » suffit, les noms se proposent pendant la frappe), ou « je ne sais pas » ; « finis sans moi » le laisse aller au bout ;
 - **le carnet s'affiche à la fin dans l'appli**, avec le PDF à imprimer, ta collection et le dossier du carnet à un clic ; quelques minutes plus tard, la page se recharge avec sa lecture à voix haute.
 
+![L'appli pendant la peinture : le journal de l'agent à gauche, les photos de la Camargue qui deviennent des aquarelles une à une](exemple/captures/appli-peinture.jpg)
+
 C'est un petit serveur sur ton ordinateur (`python -m carnet.appli`, adresse `http://127.0.0.1:8765/`), écrit avec la seule bibliothèque standard de Python : il n'accepte que les requêtes de sa propre page, et les fichiers glissés sont recopiés dans `sortie/_envois/`, sur ta machine. Recharger la page en cours de route rejoue tout depuis le début ; une seule balade à la fois, car la carte graphique est partagée entre les modèles. Mêmes options que la ligne de commande pour `--llm`, `--peinture`, `--cache` et `--sans-voix`.
 
 ## Lancer la démo
@@ -284,21 +287,23 @@ PC de test : Windows 11, **NVIDIA RTX 5080** (16 Go), Ryzen 7 9800X3D, 64 Go de 
 
 | Étape | Fontainebleau (12 photos, 6 sons) | Camargue (14 photos, 6 sons) |
 |---|---|---|
-| Écoute (BirdNET, processeur) | 15,7 s | 16,1 s |
-| Photos (BioCLIP 2 sur la RTX 5080, chargement compris) | 19,7 s | 20,0 s |
-| Enquête sur les doutes (Ministral 3 8B, appels d'outils ; mesurée à part, le 7 décembre) | 14 s (3 photos, 2 chants, 20 outils) | 15 s (4 photos, 2 chants, 26 outils) |
+| Écoute (BirdNET, processeur) | 13,5 s | 13,2 s |
+| Photos (BioCLIP 2 sur la RTX 5080, chargement compris) | 17,9 s | 17,7 s |
+| Enquête sur les doutes (Ministral 3 8B, appels d'outils, chargement compris) | 10,6 s (3 photos, 2 chants, 19 outils) | 15,2 s (4 photos, 2 chants, 25 outils) |
 | Carte | 0,6 s | 0,1 s |
-| Aquarelles (FLUX.2 [klein] 4B, chargement et relecture par BioCLIP compris), portraits, sonogrammes | 89,9 s | 106,3 s |
-| Écriture (Ministral 3 8B, 141 et 127 jetons/s) | 10,4 s | 12,5 s |
-| **Carnet complet** | **140 s** | **159 s** |
+| Aquarelles (FLUX.2 [klein] 4B, chargement et relecture par BioCLIP compris), portraits, sonogrammes | 88,6 s | 96,8 s |
+| Écriture (Ministral 3 8B, 146 et 145 jetons/s) | 10,5 s | 10,9 s |
+| **Carnet complet, sans la voix** | **144 s** | **156 s** |
+| Lecture à voix haute (Pocket TTS sur le processeur, chaque phrase réécoutée par Whisper sur la carte) | 154 s (6 min d'écoute, 5 phrases relues) | 155 s (6 min d'écoute, 5 phrases relues) |
+| **Total, voix comprise** | **298 s** | **311 s** |
 
-La peinture est l'étape la plus longue : FLUX.2 [klein] 4B peint une planche en 4 s environ, et chaque aquarelle est relue par BioCLIP (repeinte si l'espèce n'y est plus reconnaissable). Avec le filtre classique (`--peinture opencv`), la peinture prend une vingtaine de secondes et le carnet complet environ une minute.
+Deux étapes pèsent le plus. La lecture à voix haute tourne sur le processeur, en parallèle sur quatre cœurs : Pocket TTS dit 6 minutes de texte, Whisper réécoute chaque phrase, et l'agent fait relire celles où un nom est mal entendu. La peinture vient ensuite : FLUX.2 [klein] 4B peint une planche en 4 s environ, et chaque aquarelle est relue par BioCLIP (repeinte si l'espèce n'y est plus reconnaissable). Avec `--sans-voix`, le carnet est prêt en deux minutes et demie ; avec en plus le filtre classique (`--peinture opencv`), la peinture prend une vingtaine de secondes et le carnet un peu plus d'une minute.
 
-Sur la carte graphique, l'écriture n'est plus le goulot : ce sont la reconnaissance des photos, la peinture et l'écoute. Pour comparer, le même carnet prend environ 15 minutes sans carte graphique (conteneur cloud à 4 cœurs, Ministral 3 8B à 2,4 jetons/s). Le 14B tient aussi dans les 16 Go de la RTX 5080 ; ses carnets ont été faits pendant que d'autres programmes utilisaient la carte, leurs temps ne sont donc pas représentatifs (journaux dans le même dossier).
+Sur la carte graphique, l'écriture n'est plus le goulot : ce sont la voix, la peinture, la reconnaissance des photos et l'écoute. Pour comparer, le même carnet prend environ 15 minutes sans carte graphique (conteneur cloud à 4 cœurs, Ministral 3 8B à 2,4 jetons/s). Le 14B tient aussi dans les 16 Go de la RTX 5080 ; ses carnets ont été faits pendant que d'autres programmes utilisaient la carte, leurs temps ne sont donc pas représentatifs (journaux dans le même dossier).
 
 ## Qualité des textes : 8B ou 14B ?
 
-Les notes des quatre carnets du 3 décembre ont été relues une à une (les carnets 8B ont été refaits le 7 décembre avec les aquarelles par IA : leurs notes, réécrites par le même modèle, ont le même genre de défauts, comme une note qui parle des « données fournies »). L'agent ne donne aux modèles que des faits (l'observation et la fiche Wikipédia), écrit lui-même l'heure, le lieu et les doutes, et retire toute phrase qui cite un chiffre absent des faits. Il reste des petites erreurs que ce garde-fou ne voit pas :
+Les notes des quatre carnets du 3 décembre ont été relues une à une (les carnets 8B ont été refaits le 7 décembre avec la version finale : leurs notes, réécrites par le même modèle, ont le même genre de défauts, comme une bergeronnette printanière « présence rare » ou une phrase qui déraille, « confirme sa nicheuse »). L'agent ne donne aux modèles que des faits (l'observation et la fiche Wikipédia), écrit lui-même l'heure, le lieu et les doutes, et retire toute phrase qui cite un chiffre absent des faits. Il reste des petites erreurs que ce garde-fou ne voit pas :
 
 - **8B** : délaie davantage et glisse parfois l'heure et le lieu dans la note ; quelques glissements (« en Europe » quand la fiche dit « en France », « présence rare » pour une espèce commune) et un récit qui passe du « j'ai vu » au passif.
 - **14B** : écrit plus fluidement et colle mieux à la fiche sur plusieurs notes, mais fait les trois erreurs de fait les plus graves (une sterne « bien distincte des Laridés » alors qu'elle en fait partie, une échasse « d'Australie et d'Amérique ») et suit moins bien les consignes du récit (présent au lieu du passé, météo inventée).
@@ -347,8 +352,8 @@ Photos et sons des démos : voir [`demo/balade-fontainebleau/CREDITS.md`](demo/b
 
 ## Refaire les captures, les PDF et les vidéos
 
-Les PDF de démo viennent de `python -m carnet demo/balade-camargue --sortie sortie-camargue --lieu "Camargue" --sans-questions --pdf --url-sons https://swinn37.github.io/AACC_Carnet-de-terrain/demo/balade-camargue/sons/` (de même pour Fontainebleau). Le modèle écrit un peu différemment à chaque passage : pour que chaque PDF soit bien l'impression du carnet HTML publié, on y a remis les textes de ce carnet (titre, récit, notes, journal), après avoir vérifié que les deux passages donnent exactement les mêmes identifications.
+Les PDF de démo viennent de `python -m carnet demo/balade-camargue --sortie sortie-camargue --lieu "Camargue" --sans-questions --pdf --url-sons https://swinn37.github.io/AACC_Carnet-de-terrain/demo/balade-camargue/sons/` (de même pour Fontainebleau) : chaque PDF publié sort du même passage que le carnet HTML publié (le modèle écrit un peu différemment à chaque passage).
 
 La collection d'exemple vient des deux démos faites dans l'ordre, Fontainebleau puis Camargue, avec `--collection <dossier neuf>`, puis de `python -m carnet.collection --collection <dossier> --sortie exemple/pc-rtx5080/ma-collection.html --lien 2023-05-18=fontainebleau-8b.html --lien 2026-05-24=camargue-8b.html` (pour que la page pointe vers les carnets publiés).
 
-`node tools/video/captures.js <carnet.html> <dossier> [prefixe]` refait les captures (Playwright). `uv run --with numpy --with pillow --with beautifulsoup4 --with jinja2 --with imageio-ffmpeg python tools/video/video.py --carnet <carnet.html> --balade demo/balade-camargue --voix --partie exemple --sortie demo.mp4` monte la vidéo (`--partie presentation` pour la présentation du projet, `tout` pour les deux à la suite) : tout vient du carnet lui-même (page, journal et temps de l'agent, extraits des chants) ; la voix off est générée en local, sur le processeur, par [Pocket TTS](https://github.com/kyutai-labs/pocket-tts), chaque phrase réécoutée par Whisper pour garder la prise la plus juste (`carnet/voix.py`, la même voix que celle qui lit le carnet).
+`node tools/video/captures.js <carnet.html> <dossier> [prefixe]` refait les captures (Playwright). Dans l'environnement du carnet, `python tools/video/video.py --carnet <carnet.html> --balade demo/balade-camargue --voix --partie exemple --sortie demo.mp4` monte la vidéo (`--partie presentation` pour la présentation du projet, `tout` pour les deux à la suite ; ailleurs, `uv run --with numpy --with pillow --with beautifulsoup4 --with jinja2 --with imageio-ffmpeg python tools/video/video.py ...` marche aussi) : tout vient du carnet lui-même (page, journal et temps de l'agent, extraits des chants) ; la voix off est générée en local, sur le processeur, par [Pocket TTS](https://github.com/kyutai-labs/pocket-tts), chaque phrase réécoutée par Whisper pour garder la prise la plus juste (`carnet/voix.py`, la même voix que celle qui lit le carnet).

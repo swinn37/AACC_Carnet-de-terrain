@@ -90,7 +90,7 @@ Every notebook files its walk in a local collection (`collection.json` and thumb
 
 ## Results on two real walks
 
-- **Fontainebleau forest** (a real iNaturalist walk, 12 CC-BY photos with position and time put back in the EXIF, and 6 bird recordings from the same forest): photos 9/12 right, songs 6/6. The agent never sees the species names; they are only used to score it afterwards (`tools/score_demo.py`). The three missed photos no longer produce a wrong species: the agent stops at the family or higher and gives its lead.
+- **Fontainebleau forest** (a real iNaturalist walk, 12 CC-BY photos with position and time put back in the EXIF, and 6 bird recordings from the same forest): photos 9/12 right (best lead), songs 6/6; the notebook claims 6 species and 3 genera, all right. The agent never sees the species names; they are only used to score it afterwards (`tools/score_demo.py`). The three missed photos no longer produce a wrong species: the agent stops at the family or higher and gives its lead.
 - **Camargue** (another iNaturalist walk along the salt-marsh dyke, 14 photos, 6 recordings): photos 14/14 (one only claimed as "plant", under 70%), songs 5/6 (the bittern's very low boom is missed).
 
 **Benchmark of 200 photos and 60 songs never seen**: random research-grade iNaturalist observations made in France in 2026, newer than BioCLIP 2's training and excluded from the place-and-season frequencies ([`tools/eval_2026.json`](tools/eval_2026.json); `python tools/eval_2026.py run` downloads the media and measures again).
@@ -104,7 +104,11 @@ Every notebook files its walk in a local collection (`collection.json` and thumb
 
 ## The app: drop your walk, watch the agent work
 
-Double-click **`lancer-appli.bat`** (same setup as the demo below): the app opens in your browser. Drop your walk's folder, or pick one of the two example walks, and watch the agent live: its log written step by step, your photos laid on the table and turned one by one into watercolours, its questions with the photo shown large or the right passage of the recording, then the finished notebook with its PDF. It is a small server on your own computer (`python -m carnet.appli`, `http://127.0.0.1:8765/`), written with Python's standard library only, that only accepts requests from its own page.
+Double-click **`lancer-appli.bat`** (same setup as the demo below): the app opens in your browser. Drop your walk's folder, or pick one of the two example walks, and watch the agent live: its log written step by step, your photos laid on the table and turned one by one into watercolours, its questions with the photo shown large or the right passage of the recording, then the finished notebook with its PDF.
+
+![The app while painting: the agent's log on the left, the Camargue photos turning into watercolours one by one](exemple/captures/appli-peinture.jpg)
+
+It is a small server on your own computer (`python -m carnet.appli`, `http://127.0.0.1:8765/`), written with Python's standard library only, that only accepts requests from its own page.
 
 ## Run the demo
 
@@ -135,15 +139,17 @@ Test PC: Windows 11, **NVIDIA RTX 5080** (16 GB), Ryzen 7 9800X3D, 64 GB RAM, Ol
 
 | Step | Fontainebleau (12 photos, 6 songs) | Camargue (14 photos, 6 songs) |
 |---|---|---|
-| Listening (BirdNET, CPU) | 15.7 s | 16.1 s |
-| Photos (BioCLIP 2 on the RTX 5080, loading included) | 19.7 s | 20.0 s |
-| Investigating doubts (Ministral 3 8B, tool calls; measured separately) | 14 s | 15 s |
+| Listening (BirdNET, CPU) | 13.5 s | 13.2 s |
+| Photos (BioCLIP 2 on the RTX 5080, loading included) | 17.9 s | 17.7 s |
+| Investigating doubts (Ministral 3 8B, tool calls, loading included) | 10.6 s (19 tools) | 15.2 s (25 tools) |
 | Map | 0.6 s | 0.1 s |
-| Watercolours (FLUX.2 [klein] 4B, loading and BioCLIP check included), portraits, sonograms | 89.9 s | 106.3 s |
-| Writing (Ministral 3 8B, 141 and 127 tokens/s) | 10.4 s | 12.5 s |
-| **Whole notebook** | **140 s** | **159 s** |
+| Watercolours (FLUX.2 [klein] 4B, loading and BioCLIP check included), portraits, sonograms | 88.6 s | 96.8 s |
+| Writing (Ministral 3 8B, 146 and 145 tokens/s) | 10.5 s | 10.9 s |
+| **Whole notebook, without the voice** | **144 s** | **156 s** |
+| Reading aloud (Pocket TTS on the CPU, every sentence checked by Whisper on the GPU) | 154 s (6 min of listening) | 155 s (6 min of listening) |
+| **Total, voice included** | **298 s** | **311 s** |
 
-With the classic filter (`--peinture opencv`) the whole notebook takes about a minute. Without a GPU (4-core cloud container, Ministral 3 8B at 2.4 tokens/s), about 15 minutes. Reading aloud is prepared afterwards: about 3 minutes for the Camargue notebook (6 minutes of listening) when Whisper has the GPU.
+With `--sans-voix` the notebook is ready in two and a half minutes; with the classic filter too (`--peinture opencv`), in a little over a minute. Without a GPU (4-core cloud container, Ministral 3 8B at 2.4 tokens/s), about 15 minutes.
 
 ## Known limitations
 

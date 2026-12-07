@@ -24,6 +24,7 @@ video{width:100%;border-radius:8px;background:#000;box-shadow:0 6px 24px rgba(60
 figcaption{font-style:italic;color:var(--brun);margin-top:6px}
 .grille{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:22px}
 .grille img,.apercu{width:100%;border-radius:6px;box-shadow:0 4px 16px rgba(60,40,20,.15)}
+.grille img{max-height:420px;object-fit:cover;object-position:top}
 .carnets a,.bouton{display:inline-block;font-family:"Caveat",cursive;font-size:27px;color:#fff;background:var(--vert);border-radius:10px;padding:6px 18px;margin:6px 10px 6px 0;text-decoration:none}
 table{border-collapse:collapse;width:100%;font-size:17px}
 td,th{border-bottom:1px solid var(--trait);padding:6px 8px;text-align:left;vertical-align:top}
@@ -36,14 +37,14 @@ footer{margin-top:64px;font-size:15px;color:var(--brun)}
 <main>
 <h1>Carnet de terrain</h1>
 <p class="accroche">Tu rentres de balade avec des photos et des chants d'oiseaux enregistrés au téléphone. Ton PC en fait un carnet naturaliste illustré : planches à l'aquarelle, chants dessinés à l'encre et écoutables, carte peinte de ton itinéraire, notes écrites comme par un naturaliste. <strong>Tout tourne sur ta machine : tes photos et tes sons ne la quittent jamais.</strong></p>
-<span class="pastille">BirdNET : écoute</span><span class="pastille">BioCLIP 2 : regarde</span><span class="pastille">Ministral 3 : relit et écrit</span><span class="pastille">100 % local</span>
+<span class="pastille">BirdNET : écoute</span><span class="pastille">BioCLIP 2 : regarde</span><span class="pastille">Ministral 3 : enquête et écrit</span><span class="pastille">FLUX.2 [klein] : peint</span><span class="pastille">Pocket TTS : lit</span><span class="pastille">100 % local</span>
 <p><a class="bouton" href="https://github.com/swinn37/AACC_Carnet-de-terrain">Le code sur GitHub</a></p>
 
 <h2>En vidéo</h2>
 <div class="videos">
 <figure id="presentation"><video controls preload="metadata" poster="exemple/captures/fontainebleau-01-couverture.jpg" src="exemple/video/carnet-de-terrain-presentation.mp4"></video><figcaption>Présentation (35 s)</figcaption></figure>
-<figure id="fontainebleau"><video controls preload="metadata" poster="exemple/video/vignette-fontainebleau.jpg" src="exemple/video/carnet-de-terrain-fontainebleau.mp4"></video><figcaption>Exemple 1 : forêt de Fontainebleau, 18 mai 2023. 12 photos, 6 enregistrements, carnet complet en 140 s sur une RTX 5080, aquarelles peintes par IA comprises.</figcaption></figure>
-<figure id="camargue"><video controls preload="metadata" poster="exemple/video/vignette-camargue.jpg" src="exemple/video/carnet-de-terrain-camargue.mp4"></video><figcaption>Exemple 2 : Camargue, 24 mai 2026. 14 photos, 6 enregistrements, carnet complet en 159 s.</figcaption></figure>
+<figure id="fontainebleau"><video controls preload="metadata" poster="exemple/video/vignette-fontainebleau.jpg" src="exemple/video/carnet-de-terrain-fontainebleau.mp4"></video><figcaption>Exemple 1 : forêt de Fontainebleau, 18 mai 2023. 12 photos, 6 enregistrements, carnet complet en 144 s sur une RTX 5080, enquête de l'agent et aquarelles peintes par IA comprises, puis 154 s pour le lire à voix haute.</figcaption></figure>
+<figure id="camargue"><video controls preload="metadata" poster="exemple/video/vignette-camargue.jpg" src="exemple/video/carnet-de-terrain-camargue.mp4"></video><figcaption>Exemple 2 : Camargue, 24 mai 2026. 14 photos, 6 enregistrements, carnet complet en 156 s, puis 155 s pour le lire à voix haute.</figcaption></figure>
 </div>
 
 <h2>Les carnets complets</h2>
@@ -63,8 +64,9 @@ footer{margin-top:64px;font-size:15px;color:var(--brun)}
 <figure><img loading="lazy" src="exemple/captures/fontainebleau-03-planches.jpg" alt="Planches"><figcaption>Une planche par espèce, avec sa certitude</figcaption></figure>
 <figure><img loading="lazy" src="exemple/captures/fontainebleau-05-chants.jpg" alt="Chants"><figcaption>Les oiseaux entendus : sonogramme à l'encre, clic pour écouter</figcaption></figure>
 <figure><img loading="lazy" src="exemple/captures/camargue-04-planche.jpg" alt="Fauvette vue et entendue"><figcaption>Une fauvette à la fois photographiée et entendue</figcaption></figure>
-<figure><img loading="lazy" src="exemple/captures/camargue-06-journal.jpg" alt="Journal de l'agent"><figcaption>Le journal de l'agent, étape par étape</figcaption></figure>
+<figure><a href="exemple/captures/camargue-06-journal.jpg"><img loading="lazy" src="exemple/captures/camargue-06-journal.jpg" alt="Journal de l'agent"></a><figcaption>Le journal de l'agent, étape par étape, avec son enquête sur chaque doute</figcaption></figure>
 </div>
+<figure style="margin-top:22px"><img class="apercu" loading="lazy" src="exemple/captures/appli-peinture.jpg" alt="L'appli pendant la peinture"><figcaption>L'appli locale (lancer-appli.bat) pendant la peinture : le journal de l'agent à gauche, les photos de la Camargue qui deviennent des aquarelles une à une</figcaption></figure>
 
 <h2>Ce que fait l'agent</h2>
 <table>
@@ -73,14 +75,16 @@ footer{margin-top:64px;font-size:15px;color:var(--brun)}
 <tr><td>Écouter les oiseaux</td><td>BirdNET 2.4, sur le processeur</td></tr>
 <tr><td>Reconnaître plantes, insectes, oiseaux…</td><td>BioCLIP 2 (950 000 espèces), sur la carte graphique</td></tr>
 <tr><td>Vérifier que l'espèce vit en France</td><td>liste hors-ligne de 30 000 espèces</td></tr>
-<tr><td>Relire les photos douteuses</td><td>Ministral 3 8B vision, via Ollama</td></tr>
-<tr><td>Te demander quand il doute encore, et retenir ta réponse pour les balades suivantes</td><td>toi, dans la console ; mémoire locale</td></tr>
+<tr><td>N'affirmer que ce qu'il mesure : l'espèce à 70 %, sinon le genre, la famille…</td><td>probabilités de BioCLIP 2 regroupées par rang</td></tr>
+<tr><td>Enquêter sur chaque doute : recadrer la photo, comparer deux candidats, lieu et saison, deuxième avis visuel, réécouter le chant</td><td>Ministral 3 8B, qui appelle lui-même les outils de l'agent, via Ollama</td></tr>
+<tr><td>Te demander quand il doute encore, et retenir ta réponse pour les balades suivantes</td><td>toi, dans la console ou l'appli ; mémoire locale</td></tr>
 <tr><td>Dessiner la carte, peindre les planches et les sonogrammes</td><td>OpenStreetMap en cache, FLUX.2 [klein] 4B sur la carte graphique (sinon OpenCV), librosa</td></tr>
 <tr><td>Relire chaque aquarelle : l'espèce doit y rester reconnaissable</td><td>BioCLIP 2</td></tr>
 <tr><td>Écrire titre, récit et notes, à partir des seuls faits</td><td>Ministral 3 8B, via Ollama ou llama.cpp</td></tr>
 <tr><td>Se souvenir de toutes tes balades : premières fois tamponnées dans le carnet, page « Ma collection »</td><td>ta collection, dans un dossier local</td></tr>
+<tr><td>Lire le carnet à voix haute, chaque phrase réécoutée pour bien dire les noms</td><td>Pocket TTS (Kyutai) sur le processeur, Whisper sur la carte graphique</td></tr>
 </table>
-<p>Sur deux vraies balades : <strong>9/12</strong> photos et <strong>6/6</strong> chants justes à Fontainebleau, <strong>14/14</strong> photos et <strong>5/6</strong> chants en Camargue. Sur 200 photos et 60 chants d'iNaturalist que les modèles n'avaient jamais vus : <strong>82 %</strong> des photos justes à l'espèce, la bonne espèce trouvée dans <strong>52</strong> chants sur 60. Chaque identification affiche sa certitude (« sûr », « probable », « à confirmer »).</p>
+<p>Sur deux vraies balades : <strong>9/12</strong> photos et <strong>6/6</strong> chants justes à Fontainebleau, <strong>14/14</strong> photos et <strong>5/6</strong> chants en Camargue. Sur 200 photos et 60 chants d'iNaturalist que les modèles n'avaient jamais vus : <strong>84 %</strong> des photos justes à l'espèce (meilleure piste), la bonne espèce trouvée dans <strong>52</strong> chants sur 60. Chaque identification affiche sa certitude (« sûr », « probable », « à confirmer »).</p>
 
 <h2>L'installer</h2>
 <p>Sous Windows, avec <a href="https://ollama.com">Ollama</a> installé : télécharge le dépôt, puis double-clic sur <strong>lancer-demo.bat</strong>. Il installe tout (Python 3.11, PyTorch pour la carte NVIDIA, Ministral 3 8B), fabrique le carnet de Fontainebleau (page HTML et PDF à imprimer) et l'ouvre. Environ 4 minutes d'installation, puis le premier carnet.</p>
@@ -95,7 +99,7 @@ ollama pull ministral-3:8b
 python -m carnet demo/balade-fontainebleau --sortie sortie --lieu "Forêt de Fontainebleau"
 python -m carnet mon-dossier --sortie sortie       (ta propre balade)</pre>
 
-<footer>Photos et sons des démos : naturalistes d'iNaturalist et de xeno-canto (voir les CREDITS dans le dépôt). Carte : © contributeurs OpenStreetMap. Fiches : Wikipédia (CC BY-SA). Modèles : BirdNET (CC BY-NC-SA 4.0), BioCLIP 2 (MIT), Ministral 3 (Apache 2.0). Voix off : Pocket TTS de Kyutai.</footer>
+<footer>Photos et sons des démos : naturalistes d'iNaturalist et de xeno-canto (voir les CREDITS dans le dépôt). Carte : © contributeurs OpenStreetMap. Fiches : Wikipédia (CC BY-SA). Modèles : BirdNET (CC BY-NC-SA 4.0), BioCLIP 2 (MIT), Ministral 3 (Apache 2.0), FLUX.2 [klein] 4B de Black Forest Labs (Apache 2.0), Whisper d'OpenAI (MIT). Voix du carnet et des vidéos : Pocket TTS de Kyutai (CC BY 4.0), voix « Estelle ».</footer>
 </main>
 </body>
 </html>
