@@ -94,7 +94,9 @@ def chromium() -> str | None:
 
 def _headless(exe: str, tmp: pathlib.Path, *args: str) -> bool:
     try:
-        subprocess.run([exe, "--headless", "--disable-gpu", "--no-first-run", f"--user-data-dir={tmp / 'profil'}", *args],
+        root = getattr(os, "geteuid", lambda: 1)() == 0  # Chrome refuse de tourner en root (conteneur Linux) sans --no-sandbox
+        subprocess.run([exe, "--headless", "--disable-gpu", "--no-first-run", f"--user-data-dir={tmp / 'profil'}",
+                        *(["--no-sandbox"] if root else []), *args],
                        capture_output=True, timeout=300)
         return True
     except (OSError, subprocess.TimeoutExpired):

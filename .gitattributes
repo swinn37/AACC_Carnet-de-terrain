@@ -1,0 +1,3 @@
+# Les .bat gardent des fins de ligne Windows partout, même dans le ZIP téléchargé depuis GitHub :
+# avec de simples LF, cmd.exe peut ne plus trouver les étiquettes des goto.
+*.bat text eol=crlf

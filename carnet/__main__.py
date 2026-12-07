@@ -10,6 +10,7 @@ import sys
 import time
 
 from . import agent, partage, render, voix
+from .llm import verifier_ollama
 
 
 def main():
@@ -51,6 +52,11 @@ def main():
         a.vision = a.llm if a.llm.startswith("ollama:") else None
     elif a.vision == "none":
         a.vision = None
+    # Ollama arrêté ou modèle pas encore téléchargé : on le dit tout de suite, pas après trois minutes de travail
+    for spec in dict.fromkeys(m for m in (a.llm, a.vision) if m and m.startswith("ollama:")):
+        probleme = verifier_ollama(spec)
+        if probleme:
+            sys.exit(probleme)
     t = time.time()
     c = agent.run(a.balade, a.sortie, llm_spec=a.llm, lieu=a.lieu, cache_dir=a.cache, online=not a.hors_ligne,
                   vision_check=a.vision, poser=not a.sans_questions and sys.stdin.isatty(), peinture=a.peinture,

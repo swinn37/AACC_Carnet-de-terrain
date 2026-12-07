@@ -46,7 +46,7 @@ Captures du rendu réel (carnets 8B) :
 | ![Vue et entendue](exemple/captures/camargue-04-planche.jpg) | ![Journal de l'agent](exemple/captures/camargue-06-journal.jpg) |
 | Une fauvette à la fois photographiée et entendue | Le journal de l'agent, étape par étape |
 | ![Téléphone](exemple/captures/fontainebleau-07-telephone-couverture.jpg) | ![Téléphone, planche](exemple/captures/camargue-08-telephone-planche.jpg) |
-| Sur téléphone | |
+| Sur téléphone : la couverture | Sur téléphone : une planche |
 | ![Carte du Néouvielle](exemple/captures/pyrenees-02-carte.jpg) | ![Planches du Néouvielle](exemple/captures/pyrenees-03-planches.jpg) |
 | Dans les Pyrénées : d'un lac à l'autre, 7 km reconstitués sur les sentiers | Lézard, criquet, accenteur : ce qui n'est pas sûr s'arrête à la famille, avec sa piste |
 
@@ -127,7 +127,7 @@ Mesuré sur le même témoin (`python tools/eval_2026.py run --agent ollama:mini
 | Affirmations fausses, à tous les rangs | 28 | 9 | 9 |
 | Chants : bonne espèce trouvée, espèces en plus | 52/60, 28 | 52/60, 28 | 52/60, 28 |
 
-L'enquête ne change jamais la meilleure piste : elle ne peut que s'arrêter plus haut, avec une raison, ou te demander. Sur le témoin, elle retire une espèce fausse de plus sans perdre de bonne. Sur les démos, elle prend 11 s (Fontainebleau) et 15 s (Camargue).
+L'enquête ne change jamais la meilleure piste : elle ne peut que s'arrêter plus haut, avec une raison, ou te demander. Sur le témoin, elle retire une espèce fausse de plus sans perdre de bonne. Sur les démos, elle prend 11 s (Fontainebleau), 16 s (Camargue) et 21 s (Néouvielle).
 
 ### Les décisions de l'agent, dans le carnet
 
@@ -214,10 +214,10 @@ Le carnet peut aussi écrire cette copie dans la foulée, avec `--partager` (san
 
 La première démo rejoue une vraie balade : le 18 mai 2023 en forêt de Fontainebleau, un naturaliste d'iNaturalist a photographié et localisé ce qu'il croisait. On a pris 12 de ses photos (licence CC-BY, position et heure remises dans l'EXIF) et 6 enregistrements d'oiseaux faits dans la même forêt par d'autres naturalistes. L'agent ne voit jamais les noms d'espèces : ils servent seulement à le noter après coup (`tools/score_demo.py`).
 
-| Fichier | Identification des naturalistes (iNaturalist) | Identification de l'agent | Certitude affichée | Résultat |
+| Fichier | Identification des naturalistes (iNaturalist) | Identification de l'agent | Certitude affichée | Meilleure piste |
 |---|---|---|---|---|
 | IMG_20230518_102414.jpg | Sceau-de-Salomon odorant (*Polygonatum odoratum*) | Sceau-de-Salomon odorant (*Polygonatum odoratum*) | probable | ✓ espèce |
-| IMG_20230518_111051.jpg |  (*Melolontha*) | Hanneton forestier (*Melolontha hippocastani*) | sûr | ✓ genre |
+| IMG_20230518_111051.jpg | Hanneton (*Melolontha*) | Hanneton forestier (*Melolontha hippocastani*) | sûr | ✓ genre |
 | IMG_20230518_122126.jpg | Ancolie commune (*Aquilegia vulgaris*) | Ancolie (*Aquilegia*), genre, piste *Aquilegia vulgaris* | sûr | ✓ espèce |
 | IMG_20230518_122956.jpg | Aurore (*Anthocharis cardamines*) | Aurore (*Anthocharis cardamines*) | sûr | ✓ espèce |
 | IMG_20230518_125234.jpg | Géranium sanguin (*Geranium sanguineum*) | Géranium sanguin (*Geranium sanguineum*) | probable | ✓ espèce |
@@ -337,6 +337,8 @@ python -m carnet demo/balade-fontainebleau --sortie sortie --lieu "Forêt de Fon
 python -m carnet demo/balade-camargue --sortie sortie-camargue --lieu "Camargue"
 ```
 
+Ollama doit tourner pendant ce temps (sous Windows et macOS, son appli le lance au démarrage ; sous Linux, `ollama serve`). S'il ne répond pas, ou si le modèle n'est pas encore téléchargé, le carnet s'arrête dès le lancement et dit quoi faire. Pour essayer sans Ollama : `--llm none`, un carnet sans l'enquête ni l'écriture de Ministral (règle fixe, phrases types). Pour le PDF, il faut Edge, Chrome ou Chromium sur la machine.
+
 Ta propre balade : mets tes photos et tes enregistrements dans un dossier, puis `python -m carnet mon-dossier --sortie sortie` ; quand l'agent doute, il te pose ses questions dans la console. Options utiles : `--sans-questions` pour qu'il aille au bout sans rien demander, `--llm ollama:ministral-3:14b` pour écrire avec le 14B, `--llm gguf:modele.gguf` pour lire un fichier GGUF sans Ollama, `--vision none` pour enquêter sans deuxième avis visuel, `--llm none` pour sauter l'enquête et l'écriture (règle fixe, phrases types), `--peinture opencv` pour peindre avec le filtre classique (c'est automatique sans carte NVIDIA, ou si elle a moins de 10 Go libres), `--hors-ligne` pour n'utiliser que le cache, `--pdf` pour l'imprimer aussi en PDF A4 (`sortie/carnet.pdf`, mis en page par Edge ou Chrome, déjà sur l'ordinateur, sans connexion), `--url-sons <adresse>` pour ajouter dans ce PDF un QR code par chant si tes enregistrements sont en ligne à cette adresse, `--sans-voix` pour ne pas lire le carnet à voix haute (quelques minutes de moins), `--partager` pour écrire en plus la copie à envoyer à un ami (voir plus haut).
 
 Au premier lancement, les modèles se téléchargent (BioCLIP 2 : 1,7 Go ; Ministral 3 8B : 6 Go ; FLUX.2 [klein] 4B : 7,8 Go, seulement avec une carte NVIDIA ; Pocket TTS : 0,8 Go ; Whisper : 1,5 Go avec une carte NVIDIA, 0,5 Go sinon ; BirdNET est inclus), ainsi que les tuiles de carte, fiches et portraits de la région. Ensuite tout marche sans connexion.
@@ -387,7 +389,7 @@ Le 8B reste le choix par défaut : il est plus rapide, et le 14B n'est pas plus 
 
 ## Tests automatiques
 
-Une centaine de tests vérifient la logique du carnet sans carte graphique, sans connexion et sans télécharger aucun modèle : BioCLIP, BirdNET et Ollama y sont remplacés par des doublures qui répondent ce qu'on leur dicte. Ils tournent à chaque modification, sur GitHub, sous Windows et sous Linux (badge en haut de cette page). Ils vérifient :
+Plus de 160 tests vérifient la logique du carnet sans carte graphique, sans connexion et sans télécharger aucun modèle : BioCLIP, BirdNET et Ollama y sont remplacés par des doublures qui répondent ce qu'on leur dicte. Ils tournent à chaque modification, sur GitHub, sous Windows et sous Linux (badge en haut de cette page). Ils vérifient :
 
 - la lecture d'une balade : heure, fuseau et position GPS dans l'EXIF des photos, heure dans le nom des enregistrements, trace GPX, position des sons entre deux photos ;
 - la reconnaissance : une espèce absente de France n'est jamais proposée, le lieu et la saison départagent deux espèces jumelles, les anciens noms mènent au nom actuel, l'agent n'affirme que le genre, l'ordre... quand l'espèce n'atteint pas 70 % ; pour les chants, un oiseau rare mais plausible reste, un égaré part ;
@@ -400,7 +402,7 @@ Une centaine de tests vérifient la logique du carnet sans carte graphique, sans
 - les planches et les chants : filtre aquarelle, recalage des couleurs de l'IA, sonogramme (une note de 2 kHz est dessinée à 2 kHz), extrait du chant ;
 - la mise en page : page HTML autonome, version à imprimer avec ses QR codes, PDF A4 imprimé par le navigateur ;
 - la lecture à voix haute, sans charger la voix : nombres et heures en toutes lettres, noms latins à la française, ce que dit la voix planche par planche (y compris quand l'agent s'arrête au genre), comparaison à l'oreille de ce que Whisper a entendu, lecteur dans la page et rien dans la version à imprimer ;
-- l'agent de bout en bout, sur une mini-balade de Fontainebleau, jusqu'au carnet ;
+- l'agent de bout en bout, sur une mini-balade de Fontainebleau, jusqu'au carnet ; et sans Ollama, un message clair dès le lancement, pas une erreur après trois minutes de travail ;
 - la copie à envoyer : lien vers la collection enlevé, troisième personne, nom du fichier, tout ce qui était dans la page y est encore, et la descente sous une taille demandée sans jamais toucher aux chants ;
 - l'appli locale : un dossier envoyé par la page, l'agent suivi en direct, une question posée et répondue, le carnet, le PDF et la copie à envoyer ; et ses garde-fous (aucune requête d'un autre site, aucun fichier écrit ou lu hors de ses dossiers).
 
