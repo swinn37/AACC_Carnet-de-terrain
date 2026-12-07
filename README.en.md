@@ -165,7 +165,7 @@ Test PC: Windows 11, **NVIDIA RTX 5080** (16 GB), Ryzen 7 9800X3D, 64 GB RAM, Ol
 | Reading aloud (Pocket TTS on the CPU, every sentence checked by Whisper on the GPU) | 148 s (6 min of listening) | 157 s (6 min of listening) | 129 s (6 min of listening) |
 | **Total, voice included** | **309 s** | **332 s** | **306 s** |
 
-With `--sans-voix` the notebook is ready in about three minutes; with the classic filter too (`--peinture opencv`), in a little over a minute. Without a GPU (4-core cloud container, Ministral 3 8B at 2.4 tokens/s), about 15 minutes.
+With `--sans-voix` the notebook is ready in about three minutes; with the classic filter too (`--peinture opencv`), in a little over a minute. Without a GPU (installed from scratch following this README, on a 4-core Linux container with 16 GB of RAM, Ministral 3 8B at 4 tokens/s): about 12 minutes for the Fontainebleau notebook, 6 of them for Ministral's investigation and 4 for the writing, then 11 minutes for the reading aloud (`--sans-voix` skips it). Ollama ran out of memory once while writing there (the notebook still finished, with template sentences): without a GPU, 32 GB of RAM is more comfortable.
 
 ## Known limitations
 
