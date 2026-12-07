@@ -187,6 +187,10 @@ pip install torch --index-url https://download.pytorch.org/whl/cpu   (optional: 
 python -m pytest
 ```
 
+## License
+
+The code in this repository is under the MIT license ([`LICENSE`](LICENSE)). The models downloaded on first run, and the demo photos, sounds and data, keep their own licenses, listed below.
+
 ## Credits
 
 Demo photos and sounds: see [`demo/balade-fontainebleau/CREDITS.md`](demo/balade-fontainebleau/CREDITS.md), [`demo/balade-camargue/CREDITS.md`](demo/balade-camargue/CREDITS.md) and [`demo/balade-pyrenees/CREDITS.md`](demo/balade-pyrenees/CREDITS.md). Species list of France: iNaturalist. Map: © OpenStreetMap contributors (ODbL), OpenFreeMap tiles. Encyclopedia sheets: Wikipedia (CC BY-SA). Fonts: Caveat and IM Fell English (SIL OFL). Models: BirdNET (CC BY-NC-SA 4.0), BioCLIP 2 (MIT), Ministral 3 (Apache 2.0), FLUX.2 [klein] 4B by Black Forest Labs (Apache 2.0), OpenAI's Whisper (MIT, through faster-whisper). Voice of the notebook and videos: Kyutai's Pocket TTS (French model, CC BY 4.0), "Estelle" voice (CC0).
