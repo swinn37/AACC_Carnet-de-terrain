@@ -42,8 +42,8 @@ footer{margin-top:64px;font-size:15px;color:var(--brun)}
 <h2>En vidéo</h2>
 <div class="videos">
 <figure id="presentation"><video controls preload="metadata" poster="exemple/captures/fontainebleau-01-couverture.jpg" src="exemple/video/carnet-de-terrain-presentation.mp4"></video><figcaption>Présentation (35 s)</figcaption></figure>
-<figure id="fontainebleau"><video controls preload="metadata" poster="exemple/video/vignette-fontainebleau.jpg" src="exemple/video/carnet-de-terrain-fontainebleau.mp4"></video><figcaption>Exemple 1 : forêt de Fontainebleau, 18 mai 2023. 12 photos, 6 enregistrements, carnet complet en 73 s sur une RTX 5080.</figcaption></figure>
-<figure id="camargue"><video controls preload="metadata" poster="exemple/video/vignette-camargue.jpg" src="exemple/video/carnet-de-terrain-camargue.mp4"></video><figcaption>Exemple 2 : Camargue, 24 mai 2026. 14 photos, 6 enregistrements, carnet complet en 49 s.</figcaption></figure>
+<figure id="fontainebleau"><video controls preload="metadata" poster="exemple/video/vignette-fontainebleau.jpg" src="exemple/video/carnet-de-terrain-fontainebleau.mp4"></video><figcaption>Exemple 1 : forêt de Fontainebleau, 18 mai 2023. 12 photos, 6 enregistrements, carnet complet en 140 s sur une RTX 5080, aquarelles peintes par IA comprises.</figcaption></figure>
+<figure id="camargue"><video controls preload="metadata" poster="exemple/video/vignette-camargue.jpg" src="exemple/video/carnet-de-terrain-camargue.mp4"></video><figcaption>Exemple 2 : Camargue, 24 mai 2026. 14 photos, 6 enregistrements, carnet complet en 159 s.</figcaption></figure>
 </div>
 
 <h2>Les carnets complets</h2>
@@ -77,7 +77,7 @@ footer{margin-top:64px;font-size:15px;color:var(--brun)}
 <tr><td>Relire chaque aquarelle : l'espèce doit y rester reconnaissable</td><td>BioCLIP 2</td></tr>
 <tr><td>Écrire titre, récit et notes, à partir des seuls faits</td><td>Ministral 3 8B, via Ollama ou llama.cpp</td></tr>
 </table>
-<p>Sur deux vraies balades : <strong>9/12</strong> photos et <strong>5/6</strong> chants justes à Fontainebleau, <strong>12/14</strong> photos et <strong>4/6</strong> chants en Camargue. Chaque identification affiche sa certitude (« sûr », « probable », « à confirmer »).</p>
+<p>Sur deux vraies balades : <strong>9/12</strong> photos et <strong>6/6</strong> chants justes à Fontainebleau, <strong>14/14</strong> photos et <strong>5/6</strong> chants en Camargue. Sur 200 photos et 60 chants d'iNaturalist que les modèles n'avaient jamais vus : <strong>82 %</strong> des photos justes à l'espèce, la bonne espèce trouvée dans <strong>52</strong> chants sur 60. Chaque identification affiche sa certitude (« sûr », « probable », « à confirmer »).</p>
 
 <h2>L'installer</h2>
 <p>Sous Windows, avec <a href="https://ollama.com">Ollama</a> installé : télécharge le dépôt, puis double-clic sur <strong>lancer-demo.bat</strong>. Il installe tout (Python 3.11, PyTorch pour la carte NVIDIA, Ministral 3 8B), fabrique le carnet de Fontainebleau (page HTML et PDF à imprimer) et l'ouvre. Environ 4 minutes d'installation, puis le premier carnet.</p>

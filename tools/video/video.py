@@ -14,6 +14,7 @@ import base64
 import html as H
 import json
 import math
+import os
 import pathlib
 import re
 import subprocess
@@ -88,6 +89,9 @@ def waveform_svg(mp3: pathlib.Path, w=240, h=56) -> str:
     bars = "".join(f"<rect x='{i * w / 90:.1f}' y='{h / 2 - v * h / 2:.1f}' width='{w / 90 * .6:.1f}' height='{max(1, v * h):.1f}'/>"
                    for i, v in enumerate(env))
     return f"<svg width='{w}' height='{h}' fill='#2f5d8a'>{bars}</svg>"
+
+
+MAX_MO = 9.5  # une vidéo jointe doit rester sous 10 Mo
 
 
 def main():
@@ -376,10 +380,10 @@ def main():
             sounds.append((carnet_start + t0, clips[i]))
 
     # 4. encode
-    vid = work / "video.mp4"
+    vid, master = work / "video.mp4", work / "master.mp4"
     enc = subprocess.Popen([ffmpeg_exe(), "-y", "-v", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{V}",
-                            "-r", str(FPS), "-i", "-", "-c:v", "libx264", "-preset", "medium", "-crf", "21",
-                            "-pix_fmt", "yuv420p", str(vid)], stdin=subprocess.PIPE)
+                            "-r", str(FPS), "-i", "-", "-c:v", "libx264", "-preset", "fast", "-crf", "14",
+                            "-pix_fmt", "yuv420p", str(master)], stdin=subprocess.PIPE)
     n = int(total_v * FPS)
     for k in range(n):
         t = k / FPS
@@ -393,6 +397,12 @@ def main():
             fr = (c.frame(t - starts[i]).astype(np.float32) * (1 - al) + c2.frame(t - starts[i2]).astype(np.float32) * al).astype(np.uint8)
         enc.stdin.write(np.ascontiguousarray(fr).tobytes())
     enc.stdin.close(); enc.wait()
+    # le grain du papier des aquarelles se compresse mal : deux passes à débit fixe, pour rester sous MAX_MO avec le son
+    # tout en donnant plus de bits aux défilements qu'aux plans fixes
+    kbps = int(MAX_MO * 8e3 / total_v) - 180
+    x264 = ["-c:v", "libx264", "-preset", "medium", "-b:v", f"{kbps}k", "-pix_fmt", "yuv420p", "-passlogfile", str(work / "x264")]
+    run([ffmpeg_exe(), "-y", "-v", "error", "-i", str(master), *x264, "-pass", "1", "-an", "-f", "null", os.devnull])
+    run([ffmpeg_exe(), "-y", "-v", "error", "-i", str(master), *x264, "-pass", "2", str(vid)])
 
     # 5. sound: the voice-over and the songs, each at its moment
     cmd = [ffmpeg_exe(), "-y", "-v", "error", "-i", str(vid)]

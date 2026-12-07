@@ -1,10 +1,10 @@
 [   0.0 s] Je lis ta balade — 14 photos, 6 enregistrements, de 13 h 50 à 15 h 01, position GPS lue dans les photos [EXIF + horodatage]
 [   0.0 s] J'ouvre la liste des espèces de France — 30 121 espèces connues, hors-ligne [liste régionale (iNaturalist)]
 WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
-I0000 00:00:1796255288.810511   33184 port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+I0000 00:00:1796601168.885052   34712 port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
 WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
-I0000 00:00:1796255292.835295   33184 port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
-.venv\Lib\site-packages\tensorflow\lite\python\interpreter.py:468: UserWarning:     Warning: tf.lite.Interpreter is deprecated and is scheduled for deletion in
+I0000 00:00:1796601176.422043   34712 port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+F:\git\AACC_Carnet-de-terrain-especes\.venv\Lib\site-packages\tensorflow\lite\python\interpreter.py:468: UserWarning:     Warning: tf.lite.Interpreter is deprecated and is scheduled for deletion in
     TF 2.20. Please use the LiteRT interpreter from the ai_edge_litert package.
     See the [migration guide](https://ai.google.dev/edge/litert/migration)
     for details.
@@ -17,61 +17,47 @@ Model loaded.
 Labels loaded.
 load_species_list_model
 Meta model loaded.
-[   7.5 s] J'écoute les enregistrements — 7 espèces d'oiseaux reconnues au chant : Motacilla flava, Acrocephalus arundinaceus, Luscinia megarhynchos, Cuculus canorus, Sylvia borin, Curruca melanocephala, Streptopelia turtur [BirdNET 2.4 (TFLite, CPU)]
+[  16.1 s] J'écoute les enregistrements — 8 espèces d'oiseaux reconnues au chant : Motacilla flava, Acrocephalus arundinaceus, Luscinia megarhynchos, Cuculus canorus, Sylvia borin, Curruca melanocephala, Streptopelia turtur, Ichthyaetus melanocephalus [BirdNET 2.4 (TFLite, CPU)]
 Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
-W1203 00:48:22.347000 31768 .venv\Lib\site-packages\torch\utils\flop_counter.py:29] triton not found; flop counting will not work for triton kernels
-
-  0%|          | 0/1 [00:00<?, ?images/s]
-100%|██████████| 1/1 [00:00<00:00,  1.45images/s]
-100%|██████████| 1/1 [00:00<00:00,  1.45images/s]
-
-  0%|          | 0/1 [00:00<?, ?images/s]
-100%|██████████| 1/1 [00:00<00:00, 42.51images/s]
-
-  0%|          | 0/1 [00:00<?, ?images/s]
-100%|██████████| 1/1 [00:00<00:00, 46.29images/s]
-
-  0%|          | 0/1 [00:00<?, ?images/s]
-100%|██████████| 1/1 [00:00<00:00, 47.47images/s]
-
-  0%|          | 0/1 [00:00<?, ?images/s]
-100%|██████████| 1/1 [00:00<00:00, 46.62images/s]
-
-  0%|          | 0/1 [00:00<?, ?images/s]
-100%|██████████| 1/1 [00:00<00:00, 47.22images/s]
-
-  0%|          | 0/1 [00:00<?, ?images/s]
-100%|██████████| 1/1 [00:00<00:00, 48.81images/s]
-
-  0%|          | 0/1 [00:00<?, ?images/s]
-100%|██████████| 1/1 [00:00<00:00, 54.46images/s]
-
-  0%|          | 0/1 [00:00<?, ?images/s]
-100%|██████████| 1/1 [00:00<00:00, 42.68images/s]
-
-  0%|          | 0/1 [00:00<?, ?images/s]
-100%|██████████| 1/1 [00:00<00:00, 51.73images/s]
-
-  0%|          | 0/1 [00:00<?, ?images/s]
-100%|██████████| 1/1 [00:00<00:00, 50.42images/s]
-
-  0%|          | 0/1 [00:00<?, ?images/s]
-100%|██████████| 1/1 [00:00<00:00, 41.37images/s]
-
-  0%|          | 0/1 [00:00<?, ?images/s]
-100%|██████████| 1/1 [00:00<00:00, 47.73images/s]
-
-  0%|          | 0/1 [00:00<?, ?images/s]
-100%|██████████| 1/1 [00:00<00:00, 48.50images/s]
-[  11.0 s] Je regarde les photos — 14 photos analysées parmi 950 000 espèces du vivant [BioCLIP 2 (ViT-L/14, GPU NVIDIA GeForce RTX 5080)]
-[   0.0 s] Je vérifie que chaque espèce vit bien en France — 27 propositions écartées car absentes de France (ex. : Chroicocephalus brunnicephalus, Chroicocephalus cirrocephalus, Sternula saundersi) ; les espèces fréquentes sont favorisées [liste régionale + a priori de fréquence]
-[   0.0 s] Je relis les photos douteuses avec mes propres yeux — aucune photo douteuse [ministral-3:8b vision (Ollama)]
-[   0.5 s] Je dessine la carte — itinéraire reconstitué sur les sentiers : 3,5 km [OpenStreetMap hors-ligne + aquarelle SVG]
-[  18.4 s] Je peins les planches — 14 aquarelles d'après tes photos, 6 portraits d'oiseaux, 7 sonogrammes à l'encre [OpenCV + librosa]
-[   0.0 s] Je consulte l'encyclopédie — 19 fiches trouvées sur 20 [Wikipédia FR (cache local)]
-[  10.3 s] J'écris le carnet — 22 textes rédigés à partir des seuls faits, 931 jetons générés en 10 s (145 jetons/s en génération pure) [ministral-3:8b]
+W1207 00:53:16.556000 45616 .venv\Lib\site-packages\torch\utils\flop_counter.py:29] triton not found; flop counting will not work for triton kernels
+[  20.0 s] Je regarde les photos — 14 photos analysées parmi 950 000 espèces du vivant [BioCLIP 2 (ViT-L/14, GPU NVIDIA GeForce RTX 5080)]
+[   0.0 s] Je vérifie que chaque espèce vit bien en France — 23 propositions écartées car absentes de France (ex. : Chroicocephalus brunnicephalus, Chroicocephalus cirrocephalus, Sternula antillarum) ; je favorise les espèces souvent vues dans la région en mai [liste régionale + fréquences par lieu et par mois]
+[   2.9 s] Je relis les photos douteuses avec mes propres yeux — IMG_20260524_141000.jpg : d'accord, c'est bien une plante [ministral-3:8b vision (Ollama)]
+[   0.4 s] Je garde mes doutes pour le carnet — 6 doute(s) gardé(s) dans le carnet (mode sans questions) [toi + ma mémoire locale (memoire.json)]
+[   0.1 s] Je dessine la carte — itinéraire reconstitué sur les sentiers : 3,5 km [OpenStreetMap hors-ligne + aquarelle SVG]
+Fetching 6 files:   0%|          | 0/6 [00:00<?, ?it/s]Fetching 6 files: 100%|██████████| 6/6 [00:00<00:00, 3921.13it/s]
+F:\git\AACC_Carnet-de-terrain-especes\.venv\Lib\site-packages\diffusers\utils\deprecation_utils.py:23: FutureWarning: `torch_dtype` is deprecated and will be removed in version 1.0.0. Please use `dtype` instead.
+  deprecate("torch_dtype", "1.0.0", _TORCH_DTYPE_DEPRECATION_MESSAGE)
+Loading pipeline components...:   0%|          | 0/3 [00:00<?, ?it/s]The config attributes {'force_upcast': True} were passed to AutoencoderKLFlux2, but are not expected and will be ignored. Please verify your config.json configuration file.
+Loading pipeline components...: 100%|██████████| 3/3 [00:00<00:00, 27.57it/s]Loading pipeline components...: 100%|██████████| 3/3 [00:00<00:00, 27.57it/s]
+  0%|          | 0/1 [00:00<?, ?images/s]100%|██████████| 1/1 [00:00<00:00, 13.91images/s]
+  0%|          | 0/1 [00:00<?, ?images/s]100%|██████████| 1/1 [00:00<00:00, 47.28images/s]
+  0%|          | 0/1 [00:00<?, ?images/s]100%|██████████| 1/1 [00:00<00:00, 47.66images/s]
+  0%|          | 0/1 [00:00<?, ?images/s]100%|██████████| 1/1 [00:00<00:00, 43.23images/s]
+  0%|          | 0/1 [00:00<?, ?images/s]100%|██████████| 1/1 [00:00<00:00, 44.86images/s]
+  0%|          | 0/1 [00:00<?, ?images/s]100%|██████████| 1/1 [00:00<00:00, 42.44images/s]
+  0%|          | 0/1 [00:00<?, ?images/s]100%|██████████| 1/1 [00:00<00:00, 44.70images/s]
+  0%|          | 0/1 [00:00<?, ?images/s]100%|██████████| 1/1 [00:00<00:00, 47.62images/s]
+  0%|          | 0/1 [00:00<?, ?images/s]100%|██████████| 1/1 [00:00<00:00, 48.06images/s]
+  0%|          | 0/1 [00:00<?, ?images/s]100%|██████████| 1/1 [00:00<00:00, 44.81images/s]
+  0%|          | 0/1 [00:00<?, ?images/s]100%|██████████| 1/1 [00:00<00:00, 44.10images/s]
+  0%|          | 0/1 [00:00<?, ?images/s]100%|██████████| 1/1 [00:00<00:00, 44.72images/s]
+  0%|          | 0/1 [00:00<?, ?images/s]100%|██████████| 1/1 [00:00<00:00, 46.53images/s]
+  0%|          | 0/1 [00:00<?, ?images/s]100%|██████████| 1/1 [00:00<00:00, 47.96images/s]
+  0%|          | 0/1 [00:00<?, ?images/s]100%|██████████| 1/1 [00:00<00:00, 45.56images/s]
+  0%|          | 0/1 [00:00<?, ?images/s]100%|██████████| 1/1 [00:00<00:00, 43.60images/s]
+  0%|          | 0/1 [00:00<?, ?images/s]100%|██████████| 1/1 [00:00<00:00, 48.08images/s]
+  0%|          | 0/1 [00:00<?, ?images/s]100%|██████████| 1/1 [00:00<00:00, 40.21images/s]
+  0%|          | 0/1 [00:00<?, ?images/s]100%|██████████| 1/1 [00:00<00:00, 48.06images/s]
+  0%|          | 0/1 [00:00<?, ?images/s]100%|██████████| 1/1 [00:00<00:00, 50.19images/s]
+  0%|          | 0/1 [00:00<?, ?images/s]100%|██████████| 1/1 [00:00<00:00, 52.90images/s]
+  0%|          | 0/1 [00:00<?, ?images/s]100%|██████████| 1/1 [00:00<00:00, 51.59images/s]
+  0%|          | 0/1 [00:00<?, ?images/s]100%|██████████| 1/1 [00:00<00:00, 50.82images/s]
+[ 106.3 s] Je peins les planches — 14 aquarelles d'après tes photos, 7 portraits d'oiseaux, 8 sonogrammes à l'encre [FLUX.2 [klein] 4B, NVIDIA GeForce RTX 5080 + librosa]
+[   0.0 s] Je vérifie mes aquarelles — BioCLIP relit chaque aquarelle : 19 sur 21 gardées ; l'espèce n'était plus reconnaissable sur Immortelle commune, Arroche halime : peinte au filtre classique [BioCLIP 2]
+[   0.0 s] Je consulte l'encyclopédie — 20 fiches trouvées sur 21 [Wikipédia FR (cache local)]
+[  12.5 s] J'écris le carnet — 23 textes rédigés à partir des seuls faits, 1025 jetons générés en 12 s (127 jetons/s en génération pure) [ministral-3:8b]
 [   0.0 s] Je me relis — 0 phrase(s) retirée(s) car elles citaient un chiffre absent des faits et des fiches [garde-fou anti-invention]
 
-Carnet écrit : sortie-pc\camargue-8b-propre\carnet.html  (2.7 Mo, 48 s au total)
-
---- mesuré de l'extérieur : début 2026-12-03 00:48:08, fin 00:48:57, 49.3 s au total (horloge murale), code de sortie 0 ---
+Carnet écrit : F:\git\especes-travail\regen-camargue\carnet.html  (4.1 Mo, 159 s au total)
+Carnet à imprimer : F:\git\especes-travail\regen-camargue\carnet.pdf

@@ -12,6 +12,7 @@ from __future__ import annotations
 import json
 import os
 import pathlib
+import time
 import urllib.request
 
 import cv2
@@ -235,6 +236,10 @@ class Painter:
             raise RuntimeError("pas de carte graphique NVIDIA")
         if torch.cuda.mem_get_info()[0] < VRAM:
             free_ollama()
+            for _ in range(30):  # Ollama rend la mémoire quelques secondes après avoir répondu
+                if torch.cuda.mem_get_info()[0] >= VRAM:
+                    break
+                time.sleep(0.5)
         free = torch.cuda.mem_get_info()[0]
         if free < VRAM:
             raise RuntimeError(f"carte graphique occupée : {free / 2**30:.1f} Go libres sur {VRAM / 2**30:.1f} nécessaires")
