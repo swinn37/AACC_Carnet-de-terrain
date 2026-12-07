@@ -1,0 +1,19 @@
+# Dépendances des tests : la logique du carnet, sans BioCLIP, BirdNET, FLUX ni Ollama (aucun modèle téléchargé).
+# pip install -r tests/requirements.txt  (PyTorch est facultatif : sans lui, les tests de la reconnaissance photo sont sautés ;
+# sur un PC sans carte NVIDIA, la version CPU suffit : pip install torch --index-url https://download.pytorch.org/whl/cpu)
+pytest
+numpy
+scipy
+pillow
+piexif
+opencv-python-headless
+librosa
+imageio-ffmpeg
+requests
+jinja2
+beautifulsoup4
+gpxpy
+shapely
+networkx
+mapbox-vector-tile
+qrcode

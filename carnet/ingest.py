@@ -53,8 +53,8 @@ def _dms(v) -> float:
 
 
 def read_photo(path: pathlib.Path) -> Media | None:
-    img = Image.open(path)
-    exif = img.getexif()
+    with Image.open(path) as img:
+        exif = img.getexif()
     ifd = exif.get_ifd(0x8769)  # Exif
     gps = exif.get_ifd(0x8825)  # GPS
     raw = ifd.get(36867) or exif.get(306)  # DateTimeOriginal / DateTime
