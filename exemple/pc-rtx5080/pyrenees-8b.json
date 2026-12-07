@@ -1,0 +1,327 @@
+[
+ {
+  "n": 1,
+  "sci": "Podarcis muralis",
+  "fr": "Lézard des murailles",
+  "rank": "espèce",
+  "kind": "photo",
+  "confidence": "probable",
+  "how": "BioCLIP 2, score 0,06",
+  "time": "12 h 12",
+  "near": null,
+  "files": [
+   "IMG_20260729_121200.jpg"
+  ],
+  "note": "Ce lézard, originaire des régions italiennes et balkaniques, a été introduit en Amérique du Nord et en Angleterre, s’étendant ainsi hors de son aire méditerranéenne d’origine.",
+  "doute": "Probable : ce pourrait aussi être lézard catalan ou lézard d'Aurelio.",
+  "piste": ""
+ },
+ {
+  "n": 2,
+  "sci": "Acrididae",
+  "fr": "Insecte",
+  "rank": "famille",
+  "kind": "photo",
+  "confidence": "sûr",
+  "how": "BioCLIP 2, score 0,01",
+  "time": "12 h 13",
+  "near": null,
+  "files": [
+   "IMG_20260729_121300.jpg"
+  ],
+  "note": "À midi treize, un orthoptère de la famille des Acrididae, communément nommé acridien, a été repéré et photographié lors de cette observation.",
+  "doute": "Je m'arrête à la famille : l'espèce n'est pas sûre. Sans doute œdipode à ailes rouges (Oedipoda germanica), peut-être œdipode rougeâtre (Sphingonotus rubescens) ou œdipode Ibérique (Oedipoda coerulea).",
+  "piste": "Oedipoda germanica"
+ },
+ {
+  "n": 3,
+  "sci": "Nannus troglodytes",
+  "fr": "Troglodyte mignon",
+  "rank": "espèce",
+  "kind": "son",
+  "confidence": "sûr",
+  "how": "BirdNET, confiance 89 %",
+  "time": "12 h 18",
+  "near": null,
+  "files": [
+   "REC_20260729_121840.mp3"
+  ],
+  "note": "À 12 h 18, son chant a révélé la présence d’un passereau de la famille des Troglodytidae, remarquable par sa taille minuscule et son agilité constante.",
+  "doute": "",
+  "piste": ""
+ },
+ {
+  "n": 4,
+  "sci": "Prunella modularis",
+  "fr": "Accenteur mouchet",
+  "rank": "espèce",
+  "kind": "photo+son",
+  "confidence": "sûr",
+  "how": "BioCLIP 2, score 0,58 ; BirdNET, confiance 97 %",
+  "time": "12 h 25",
+  "near": null,
+  "files": [
+   "IMG_20260729_122500.jpg",
+   "REC_20260729_124110.mp3"
+  ],
+  "note": "Entre 2001 et 2021, l'Accenteur mouchet a vu ses populations françaises diminuer de 27 %, confirmant un déclin marqué de cette espèce.",
+  "doute": "",
+  "piste": ""
+ },
+ {
+  "n": 5,
+  "sci": "Motacilla alba",
+  "fr": "Bergeronnette grise",
+  "rank": "espèce",
+  "kind": "photo",
+  "confidence": "sûr",
+  "how": "BioCLIP 2, score 0,71",
+  "time": "12 h 30",
+  "near": null,
+  "files": [
+   "IMG_20260729_123000.jpg"
+  ],
+  "note": "Autrefois nommée « lavandière » par Buffon en 1778, cette espèce emblématique de Lettonie partage sa famille avec les pipits et les sentinelles.",
+  "doute": "",
+  "piste": ""
+ },
+ {
+  "n": 6,
+  "sci": "Micranthes stellaris",
+  "fr": "Saxifrage étoilée",
+  "rank": "espèce",
+  "kind": "photo",
+  "confidence": "probable",
+  "how": "BioCLIP 2, score 0,14",
+  "time": "12 h 34",
+  "near": null,
+  "files": [
+   "IMG_20260729_123400.jpg"
+  ],
+  "note": "Cette saxifrage étoilée, originaire des régions arctiques et subarctiques, s’étend de l’Amérique du Nord jusqu’aux terres boréales d’Europe et d’Asie.",
+  "doute": "Probable : ce pourrait aussi être saxifrage à feuilles rondes ou micranthe de L'Écluse.",
+  "piste": ""
+ },
+ {
+  "n": 7,
+  "sci": "Fringilla coelebs",
+  "fr": "Pinson des arbres",
+  "rank": "espèce",
+  "kind": "son",
+  "confidence": "probable",
+  "how": "BirdNET, confiance 42 %",
+  "time": "12 h 41",
+  "near": null,
+  "files": [
+   "REC_20260729_124110.mp3"
+  ],
+  "note": "L’espèce a été introduite par l’homme en Nouvelle-Zélande et en Afrique du Sud, où elle ne se rencontre pas à l’état naturel.",
+  "doute": "Probable : BirdNET n'en est sûr qu'à 42 %.",
+  "piste": ""
+ },
+ {
+  "n": 8,
+  "sci": "Pedicularis pyrenaica",
+  "fr": "Pédiculaire des Pyrénées",
+  "rank": "espèce",
+  "kind": "photo",
+  "confidence": "probable",
+  "how": "BioCLIP 2, score 0,22",
+  "time": "12 h 50",
+  "near": null,
+  "files": [
+   "IMG_20260729_125000.jpg"
+  ],
+  "note": "Cette plante vivace, classée parmi les Scrophulariaceae ou les Orobanchaceae selon les systèmes, se distingue par son statut d’espèce strictement confinée aux Pyrénées, où elle croît en France et en Espagne.",
+  "doute": "Probable : ce pourrait aussi être pédiculaire arquée ou pédiculaire du Mont Cenis.",
+  "piste": ""
+ },
+ {
+  "n": 9,
+  "sci": "Rhododendron ferrugineum",
+  "fr": "Rhododendron ferrugineux",
+  "rank": "espèce",
+  "kind": "photo",
+  "confidence": "sûr",
+  "how": "BioCLIP 2, score 0,67",
+  "time": "12 h 53",
+  "near": "lac de Cap de Long",
+  "files": [
+   "IMG_20260729_125300.jpg"
+  ],
+  "note": "Ce Rhododendron ferrugineux, de la famille des Éricacées, se distingue comme une plante à fleurs alpine sous le nom vernaculaire de Laurier-rose des Alpes.",
+  "doute": "",
+  "piste": ""
+ },
+ {
+  "n": 10,
+  "sci": "Carlina acaulis",
+  "fr": "Carline acaule",
+  "rank": "espèce",
+  "kind": "photo",
+  "confidence": "sûr",
+  "how": "BioCLIP 2, score 0,48",
+  "time": "12 h 59",
+  "near": "lac de Cap de Long",
+  "files": [
+   "IMG_20260729_125900.jpg"
+  ],
+  "note": "Son capitule, dépourvu de tige visible, émerge directement de la rosette foliaire sans intermédiaire apparent, caractéristique unique du genre Carlina.",
+  "doute": "",
+  "piste": ""
+ },
+ {
+  "n": 11,
+  "sci": "Pyrrhocorax graculus",
+  "fr": "Chocard à bec jaune",
+  "rank": "espèce",
+  "kind": "son",
+  "confidence": "sûr",
+  "how": "BirdNET, confiance 100 %",
+  "time": "13 h 12",
+  "near": null,
+  "files": [
+   "REC_20260729_131230.mp3"
+  ],
+  "note": "Le Chocard à bec jaune partage bien plus de traits avec le Crave à bec rouge qu’avec le Choucas des tours, malgré des confusions fréquentes entre ces espèces en milieu montagnard.",
+  "doute": "",
+  "piste": ""
+ },
+ {
+  "n": 12,
+  "sci": "Nymphalidae",
+  "fr": "Papillon",
+  "rank": "famille",
+  "kind": "photo",
+  "confidence": "sûr",
+  "how": "BioCLIP 2, score 0,00",
+  "time": "13 h 17",
+  "near": null,
+  "files": [
+   "IMG_20260729_131700.jpg"
+  ],
+  "note": "À travers les continents, les Nymphalidae rassemblent plus de six mille espèces de papillons diurnes, parmi lesquels figurent des espèces emblématiques comme les monarques ou les morphos, réputées pour leur éclat et leur majesté.",
+  "doute": "Je m'arrête à la famille : l'espèce n'est pas sûre. Sans doute mélitée des centaurées (Melitaea phoebe), peut-être nacré subalpin (Boloria pales) ou nacré de la sanguisorbe (Brenthis ino).",
+  "piste": "Melitaea phoebe"
+ },
+ {
+  "n": 13,
+  "sci": "Phoenicurus ochruros",
+  "fr": "Rougequeue noir",
+  "rank": "espèce",
+  "kind": "photo+son",
+  "confidence": "sûr",
+  "how": "BioCLIP 2, score 0,90 ; BirdNET, confiance 74 %",
+  "time": "13 h 54",
+  "near": "lac de Cap de Long",
+  "files": [
+   "IMG_20260729_135400.jpg",
+   "REC_20260729_134850.mp3"
+  ],
+  "note": "À 13 h 54 près du lac de Cap de Long, ce passereau des Muscicapidae, nommé aussi rossignol des murailles, se distingue par sa répartition très étendue et son statut partiellement migratif.",
+  "doute": "",
+  "piste": ""
+ },
+ {
+  "n": 14,
+  "sci": "Periparus ater",
+  "fr": "Mésange noire",
+  "rank": "espèce",
+  "kind": "son",
+  "confidence": "à confirmer",
+  "how": "BirdNET, confiance 30 %",
+  "time": "14 h 37",
+  "near": null,
+  "files": [
+   "REC_20260729_143720.mp3"
+  ],
+  "note": "À 14 h 37, le chant d’une mésange noire (Periparus ater) a été capté, cette espèce ayant été reclassée dans le genre Periparus après une révision taxonomique.",
+  "doute": "À confirmer : BirdNET n'en est sûr qu'à 30 %.",
+  "piste": ""
+ },
+ {
+  "n": 15,
+  "sci": "Animalia",
+  "fr": "Animal",
+  "rank": "règne",
+  "kind": "photo",
+  "confidence": "à confirmer",
+  "how": "BioCLIP 2, score 0,10",
+  "time": "14 h 55",
+  "near": null,
+  "files": [
+   "IMG_20260729_145500.jpg"
+  ],
+  "note": "Vue et photographiée à 14 h 55.",
+  "doute": "Je m'arrête au règne : l'espèce n'est pas sûre. Sans doute Aceria hulli, peut-être panicaut des Alpes (Eryngium alpinum). Un deuxième avis y voit plutôt une plante.",
+  "piste": "Aceria hulli"
+ },
+ {
+  "n": 16,
+  "sci": "Parnassius apollo",
+  "fr": "Apollon",
+  "rank": "espèce",
+  "kind": "photo",
+  "confidence": "probable",
+  "how": "BioCLIP 2, score 0,40",
+  "time": "15 h 17",
+  "near": null,
+  "files": [
+   "IMG_20260729_151700.jpg"
+  ],
+  "note": "Son statut emblématique en montagne et sa protection légale dans plusieurs pays révèlent une espèce emblématique des massifs d’Eurasie en déclin marqué.",
+  "doute": "Probable : ce pourrait aussi être petit apollon ou semi-Apollon.",
+  "piste": ""
+ },
+ {
+  "n": 17,
+  "sci": "Parnassia palustris",
+  "fr": "Parnassie des marais",
+  "rank": "espèce",
+  "kind": "photo",
+  "confidence": "sûr",
+  "how": "BioCLIP 2, score 0,64",
+  "time": "15 h 28",
+  "near": null,
+  "files": [
+   "IMG_20260729_152800.jpg"
+  ],
+  "note": "La France abrite une unique Parnassie, la seule espèce du genre Parnassia, classée parmi les Célastracées et qualifiée d’hépatique blanche.",
+  "doute": "",
+  "piste": ""
+ },
+ {
+  "n": 18,
+  "sci": "Loxia curvirostra",
+  "fr": "Bec-croisé des sapins",
+  "rank": "espèce",
+  "kind": "son",
+  "confidence": "à confirmer",
+  "how": "BirdNET, confiance 33 %",
+  "time": "15 h 36",
+  "near": null,
+  "files": [
+   "REC_20260729_153600.mp3"
+  ],
+  "note": "Son bec, où les deux mandibules se rejoignent en forme de croix, lui permet d’extraire les graines des cônes de conifères avec une précision adaptée à son régime alimentaire.",
+  "doute": "À confirmer : BirdNET n'en est sûr qu'à 33 %.",
+  "piste": ""
+ },
+ {
+  "n": 19,
+  "sci": "Digitalis purpurea",
+  "fr": "Digitale pourpre",
+  "rank": "espèce",
+  "kind": "photo",
+  "confidence": "probable",
+  "how": "BioCLIP 2, score 0,34",
+  "time": "15 h 43",
+  "near": null,
+  "files": [
+   "IMG_20260729_154300.jpg"
+  ],
+  "note": "Cette digitale, bisannuelle ou vivace selon les individus, est une plante ornementale originaire d’Europe occidentale et du Maroc, mais aussi redoutablement toxique.",
+  "doute": "Probable : ce pourrait aussi être digitale jaune ou scrofulaire noueuse.",
+  "piste": ""
+ }
+]

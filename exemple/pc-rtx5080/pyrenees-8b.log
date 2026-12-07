@@ -1,0 +1,189 @@
+[   0.0 s] Je lis ta balade — 14 photos, 6 enregistrements, de 12 h 12 à 15 h 43, position GPS lue dans les photos [EXIF + horodatage]
+[   0.0 s] J'ouvre la liste des espèces de France — 30 121 espèces connues, hors-ligne [liste régionale (iNaturalist)]
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1796631194.423349   37208 port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1796631201.873744   37208 port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+Labels loaded.
+load model True
+F:\git\AACC_Carnet-de-terrain\.worktrees\finale\.venv\Lib\site-packages\tensorflow\lite\python\interpreter.py:468: UserWarning:     Warning: tf.lite.Interpreter is deprecated and is scheduled for deletion in
+    TF 2.20. Please use the LiteRT interpreter from the ai_edge_litert package.
+    See the [migration guide](https://ai.google.dev/edge/litert/migration)
+    for details.
+    
+  warnings.warn(_INTERPRETER_DELETION_WARNING)
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+Model loaded.
+Labels loaded.
+load_species_list_model
+Meta model loaded.
+[  15.8 s] J'écoute les enregistrements — 7 espèces d'oiseaux reconnues au chant : Nannus troglodytes, Prunella modularis, Fringilla coelebs, Pyrrhocorax graculus, Phoenicurus ochruros, Periparus ater, Loxia curvirostra [BirdNET 2.4 (TFLite, CPU)]
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+W1207 09:13:43.185000 33248 Lib\site-packages\torch\utils\flop_counter.py:29] triton not found; flop counting will not work for triton kernels
+[  21.3 s] Je regarde les photos — 14 photos analysées parmi 950 000 espèces du vivant [BioCLIP 2 (ViT-L/14, GPU NVIDIA GeForce RTX 5080)]
+[   0.0 s] Je vérifie que chaque espèce vit bien en France — 28 propositions écartées car absentes de France (ex. : Podarcis erhardii, Phoenicolacerta kulzeri, Podarcis galerai) ; je favorise les espèces souvent vues dans la région en juillet [liste régionale + fréquences par lieu et par mois]
+[   0.0 s] Je n'affirme que ce que je mesure — 11 photo(s) nommée(s) à l'espèce ; pour les 3 autre(s), l'espèce n'atteint pas 70 % : je m'arrête au genre, à la famille ou plus haut, et je garde l'espèce comme piste [BioCLIP 2, probabilités regroupées par genre, famille, ordre]
+[   0.0 s] J'enquête sur mes doutes — 7 photo(s) et 3 chant(s) pas sûrs : pour chacun, ministral-3:8b choisit ses outils, 6 au plus, puis conclut ; mes mesures bornent ce qu'il peut affirmer [ministral-3:8b]
+[   3.1 s]     Lézard des murailles ? (12 h 12) · je demande un deuxième avis — Le deuxième avis est d'accord : c'est un animal. [avis_visuel]
+[   0.3 s]     Lézard des murailles ? (12 h 12) · je regarde de plus près — Zone centre, cadrage serré : la meilleure piste tient, Lézard des murailles (Podarcis muralis) à 89 % ; puis Lézard catalan (Podarcis liolepis) à 5 %. [regarder_de_plus_pres]
+[   0.8 s]     Lézard des murailles ? (12 h 12) · je conclus — Je m'arrête à l'espèce : Lézard des murailles (Podarcis muralis). Pourquoi : « les deux avis visuels confirment un animal, et le recadrage maintient la meilleure piste à 89 % » [conclure]
+[   0.4 s]     Œdipode à ailes rouges ? (12 h 13) · je regarde de plus près — Zone centre, cadrage serré : BioCLIP change d'avis, Œdipode rougeâtre (Sphingonotus rubescens) à 60 % devant Œdipode à ailes rouges (Oedipoda germanica). Je ne peux plus affirmer mieux que la famille. [regarder_de_plus_pres]
+[   0.2 s]     Œdipode à ailes rouges ? (12 h 13) · je demande un deuxième avis — Le deuxième avis est d'accord : c'est un animal. [avis_visuel]
+[   0.9 s]     Œdipode à ailes rouges ? (12 h 13) · je conclus — Je m'arrête à la famille : Acrididae. Pourquoi : « un recadrage a fait basculer BioCLIP sur une autre espèce, et un deuxième avis confirme qu’il s’agit d’un animal. Les mesures ne permettent plus d’affirmer au-delà du genre. » [conclure]
+[   0.4 s]     Saxifrage étoilée ? (12 h 34) · je regarde de plus près — Zone centre, cadrage serré : la meilleure piste tient, saxifrage étoilée (Micranthes stellaris) à 90 % ; puis Saxifrage à feuilles rondes (Saxifraga rotundifolia) à 4 %. [regarder_de_plus_pres]
+[   0.2 s]     Saxifrage étoilée ? (12 h 34) · je demande un deuxième avis — Le deuxième avis est d'accord : c'est une plante. [avis_visuel]
+[   1.0 s]     Saxifrage étoilée ? (12 h 34) · je conclus — Je m'arrête à l'espèce : saxifrage étoilée (Micranthes stellaris). Pourquoi : « les deuxièmes avis et les observations locales confirment la meilleure piste. » [conclure]
+read_audio_data
+read_audio_data: complete, read  6 chunks.
+analyze_recording son.wav
+recording has lon/lat
+set_predicted_species_list_from_position
+[   0.5 s]     Pinson des arbres ? (12 h 41) · je réécoute — Réécoute (plus sensible) : BirdNET entend encore Pinson des arbres (Fringilla coelebs) jusqu'à 44 % (au premier passage : 42 %) ; aussi : Accenteur mouchet (Prunella modularis) 92 %, Roitelet triple-bandeau (Regulus ignicapilla) 14 %, Gobemouche gris (Muscicapa striata) 11 %. [reecouter]
+read_audio_data
+read_audio_data: complete, read  12 chunks.
+analyze_recording son.wav
+recording has lon/lat
+set_predicted_species_list_from_position
+[   0.2 s]     Pinson des arbres ? (12 h 41) · je réécoute — Réécoute (fenêtres qui se chevauchent) : BirdNET entend encore Pinson des arbres (Fringilla coelebs) jusqu'à 42 % (au premier passage : 42 %) ; aussi : Accenteur mouchet (Prunella modularis) 97 %, Grimpereau des bois (Certhia familiaris) 22 %, Rougegorge familier (Erithacus rubecula) 12 %. [reecouter]
+[   0.6 s]     Pinson des arbres ? (12 h 41) · je consulte la liste du lieu et de la saison — Accenteur mouchet (Prunella modularis) : 4 346 observations en France, dont 262 dans un carré d'environ 300 km autour d'ici ; 17 % de ses observations de juin à août. Donc : bien présente ici à cette saison. [lieu_et_saison]
+[   0.6 s]     Pinson des arbres ? (12 h 41) · je conclus — Je garde Pinson des arbres (Fringilla coelebs), « probable ». Pourquoi : « Accenteur mouchet bien plus probable (jusqu’à 97 %) et présent ici en juillet. » [conclure]
+[   0.4 s]     Pédiculaire des Pyrénées ? (12 h 50) · je regarde de plus près — Zone centre, cadrage serré : la meilleure piste tient, Pédiculaire des Pyrénées (Pedicularis pyrenaica) à 80 % ; puis Pédiculaire arquée (Pedicularis gyroflexa) à 17 %. [regarder_de_plus_pres]
+[   0.2 s]     Pédiculaire des Pyrénées ? (12 h 50) · je demande un deuxième avis — Le deuxième avis est d'accord : c'est une plante. [avis_visuel]
+[   0.9 s]     Pédiculaire des Pyrénées ? (12 h 50) · je consulte la liste du lieu et de la saison — Pédiculaire arquée (Pedicularis gyroflexa) : 250 observations en France, dont 0 dans un carré d'environ 300 km autour d'ici ; 96 % de ses observations de juin à août. Donc : rarement vue près d'ici. [lieu_et_saison]
+[   0.8 s]     Pédiculaire des Pyrénées ? (12 h 50) · je conclus — Je m'arrête à l'espèce : Pédiculaire des Pyrénées (Pedicularis pyrenaica). Pourquoi : « la deuxième espèce candidate est absente du lieu, alors que la première correspond bien à la photo. » [conclure]
+read_audio_data
+read_audio_data: complete, read  13 chunks.
+analyze_recording son.wav
+recording has lon/lat
+set_predicted_species_list_from_position
+[   0.6 s]     Mésange noire ? (14 h 37) · je réécoute — Réécoute (plus sensible) : BirdNET entend encore Mésange noire (Periparus ater) jusqu'à 35 % (au premier passage : 30 %) ; aussi : Pouillot véloce (Phylloscopus collybita) 28 %, Mésange charbonnière (Parus major) 23 %, Pouillot fitis (Phylloscopus trochilus) 15 %. [reecouter]
+read_audio_data
+read_audio_data: complete, read  25 chunks.
+analyze_recording son.wav
+recording has lon/lat
+set_predicted_species_list_from_position
+[   0.5 s]     Mésange noire ? (14 h 37) · je réécoute — Réécoute (fenêtres qui se chevauchent) : BirdNET entend encore Mésange noire (Periparus ater) jusqu'à 30 % (au premier passage : 30 %) ; aussi : Pouillot véloce (Phylloscopus collybita) 32 %, Mésange charbonnière (Parus major) 16 %. [reecouter]
+[   0.5 s]     Mésange noire ? (14 h 37) · je consulte la liste du lieu et de la saison — Mésange noire (Periparus ater) : 2 094 observations en France, dont 269 dans un carré d'environ 300 km autour d'ici ; 24 % de ses observations de juin à août. Donc : bien présente ici à cette saison. [lieu_et_saison]
+[   0.6 s]     Mésange noire ? (14 h 37) · je consulte la liste du lieu et de la saison — Pouillot véloce (Phylloscopus collybita) : 7 425 observations en France, dont 438 dans un carré d'environ 300 km autour d'ici ; 14 % de ses observations de juin à août. Donc : bien présente ici à cette saison. [lieu_et_saison]
+[   0.5 s]     Mésange noire ? (14 h 37) · je m'en tiens à ma règle — pas de conclusion dans mon budget d'outils : je le garde « à confirmer » [BirdNET]
+[   0.5 s]     Aceria hulli ? (14 h 55) · je demande un deuxième avis — Désaccord : BioCLIP y voit un animal, le deuxième avis une plante. Meilleure piste de BioCLIP dans ce règne : Panicaut des Alpes (Eryngium alpinum) (19 %). L'identification restera « à confirmer ». [avis_visuel]
+[   0.2 s]     Aceria hulli ? (14 h 55) · je regarde de plus près — Zone centre, cadrage serré : la meilleure piste tient, Aceria hulli à 27 % ; puis Panicaut des Alpes (Eryngium alpinum) à 14 %. [regarder_de_plus_pres]
+[   0.7 s]     Aceria hulli ? (14 h 55) · je consulte la liste du lieu et de la saison — Aceria hulli : 5 observations en France, dont 2 dans un carré d'environ 300 km autour d'ici ; 50 % de ses observations de juin à août. Donc : rarement vue près d'ici. [lieu_et_saison]
+[   0.8 s]     Aceria hulli ? (14 h 55) · je conclus — Refusé : les mesures ne permettent pas d'affirmer la classe ; au mieux règne Animalia (62 %). Choisis ce rang ou un rang plus large. [conclure]
+[   0.7 s]     Aceria hulli ? (14 h 55) · je conclus — Je m'arrête au règne : Animalia. Pourquoi : « le deuxième avis et le recadrage confirment une discordance avec la piste animale dominante, et une plante visible. » [conclure]
+[   0.4 s]     Apollon ? (15 h 17) · je regarde de plus près — Zone centre, cadrage serré : la meilleure piste tient, Apollon (Parnassius apollo) à 78 % ; puis petit apollon (Parnassius phoebus) à 22 %. [regarder_de_plus_pres]
+[   0.2 s]     Apollon ? (15 h 17) · je demande un deuxième avis — Le deuxième avis est d'accord : c'est un animal. [avis_visuel]
+[   0.5 s]     Apollon ? (15 h 17) · je compare — BioCLIP donne 78 % à Apollon (Parnassius apollo); BioCLIP donne 22 % à petit apollon (Parnassius phoebus). Apollon (Parnassius apollo) : 2 373 observations en France, dont 284 dans un carré d'environ 300 km autour d'ici ; 96 % de ses observations de juin à août. Donc : bien présente ici à cette saison. petit apollon (Parnassius phoebus) : 160 observations en France, dont 0 dans un carré d'environ 300 km autour d'ici ; 100 % de ses observations de juin à août. Donc : rarement vue près d'ici. [comparer]
+[   0.0 s]     Apollon ? (15 h 17) · je consulte la liste du lieu et de la saison — petit apollon (Parnassius phoebus) : 160 observations en France, dont 0 dans un carré d'environ 300 km autour d'ici ; 100 % de ses observations de juin à août. Donc : rarement vue près d'ici. [lieu_et_saison]
+[   0.8 s]     Apollon ? (15 h 17) · je conclus — Je m'arrête à l'espèce : Apollon (Parnassius apollo). Pourquoi : « le petit apollon n’est jamais observé dans un rayon de 300 km autour d’ici, alors que l’Apollon y est fréquent en juillet. » [conclure]
+read_audio_data
+read_audio_data: complete, read  2 chunks.
+analyze_recording son.wav
+recording has lon/lat
+set_predicted_species_list_from_position
+[   0.4 s]     Bec-croisé des sapins ? (15 h 36) · je réécoute — Réécoute (plus sensible) : BirdNET entend encore bec-croisé des sapins (Loxia curvirostra) jusqu'à 37 % (au premier passage : 33 %) ; aussi : Pic épeichette (Dryobates minor) 12 %. [reecouter]
+read_audio_data
+read_audio_data: complete, read  4 chunks.
+analyze_recording son.wav
+recording has lon/lat
+set_predicted_species_list_from_position
+[   0.1 s]     Bec-croisé des sapins ? (15 h 36) · je réécoute — Réécoute (fenêtres qui se chevauchent) : BirdNET entend encore bec-croisé des sapins (Loxia curvirostra) jusqu'à 33 % (au premier passage : 33 %). [reecouter]
+[   0.2 s]     Bec-croisé des sapins ? (15 h 36) · je consulte la liste du lieu et de la saison — bec-croisé des sapins (Loxia curvirostra) : 752 observations en France, dont 127 dans un carré d'environ 300 km autour d'ici ; 29 % de ses observations de juin à août. Donc : bien présente ici à cette saison. [lieu_et_saison]
+[   0.3 s]     Bec-croisé des sapins ? (15 h 36) · je conclus — Je garde bec-croisé des sapins (Loxia curvirostra), « à confirmer ». Pourquoi : « BirdNET confirme le candidat avec des réglages différents, et l'espèce est bien présente ici en juillet. » [conclure]
+[   0.4 s]     Digitale pourpre ? (15 h 43) · je regarde de plus près — Zone centre, cadrage serré : la meilleure piste tient, digitale pourpre (Digitalis purpurea) à 99 % ; puis Digitale jaune (Digitalis lutea) à 0 %. [regarder_de_plus_pres]
+[   0.2 s]     Digitale pourpre ? (15 h 43) · je demande un deuxième avis — Le deuxième avis est d'accord : c'est une plante. [avis_visuel]
+[   0.5 s]     Digitale pourpre ? (15 h 43) · je conclus — Je m'arrête à l'espèce : digitale pourpre (Digitalis purpurea). Pourquoi : « les outils confirment une plante et la meilleure piste tient même au cadrage serré » [conclure]
+[   0.0 s] Je tranche — 11 espèce(s) affirmée(s), 2 arrêt(s) à la famille, 1 arrêt(s) au règne ; 1832 jetons, 38 outils appelés [vision.trancher + BirdNET]
+[   0.4 s] Je garde mes doutes pour le carnet — 11 doute(s) gardé(s) dans le carnet (mode sans questions) [toi + ma mémoire locale (memoire.json)]
+[   0.2 s] Je dessine la carte — itinéraire reconstitué sur les sentiers : 7,0 km [OpenStreetMap hors-ligne + aquarelle SVG]
+
+Fetching 6 files:   0%|          | 0/6 [00:00<?, ?it/s]
+Fetching 6 files: 100%|██████████| 6/6 [00:00<00:00, 2349.53it/s]
+F:\git\AACC_Carnet-de-terrain\.worktrees\finale\.venv\Lib\site-packages\diffusers\utils\deprecation_utils.py:23: FutureWarning: `torch_dtype` is deprecated and will be removed in version 1.0.0. Please use `dtype` instead.
+  deprecate("torch_dtype", "1.0.0", _TORCH_DTYPE_DEPRECATION_MESSAGE)
+
+Loading pipeline components...:   0%|          | 0/3 [00:00<?, ?it/s]The config attributes {'force_upcast': True} were passed to AutoencoderKLFlux2, but are not expected and will be ignored. Please verify your config.json configuration file.
+
+Loading pipeline components...: 100%|██████████| 3/3 [00:00<00:00, 27.04it/s]
+Loading pipeline components...: 100%|██████████| 3/3 [00:00<00:00, 27.04it/s]
+
+  0%|          | 0/1 [00:00<?, ?images/s]
+100%|██████████| 1/1 [00:00<00:00, 47.51images/s]
+
+  0%|          | 0/1 [00:00<?, ?images/s]
+100%|██████████| 1/1 [00:00<00:00, 46.91images/s]
+
+  0%|          | 0/1 [00:00<?, ?images/s]
+100%|██████████| 1/1 [00:00<00:00, 46.88images/s]
+
+  0%|          | 0/1 [00:00<?, ?images/s]
+100%|██████████| 1/1 [00:00<00:00, 42.78images/s]
+
+  0%|          | 0/1 [00:00<?, ?images/s]
+100%|██████████| 1/1 [00:00<00:00, 47.67images/s]
+
+  0%|          | 0/1 [00:00<?, ?images/s]
+100%|██████████| 1/1 [00:00<00:00, 49.50images/s]
+
+  0%|          | 0/1 [00:00<?, ?images/s]
+100%|██████████| 1/1 [00:00<00:00, 47.86images/s]
+
+  0%|          | 0/1 [00:00<?, ?images/s]
+100%|██████████| 1/1 [00:00<00:00, 47.01images/s]
+
+  0%|          | 0/1 [00:00<?, ?images/s]
+100%|██████████| 1/1 [00:00<00:00, 45.10images/s]
+
+  0%|          | 0/1 [00:00<?, ?images/s]
+100%|██████████| 1/1 [00:00<00:00, 48.73images/s]
+
+  0%|          | 0/1 [00:00<?, ?images/s]
+100%|██████████| 1/1 [00:00<00:00, 51.69images/s]
+
+  0%|          | 0/1 [00:00<?, ?images/s]
+100%|██████████| 1/1 [00:00<00:00, 47.73images/s]
+
+  0%|          | 0/1 [00:00<?, ?images/s]
+100%|██████████| 1/1 [00:00<00:00, 47.83images/s]
+
+  0%|          | 0/1 [00:00<?, ?images/s]
+100%|██████████| 1/1 [00:00<00:00, 46.67images/s]
+
+  0%|          | 0/1 [00:00<?, ?images/s]
+100%|██████████| 1/1 [00:00<00:00, 47.02images/s]
+
+  0%|          | 0/1 [00:00<?, ?images/s]
+100%|██████████| 1/1 [00:00<00:00, 48.11images/s]
+
+  0%|          | 0/1 [00:00<?, ?images/s]
+100%|██████████| 1/1 [00:00<00:00, 46.42images/s]
+
+  0%|          | 0/1 [00:00<?, ?images/s]
+100%|██████████| 1/1 [00:00<00:00, 45.69images/s]
+
+  0%|          | 0/1 [00:00<?, ?images/s]
+100%|██████████| 1/1 [00:00<00:00, 45.45images/s]
+
+  0%|          | 0/1 [00:00<?, ?images/s]
+100%|██████████| 1/1 [00:00<00:00, 44.71images/s]
+
+  0%|          | 0/1 [00:00<?, ?images/s]
+100%|██████████| 1/1 [00:00<00:00, 45.48images/s]
+
+  0%|          | 0/1 [00:00<?, ?images/s]
+100%|██████████| 1/1 [00:00<00:00, 49.32images/s]
+
+  0%|          | 0/1 [00:00<?, ?images/s]
+100%|██████████| 1/1 [00:00<00:00, 54.23images/s]
+[ 106.9 s] Je peins les planches — 14 aquarelles d'après tes photos, 5 portraits d'oiseaux, 7 sonogrammes à l'encre [FLUX.2 [klein] 4B, NVIDIA GeForce RTX 5080 + librosa]
+[   0.0 s] Je vérifie mes aquarelles — BioCLIP relit chaque aquarelle : 16 sur 19 gardées (repeinte une deuxième fois : Accenteur mouchet) ; l'espèce n'était plus reconnaissable sur Insecte, Saxifrage étoilée, Animal : peinte au filtre classique [BioCLIP 2]
+[   0.0 s] Je consulte l'encyclopédie — 18 fiches trouvées sur 19 [Wikipédia FR (cache local)]
+[   9.9 s] J'écris le carnet — 21 textes rédigés à partir des seuls faits, 901 jetons générés en 10 s (146 jetons/s en génération pure) [ministral-3:8b]
+[   0.0 s] Je me relis — 0 phrase(s) retirée(s) car elles citaient un chiffre absent des faits et des fiches [garde-fou anti-invention]
+[   1.0 s] Je range la balade dans ta collection — 14 espèces jamais rencontrées avant : Lézard des murailles, Troglodyte mignon, Accenteur mouchet, Bergeronnette grise, Saxifrage étoilée… (2 à confirmer, pas encore comptées) ; ta collection compte maintenant 44 espèces en 3 balades [ma collection locale (collection.json)]
+WARNING:pocket_tts.models.text_chunking:Chunk has 51 tokens (max 50), generation may skip words: 'Son statut emblématique en montagne et sa protecti...'
+[ 129.1 s] Je lis le carnet à voix haute — 21 passages, 6 min d'écoute ; Whisper réécoute chaque phrase (fidélité 0,98), 5 relues pour mieux les dire ; encore incertain : Aceria hulli
+
+Carnet écrit : F:\git\AACC_Carnet-de-terrain\.worktrees\pyrenees\sortie\trois\pyrenees\carnet.html  (6.2 Mo, 307 s au total)
+Ta collection : F:\git\AACC_Carnet-de-terrain\.worktrees\pyrenees\sortie\trois\pyrenees\ma-collection.html
+Carnet à imprimer : F:\git\AACC_Carnet-de-terrain\.worktrees\pyrenees\sortie\trois\pyrenees\carnet.pdf

@@ -1,6 +1,6 @@
 """Build a demo walk folder from real, openly licensed field data.
 
-    python tools/fetch_demo_walk.py fontainebleau      (or: camargue)
+    python tools/fetch_demo_walk.py fontainebleau      (or: camargue, pyrenees)
 
 Photos: one naturalist's real walk in the forest of Fontainebleau on 18 May 2023
 (iNaturalist user "clementm", CC-BY). GPS and time come from the observation
@@ -38,6 +38,18 @@ WALKS = {
                   "*donalddavesne*. L'heure et la position GPS de chaque observation ont été réécrites dans l'EXIF des JPEG.\n\n"
                   "Sons : enregistrements réels faits en Camargue par des naturalistes (dates diverses, dont le butor étoilé "
                   "enregistré le même jour par le même promeneur), renommés sur un horaire de la balade, coupés à 75 s et convertis en MP3."),
+    },
+    "pyrenees": {
+        "out": "demo/balade-pyrenees", "day": "2026-07-29",
+        "photos": [386429016, 386429017, 386429034, 386429070, 386429087, 386429119, 386429121,
+                   386429120, 386429147, 386429005, 386429238, 386429264, 386429294, 386429304],
+        "sounds": [(341515253, "12:18:40"), (122629215, "12:41:10"), (122634474, "13:12:30"),
+                   (343274932, "13:48:50"), (335712551, "14:37:20"), (311037615, "15:36:00")],
+        "intro": ("Photos : balade réelle du 29 juillet 2026 dans le massif du Néouvielle (Hautes-Pyrénées), vers 2 000 m, "
+                  "du lac de Cap-de-Long au lac d'Orédon, par l'utilisateur iNaturalist *ddutrey*. "
+                  "L'heure et la position GPS de chaque observation ont été réécrites dans l'EXIF des JPEG.\n\n"
+                  "Sons : enregistrements réels faits dans les Pyrénées par d'autres naturalistes (Hautes-Pyrénées, Ariège, "
+                  "Aude, Canigó ; dates diverses), renommés sur un horaire de la balade, coupés à 75 s et convertis en MP3."),
     },
 }
 NAME = sys.argv[1] if len(sys.argv) > 1 else "fontainebleau"
