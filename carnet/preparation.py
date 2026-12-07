@@ -304,6 +304,15 @@ def classer(comptes: dict, cl, vues: dict) -> dict[str, list[dict]]:
 
 
 # ---- 3. l'agent : Ministral choisit ses outils ------------------------------------------------------------------
+def _bref(res: str, k: int = 4) -> str:
+    """Pour le journal : la première ligne d'une liste d'espèces et ses premiers noms."""
+    tete, *lignes = res.split("\n")
+    noms = [m.group(1) for m in (re.match(r"\d+\. (.+?) \(", x) for x in lignes) if m]
+    if not noms:
+        return tete
+    return f"{tete.rstrip(' :')} : {', '.join(noms[:k])}" + (", …" if len(noms) > k else "")
+
+
 class Preparateur:
     def __init__(self, cl, par: dict, lieu: dict, date: dt.date, envies: str, source: str, vues: dict, enc=None, journal=None):
         self.cl, self.par, self.lieu, self.date, self.envies = cl, par, lieu, date, envies
@@ -515,7 +524,7 @@ class Preparateur:
                 self.vus += "\n" + res
                 quoi = args.get("groupe") or args.get("nom") or ""
                 self.J.log(f"{VERBES.get(name, name)}" + (f" · {quoi}" if quoi and name != "conclure" else ""),
-                           res.split("\n")[0] if name in ("especes_du_coin", "jamais_vues") else res, name, niveau=2,
+                           _bref(res) if name in ("especes_du_coin", "jamais_vues") else res, name, niveau=2,
                            refuse=refuse)
                 messages.append({"role": "tool", "content": res, "tool_name": name})
                 if fini:

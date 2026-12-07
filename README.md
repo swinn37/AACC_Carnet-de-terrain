@@ -252,13 +252,29 @@ Les garde-fous, comme pour l'enquête :
 - **son conseil perd toute phrase** qui cite un chiffre absent des résultats des outils, nomme une espèce qu'on n'observe pas ici, ou un lieu qu'aucun outil n'a donné ;
 - **un budget** de 16 appels d'outils ; sans Ollama, ou avec un modèle qui ne sait pas appeler d'outils, une règle fixe prend les plus observées de chaque groupe, en commençant par tes envies.
 
-Seule la position du lieu part de l'ordinateur, vers OpenStreetMap et iNaturalist, et leurs réponses restent dans le cache : la même sortie se prépare ensuite hors-ligne. Sans réseau du tout, l'agent se rabat sur sa liste hors-ligne, et la fiche dit qu'elle est moins précise. Mesuré sur les trois balades de démonstration : à 5 km et à la même saison, iNaturalist retrouve dans ses 25 premières espèces 8 des 19 espèces de la balade de Camargue et 6 des 18 du Néouvielle ; la zone de 100 km de la liste hors-ligne, 1 et 6 (une ville voisine y pèse autant que le marais).
+Seule la position du lieu part de l'ordinateur, vers OpenStreetMap et iNaturalist, et leurs réponses restent dans le cache : la même sortie se prépare ensuite hors-ligne. Sans réseau du tout, l'agent se rabat sur sa liste hors-ligne, et la fiche dit qu'elle est moins précise.
 
 **Sur le téléphone, la liste te suit.** Sous la fiche, l'appli du PC affiche un QR code : scanné avec le téléphone, il ouvre l'appli du téléphone avec la liste à guetter, gardée dans le téléphone, sans réseau. Pendant la balade, « À guetter » se déplie sous les boutons et se coche au fil des rencontres. La liste voyage dans l'adresse du QR code elle-même (compressée, après le `#`, que le navigateur n'envoie à aucun serveur) : le téléphone n'a besoin ni du PC ni d'internet pour la recevoir.
 
 **Au retour, « Attendu, vu ».** L'agent retrouve la fiche de la balade : celle que le téléphone a emportée, sinon celle faite pour le même jour à moins de 25 km (ou `--preparation preparation.json`). Le carnet gagne une partie **« Attendu, vu »** : combien d'espèces annoncées tu as trouvées, ses paris tenus, et **les surprises**, avec ce que disaient les observations d'avant ta balade (« aucune observation à moins de 5 km à cette saison », tamponnée « pépite »). Chaque planche porte son tampon : « Pari tenu », « Annoncée » ou « Surprise ». Seules les espèces sûres ou probables comptent, comme pour la collection.
 
-DEMO_RESULTATS
+**Sur les trois balades de démonstration**, l'agent a préparé chaque sortie comme la veille au soir : observations jusqu'à la veille, Ministral 3 8B, 2 à 3 minutes par fiche sur un processeur de 4 cœurs sans carte graphique. Les fiches : [Camargue](https://swinn37.github.io/AACC_Carnet-de-terrain/exemple/preparations/camargue/preparation.html) · [Néouvielle](https://swinn37.github.io/AACC_Carnet-de-terrain/exemple/preparations/pyrenees/preparation.html) · [Fontainebleau](https://swinn37.github.io/AACC_Carnet-de-terrain/exemple/preparations/fontainebleau/preparation.html). Elles sont rangées avec les balades (`demo/balade-*/preparation.json`), et le carnet de chaque démo les retrouve tout seul.
+
+| Balade | Tes envies | À guetter, choisies par Ministral | Au retour, « Attendu, vu » |
+|---|---|---|---|
+| Camargue, 24 mai | « surtout les oiseaux » | Flamant rose, Pluvier à collier interrompu, Fauvette à lunettes, Échasse blanche, Aigrette garzette, Pipit rousseline | **2 paris tenus sur 6** (Fauvette à lunettes, Échasse blanche) ; 7 des 28 espèces annoncées trouvées ; 12 surprises, dont la Rousserolle turdoïde et la Cisticole des joncs |
+| Néouvielle, 29 juillet | « les fleurs de montagne » | Rhododendron ferrugineux, Dactylorhize tacheté, Grassette à grandes fleurs, Gentiane jaune, Raiponce hémisphérique, Saxifrage cotylédon | **1 pari tenu sur 6** (Rhododendron ferrugineux) ; 7 des 27 annoncées trouvées ; 7 surprises, dont la Pédiculaire des Pyrénées |
+| Forêt de Fontainebleau, 18 mai | aucune | Rougegorge familier, Pinson des arbres, Hêtre commun, Pin sylvestre, Cercope sanguin, Lézard vert occidental | **aucun pari tenu** ; aucune des 26 annoncées ; 12 surprises, dont le Pic noir et le Pouillot de Bonelli |
+
+Ce que vaut la liste elle-même, face aux espèces que les naturalistes ont identifiées sur chaque balade (`python tools/eval_preparation.py`) :
+
+| Balade | Espèces de la balade | Dans la liste iNaturalist à 5 km | Dans ses 25 premières | Dans les 25 premières de la liste hors-ligne (100 km) |
+|---|---|---|---|---|
+| Camargue | 19 | 16 (sur 493 espèces) | 8 | 1 |
+| Néouvielle | 18 | 16 (sur 832 espèces) | 6 | 6 |
+| Forêt de Fontainebleau | 18 | 13 (sur 899 espèces) | 0 | 0 |
+
+La liste du coin contient presque tout ce qu'on a croisé ; c'est son haut qui dépend de la balade. Au marais et en montagne, les espèces les plus observées sont bien celles qu'on rencontre. À Fontainebleau, la balade a surtout croisé des espèces moins courantes, loin derrière le hêtre et le rougegorge (le Pic noir n'est que 506e de la liste, le Pouillot de Bonelli 197e) : la fiche ne les annonçait pas, et le carnet le dit tel quel, avec ses 12 surprises. La liste hors-ligne fait aussi bien en montagne, mais mal en Camargue, où une ville voisine pèse autant que le marais dans sa zone de 100 km : c'est pourquoi iNaturalist passe d'abord.
 
 `tests/test_preparation.py` vérifie tout cela sans réseau ni modèle : lieu et cache, rayon élargi quand le coin est peu observé, liste hors-ligne, règle et envies, un faux Ministral (espèce absente refusée, raison fausse remplacée, conseil nettoyé, outil inutile non proposé), repli, liste pour le téléphone, fiche retrouvée au retour, « Attendu, vu » dans le carnet, et le cadre de l'appli.
 
