@@ -88,6 +88,27 @@ def norm(t: str) -> str:
     return re.sub(r"[^a-z0-9]+", "", t)
 
 
+# une clé phonétique grossière, mot par mot : Whisper écrit « saut de Salomon » ou « pique et pêche » pour un nom bien dit.
+# é, è, ê (3) restent distincts du e muet : « huppé » lu « up » ne passe pas.
+PHON = [(r"(?<=..)(?:er|ez|et)$", "3"), (r"ph", "f"), (r"th", "t"), (r"sch|ch|sh", "x"), (r"(?<![cs])h", ""), (r"qu|ck|q", "k"),
+        (r"c(?=[eiy3])", "s"), (r"c", "k"), (r"gu(?=[eiy3])", "g"), (r"g(?=[eiy3])", "j"), (r"(?<=[aeiouy3])s(?=[aeiouy3])", "z"),
+        (r"ill", "y"), (r"eau|au", "o"), (r"oi|oy", "wa"), (r"ou", "U"), (r"oeu|œu|eu|œ", "9"), (r"ai|ei", "3"),
+        (r"(?:ain|ein|aim|in|im|un|um|yn)(?![aeiouy3n])", "1"), (r"(?:an|am|en|em)(?![aeiouy3n])", "A"),
+        (r"(?:on|om)(?![aeiouy3n])", "O"), (r"y", "i"), (r"(?<=.)[stxdpz]$", ""), (r"(?<=.)[stxdpz]$", ""), (r"(?<=..)e$", ""),
+        (r"(.)\1+", r"\1")]
+
+
+def phon(t: str) -> str:
+    t = re.sub(r"[éèêë]", "3", t.lower())
+    t = "".join(c for c in unicodedata.normalize("NFKD", t) if not unicodedata.combining(c))
+    out = []
+    for m in re.findall(r"[a-zœ3]+", t):
+        for a, b in PHON:
+            m = re.sub(a, b, m)
+        out.append(m)
+    return "".join(out)
+
+
 def proche(terme: str, lu: str) -> float:
     """À quel point un nom se retrouve dans la transcription (1 : mot pour mot ; Whisper peut l'écrire à une lettre près)."""
     if not terme or terme in lu:
@@ -164,7 +185,7 @@ class Lecteur:
 
     def ecoute(self, audio: np.ndarray) -> str:
         x = np.interp(np.arange(0, len(audio), SR / 16000), np.arange(len(audio)), audio).astype(np.float32)
-        return norm(" ".join(s.text for s in self.asr.transcribe(x, language="fr", condition_on_previous_text=False)[0]))
+        return " ".join(s.text for s in self.asr.transcribe(x, language="fr", condition_on_previous_text=False)[0])
 
     def note(self, texte: str, termes: list[str], audio: np.ndarray) -> dict:
         """Fidélité du morceau entier, et du nom le moins bien entendu (1 : mot pour mot)."""
