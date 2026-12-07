@@ -1,9 +1,9 @@
 [   0.0 s] Je lis ta balade — 12 photos, 6 enregistrements, de 10 h 24 à 17 h 45, position GPS lue dans les photos [EXIF + horodatage]
 [   0.0 s] J'ouvre la liste des espèces de France — 30 121 espèces connues, hors-ligne [liste régionale (iNaturalist)]
 WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
-I0000 00:00:1796630516.571555   41308 port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+I0000 00:00:1796640455.649483   45316 port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
 WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
-I0000 00:00:1796630524.110500   41308 port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+I0000 00:00:1796640463.683050   45316 port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
 Labels loaded.
 load model True
 F:\git\AACC_Carnet-de-terrain\.worktrees\finale\.venv\Lib\site-packages\tensorflow\lite\python\interpreter.py:468: UserWarning:     Warning: tf.lite.Interpreter is deprecated and is scheduled for deletion in
@@ -17,16 +17,16 @@ Model loaded.
 Labels loaded.
 load_species_list_model
 Meta model loaded.
-[  16.0 s] J'écoute les enregistrements — 7 espèces d'oiseaux reconnues au chant : Sylvia atricapilla, Phylloscopus bonelli, Lullula arborea, Dryocopus martius, Dendrocopos major, Oriolus oriolus, Luscinia megarhynchos [BirdNET 2.4 (TFLite, CPU)]
+[  17.4 s] J'écoute les enregistrements — 7 espèces d'oiseaux reconnues au chant : Sylvia atricapilla, Phylloscopus bonelli, Lullula arborea, Dryocopus martius, Dendrocopos major, Oriolus oriolus, Luscinia megarhynchos [BirdNET 2.4 (TFLite, CPU)]
 Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
-W1207 09:02:25.943000 42924 Lib\site-packages\torch\utils\flop_counter.py:29] triton not found; flop counting will not work for triton kernels
-[  21.6 s] Je regarde les photos — 12 photos analysées parmi 950 000 espèces du vivant [BioCLIP 2 (ViT-L/14, GPU NVIDIA GeForce RTX 5080)]
+W1207 11:48:06.445000 39660 Lib\site-packages\torch\utils\flop_counter.py:29] triton not found; flop counting will not work for triton kernels
+[  21.5 s] Je regarde les photos — 12 photos analysées parmi 950 000 espèces du vivant [BioCLIP 2 (ViT-L/14, GPU NVIDIA GeForce RTX 5080)]
 [   0.0 s] Je vérifie que chaque espèce vit bien en France — 19 propositions écartées car absentes de France (ex. : Polygonatum glaberrimum, Polygonatum griffithii, Melolontha furcicauda) ; je favorise les espèces souvent vues dans la région en mai [liste régionale + fréquences par lieu et par mois]
 [   0.0 s] Je n'affirme que ce que je mesure — 6 photo(s) nommée(s) à l'espèce ; pour les 6 autre(s), l'espèce n'atteint pas 70 % : je m'arrête au genre, à la famille ou plus haut, et je garde l'espèce comme piste [BioCLIP 2, probabilités regroupées par genre, famille, ordre]
 [   0.0 s] J'enquête sur mes doutes — 3 photo(s) et 2 chant(s) pas sûrs : pour chacun, ministral-3:8b choisit ses outils, 6 au plus, puis conclut ; mes mesures bornent ce qu'il peut affirmer [ministral-3:8b]
-[   3.1 s]     Sceau-de-Salomon odorant ? (10 h 24) · je regarde de plus près — Zone centre, cadrage serré : la meilleure piste tient, Sceau-de-Salomon odorant (Polygonatum odoratum) à 95 % ; puis Sceau-de-Salomon multiflore (Polygonatum multiflorum) à 5 %. [regarder_de_plus_pres]
+[   5.1 s]     Sceau-de-Salomon odorant ? (10 h 24) · je regarde de plus près — Zone centre, cadrage serré : la meilleure piste tient, Sceau-de-Salomon odorant (Polygonatum odoratum) à 95 % ; puis Sceau-de-Salomon multiflore (Polygonatum multiflorum) à 5 %. [regarder_de_plus_pres]
 [   0.2 s]     Sceau-de-Salomon odorant ? (10 h 24) · je compare — BioCLIP donne 95 % à Sceau-de-Salomon odorant (Polygonatum odoratum); BioCLIP donne 5 % à Sceau-de-Salomon multiflore (Polygonatum multiflorum). Sceau-de-Salomon odorant (Polygonatum odoratum) : 1 083 observations en France, dont 140 dans un carré d'environ 300 km autour d'ici ; 81 % de ses observations d'avril à juin. Donc : bien présente ici à cette saison. Sceau-de-Salomon multiflore (Polygonatum multiflorum) : 1 826 observations en France, dont 545 dans un carré d'environ 300 km autour d'ici ; 82 % de ses observations d'avril à juin. Donc : bien présente ici à cette saison. [comparer]
-[   0.5 s]     Sceau-de-Salomon odorant ? (10 h 24) · je conclus — Je m'arrête à l'espèce : Sceau-de-Salomon odorant (Polygonatum odoratum). Pourquoi : « les deux espèces sont bien présentes ici à cette saison, mais la photo correspond mieux au Sceau-de-Salomon odorant (Polygonatum odoratum) selon BioCLIP. » [conclure]
+[   0.4 s]     Sceau-de-Salomon odorant ? (10 h 24) · je conclus — Je m'arrête à l'espèce : Sceau-de-Salomon odorant (Polygonatum odoratum). Pourquoi : « les deux espèces sont bien présentes ici à cette saison, mais la photo correspond mieux au Sceau-de-Salomon odorant (Polygonatum odoratum) selon BioCLIP. » [conclure]
 read_audio_data
 read_audio_data: complete, read  7 chunks.
 analyze_recording son.wav
@@ -39,8 +39,8 @@ analyze_recording son.wav
 recording has lon/lat
 set_predicted_species_list_from_position
 [   0.3 s]     Pouillot de Bonelli ? (11 h 05) · je réécoute — Réécoute (fenêtres qui se chevauchent) : BirdNET entend encore Pouillot de Bonelli (Phylloscopus bonelli) jusqu'à 93 % (au premier passage : 50 %) ; aussi : Pouillot véloce (Phylloscopus collybita) 66 %, Sizerin flammé (Acanthis flammea) 23 %, Chardonneret élégant (Carduelis carduelis) 17 %. [reecouter]
-[   0.6 s]     Pouillot de Bonelli ? (11 h 05) · je consulte la liste du lieu et de la saison — Pouillot de Bonelli (Phylloscopus bonelli) : 689 observations en France, dont 56 dans un carré d'environ 300 km autour d'ici ; 77 % de ses observations d'avril à juin. Donc : bien présente ici à cette saison. [lieu_et_saison]
-[   0.5 s]     Pouillot de Bonelli ? (11 h 05) · je conclus — Je garde Pouillot de Bonelli (Phylloscopus bonelli), « probable ». Pourquoi : « BirdNET confirme le Pouillot de Bonelli comme la détection la plus probable, et cette espèce est bien présente ici et à cette saison. » [conclure]
+[   0.5 s]     Pouillot de Bonelli ? (11 h 05) · je consulte la liste du lieu et de la saison — Pouillot de Bonelli (Phylloscopus bonelli) : 689 observations en France, dont 56 dans un carré d'environ 300 km autour d'ici ; 77 % de ses observations d'avril à juin. Donc : bien présente ici à cette saison. [lieu_et_saison]
+[   0.4 s]     Pouillot de Bonelli ? (11 h 05) · je conclus — Je garde Pouillot de Bonelli (Phylloscopus bonelli), « probable ». Pourquoi : « BirdNET confirme le Pouillot de Bonelli comme la détection la plus probable, et cette espèce est bien présente ici et à cette saison. » [conclure]
 read_audio_data
 read_audio_data: complete, read  4 chunks.
 analyze_recording son.wav
@@ -54,100 +54,100 @@ recording has lon/lat
 set_predicted_species_list_from_position
 [   0.2 s]     Alouette lulu ? (12 h 14) · je réécoute — Réécoute (fenêtres qui se chevauchent) : BirdNET entend encore Alouette lulu (Lullula arborea) jusqu'à 53 % (au premier passage : 40 %). [reecouter]
 [   0.2 s]     Alouette lulu ? (12 h 14) · je consulte la liste du lieu et de la saison — Alouette lulu (Lullula arborea) : 982 observations en France, dont 73 dans un carré d'environ 300 km autour d'ici ; 53 % de ses observations d'avril à juin. Donc : bien présente ici à cette saison. [lieu_et_saison]
-[   0.4 s]     Alouette lulu ? (12 h 14) · je conclus — Je garde Alouette lulu (Lullula arborea), « à confirmer ». Pourquoi : « Alouette lulu est bien présente ici en mai, et les réécoutes confirment son chant. » [conclure]
+[   0.3 s]     Alouette lulu ? (12 h 14) · je conclus — Je garde Alouette lulu (Lullula arborea), « à confirmer ». Pourquoi : « Alouette lulu est bien présente ici en mai, et les réécoutes confirment son chant. » [conclure]
 [   0.5 s]     Géranium sanguin ? (12 h 52) · je regarde de plus près — Zone centre, cadrage serré : la meilleure piste tient, Géranium sanguin (Geranium sanguineum) à 97 % ; puis Géranium des marais (Geranium palustre) à 1 %. [regarder_de_plus_pres]
 [   0.3 s]     Géranium sanguin ? (12 h 52) · je demande un deuxième avis — Le deuxième avis est d'accord : c'est une plante. [avis_visuel]
 [   0.4 s]     Géranium sanguin ? (12 h 52) · je conclus — Je m'arrête à l'espèce : Géranium sanguin (Geranium sanguineum). Pourquoi : « le deuxième avis confirme le règne Plantae, et le recadrage ne change pas l'avis de BioCLIP sur la meilleure espèce. » [conclure]
 [   0.5 s]     Oligotrophus juniperinus ? (16 h 30) · je demande un deuxième avis — Désaccord : BioCLIP y voit un animal, le deuxième avis une plante. Meilleure piste de BioCLIP dans ce règne : Arceuthobe (Arceuthobium oxycedri) (1 %). L'identification restera « à confirmer ». [avis_visuel]
 [   0.3 s]     Oligotrophus juniperinus ? (16 h 30) · je regarde de plus près — Zone centre, cadrage serré : la meilleure piste tient, Oligotrophus juniperinus à 63 % ; puis Lophodermium juniperinum à 21 %. [regarder_de_plus_pres]
-[   0.5 s]     Oligotrophus juniperinus ? (16 h 30) · je demande un deuxième avis — Désaccord : BioCLIP y voit un animal, le deuxième avis une plante. Meilleure piste de BioCLIP dans ce règne : Arceuthobe (Arceuthobium oxycedri) (1 %). L'identification restera « à confirmer ». [avis_visuel]
+[   0.4 s]     Oligotrophus juniperinus ? (16 h 30) · je demande un deuxième avis — Désaccord : BioCLIP y voit un animal, le deuxième avis une plante. Meilleure piste de BioCLIP dans ce règne : Arceuthobe (Arceuthobium oxycedri) (1 %). L'identification restera « à confirmer ». [avis_visuel]
 [   0.6 s]     Oligotrophus juniperinus ? (16 h 30) · je consulte la liste du lieu et de la saison — Arceuthobe (Arceuthobium oxycedri) : 55 observations en France, dont 0 dans un carré d'environ 300 km autour d'ici ; 13 % de ses observations d'avril à juin. Donc : rarement vue près d'ici. [lieu_et_saison]
-[   0.9 s]     Oligotrophus juniperinus ? (16 h 30) · je compare — BioCLIP donne 63 % à Oligotrophus juniperinus; BioCLIP donne 21 % à Lophodermium juniperinum. Oligotrophus juniperinus : 7 observations en France, dont 0 dans un carré d'environ 300 km autour d'ici ; 0 % de ses observations d'avril à juin. Donc : rarement vue près d'ici et à cette saison. Lophodermium juniperinum : 2 observations en France, dont 0 dans un carré d'environ 300 km autour d'ici ; 0 % de ses observations d'avril à juin. Donc : rarement vue près d'ici et à cette saison. [comparer]
-[   0.6 s]     Oligotrophus juniperinus ? (16 h 30) · je m'en tiens à ma règle — pas de conclusion dans mon budget d'outils : famille Cecidomyiidae, comme le permettent les mesures [vision.trancher]
+[   0.8 s]     Oligotrophus juniperinus ? (16 h 30) · je compare — BioCLIP donne 63 % à Oligotrophus juniperinus; BioCLIP donne 21 % à Lophodermium juniperinum. Oligotrophus juniperinus : 7 observations en France, dont 0 dans un carré d'environ 300 km autour d'ici ; 0 % de ses observations d'avril à juin. Donc : rarement vue près d'ici et à cette saison. Lophodermium juniperinum : 2 observations en France, dont 0 dans un carré d'environ 300 km autour d'ici ; 0 % de ses observations d'avril à juin. Donc : rarement vue près d'ici et à cette saison. [comparer]
+[   0.5 s]     Oligotrophus juniperinus ? (16 h 30) · je m'en tiens à ma règle — pas de conclusion dans mon budget d'outils : famille Cecidomyiidae, comme le permettent les mesures [vision.trancher]
 [   0.0 s] Je tranche — 6 espèce(s) affirmée(s), 3 arrêt(s) au genre, 2 arrêt(s) à la famille, 1 arrêt(s) au règne ; 693 jetons, 19 outils appelés [vision.trancher + BirdNET]
 [   0.4 s] Je garde mes doutes pour le carnet — 10 doute(s) gardé(s) dans le carnet (mode sans questions) [toi + ma mémoire locale (memoire.json)]
 [   0.6 s] Je dessine la carte — itinéraire reconstitué sur les sentiers : 18,8 km [OpenStreetMap hors-ligne + aquarelle SVG]
 
 Fetching 6 files:   0%|          | 0/6 [00:00<?, ?it/s]
-Fetching 6 files: 100%|██████████| 6/6 [00:00<00:00, 2970.82it/s]
+Fetching 6 files: 100%|██████████| 6/6 [00:00<00:00, 1526.31it/s]
 F:\git\AACC_Carnet-de-terrain\.worktrees\finale\.venv\Lib\site-packages\diffusers\utils\deprecation_utils.py:23: FutureWarning: `torch_dtype` is deprecated and will be removed in version 1.0.0. Please use `dtype` instead.
   deprecate("torch_dtype", "1.0.0", _TORCH_DTYPE_DEPRECATION_MESSAGE)
 
 Loading pipeline components...:   0%|          | 0/3 [00:00<?, ?it/s]The config attributes {'force_upcast': True} were passed to AutoencoderKLFlux2, but are not expected and will be ignored. Please verify your config.json configuration file.
 
-Loading pipeline components...: 100%|██████████| 3/3 [00:00<00:00, 29.66it/s]
-Loading pipeline components...: 100%|██████████| 3/3 [00:00<00:00, 29.66it/s]
+Loading pipeline components...:  67%|██████▋   | 2/3 [00:00<00:00, 15.35it/s]
+Loading pipeline components...: 100%|██████████| 3/3 [00:00<00:00, 22.76it/s]
 
   0%|          | 0/1 [00:00<?, ?images/s]
-100%|██████████| 1/1 [00:00<00:00, 44.78images/s]
+100%|██████████| 1/1 [00:00<00:00, 51.84images/s]
 
   0%|          | 0/1 [00:00<?, ?images/s]
-100%|██████████| 1/1 [00:00<00:00, 49.17images/s]
+100%|██████████| 1/1 [00:00<00:00, 54.27images/s]
 
   0%|          | 0/1 [00:00<?, ?images/s]
-100%|██████████| 1/1 [00:00<00:00, 41.78images/s]
+100%|██████████| 1/1 [00:00<00:00, 49.90images/s]
 
   0%|          | 0/1 [00:00<?, ?images/s]
-100%|██████████| 1/1 [00:00<00:00, 44.76images/s]
+100%|██████████| 1/1 [00:00<00:00, 51.23images/s]
 
   0%|          | 0/1 [00:00<?, ?images/s]
-100%|██████████| 1/1 [00:00<00:00, 47.97images/s]
+100%|██████████| 1/1 [00:00<00:00, 47.84images/s]
 
   0%|          | 0/1 [00:00<?, ?images/s]
-100%|██████████| 1/1 [00:00<00:00, 46.93images/s]
+100%|██████████| 1/1 [00:00<00:00, 51.68images/s]
 
   0%|          | 0/1 [00:00<?, ?images/s]
-100%|██████████| 1/1 [00:00<00:00, 37.53images/s]
+100%|██████████| 1/1 [00:00<00:00, 56.60images/s]
 
   0%|          | 0/1 [00:00<?, ?images/s]
-100%|██████████| 1/1 [00:00<00:00, 44.46images/s]
+100%|██████████| 1/1 [00:00<00:00, 52.70images/s]
 
   0%|          | 0/1 [00:00<?, ?images/s]
-100%|██████████| 1/1 [00:00<00:00, 50.16images/s]
+100%|██████████| 1/1 [00:00<00:00, 47.98images/s]
 
   0%|          | 0/1 [00:00<?, ?images/s]
-100%|██████████| 1/1 [00:00<00:00, 46.79images/s]
+100%|██████████| 1/1 [00:00<00:00, 49.98images/s]
 
   0%|          | 0/1 [00:00<?, ?images/s]
-100%|██████████| 1/1 [00:00<00:00, 47.60images/s]
+100%|██████████| 1/1 [00:00<00:00, 51.87images/s]
 
   0%|          | 0/1 [00:00<?, ?images/s]
-100%|██████████| 1/1 [00:00<00:00, 43.08images/s]
+100%|██████████| 1/1 [00:00<00:00, 50.41images/s]
 
   0%|          | 0/1 [00:00<?, ?images/s]
-100%|██████████| 1/1 [00:00<00:00, 50.34images/s]
+100%|██████████| 1/1 [00:00<00:00, 51.75images/s]
 
   0%|          | 0/1 [00:00<?, ?images/s]
-100%|██████████| 1/1 [00:00<00:00, 43.97images/s]
+100%|██████████| 1/1 [00:00<00:00, 50.32images/s]
 
   0%|          | 0/1 [00:00<?, ?images/s]
-100%|██████████| 1/1 [00:00<00:00, 49.69images/s]
+100%|██████████| 1/1 [00:00<00:00, 51.71images/s]
 
   0%|          | 0/1 [00:00<?, ?images/s]
-100%|██████████| 1/1 [00:00<00:00, 47.64images/s]
+100%|██████████| 1/1 [00:00<00:00, 54.82images/s]
 
   0%|          | 0/1 [00:00<?, ?images/s]
-100%|██████████| 1/1 [00:00<00:00, 45.45images/s]
+100%|██████████| 1/1 [00:00<00:00, 50.39images/s]
 
   0%|          | 0/1 [00:00<?, ?images/s]
-100%|██████████| 1/1 [00:00<00:00, 47.01images/s]
+100%|██████████| 1/1 [00:00<00:00, 53.07images/s]
 
   0%|          | 0/1 [00:00<?, ?images/s]
-100%|██████████| 1/1 [00:00<00:00, 47.82images/s]
+100%|██████████| 1/1 [00:00<00:00, 49.15images/s]
 
   0%|          | 0/1 [00:00<?, ?images/s]
-100%|██████████| 1/1 [00:00<00:00, 45.32images/s]
+100%|██████████| 1/1 [00:00<00:00, 51.40images/s]
 
   0%|          | 0/1 [00:00<?, ?images/s]
-100%|██████████| 1/1 [00:00<00:00, 44.88images/s]
-[  98.7 s] Je peins les planches — 12 aquarelles d'après tes photos, 7 portraits d'oiseaux, 7 sonogrammes à l'encre [FLUX.2 [klein] 4B, NVIDIA GeForce RTX 5080 + librosa]
+100%|██████████| 1/1 [00:00<00:00, 51.60images/s]
+[  88.2 s] Je peins les planches — 12 aquarelles d'après tes photos, 7 portraits d'oiseaux, 7 sonogrammes à l'encre [FLUX.2 [klein] 4B, NVIDIA GeForce RTX 5080 + librosa]
 [   0.0 s] Je vérifie mes aquarelles — BioCLIP relit chaque aquarelle : 18 sur 19 gardées (repeinte une deuxième fois : Muscari à toupet) ; l'espèce n'était plus reconnaissable sur Animal : peinte au filtre classique [BioCLIP 2]
 [   0.0 s] Je consulte l'encyclopédie — 18 fiches trouvées sur 19 [Wikipédia FR (cache local)]
-[  10.9 s] J'écris le carnet — 21 textes rédigés à partir des seuls faits, 899 jetons générés en 11 s (128 jetons/s en génération pure) [ministral-3:8b]
+[  10.2 s] J'écris le carnet — 21 textes rédigés à partir des seuls faits, 944 jetons générés en 10 s (146 jetons/s en génération pure) [ministral-3:8b]
 [   0.0 s] Je me relis — 0 phrase(s) retirée(s) car elles citaient un chiffre absent des faits et des fiches [garde-fou anti-invention]
 [   0.9 s] Je range la balade dans ta collection — premier carnet de ta collection : 12 espèces pour commencer (1 à confirmer, pas encore comptée) [ma collection locale (collection.json)]
-[ 148.3 s] Je lis le carnet à voix haute — 21 passages, 6 min d'écoute ; Whisper réécoute chaque phrase (fidélité 0,97), 6 relues pour mieux les dire ; encore incertain : Hanneton forestier
+[ 154.2 s] Je lis le carnet à voix haute — 21 passages, 6 min d'écoute ; Whisper réécoute chaque phrase (fidélité 0,97), 10 relues pour mieux les dire ; encore incertains : Hanneton forestier, Aquilegia nigricans
 
-Carnet écrit : F:\git\AACC_Carnet-de-terrain\.worktrees\pyrenees\sortie\trois\fontainebleau\carnet.html  (7.1 Mo, 310 s au total)
-Ta collection : F:\git\AACC_Carnet-de-terrain\.worktrees\pyrenees\sortie\trois\fontainebleau\ma-collection.html
-Carnet à imprimer : F:\git\AACC_Carnet-de-terrain\.worktrees\pyrenees\sortie\trois\fontainebleau\carnet.pdf
+Carnet écrit : F:\git\AACC_Carnet-de-terrain\.worktrees\decisions\sortie\trois\fontainebleau\carnet.html  (7.2 Mo, 307 s au total)
+Ta collection : F:\git\AACC_Carnet-de-terrain\.worktrees\decisions\sortie\trois\fontainebleau\ma-collection.html
+Carnet à imprimer : F:\git\AACC_Carnet-de-terrain\.worktrees\decisions\sortie\trois\fontainebleau\carnet.pdf

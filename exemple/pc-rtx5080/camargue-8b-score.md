@@ -1,10 +1,10 @@
-| Fichier | Identification des naturalistes (iNaturalist) | Identification de l'agent | Certitude affichée | Résultat |
+| Fichier | Identification des naturalistes (iNaturalist) | Identification de l'agent | Certitude affichée | Meilleure piste |
 |---|---|---|---|---|
 | IMG_20260524_135100.jpg | Goéland railleur (*Chroicocephalus genei*) | Goéland railleur (*Chroicocephalus genei*) | sûr | ✓ espèce |
 | IMG_20260524_135300.jpg | Sterne naine (*Sternula albifrons*) | Sterne naine (*Sternula albifrons*) | sûr | ✓ espèce |
 | IMG_20260524_135900.jpg | Immortelle commune (*Helichrysum stoechas*) | Immortelle commune (*Helichrysum stoechas*) | sûr | ✓ espèce |
 | IMG_20260524_135940.jpg | Bellardie trixago (*Bellardia trixago*) | Bellardie trixago (*Bellardia trixago*) | sûr | ✓ espèce |
-| IMG_20260524_140300.jpg |  (*Cisticola juncidis*) | Cisticole des joncs (*Cisticola juncidis*) | probable | ✓ espèce |
+| IMG_20260524_140300.jpg | (*Cisticola juncidis*) | Cisticole des joncs (*Cisticola juncidis*) | probable | ✓ espèce |
 | IMG_20260524_140500.jpg | Lin raide (*Linum strictum*) | Lin raide (*Linum strictum*) | sûr | ✓ espèce |
 | IMG_20260524_141000.jpg | Centaurée rude (*Centaurea aspera*) | Plante (*Plantae*), règne, piste *Centaurea aspera* | à confirmer | ✓ espèce |
 | IMG_20260524_141100.jpg | Cochevis huppé (*Galerida cristata*) | Cochevis huppé (*Galerida cristata*) | sûr | ✓ espèce |

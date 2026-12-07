@@ -129,8 +129,8 @@ def main():
     sous_titre = soup.select_one("header.cover .sub").get_text(strip=True)
     steps = []
     for li in soup.select("section.journal li"):
-        for a in li.select("a"):  # « les dossiers d'enquête ↑ » : un lien dans la page, pas un mot du journal
-            a.decompose()
+        for lien in li.select("a"):  # « les dossiers d'enquête ↑ » : un lien dans la page, pas un mot du journal
+            lien.decompose()  # (pas « a » : c'est le nom des arguments)
         sec = float(li.select_one(".s").get_text().replace(",", ".").replace("s", "").strip())
         t = li.select_one(".t").get_text(strip=True)
         tool = li.select_one(".tool")
