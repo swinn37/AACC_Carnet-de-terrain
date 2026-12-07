@@ -101,3 +101,24 @@ def test_nom_echappe_dans_le_svg(tmp_path):
     carte = mapping.build_map(points((1200, 2000), (2700, 2000)), tmp_path, online=False)
     assert "Mare &lt;aux&gt; Fées &amp; Cie" in carte["svg"]
     ET.fromstring(carte["svg"])
+
+
+def test_couche_hors_du_cadre_sans_trace_vide(tmp_path):
+    # un marais tout entier hors du cadre de la carte : avant, il laissait un <path d="MZ"> que le navigateur
+    # signalait en erreur dans la console
+    pose_tuile(tmp_path, {
+        "landcover": [{"geometry": "POLYGON ((0 0, 4096 0, 4096 4096, 0 4096, 0 0))", "properties": {"class": "wood"}},
+                      {"geometry": "POLYGON ((3950 40, 4050 40, 4050 120, 3950 120, 3950 40))", "properties": {"class": "wetland"}}],
+        "transportation": [{"geometry": "LINESTRING (3960 60, 4040 100)", "properties": {"class": "track"}}],
+    })
+    carte = mapping.build_map(points((1200, 2000), (2700, 2000)), tmp_path, online=False)
+    traces = [p.get("d") for p in ET.fromstring(carte["svg"]).iter("{http://www.w3.org/2000/svg}path")]
+    assert traces and all(d and d not in ("M", "MZ") and len(d) > 3 for d in traces)
+    assert 'fill="#8fb07a"' in carte["svg"]  # la forêt, elle, est bien peinte
+
+
+def test_trace_d_une_geometrie_vide():
+    from shapely.geometry import GeometryCollection, LineString, Polygon
+    fx = lambda x, y: (x, y)  # noqa: E731
+    assert mapping._path_d(Polygon(), fx) == "" and mapping._path_d(LineString(), fx) == ""
+    assert mapping._path_d(GeometryCollection([Polygon(), LineString([(0, 0), (1, 1)])]), fx) == "M0.0,0.0L1.0,1.0"
