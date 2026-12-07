@@ -26,7 +26,7 @@ import urllib.parse
 import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-from . import evenements, render
+from . import evenements, render, voix
 from .ingest import PHOTO_EXT, SOUND_EXT
 
 HERE = pathlib.Path(__file__).parent
@@ -148,6 +148,14 @@ class Atelier:
             pdf = render.to_pdf(c, str(html.with_suffix(".pdf")), credits)
             self.publier({"type": "pdf", "url": url(pdf) if pdf else "",
                           "erreur": "" if pdf else "Il faut Edge, Chrome ou Chromium sur cet ordinateur pour imprimer le PDF."})
+            # le carnet est déjà là ; sa lecture à voix haute arrive quelques minutes après, dans la même page
+            if not getattr(o, "sans_voix", False):
+                try:
+                    if voix.lire_carnet(c, out / "_atelier"):
+                        render.render(c, str(html), credits)
+                        self.publier({"type": "voix", "url": url(html) + f"?v={int(time.time())}"})
+                except Exception:
+                    traceback.print_exc()  # pas de voix, mais le carnet reste
         except BaseException as ex:  # SystemExit compris : « aucune photo ni aucun son »
             traceback.print_exc()
             self.publier({"type": "erreur", "message": str(ex) or ex.__class__.__name__})
@@ -392,6 +400,7 @@ def main():
     ap.add_argument("--peinture", default="auto", choices=["auto", "ia", "opencv"], help="aquarelles, comme pour python -m carnet")
     ap.add_argument("--cache", default=None, help="dossier du cache hors-ligne et de la mémoire des réponses")
     ap.add_argument("--sans-navigateur", action="store_true", help="ne pas ouvrir le navigateur")
+    ap.add_argument("--sans-voix", action="store_true", help="ne pas lire le carnet à voix haute, comme pour python -m carnet")
     o = ap.parse_args()
     srv, atelier = serveur(o)
     sys.stdout, sys.stderr = Sortie(sys.stdout, atelier), Sortie(sys.stderr, atelier)

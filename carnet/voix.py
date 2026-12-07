@@ -58,10 +58,23 @@ def lettres(n: int, feminin: bool = False) -> str:
     return m[:-2] + "une" if feminin and m.endswith("un") else m
 
 
-def dit(t: str) -> str:
-    """Le texte écrit comme il se prononce : chiffres, heures, abréviations et familles latines (Laridae -> Laridés)."""
+def latin(nom: str) -> str:
+    """Un nom latin écrit pour être lu à la française, toutes lettres dites : Linum strictum -> Linomme strictomme."""
+    def mot(w):
+        for a, b in ((r"ae|oe", "é"), (r"ch", "k"), (r"w", "v"), (r"W", "V"), (r"y", "i"),
+                     (r"e(?=[bcdfgklmnprstvz][aeiou])", "é"), (r"um$", "omme"), (r"(?<=[aeiou])([nr]?)s$", r"\1sse"), (r"x$", "xe")):
+            w = re.sub(a, b, w)
+        return w
+    return " ".join(mot(w) for w in nom.split())
+
+
+def dit(t: str, latins=()) -> str:
+    """Le texte écrit comme il se prononce : chiffres, heures, abréviations, noms latins (latins : ceux du carnet)
+    et familles latines (Laridae -> Laridés)."""
     for a, b in LEXIQUE.items():
         t = t.replace(a, b)
+    for n in sorted(latins, key=len, reverse=True):
+        t = t.replace(n, latin(n))
     t = re.sub(r"[«»“”\"]", "", t)
     t = re.sub(r"(?<=\d)[   ](?=\d{3}\b)", "", t)  # 950 000 -> 950000
     t = re.sub(r"\b(\d{1,2}) h(?: (\d{2}))?\b",
@@ -110,11 +123,12 @@ def phon(t: str) -> str:
 
 
 def proche(terme: str, lu: str) -> float:
-    """À quel point un nom se retrouve dans la transcription (1 : mot pour mot ; Whisper peut l'écrire à une lettre près)."""
+    """À quel point un nom se retrouve dans la transcription (1 : mot pour mot ; Whisper peut l'écrire à une lettre près,
+    mais une syllabe avalée, « huppé » lu « up », ne passe pas)."""
     if not terme or terme in lu:
         return 1.0
     best = 0.0
-    for n in {len(terme) - 2, len(terme), len(terme) + 2}:
+    for n in {len(terme) - 1, len(terme), len(terme) + 1}:
         for i in range(max(1, len(lu) - n + 1)):
             best = max(best, difflib.SequenceMatcher(None, terme, lu[i:i + n]).ratio())
     return best
@@ -182,27 +196,33 @@ class Lecteur:
         self.essais = essais if self.asr else 1
         self.relus = set()   # morceaux lus plus d'une fois
         self.douteux = []    # noms encore mal entendus après tous les essais
+        self.latins = ()     # les noms latins du carnet, lus à la française
 
     def ecoute(self, audio: np.ndarray) -> str:
         x = np.interp(np.arange(0, len(audio), SR / 16000), np.arange(len(audio)), audio).astype(np.float32)
         return " ".join(s.text for s in self.asr.transcribe(x, language="fr", condition_on_previous_text=False)[0])
 
     def note(self, texte: str, termes: list[str], audio: np.ndarray) -> dict:
-        """Fidélité du morceau entier, et du nom le moins bien entendu (1 : mot pour mot)."""
-        lu = self.ecoute(audio)
-        g = max(difflib.SequenceMatcher(None, norm(v), lu).ratio() for v in (texte, dit(texte)))
-        t, nom = min(((max(proche(norm(x), lu), proche(norm(dit(x)), lu)), x) for x in termes), default=(1.0, ""))
-        return {"g": g, "t": t, "nom": nom, "lu": lu, "audio": audio}
+        """Fidélité du morceau entier, et du nom le moins bien entendu (1 : mot pour mot ou à l'oreille)."""
+        brut = self.ecoute(audio)
+        lu, son = norm(brut), phon(brut)  # mot pour mot, et à l'oreille : Whisper écrit « saut » pour « sceau »
+        dits = lambda x: dit(x, self.latins)  # noqa: E731
+        g = max([difflib.SequenceMatcher(None, norm(v), lu).ratio() for v in (texte, dits(texte))]
+                + [difflib.SequenceMatcher(None, phon(dits(texte)), son).ratio()])
+        t, nom = min(((max(proche(norm(x), lu), proche(norm(dits(x)), lu), proche(phon(dits(x)), son)), x) for x in termes),
+                     default=(1.0, ""))
+        return {"g": g, "t": t, "nom": nom, "lu": brut, "audio": audio}
 
-    def lire(self, passages: dict[str, tuple[str, list[str]]]) -> dict[str, np.ndarray]:
+    def lire(self, passages: dict[str, tuple[str, list[str]]], latins=()) -> dict[str, np.ndarray]:
         """{clé: (texte, noms à bien prononcer)} -> {clé: audio 24 kHz}, chaque morceau réécouté par Whisper."""
+        self.latins = tuple(latins)
         morceaux = [(k, p, [t for t in termes if norm(t) and norm(t) in norm(p)])
                     for k, (texte, termes) in passages.items() for p in phrases(texte)]
         self.notes: dict[int, dict] = {}
         bon = lambda n: n["g"] >= 0.92 and n["t"] >= 0.85
         todo = list(range(len(morceaux)))
         for essai in range(self.essais):
-            futs = {self.pool.submit(_parle, dit(morceaux[j][1])): j for j in todo}
+            futs = {self.pool.submit(_parle, dit(morceaux[j][1], self.latins)): j for j in todo}
             for f in cf.as_completed(futs):
                 j = futs[f]
                 n = self.note(*morceaux[j][1:], f.result()) if self.asr else {"g": 1.0, "t": 1.0, "nom": "", "audio": f.result()}
@@ -239,15 +259,27 @@ def ecrit(audio: np.ndarray, dst: pathlib.Path) -> pathlib.Path:
     return dst
 
 
+def latins(c: dict) -> set[str]:
+    """Les noms scientifiques du carnet : espèces, pistes et autres possibles."""
+    return {n for e in c["entries"] for n in (e["sci"], e.get("piste"), *e.get("alternatives", [])) if n}
+
+
+def sans_latin(t: str) -> str:
+    return re.sub(r"\s*\([A-Z][a-z]+(?: [a-z-]+){0,2}\)", "", t)
+
+
 def passages(c: dict) -> dict[str, tuple[str, list[str]]]:
-    """Ce que dit la voix : la couverture et le récit, chaque planche dans l'ordre de la page, puis le mot de la fin."""
-    noms = [c.get("lieu")]
+    """Ce que dit la voix : la couverture et le récit, chaque planche dans l'ordre de la page, puis le mot de la fin.
+    Le nom latin entre parenthèses après un nom français (« violette des chiens (Viola canina) ») n'est pas lu."""
+    noms = [c.get("lieu")] + list(latins(c))
     for e in c["entries"]:
-        noms += [e["fr"], e.get("near"), e["sci"]] + e.get("alternatives", [])
-        noms += re.split(r" ou |\.$", e.get("doute", "").partition("aussi être ")[2])  # les autres espèces possibles
+        noms += [e["fr"], e.get("near")]
+        for m in re.findall(r"(?:aussi être|Sans doute|peut-être|plutôt) ([^.;:,]+)", sans_latin(e.get("doute", ""))):
+            noms += m.split(" ou ")  # les autres espèces possibles
     noms = sorted({n.strip() for n in noms if n and n.strip()}, key=len, reverse=True)
 
     def avec_noms(texte):
+        texte = sans_latin(texte)
         return texte, [n for n in noms if n.lower() in texte.lower()]
 
     pl = lambda n, mot: f"{n} {mot}{'s' * (n > 1)}"
@@ -280,7 +312,7 @@ def lire_carnet(c: dict, dossier: str | pathlib.Path) -> bool:
     dossier = pathlib.Path(dossier)
     lecteur = Lecteur()
     try:
-        audio = lecteur.lire(passages(c))
+        audio = lecteur.lire(passages(c), latins(c))
     finally:
         lecteur.close()
     c["voix"] = {}
@@ -299,6 +331,8 @@ def lire_carnet(c: dict, dossier: str | pathlib.Path) -> bool:
               + (f" ; encore incertain{'s' * (len(lecteur.douteux) > 1)} : {', '.join(dict.fromkeys(lecteur.douteux))}" if lecteur.douteux else ""))
     c["journal"].append({"title": "Je lis le carnet à voix haute", "detail": detail, "seconds": round(time.time() - t, 1),
                          "tool": "Pocket TTS (Kyutai), voix Estelle, sur le processeur" + (f" + {lecteur.asr_nom}" if lecteur.asr_nom else "")})
+    from . import evenements
+    evenements.emettre("etape", **c["journal"][-1])  # l'appli locale l'affiche aussi
     print(f"[{time.time() - t:>6.1f} s] Je lis le carnet à voix haute — {detail}", flush=True)
     return True
 

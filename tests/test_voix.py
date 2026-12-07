@@ -56,6 +56,27 @@ def test_ce_que_dit_la_voix(carnet):  # noqa: F811
     assert p["mot"][0] == "Le mot de ton carnet. Défi : retrouve l'alouette."
 
 
+def test_planche_arretee_au_genre(carnet):  # noqa: F811
+    e = carnet["entries"][3]  # Viola : l'agent s'arrête au genre et garde sa piste
+    e.update(fr="Violette", piste="Viola canina", alternatives=["Viola canina", "Viola riviniana", "Viola pumila"],
+             doute="Je m'arrête au genre : l'espèce n'est pas sûre. Sans doute violette des chiens (Viola canina), "
+                   "peut-être violette de Rivinius (Viola riviniana) ou Viola pumila.")
+    texte, noms = voix.passages(carnet)[4]
+    # le latin entre parenthèses n'est pas lu ; celui qui reste seul est lu à la française
+    assert texte.endswith("Sans doute violette des chiens, peut-être violette de Rivinius ou Viola pumila.")
+    assert {"Violette", "violette des chiens", "violette de Rivinius", "Viola pumila"} <= set(noms)
+    assert dit(texte, voix.latins(carnet)).endswith("ou Viola pumila.")
+    assert voix.latin("Linum strictum") == "Linomme strictomme" and voix.latin("Dryocopus martius") == "Driocopusse martiusse"
+    assert dit("le plus grand des pics, le Dryocopus martius.", {"Dryocopus martius"}) == "le plus grand des pics, le Driocopusse martiusse."
+
+
+def test_comparaison_a_l_oreille():
+    # Whisper écrit autrement un nom bien dit : ça ne compte pas comme une faute ; « huppé » lu « up », si
+    assert voix.phon("Sceau-de-Salomon odorant") == voix.phon("saut de salomon au doran")
+    assert proche(voix.phon("Pic épeiche"), voix.phon("numéro dix, pique et pêche")) >= 0.85
+    assert proche(voix.phon("Cochevis huppé"), voix.phon("numéro dix, cochevis up")) < 0.85
+
+
 def test_sans_pocket_tts(carnet, tmp_path, monkeypatch):  # noqa: F811
     monkeypatch.setitem(sys.modules, "pocket_tts", None)
     assert voix.lire_carnet(carnet, tmp_path) is False

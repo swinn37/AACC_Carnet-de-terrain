@@ -554,6 +554,11 @@ function evenement(ev) {
     case "pdf":
       if (ev.url) { $("#pdf").href = ev.url; $("#pdf").removeAttribute("aria-disabled"); $("#pdf").textContent = "Le PDF à imprimer"; }
       else { $("#pdf").textContent = "Pas de PDF"; $("#pdf").title = ev.erreur; }
+      $("#encours-texte").textContent = "Je lis le carnet à voix haute";
+      break;
+    case "voix":  // la même page, avec le bouton « Écouter le carnet »
+      $("#carnet").src = ev.url;
+      $("#ouvrir-carnet").href = ev.url;
       break;
     case "erreur":
       etape("Je m'arrête", ev.message, "", secondes(ev.t - debut), "erreur");
