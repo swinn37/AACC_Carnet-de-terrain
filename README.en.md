@@ -12,9 +12,9 @@
 
 Demo videos (French voice-over, also generated locally, on the CPU, with Kyutai's [Pocket TTS](https://github.com/kyutai-labs/pocket-tts)), made from notebooks produced on a Windows PC with an RTX 5080. You hear the real recorded songs. Click an image to play.
 
-| Presentation (35 s) | Example 1: Fontainebleau forest, 18 May 2023 | Example 2: Camargue, 24 May 2026 |
-|---|---|---|
-| [![Presentation](exemple/captures/fontainebleau-01-couverture.jpg)](https://swinn37.github.io/AACC_Carnet-de-terrain/#presentation) | [![Fontainebleau](exemple/video/vignette-fontainebleau.jpg)](https://swinn37.github.io/AACC_Carnet-de-terrain/#fontainebleau) | [![Camargue](exemple/video/vignette-camargue.jpg)](https://swinn37.github.io/AACC_Carnet-de-terrain/#camargue) |
+| Presentation (35 s) | The app, live (67 s) | Example 1: Fontainebleau forest, 18 May 2023 | Example 2: Camargue, 24 May 2026 |
+|---|---|---|---|
+| [![Presentation](exemple/captures/fontainebleau-01-couverture.jpg)](https://swinn37.github.io/AACC_Carnet-de-terrain/#presentation) | [![The app](exemple/video/vignette-appli.jpg)](https://swinn37.github.io/AACC_Carnet-de-terrain/#appli) | [![Fontainebleau](exemple/video/vignette-fontainebleau.jpg)](https://swinn37.github.io/AACC_Carnet-de-terrain/#fontainebleau) | [![Camargue](exemple/video/vignette-camargue.jpg)](https://swinn37.github.io/AACC_Carnet-de-terrain/#camargue) |
 
 Each notebook is a single self-contained HTML page, songs included, readable online: [Fontainebleau](https://swinn37.github.io/AACC_Carnet-de-terrain/exemple/pc-rtx5080/fontainebleau-8b.html) · [Camargue](https://swinn37.github.io/AACC_Carnet-de-terrain/exemple/pc-rtx5080/camargue-8b.html). The same notebooks as printable A4 PDFs: [Fontainebleau](exemple/pc-rtx5080/fontainebleau-8b.pdf) · [Camargue](exemple/pc-rtx5080/camargue-8b.pdf), with an illustrated cover, a fold-out map, a list of observations, one plate per species and the agent's log; every song is drawn as a sonogram, with a QR code that plays the recording on a phone, from the right moment.
 
@@ -107,6 +107,8 @@ Every notebook files its walk in a local collection (`collection.json` and thumb
 Double-click **`lancer-appli.bat`** (same setup as the demo below): the app opens in your browser. Drop your walk's folder, or pick one of the two example walks, and watch the agent live: its log written step by step, your photos laid on the table and turned one by one into watercolours, its questions with the photo shown large or the right passage of the recording, then the finished notebook with its PDF.
 
 ![The app while painting: the agent's log on the left, the Camargue photos turning into watercolours one by one](exemple/captures/appli-peinture.jpg)
+
+On video: [the app during a real walk](https://swinn37.github.io/AACC_Carnet-de-terrain/#appli) (67 s, French voice-over, [file](exemple/video/carnet-de-terrain-appli.mp4)). The Camargue folder is dropped in, the agent works for three minutes on the RTX 5080 (sped up on screen), asks whether the 2:14 pm song really is a common cuckoo (BirdNET is only 31 % sure), gets its answer, and the notebook appears in the app.
 
 It is a small server on your own computer (`python -m carnet.appli`, `http://127.0.0.1:8765/`), written with Python's standard library only, that only accepts requests from its own page.
 
