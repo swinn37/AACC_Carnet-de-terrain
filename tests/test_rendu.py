@@ -82,6 +82,7 @@ def test_page_html(carnet, tmp_path):
     assert page.select_one(".plate img")["src"].startswith("data:image/webp;base64,")
     assert page.select_one(".map-frame svg.carte") is not None
     assert [li.select_one(".t").get_text() for li in page.select(".journal li")] == ["Je lis ta balade", "Je me relis"]
+    assert page.select_one("#decisions") is None and page.select_one(".stat.agent") is None  # carnet d'avant le tableau de bord
     assert page.select_one(".credits a")["href"] == "https://www.inaturalist.org"
     assert "Défi : retrouve l'alouette." in page.get_text()
     # une seule page, sans rien à charger ailleurs : elle se lit hors connexion et s'envoie telle quelle

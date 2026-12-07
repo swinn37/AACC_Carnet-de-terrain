@@ -39,6 +39,12 @@ def _date(iso: str) -> str:
     return f"{d.day} {MOIS[d.month - 1]}"
 
 
+def _court(sci: str, cl) -> str:
+    """Le nom français seul, avec sa majuscule, sinon le nom latin : pour le tableau de bord de l'agent."""
+    fr = cl.french(sci)
+    return fr[:1].upper() + fr[1:] if fr else sci
+
+
 def _nom(sci: str, cl) -> str:
     fr = cl.french(sci)
     return f"{fr[:1].upper() + fr[1:]} ({sci})" if fr else sci
@@ -167,14 +173,16 @@ def _question_son(h: dict, cl) -> bool | None:
             return None
 
 
-def relire(seen: list[dict], heard: list[dict], cl, cache, poser: bool) -> tuple[str, str]:
+def relire(seen: list[dict], heard: list[dict], cl, cache, poser: bool, bilan: dict | None = None) -> tuple[str, str]:
     """Passe en revue les identifications : réponse déjà connue, question si l'agent doute (et que
     `poser` le permet), ou doute gardé dans le carnet. Modifie `seen` et `heard` sur place ;
-    renvoie le titre et le détail de l'étape pour le journal de l'agent."""
+    renvoie le titre et le détail de l'étape pour le journal de l'agent. `bilan`, s'il est donné, reçoit les
+    chiffres et chaque question posée avec ta réponse, pour le tableau de bord de l'agent (carnet/decisions.py)."""
     mem = Memoire(cache)
     today = dt.date.today().isoformat()
     n_q = confirmes = gardes = 0
     corriges, retires, souvenus, appris = [], [], [], []
+    posees: list[dict] = []  # chaque question, ce que l'agent proposait et ta réponse
 
     def entete():
         if n_q == 1:
@@ -193,6 +201,9 @@ def relire(seen: list[dict], heard: list[dict], cl, cache, poser: bool) -> tuple
             if poser and d.get("demander", True):  # après une enquête, seulement si l'agent a jugé bon de te demander
                 n_q += 1; entete()
                 choix = _question_photo(d, cl, regle)
+                posees.append({"fichier": d["media"].path.name, "heure": hhmm(d["media"].time), "genre": "photo",
+                               "propose": _court(old, cl), "reponse": _court(choix[0], cl) if choix else "",
+                               "issue": "je ne sais pas" if not choix else "confirmé" if choix[0] == old else "corrigé"})
             if choix:
                 sci, rang = choix
                 r = mem.fichiers[cle] = {"sci": sci, "rang": rang, "proposé": old, "fichier": d["media"].path.name,
@@ -227,6 +238,9 @@ def relire(seen: list[dict], heard: list[dict], cl, cache, poser: bool) -> tuple
         elif poser and h.get("demander", True):
             n_q += 1; entete()
             oui = _question_son(h, cl)
+            posees.append({"fichier": h["media"].path.name, "heure": hhmm(h["media"].time), "genre": "son",
+                           "propose": _court(h["sci"], cl), "reponse": {True: "oui", False: "non"}.get(oui, ""),
+                           "issue": {True: "confirmé", False: "écarté"}.get(oui, "je ne sais pas")})
             if oui is not None:
                 r = mem.fichiers[cle] = {"sci": h["sci"] if oui else None, "proposé": h["sci"],
                                          "fichier": h["media"].path.name, "date": today}
@@ -253,6 +267,9 @@ def relire(seen: list[dict], heard: list[dict], cl, cache, poser: bool) -> tuple
         faits.append("appliqué ce que tu m'as appris sur une autre photo, en le gardant probable : " + ", ".join(appris))
     if gardes:
         faits.append(f"{gardes} doute(s) gardé(s) dans le carnet" + ("" if poser else " (mode sans questions)"))
+    if bilan is not None:
+        bilan.update(poser=poser, posees=posees, confirmees=confirmes, corrigees=len(corriges), ecartees=len(retires),
+                     souvenues=len(souvenus), apprises=len(appris), gardees=gardes)
     titre = ("Je te pose mes questions" if n_q else "Je me souviens de tes réponses" if souvenus or appris
              else "Je garde mes doutes pour le carnet")
     return titre, " ; ".join(faits) or "aucun doute : rien à te demander"

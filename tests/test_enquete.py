@@ -85,6 +85,18 @@ def test_le_modele_choisit_ses_outils_mais_ne_peut_pas_affirmer_plus_que_les_mes
     assert [s["tool"] for s in J.steps] == ["lieu_et_saison", "conclure", "conclure"]
     assert all(s["niveau"] == 2 and s["title"].startswith("Violette des chiens ? (13 h 52) · ") for s in J.steps)
     assert J.steps[-1]["detail"].endswith("Pourquoi : « deux violettes restent proches »")  # la raison du modèle, au journal
+    # de quoi refaire le dossier de l'enquête dans le carnet et dans l'appli (carnet/decisions.py)
+    obs = J.steps[0]["obs"]
+    assert (obs["fichier"], obs["genre"], obs["heure"], obs["nom"], obs["sci"]) == \
+        ("IMG_20230518_135201.jpg", "photo", "13 h 52", "Violette des chiens", "Viola canina")
+    assert obs["depart"] == "BioCLIP : 49 % seulement pour l'espèce ; les mesures permettent au mieux le genre Viola (95 %)"
+    assert all(s["obs"] is obs for s in J.steps)
+    assert J.steps[0]["bref"].startswith("Violette des chiens : ") and not J.steps[0]["refuse"]
+    assert J.steps[1]["refuse"] and J.steps[1]["bref"] == "veut affirmer l'espèce : refusé, les mesures ne vont pas jusque-là"
+    assert "verdict" not in J.steps[1]  # un refus ne conclut rien
+    fin = J.steps[2]
+    assert (fin["verdict"], fin["issue"], fin["taxon"], fin["rang"], fin["raison"]) == \
+        ("arret", "arrêt au genre", "Viola", "genre", "deux violettes restent proches")
 
 
 def test_remonter_plus_haut_que_les_mesures_demande_une_raison_donnee_par_un_outil(cl, monkeypatch):
@@ -98,6 +110,10 @@ def test_remonter_plus_haut_que_les_mesures_demande_une_raison_donnee_par_un_out
     assert J.steps[0]["detail"].startswith("Refusé : aucun outil n'a donné de raison de remonter plus haut que genre Viola")
     assert "Donc : rarement vue près d'ici" in J.steps[1]["detail"]
     assert (d["rank"], d["sci"]) == ("famille", "Violaceae")
+    assert J.steps[0]["bref"] == "veut remonter à la famille : refusé, aucun outil ne le justifie" and J.steps[0]["refuse"]
+    assert J.steps[1]["bref"] == "Violette des chiens : rarement vue près d'ici"
+    assert (J.steps[2]["verdict"], J.steps[2]["issue"], J.steps[2]["taxon"]) == ("remonte", "remonté à la famille", "Violaceae")
+    assert J.steps[2]["raison"] == "rare ici"
 
 
 def test_un_nom_que_les_outils_n_ont_pas_cite_est_refuse(cl):
@@ -108,6 +124,8 @@ def test_un_nom_que_les_outils_n_ont_pas_cite_est_refuse(cl):
     E.photo(d)
     assert "n'a été cité par aucun outil" in J.steps[0]["detail"]
     assert J.steps[1]["detail"].startswith("Outil inconnu")
+    assert J.steps[0]["refuse"] and J.steps[0]["bref"] == "« Quercus robur », jamais cité : refusé"
+    assert J.steps[1]["refuse"] and J.steps[1]["bref"] == "outil inconnu : refusé"
     assert (d["rank"], d["sci"]) == ("genre", "Viola")
 
 
@@ -118,6 +136,7 @@ def test_budget_epuise_la_regle_decide(cl):
     E.photo(d)
     assert sum(s["tool"] == "lieu_et_saison" for s in J.steps) == enquete.PAR_OBSERVATION
     assert J.steps[-1]["title"].endswith("je m'en tiens à ma règle") and d["enquete"] == "règle"
+    assert (J.steps[-1]["verdict"], J.steps[-1]["issue"], J.steps[-1]["taxon"]) == ("regle", "règle fixe", "au genre : Viola")
     assert (d["rank"], d["sci"]) == ("genre", "Viola")
 
 
@@ -133,6 +152,7 @@ def test_question_seulement_si_le_modele_la_juge_utile(cl):
     d = violette()
     E.photo(d)
     assert d["demander"] is True and "je te poserai la question" in J.steps[0]["detail"]
+    assert J.steps[0]["question"] is True and J.steps[0]["bref"] == "une question gardée pour toi"
     llm = FauxMinistral([("conclure", {"rang": "genre", "raison": "ok"})])
     E, J = enquete_sur(llm, cl)  # personne pour répondre : l'outil n'est même pas proposé
     E.photo(d := violette())
@@ -148,6 +168,9 @@ def test_un_chant_ne_s_ecarte_qu_apres_reecoute(cl):
     assert E.son(h, 48.4, 2.7, T) is False
     assert J.steps[0]["detail"].startswith("Refusé : on n'écarte un chant qu'après l'avoir réécouté")
     assert "n'entend plus" in J.steps[1]["detail"] and h["reecoute"] == 0
+    assert J.steps[0]["refuse"] and J.steps[1]["bref"] == "plus sensible : ne l'entend plus"
+    assert (J.steps[0]["obs"]["genre"], J.steps[0]["obs"]["depart"]) == ("son", "BirdNET : 31 % au mieux, « à confirmer »")
+    assert (J.steps[2]["verdict"], J.steps[2]["issue"]) == ("ecarte", "chant écarté")
 
 
 def test_repli_si_le_modele_ne_sait_pas_appeler_d_outils(cl):
@@ -161,6 +184,7 @@ def test_repli_si_le_modele_ne_sait_pas_appeler_d_outils(cl):
                                                           media=Media("photo", FONTAINEBLEAU / "photos" / "IMG_20230518_145936.jpg", T))]
     titre, detail = enquete.enqueter(seen, [], cl, FauxBioclip(), FauxBirdnet(), llm, J, False, None, (48.4, 2.7, T))
     assert titre == "Je tranche" and "ne répond plus" in detail and "ma règle fixe pour le reste" in detail
+    assert [s["doutes"] for s in J.steps if s["title"] == "J'enquête sur mes doutes"] == [1, 2]  # l'appli ouvre son tableau de bord
 
 
 def test_un_appel_d_outil_illisible_ne_fait_pas_tout_tomber(cl):

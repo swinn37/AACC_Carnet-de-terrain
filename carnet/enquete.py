@@ -6,6 +6,11 @@ Le modèle décide de la démarche et du rang où s'arrêter ; les faits viennen
 il choisit un rang (espèce, genre, famille...) et la règle de vision.trancher refuse tout rang plus fin que ce
 que les mesures permettent. Garde-fous : 6 outils au plus par observation, 80 pour la balade ; un modèle qui ne
 sait pas appeler d'outils, ou qui ne répond plus, et l'agent revient à sa règle fixe (vision.trancher).
+
+Chaque appel d'outil est noté au journal (niveau 2) avec de quoi refaire le dossier de l'enquête dans le carnet et
+dans l'appli (carnet/decisions.py) : « obs » (le fichier, son heure, la piste, ce que les mesures permettaient au
+départ), « bref » (le résultat en quelques mots), « refuse » (un garde-fou a dit non) et, à la fin, « verdict »
+(espece, arret, remonte, garde, ecarte ou regle), « issue » (le verdict en mots) et « raison » (celle du modèle).
 """
 from __future__ import annotations
 
@@ -98,8 +103,23 @@ class Enquete:
         return f"{fr} ({sci})" if fr else sci
 
     def titre(self, sci: str, t) -> str:
+        return f"{self.court(sci)} ? ({hhmm(t)})"
+
+    def court(self, sci: str) -> str:
+        """Le nom français seul, avec sa majuscule (le nom latin s'il n'en a pas) : pour les dossiers d'enquête."""
         n = self.cl.french(sci) or sci
-        return f"{n[:1].upper()}{n[1:]} ? ({hhmm(t)})"
+        return n[:1].upper() + n[1:]
+
+    @staticmethod
+    def _bref_lieu(txt: str) -> str:
+        """Le résultat de lieu_et_saison en quelques mots : « Petit apollon : rarement vue près d'ici »."""
+        if "n'est pas dans la liste" in txt:
+            return txt.split(" n'est pas")[0].strip("« »") + " : absente de France"
+        qui = txt.split(" : ")[0].split(" (")[0]
+        qui = qui[:1].upper() + qui[1:]
+        if "Donc : rarement vue " in txt:
+            return f"{qui} : rarement vue {txt.split('Donc : rarement vue ')[1].rstrip('.')}"
+        return f"{qui} : bien présente ici"
 
     def _lieu_saison(self, nom: str, lat, lon, date) -> str:
         from .questions import resoudre
@@ -124,8 +144,9 @@ class Enquete:
         return txt + (f". Donc : rarement vue {' et '.join(rare)}." if rare else ". Donc : bien présente ici à cette saison.")
 
     # ---- la boucle ----
-    def _boucle(self, label: str, faits: str, outils: dict, executer, image: str | None = None) -> bool:
-        """Ministral choisit les outils jusqu'à « conclure » ; renvoie False s'il n'a pas conclu dans son budget."""
+    def _boucle(self, label: str, faits: str, outils: dict, executer, image: str | None = None, obs: dict | None = None) -> bool:
+        """Ministral choisit les outils jusqu'à « conclure » ; renvoie False s'il n'a pas conclu dans son budget.
+        executer(nom, arguments) -> (résultat donné au modèle, fini, ce qu'il faut en garder au journal)."""
         user = {"role": "user", "content": faits}
         if image:
             user["images"] = [image]
@@ -161,16 +182,18 @@ class Enquete:
                 budget -= 1
                 self.reste -= 1
                 if name not in outils:
-                    res, fini = f"Outil inconnu : {name}. Outils possibles : {', '.join(outils)}.", False
+                    res, fini, info = f"Outil inconnu : {name}. Outils possibles : {', '.join(outils)}.", False, \
+                        {"bref": "outil inconnu : refusé", "refuse": True}
                 else:
                     try:
-                        res, fini = executer(name, args)
+                        res, fini, info = executer(name, args)
                     except (KeyError, TypeError, ValueError) as err:
-                        res, fini = f"Arguments invalides ({err}).", False
+                        res, fini, info = f"Arguments invalides ({err}).", False, {"bref": "arguments invalides : refusé", "refuse": True}
                 vus += "\n" + res
                 raison, invente = guard(str(args.get("raison", ""))[:240], vus) if fini else ("", 0)
-                self.J.log(f"{label} · {VERBES.get(name, name)}", res + (f" Pourquoi : « {raison} »" if raison and not invente else ""),
-                           name, niveau=2)  # la raison du modèle, seulement si elle ne cite aucun chiffre inventé
+                raison = raison if raison and not invente else ""  # la raison du modèle, seulement si elle ne cite aucun chiffre inventé
+                self.J.log(f"{label} · {VERBES.get(name, name)}", res + (f" Pourquoi : « {raison} »" if raison else ""),
+                           name, niveau=2, obs=obs, **{"refuse": False, "bref": "", **info}, **({"raison": raison} if raison else {}))
                 messages.append({"role": "tool", "content": res, "tool_name": name})
                 if fini:
                     return True
@@ -196,6 +219,18 @@ class Enquete:
             trancher(x, d["plafond"])
             return x
 
+        def part(rang):
+            return pct(next(x[2] for x in d["chaine"] if x[0] == rang))
+
+        depart = plafond_actuel()  # ce que les mesures permettent avant l'enquête
+
+        def verdict(x) -> dict:
+            code = ("espece" if x["rank"] == "espèce" else
+                    "remonte" if RANGS.index(x["rank"]) > RANGS.index(depart["rank"]) else "arret")
+            issue = {"espece": "espèce affirmée", "arret": f"arrêt {AU[x['rank']]}", "remonte": f"remonté {AU[x['rank']]}"}[code]
+            taxon = self.court(x["sci"]) if x["rank"] == "espèce" else x["sci"]
+            return {"verdict": code, "issue": issue, "taxon": taxon + (", à confirmer" if d.get("conflit") else ""), "rang": x["rank"]}
+
         def executer(name, a):
             nonlocal reg
             if name == "regarder_de_plus_pres":
@@ -214,7 +249,8 @@ class Enquete:
                 cites.update(c["sci"] for c in regional[:3])
                 if top["sci"] == d["piste"]:
                     return (f"Zone {a['zone']}, cadrage {a['cadrage']} : la meilleure piste tient, {self.nom(top['sci'])} "
-                            f"à {pct(top['post'])} ; puis {self.nom(regional[1]['sci'])} à {pct(regional[1]['post'])}."), False
+                            f"à {pct(top['post'])} ; puis {self.nom(regional[1]['sci'])} à {pct(regional[1]['post'])}."), False, \
+                        {"bref": f"{a['zone']}, {a['cadrage']} : la piste tient, {pct(top['post'])}"}
                 # BioCLIP change d'avis : on ne peut plus affirmer plus fin que ce que les deux espèces ont en commun
                 piste = reg0.get(d["piste"])
                 commun = next((r for r, k in zip(RANGS, ("sci", "genus", "family", "order", "class", "kingdom"))
@@ -223,84 +259,105 @@ class Enquete:
                     d["plafond"] = commun
                 raisons.add("un recadrage où BioCLIP change d'avis")
                 return (f"Zone {a['zone']}, cadrage {a['cadrage']} : BioCLIP change d'avis, {self.nom(top['sci'])} à "
-                        f"{pct(top['post'])} devant {self.nom(d['piste'])}. Je ne peux plus affirmer mieux que {LE[commun]}."), False
+                        f"{pct(top['post'])} devant {self.nom(d['piste'])}. Je ne peux plus affirmer mieux que {LE[commun]}."), False, \
+                    {"bref": f"{a['zone']}, {a['cadrage']} : BioCLIP change d'avis, {self.court(top['sci'])} {pct(top['post'])}"}
             if name == "comparer":
                 autre = (self.cl.get(a["autre"]) or {}).get("sci", a["autre"])
                 # « Arceuthobe oxycedri » : le modèle a francisé le genre, l'épithète suffit à retrouver le candidat cité
                 autre = next((c for c in cites if autre not in cites and c.split()[-1] == autre.split()[-1]), autre)
                 if autre not in cites:
-                    return f"« {a['autre']} » n'a été cité par aucun outil : compare avec un candidat déjà cité.", False
-                parts = []
+                    return f"« {a['autre']} » n'a été cité par aucun outil : compare avec un candidat déjà cité.", False, \
+                        {"bref": f"« {a['autre']} », jamais cité : refusé", "refuse": True}
+                parts, probas = [], []
                 for sci in (d["piste"], autre):
                     p = reg.get(sci, {}).get("post", 0.0)
                     parts.append(f"BioCLIP donne {pct(p)} à {self.nom(sci)}")
+                    probas.append(f"{self.court(sci)} {pct(p)}")
                 txt = [self._lieu_saison(s, lat, lon, date) for s in (d["piste"], autre)]
                 if "Donc : rarement vue" in txt[0]:
                     raisons.add("une meilleure piste rarement vue ici")
-                return "; ".join(parts) + ". " + " ".join(txt), False
+                rares = [self.court(s) for s, t in zip((d["piste"], autre), txt) if "Donc : rarement vue" in t]
+                return "; ".join(parts) + ". " + " ".join(txt), False, \
+                    {"bref": " contre ".join(probas) + (f" ; rarement vu ici : {', '.join(rares)}" if rares else "")}
             if name == "lieu_et_saison":
                 txt = self._lieu_saison(a["nom"], lat, lon, date)
                 if "Donc : rarement vue" in txt and txt.startswith(self.nom(d["piste"]) + " :"):
                     raisons.add("une meilleure piste rarement vue ici")
-                return txt, False
+                return txt, False, {"bref": self._bref_lieu(txt)}
             if name == "avis_visuel":
                 if not self.vlm:
-                    return "Pas de deuxième avis visuel ici (--vision none).", False
+                    return "Pas de deuxième avis visuel ici (--vision none).", False, {"bref": "pas de deuxième avis ici"}
                 s = self.vlm.subject(m.path)
                 if s["kingdom"] is None:
-                    return f"Le deuxième avis ne sait pas dire (« {s['sujet']} »).", False
+                    return f"Le deuxième avis ne sait pas dire (« {s['sujet']} »).", False, {"bref": "ne sait pas dire"}
                 if s["kingdom"] == d["group"]:
-                    return f"Le deuxième avis est d'accord : c'est {REGNES.get(s['kingdom'], s['sujet'])}.", False
+                    return f"Le deuxième avis est d'accord : c'est {REGNES.get(s['kingdom'], s['sujet'])}.", False, \
+                        {"bref": f"d'accord : {REGNES.get(s['kingdom'], s['sujet'])}"}
                 alt = self.pid.best_in_kingdom(m.path, s["kingdom"], self.cl, lat, lon, date)
                 if not alt:
-                    return f"Le deuxième avis y voit {REGNES.get(s['kingdom'], s['sujet'])}, sans candidat en France.", False
+                    return f"Le deuxième avis y voit {REGNES.get(s['kingdom'], s['sujet'])}, sans candidat en France.", False, \
+                        {"bref": f"y voit {REGNES.get(s['kingdom'], s['sujet'])}, sans candidat"}
                 d["conflit"], d["autre_regne"] = alt["sci"], REGNES.get(s["kingdom"], s["sujet"])
                 raisons.add("un deuxième avis qui voit un autre règne")
                 d["alternatives"] = [alt["sci"]] + [x for x in d["alternatives"] if x != alt["sci"]][:1]
                 cites.add(alt["sci"])
                 return (f"Désaccord : BioCLIP y voit {REGNES.get(d['group'], d['group'])}, le deuxième avis {REGNES.get(s['kingdom'], s['sujet'])}. "
                         f"Meilleure piste de BioCLIP dans ce règne : {self.nom(alt['sci'])} ({pct(alt['post'])}). "
-                        "L'identification restera « à confirmer »."), False
+                        "L'identification restera « à confirmer »."), False, \
+                    {"bref": f"désaccord : il y voit {REGNES.get(s['kingdom'], s['sujet'])}"}
             if name == "demander_au_promeneur":
                 if not self.poser:
-                    return "Personne pour répondre (mode sans questions) : le doute restera dans le carnet.", False
+                    return "Personne pour répondre (mode sans questions) : le doute restera dans le carnet.", False, \
+                        {"bref": "personne pour répondre"}
                 d["demander"] = True
-                return "D'accord : je te poserai la question à la fin de mon enquête.", False
+                return "D'accord : je te poserai la question à la fin de mon enquête.", False, \
+                    {"bref": "une question gardée pour toi", "question": True}
             if name == "conclure":
                 permis = plafond_actuel()
                 if a["rang"] not in RANGS:
-                    return f"Rang inconnu : {a['rang']}.", False
+                    return f"Rang inconnu : {a['rang']}.", False, {"bref": f"rang inconnu « {a['rang']} » : refusé", "refuse": True}
                 if RANGS.index(a["rang"]) < RANGS.index(permis["rank"]):
                     return (f"Refusé : les mesures ne permettent pas d'affirmer {LE[a['rang']]} ; "
-                            f"au mieux {permis['rank']} {permis['sci']} ({pct(next(x[2] for x in d['chaine'] if x[0] == permis['rank']))}). "
-                            "Choisis ce rang ou un rang plus large."), False
+                            f"au mieux {permis['rank']} {permis['sci']} ({part(permis['rank'])}). "
+                            "Choisis ce rang ou un rang plus large."), False, \
+                        {"bref": f"veut affirmer {LE[a['rang']]} : refusé, les mesures ne vont pas jusque-là", "refuse": True}
                 if RANGS.index(a["rang"]) > RANGS.index(permis["rank"]) and not raisons:
                     return (f"Refusé : aucun outil n'a donné de raison de remonter plus haut que {permis['rank']} {permis['sci']} "
                             "(recadrage où BioCLIP change d'avis, meilleure piste rarement vue ici, deuxième avis qui voit un autre "
-                            f"règne). Conclus au rang {permis['rank']}, ou cherche une telle raison."), False
+                            f"règne). Conclus au rang {permis['rank']}, ou cherche une telle raison."), False, \
+                        {"bref": f"veut remonter {AU[a['rang']]} : refusé, aucun outil ne le justifie", "refuse": True}
                 d["plafond"] = a["rang"]
                 x = plafond_actuel()
-                return f"Je m'arrête {AU[x['rank']]} : {self.nom(x['sci']) if x['rank'] == 'espèce' else x['sci']}.", True
+                v = verdict(x)
+                return f"Je m'arrête {AU[x['rank']]} : {self.nom(x['sci']) if x['rank'] == 'espèce' else x['sci']}.", True, \
+                    {"bref": f"{AU[x['rank']]} : {v['taxon']}", **v}
             raise KeyError(name)
 
         top3 = ", ".join(f"{self.nom(c['sci'])} {pct(c['post'])}" for c in d["regional_top"][:3])
-        permis = plafond_actuel()
         faits = (f"Photo {m.path.name}, prise le {date.day} {MOIS[date.month - 1]} à {hhmm(m.time)}." if date else f"Photo {m.path.name}.")
         faits += (f"\nBioCLIP 2, parmi les espèces de France, pondéré par le lieu et la saison : {top3}."
                   f"\nEn remontant depuis la meilleure piste : " + ", ".join(f"{r} {t} {pct(p)}" for r, t, p in d["chaine"][1:]) + "."
-                  f"\nLes mesures permettent d'affirmer au mieux : {permis['rank']} {permis['sci']} "
-                  f"({pct(next(x[2] for x in d['chaine'] if x[0] == permis['rank']))} ; il faut {pct(SEUIL)})."
-                  + ("" if permis["rank"] == "espèce" else f" L'espèce {d['piste']} n'a que {pct(d['chaine'][0][2])}."))
+                  f"\nLes mesures permettent d'affirmer au mieux : {depart['rank']} {depart['sci']} "
+                  f"({part(depart['rank'])} ; il faut {pct(SEUIL)})."
+                  + ("" if depart["rank"] == "espèce" else f" L'espèce {d['piste']} n'a que {pct(d['chaine'][0][2])}."))
+        espece = pct(d["chaine"][0][2])
+        obs = {"fichier": m.path.name, "genre": "photo", "heure": hhmm(m.time), "nom": self.court(d["piste"]), "sci": d["piste"],
+               "depart": (f"BioCLIP : {espece} pour cette espèce, jugée « {d['confidence']} »" if depart["rank"] == "espèce" else
+                          f"BioCLIP : {espece} seulement pour l'espèce ; les mesures permettent au mieux "
+                          f"{LE[depart['rank']]} {depart['sci']} ({part(depart['rank'])})")}
         conclu = self._boucle(label, faits, self._offerts(OUTILS_PHOTO),
-                              executer, self._miniature(m.path) if self.image and self.vlm else None)
+                              executer, self._miniature(m.path) if self.image and self.vlm else None, obs)
         trancher(d, d["plafond"])
         if d.get("conflit"):
             d["confidence"] = "à confirmer"
         d.setdefault("demander", False)
         d["enquete"] = "conclue" if conclu else "règle"
         if not conclu:
+            v = verdict(d)
             self.J.log(f"{label} · je m'en tiens à ma règle", "pas de conclusion dans mon budget d'outils : "
-                       f"{d['rank']} {d['sci']}, comme le permettent les mesures", "vision.trancher", niveau=2)
+                       f"{d['rank']} {d['sci']}, comme le permettent les mesures", "vision.trancher", niveau=2, obs=obs,
+                       refuse=False, bref=f"budget épuisé : {AU[d['rank']]}, {v['taxon']}",
+                       **dict(v, verdict="regle", issue="règle fixe", taxon=f"{AU[d['rank']]} : {v['taxon']}"))
 
     def _offerts(self, outils: dict) -> dict:
         """Pas de deuxième avis sans modèle de vision, pas de question sans personne pour répondre."""
@@ -332,33 +389,44 @@ class Enquete:
                 autres = sorted((s for s in best if s != h["sci"]), key=best.get, reverse=True)[:3]
                 lui = (f"BirdNET entend encore {self.nom(h['sci'])} jusqu'à {pct(best[h['sci']])} (au premier passage : {pct(h['best'])})"
                        if h["sci"] in best else f"BirdNET n'entend plus {self.nom(h['sci'])}")
+                bref = (f"{a['reglage']} : l'entend encore, {pct(best[h['sci']])}" if h["sci"] in best else f"{a['reglage']} : ne l'entend plus")
                 return (f"Réécoute ({a['reglage']}) : {lui}" + (" ; aussi : " + ", ".join(f"{self.nom(s)} {pct(best[s])}" for s in autres) if autres else "")
-                        + "."), False
+                        + "."), False, {"bref": bref + (f" ; aussi {self.court(autres[0])}, {pct(best[autres[0]])}" if autres else "")}
             if name == "lieu_et_saison":
-                return self._lieu_saison(a["nom"], lat, lon, date), False
+                txt = self._lieu_saison(a["nom"], lat, lon, date)
+                return txt, False, {"bref": self._bref_lieu(txt)}
             if name == "demander_au_promeneur":
                 if not self.poser:
-                    return "Personne pour répondre (mode sans questions) : le doute restera dans le carnet.", False
+                    return "Personne pour répondre (mode sans questions) : le doute restera dans le carnet.", False, \
+                        {"bref": "personne pour répondre"}
                 h["demander"] = True
-                return "D'accord : je te poserai la question à la fin de mon enquête.", False
+                return "D'accord : je te poserai la question à la fin de mon enquête.", False, \
+                    {"bref": "une question gardée pour toi", "question": True}
             if name == "conclure":
                 if a["decision"] == "écarter":
                     if "reecoute" not in h:
-                        return "Refusé : on n'écarte un chant qu'après l'avoir réécouté.", False
+                        return "Refusé : on n'écarte un chant qu'après l'avoir réécouté.", False, \
+                            {"bref": "veut l'écarter : refusé, pas encore réécouté", "refuse": True}
                     if h["reecoute"] > 0:
-                        return f"Refusé : la réécoute l'entend encore ({pct(h['reecoute'])}), je le garde « {h['confidence']} ».", False
+                        return f"Refusé : la réécoute l'entend encore ({pct(h['reecoute'])}), je le garde « {h['confidence']} ».", False, \
+                            {"bref": f"veut l'écarter : refusé, la réécoute l'entend encore ({pct(h['reecoute'])})", "refuse": True}
                     etat["garder"] = False
-                    return f"J'écarte {self.nom(h['sci'])} : la réécoute ne l'entend plus.", True
-                return f"Je garde {self.nom(h['sci'])}, « {h['confidence']} ».", True
+                    return f"J'écarte {self.nom(h['sci'])} : la réécoute ne l'entend plus.", True, \
+                        {"bref": "écarté du carnet", "verdict": "ecarte", "issue": "chant écarté", "taxon": ""}
+                return f"Je garde {self.nom(h['sci'])}, « {h['confidence']} ».", True, \
+                    {"bref": f"gardé, « {h['confidence']} »", "verdict": "garde", "issue": "chant gardé", "taxon": f"« {h['confidence']} »"}
             raise KeyError(name)
 
         faits = (f"Enregistrement {m.path.name}, le {date.day} {MOIS[date.month - 1]} à {hhmm(m.time)}. BirdNET croit entendre "
                  f"{self.nom(h['sci'])}, au mieux à {pct(h['best'])} ({len(h['detections'])} détection(s)) ; c'est « {h['confidence']} ».")
-        conclu = self._boucle(label, faits, self._offerts(OUTILS_SON), executer)
+        obs = {"fichier": m.path.name, "genre": "son", "heure": hhmm(m.time), "nom": self.court(h["sci"]), "sci": h["sci"],
+               "depart": f"BirdNET : {pct(h['best'])} au mieux, « {h['confidence']} »"}
+        conclu = self._boucle(label, faits, self._offerts(OUTILS_SON), executer, obs=obs)
         h.setdefault("demander", False)
         if not conclu:
             self.J.log(f"{label} · je m'en tiens à ma règle", f"pas de conclusion dans mon budget d'outils : je le garde « {h['confidence']} »",
-                       "BirdNET", niveau=2)
+                       "BirdNET", niveau=2, obs=obs, refuse=False, bref="budget épuisé : gardé", verdict="regle",
+                       issue="règle fixe", taxon=f"chant gardé, « {h['confidence']} »")
         return etat["garder"]
 
 
@@ -370,7 +438,8 @@ def enqueter(seen: list[dict], heard: list[dict], cl, pid, listener, llm, J, pos
     if not photos and not sons:
         return "Je n'ai aucun doute", "toutes les identifications sont sûres : pas d'enquête"
     J.log("J'enquête sur mes doutes", f"{len(photos)} photo(s) et {len(sons)} chant(s) pas sûrs : pour chacun, {llm.name} choisit "
-          f"ses outils, {PAR_OBSERVATION} au plus, puis conclut ; mes mesures bornent ce qu'il peut affirmer", llm.name)
+          f"ses outils, {PAR_OBSERVATION} au plus, puis conclut ; mes mesures bornent ce qu'il peut affirmer", llm.name,
+          doutes=len(photos) + len(sons))
     E = Enquete(llm, cl, pid, listener, vlm, J, poser)
     lat, lon, date = lieu
     faites, ecartes, repli = 0, [], ""

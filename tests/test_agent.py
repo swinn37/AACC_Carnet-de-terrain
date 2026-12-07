@@ -99,6 +99,21 @@ def test_journal_de_l_agent(carnet):
     assert lu.startswith("3 photos, 2 enregistrements, de 10 h 24 à")
 
 
+def test_decisions_de_l_agent(carnet):
+    c, out = carnet
+    # sans modèle : pas d'enquête, la règle tranche ; rien demandé ; une planche arrêtée au genre
+    D = c["decisions"]
+    assert (D["doutes"], D["enquete"], D["hors_france"], D["phrases_retirees"], D["textes"]) == (2, "règle", 0, 0, 0)
+    assert (D["questions"]["poser"], D["questions"]["posees"], D["questions"]["gardees"]) == (False, [], 3)
+    from carnet import decisions
+    tb = decisions.tableau(c)
+    assert tb["dossiers"] == [] and [t["chiffre"] for t in tb["tuiles"]] == [2, 1, 3, 0]
+    page = out / "decisions.html"
+    render.render(c, str(page))
+    soup = BeautifulSoup(page.read_text(encoding="utf-8"), "html.parser")
+    assert len(soup.select("#decisions .tuile")) == 4 and soup.select(".stat.agent, .dossier") == []
+
+
 def test_carnet_json_et_page(carnet):
     c, out = carnet
     rows = json.loads((out / "carnet.json").read_text(encoding="utf-8"))

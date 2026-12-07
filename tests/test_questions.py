@@ -28,11 +28,11 @@ HEARD = [{"sci": "Lullula arborea", "en": "Woodlark", "best": 0.3, "confidence":
 @pytest.fixture
 def relire(cl, tmp_path, monkeypatch):
     """Relit une balade en répondant `answers` aux questions ; une question de trop fait échouer le test."""
-    def run(answers, poser, seen=SEEN, heard=HEARD):
+    def run(answers, poser, seen=SEEN, heard=HEARD, bilan=None):
         seen, heard = copy.deepcopy(seen), copy.deepcopy(heard)
         it = iter(answers)
         monkeypatch.setattr("builtins.input", lambda prompt="": next(it))
-        titre, detail = questions.relire(seen, heard, cl, tmp_path, poser)
+        titre, detail = questions.relire(seen, heard, cl, tmp_path, poser, bilan)
         assert next(it, None) is None, "des réponses n'ont pas servi"
         return seen, heard, titre, detail
     return run
@@ -56,8 +56,15 @@ def test_sans_questions_les_doutes_restent(relire):
 
 def test_questions_puis_memoire(relire, tmp_path):
     # un nom inconnu puis « genévrier » corrige ; « 1 » confirme ; « n » écarte le chant
-    seen, heard, titre, detail = relire(["xyz", "genévrier", "1", "n"], poser=True)
+    bilan = {}
+    seen, heard, titre, detail = relire(["xyz", "genévrier", "1", "n"], poser=True, bilan=bilan)
     assert titre == "Je te pose mes questions"
+    # pour le tableau de bord du carnet : chaque question, ce que l'agent proposait, ta réponse
+    assert [(q["heure"], q["genre"], q["propose"], q["reponse"], q["issue"]) for q in bilan["posees"]] == [
+        ("16 h 30", "photo", "Arceuthobe", "Genévrier commun", "corrigé"),
+        ("16 h 30", "photo", "Violette des chiens", "Violette des chiens", "confirmé"),
+        ("16 h 30", "son", "Alouette lulu", "non", "écarté")]
+    assert (bilan["poser"], bilan["confirmees"], bilan["corrigees"], bilan["ecartees"], bilan["gardees"]) == (True, 1, 1, 1, 0)
     g, v, sur = seen
     assert (g["sci"], g["confidence"], g["group"]) == ("Juniperus communis", "sûr", "Plantae")
     assert "corrigé par toi" in g["toi"] and "Arceuthobium oxycedri" in g["toi"]
@@ -68,8 +75,10 @@ def test_questions_puis_memoire(relire, tmp_path):
     assert mem["corrections"]["Arceuthobium oxycedri"]["sci"] == "Juniperus communis"
 
     # même balade relancée : tout vient de la mémoire, aucune question
-    seen, heard, titre, detail = relire([], poser=True)
+    bilan = {}
+    seen, heard, titre, detail = relire([], poser=True, bilan=bilan)
     assert [d["sci"] for d in seen[:2]] == ["Juniperus communis", "Viola canina"] and heard == []
+    assert bilan["posees"] == [] and bilan["souvenues"] == 3
     assert titre == "Je me souviens de tes réponses" and "3 réponse(s) reprise(s)" in detail
 
     # autre photo, même proposition douteuse : la correction est réappliquée, mais reste « probable »

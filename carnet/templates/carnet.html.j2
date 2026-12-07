@@ -92,10 +92,63 @@ details.credits summary{cursor:pointer;font-style:italic}
 .journal li:before{content:"";position:absolute;left:-7px;top:9px;width:12px;height:12px;border-radius:50%;background:var(--paper);border:2px solid var(--sepia)}
 .journal .t{font-family:"Caveat",cursive;font-size:22px;color:var(--ink);font-weight:700}
 .journal .tool{font-style:italic;color:var(--sepia)}
+.journal a{color:var(--blue)}
 .journal .s{float:right;font-variant-numeric:tabular-nums;color:#9a8875}
 .journal li.sous{padding:0 0 5px 46px;font-size:13.5px}
 .journal li.sous:before{left:22px;top:7px;width:7px;height:7px;border-width:1.5px}
 .journal li.sous .t{font-size:17px}
+/* les décisions de l'agent : quatre comportements en chiffres, les outils choisis, un dossier par enquête */
+.stat.agent{border-color:rgba(47,93,138,.6);color:var(--blue)} .stat.agent b{color:var(--blue)}
+a.stat.agent:hover,a.stat.agent:focus-visible{background:rgba(47,93,138,.08)}
+.vers-enquete{display:block;margin:4px 0 0;font-family:"Fell",Georgia,serif;font-style:italic;font-size:15px;color:var(--blue);text-decoration:none}
+a.vers-enquete:hover,a.vers-enquete:focus-visible{text-decoration:underline}
+.decisions h3{font-weight:700;font-size:32px;margin:34px 0 4px}
+.decisions h3 small{font-family:"Fell",Georgia,serif;font-style:italic;font-size:17px;font-weight:400;color:var(--ink-soft);margin-left:8px}
+.comportements{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px 24px;margin-top:20px}
+.tuile{--c:var(--blue);padding:12px 18px 14px;border:2px solid color-mix(in srgb,var(--c) 55%,transparent);background:rgba(255,253,245,.35);
+  border-radius:18px 26px 20px 30px/26px 18px 30px 20px;transform:rotate(var(--r,0deg))}
+.tuile.red{--c:var(--red)} .tuile.ochre{--c:var(--ochre)} .tuile.green{--c:var(--green)}
+.tuile .quoi{font-family:"Fell",Georgia,serif;font-style:italic;font-size:16px;color:var(--sepia)}
+.tuile .chiffre{font-size:23px;line-height:1.05;margin:2px 0 8px;color:var(--ink)}
+.tuile .chiffre b{font-size:48px;color:var(--c);margin-right:6px}
+.tuile .lignes{font-family:"Fell",Georgia,serif;font-size:15px;line-height:1.35;color:var(--ink-soft)}
+.tuile .lignes span{display:block;padding-left:12px;text-indent:-12px}
+.tuile .lignes span:before{content:"· ";color:var(--c)}
+.choisis{max-width:780px;margin:6px 0 0}
+.barres{list-style:none;padding:0;margin:10px 0 0;display:grid;grid-template-columns:max-content 1fr;gap:5px 16px;align-items:center}
+.barres li{display:contents}
+.barres .o{font-size:23px;text-align:right}
+.barres .b{display:flex;align-items:center;gap:10px}
+.barres i{display:block;height:17px;min-width:8px;width:calc(var(--n) / var(--max) * 88%);border:1.6px solid var(--blue);border-radius:3px 9px 4px 8px;
+  background:repeating-linear-gradient(-60deg,rgba(47,93,138,.75) 0 2px,transparent 2px 6px)}
+.barres b{font-size:23px;color:var(--blue)}
+.dossiers{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:24px 28px;margin-top:18px}
+.dossier{position:relative;padding:16px 18px 14px;background:rgba(255,253,245,.6);transform:rotate(var(--r,0deg));break-inside:avoid;
+  box-shadow:0 1px 0 rgba(0,0,0,.04),0 10px 26px -18px rgba(60,40,20,.55)}
+.dossier:before{content:"";position:absolute;top:-11px;left:50%;width:84px;height:24px;margin-left:-42px;background:var(--tape);transform:rotate(-3deg);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.dossier .haut{display:flex;justify-content:space-between;gap:10px;font-family:"Fell",Georgia,serif;font-size:14px;color:var(--sepia)}
+.dossier .haut a{color:var(--blue);text-decoration:none} .dossier .haut a:hover{text-decoration:underline}
+.dossier .qui{font-size:31px;font-weight:700;line-height:1.05;margin:4px 0 2px}
+.dossier .depart{font-family:"Fell",Georgia,serif;font-style:italic;font-size:14px;line-height:1.3;color:var(--ink-soft)}
+.dossier ol{list-style:none;counter-reset:pas;padding:0;margin:10px 0 8px}
+.dossier li{counter-increment:pas;position:relative;padding:1px 0 5px 31px;line-height:1.15}
+.dossier li:before{content:counter(pas);position:absolute;left:0;top:1px;width:22px;height:22px;border:1.6px solid var(--blue);border-radius:50%;
+  display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700;color:var(--blue)}
+.dossier li .o{font-size:21px;font-weight:700}
+.dossier li .r{display:block;font-family:"Fell",Georgia,serif;font-size:14px;line-height:1.3;color:var(--ink-soft)}
+.dossier li.refuse:before{border-color:var(--red);color:var(--red)}
+.dossier li.refuse .o{text-decoration:line-through;text-decoration-color:var(--red);text-decoration-thickness:2px}
+.dossier li.refuse .r{color:var(--red)}
+.dossier .verdict{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;margin-top:4px}
+.tampon{--c:var(--ochre);display:inline-block;font-family:"Fell",Georgia,serif;font-size:13px;letter-spacing:.07em;text-transform:uppercase;
+  color:var(--c);border:2px solid var(--c);border-radius:4px 7px 5px 6px;padding:2px 9px 1px;transform:rotate(-2.5deg);background:rgba(255,253,245,.5)}
+.dossier.espece .tampon,.dossier.garde .tampon{--c:var(--green)} .dossier.ecarte .tampon{--c:var(--red)} .dossier.regle .tampon{--c:var(--sepia)}
+.dossier .taxon{font-family:"Fell",Georgia,serif;font-style:italic;font-size:16px}
+.dossier .raison{margin:8px 0 0;font-size:20px;line-height:1.2}
+.dossier .raison span,.dossier .reponse span{font-family:"Fell",Georgia,serif;font-style:italic;font-size:14px;color:var(--sepia)}
+.dossier .reponse{margin:6px 0 0;font-size:19px;color:var(--ochre)}
+.questions{list-style:none;padding:0;margin:10px 0 0;font-size:21px}
+.questions li{padding:3px 0}
 .local{margin:14px 0 0;padding:10px 16px;border:1.5px dashed var(--green);border-radius:10px;color:var(--green);font-family:"Caveat",cursive;font-size:22px}
 footer{margin-top:40px;font-family:"Fell",Georgia,serif;font-size:12px;color:#8a7763;line-height:1.5}
 footer a{color:inherit}
@@ -156,6 +209,18 @@ footer a{color:inherit}
   .song img{flex:1;min-width:0;height:19mm} .song .play,.song .cursor{display:none}
   .qr{flex:none;width:20mm;text-align:center;font-size:10pt;line-height:1;color:var(--blue)} .qr svg{display:block;width:20mm;height:20mm;margin-bottom:.5mm} .qr path{fill:var(--ink)}
   .aside{margin:10mm auto 0;padding:5mm 7mm;transform:none;break-inside:avoid} .aside h3{font-size:20pt} .aside p{font-size:14pt}
+  .tuile{transform:none;padding:2.5mm 4mm 3mm} .comportements{grid-template-columns:repeat(2,1fr);gap:4mm 6mm;margin-top:3mm}
+  .tuile .quoi{font-size:9.5pt} .tuile .chiffre{font-size:13pt;margin:0 0 1.5mm} .tuile .chiffre b{font-size:24pt} .tuile .lignes{font-size:8.5pt}
+  .decisions h3{font-size:17pt;margin:6mm 0 1mm;break-after:avoid} .decisions h3 small{font-size:9.5pt}
+  .barres{gap:.8mm 4mm;margin-top:1mm;break-inside:avoid} .barres .o,.barres b{font-size:12.5pt} .barres i{height:3mm}
+  .dossiers{grid-template-columns:repeat(2,1fr);gap:4mm 6mm;margin-top:3mm}
+  .dossier{transform:none;padding:3mm 4mm 2.5mm;box-shadow:none;border:.6pt solid rgba(122,92,66,.35)} .dossier:before{display:none}
+  .dossier .haut,.dossier .depart,.dossier li .r{font-size:8pt} .dossier .qui{font-size:16pt} .dossier ol{margin:1.5mm 0}
+  .dossier li{padding:0 0 1mm 6mm} .dossier li:before{width:4.2mm;height:4.2mm;font-size:9pt;border-width:1pt} .dossier li .o{font-size:12pt}
+  .tampon{font-size:7.5pt;border-width:1.2pt} .dossier .taxon{font-size:9pt} .dossier .raison{font-size:11.5pt;margin-top:1.5mm}
+  .dossier .raison span,.dossier .reponse span{font-size:8pt} .dossier .reponse{font-size:11pt}
+  .vers-enquete{font-size:8.5pt;margin-top:1mm} .questions{font-size:11.5pt}
+  .journal li.sous{display:none} /* le détail outil par outil est dans les dossiers d'enquête */
   .journal{font-size:9.5pt;line-height:1.25} .journal ol{margin-top:2mm} .journal li{padding:.3mm 0 1.6mm 5mm;break-inside:avoid}
   .journal li:before{top:1.6mm} .journal .t{font-size:13pt}
   .journal li.sous{padding:0 0 1mm 9mm;font-size:8.5pt} .journal li.sous .t{font-size:11pt}
@@ -186,6 +251,7 @@ footer a{color:inherit}
     <span class="stat" style="--r:-1deg"><b>{{ c.n_photo }}</b> espèces vues</span>
     <span class="stat" style="--r:2deg"><b>{{ c.n_son }}</b> entendues</span>
     {% if c.collection %}{% set balise = 'span' if pdf else 'a' %}<{{ balise }} class="stat col" style="--r:-1.5deg"{% if not pdf %} href="{{ c.collection.page }}" title="Ouvrir ma collection"{% endif %}><b>{{ c.collection.chiffre }}</b> {{ c.collection.texte }}</{{ balise }}>{% endif %}
+    {% if tb and tb.dossiers %}{% set balise = 'span' if pdf else 'a' %}<{{ balise }} class="stat agent" style="--r:1deg"{% if not pdf %} href="#decisions" title="Voir les décisions de l'agent"{% endif %}><b>{{ tb.dossiers|length }}</b> {{ 'doute examiné' if tb.dossiers|length < 2 else 'doutes examinés' }}</{{ balise }}>{% endif %}
   </div>
   {% if voix %}<button type="button" class="ecouter">▶ Écouter le carnet <small>{{ c.voix_min }} min, lu sur cet ordinateur</small></button>{% endif %}
   {% if c.recit %}<p class="recit">{{ c.recit }}</p>{% endif %}
@@ -214,7 +280,7 @@ footer a{color:inherit}
   <h2>Ce que j'ai vu <small>{{ vus|length }} planches peintes d'après tes photos</small></h2>
   <div class="plates">
   {% for e in vus %}
-    <article class="plate"{% if e.voix_uri %} data-voix="{{ e.voix_uri }}" data-quoi="{{ e.n }} · {{ e.fr }}"{% endif %}>
+    <article class="plate" id="planche-{{ e.n }}"{% if e.voix_uri %} data-voix="{{ e.voix_uri }}" data-quoi="{{ e.n }} · {{ e.fr }}"{% endif %}>
       <span class="num">{{ e.n }}</span>
       <span class="when">{{ e.time }}{% if e.near %}<br>{{ e.near }}{% endif %}</span>
       <div class="art"><img src="{{ e.image_uri }}" alt="Aquarelle : {{ e.fr }}"></div>
@@ -223,6 +289,7 @@ footer a{color:inherit}
       <div class="meta"><span class="tag">{{ e.group }}</span><span class="conf {{ e.conf_class }}">{{ e.confidence }}</span>{% if e.premiere %}<span class="premiere">{{ e.premiere }}</span>{% endif %}</div>
       <p class="note">{{ e.note }}</p>
       {% if e.doute %}<p class="doute">{{ e.doute }}</p>{% endif %}
+      {% for dos in (tb.par_planche.get(e.n, []) if tb else []) %}<{{ 'span' if pdf else 'a' }} class="vers-enquete"{% if not pdf %} href="#enquete-{{ dos.i }}"{% endif %}>Enquête de l'agent : {{ dos.verifications }} {{ 'vérification' if dos.verifications < 2 else 'vérifications' }}, {{ dos.issue }}{% if not pdf %} ↓{% endif %}</{{ 'span' if pdf else 'a' }}>{% endfor %}
       {% if e.deja %}<p class="deja">{{ e.deja }}</p>{% endif %}
       {% if e.audio_uri %}<div class="song" tabindex="0" role="button" aria-label="Écouter le chant" data-src="{{ e.audio_uri }}"><span class="play">▶</span><img src="{{ e.sonogram_uri }}" alt="Sonogramme"><span class="cursor"></span>{% if e.qr %}<span class="qr">{{ e.qr|safe }}écouter</span>{% endif %}</div>{% endif %}
       <div class="how">{{ e.how }}</div>
@@ -236,7 +303,7 @@ footer a{color:inherit}
   <h2>Ce que j'ai entendu <small>{% if not pdf %}clique sur un chant pour l'écouter{% elif entendus|selectattr('qr')|list %}scanne un QR code pour écouter le chant{% else %}chaque chant dessiné en sonogramme{% endif %}</small></h2>
   <div class="plates">
   {% for e in entendus %}
-    <article class="plate son{% if not e.image_uri %} noart{% endif %}"{% if e.voix_uri %} data-voix="{{ e.voix_uri }}" data-quoi="{{ e.n }} · {{ e.fr }}"{% endif %}>
+    <article class="plate son{% if not e.image_uri %} noart{% endif %}" id="planche-{{ e.n }}"{% if e.voix_uri %} data-voix="{{ e.voix_uri }}" data-quoi="{{ e.n }} · {{ e.fr }}"{% endif %}>
       <span class="num">{{ e.n }}</span>
       <span class="when">{{ e.time }}{% if e.near %}<br>{{ e.near }}{% endif %}</span>
       {% if e.image_uri %}<div class="art"><img src="{{ e.image_uri }}" alt="Portrait aquarelle : {{ e.fr }}"></div>{% endif %}
@@ -246,6 +313,7 @@ footer a{color:inherit}
       {% if e.audio_uri %}<div class="song" tabindex="0" role="button" aria-label="Écouter le chant de {{ e.fr }}" data-src="{{ e.audio_uri }}"><span class="play">▶</span><img src="{{ e.sonogram_uri }}" alt="Sonogramme du chant"><span class="cursor"></span>{% if e.qr %}<span class="qr">{{ e.qr|safe }}écouter</span>{% endif %}</div>{% endif %}
       <p class="note">{{ e.note }}</p>
       {% if e.doute %}<p class="doute">{{ e.doute }}</p>{% endif %}
+      {% for dos in (tb.par_planche.get(e.n, []) if tb else []) %}<{{ 'span' if pdf else 'a' }} class="vers-enquete"{% if not pdf %} href="#enquete-{{ dos.i }}"{% endif %}>Enquête de l'agent : {{ dos.verifications }} {{ 'vérification' if dos.verifications < 2 else 'vérifications' }}, {{ dos.issue }}{% if not pdf %} ↓{% endif %}</{{ 'span' if pdf else 'a' }}>{% endfor %}
       {% if e.deja %}<p class="deja">{{ e.deja }}</p>{% endif %}
       <div class="how">{{ e.how }}</div>
       {% if e.image_credit %}<div class="credit">{{ e.image_credit }}</div>{% endif %}
@@ -257,11 +325,52 @@ footer a{color:inherit}
 
 {% if not pdf %}{{ mot }}{% endif %}
 
+{% if tb %}
+<section class="decisions" id="decisions">
+  <h2>Les décisions de l'agent <small>ce que l'IA a choisi seule, et pourquoi</small></h2>
+  <div class="comportements">
+  {% for t in tb.tuiles %}
+    <div class="tuile {{ t.c }}" style="--r:{{ ['-.6deg', '.5deg', '-.3deg', '.7deg'][loop.index0 % 4] }}">
+      <div class="quoi">{{ t.titre }}</div>
+      <div class="chiffre"><b>{{ t.chiffre }}</b>{{ t.unite }}</div>
+      <div class="lignes">{% for l in t.lignes %}<span>{{ l }}</span>{% endfor %}</div>
+    </div>
+  {% endfor %}
+  </div>
+  {% if tb.outils %}
+  <div class="choisis">
+    <h3>Ce que {{ tb.modele or 'le modèle' }} a choisi de vérifier <small>un outil à la fois, jusqu'à conclure</small></h3>
+    <ul class="barres" style="--max:{{ tb.max }}">{% for nom, n in tb.outils %}<li><span class="o">{{ nom }}</span><span class="b"><i style="--n:{{ n }}"></i><b>{{ n }}</b></span></li>{% endfor %}</ul>
+  </div>
+  {% endif %}
+  {% if tb.dossiers %}
+  <h3>Les dossiers d'enquête <small>un par doute, dans l'ordre de la balade</small></h3>
+  <div class="dossiers">
+  {% for d in tb.dossiers %}
+    <article class="dossier {{ d.verdict }}" id="enquete-{{ d.i }}" style="--r:{{ ['.4deg', '-.5deg', '.25deg', '-.3deg'][loop.index0 % 4] }}">
+      <div class="haut"><span>{{ 'photo' if d.genre == 'photo' else 'chant' }} de {{ d.heure }}</span>{% if not d.n %}<span>pas dans le carnet</span>{% elif pdf %}<span>planche n° {{ d.n }}</span>{% else %}<a href="#planche-{{ d.n }}">planche n° {{ d.n }} ↑</a>{% endif %}</div>
+      <div class="qui">{{ d.nom }} ?</div>
+      <div class="depart">{{ d.depart }}</div>
+      <ol>{% for p in d.etapes %}<li{% if p.refuse %} class="refuse"{% endif %} title="{{ p.detail }}"><span class="o">{{ p.nom }}</span><span class="r">{{ p.bref }}</span></li>{% endfor %}</ol>
+      <div class="verdict"><span class="tampon">{{ d.issue or 'sans conclusion' }}</span>{% if d.taxon %}<span class="taxon">{{ d.taxon }}</span>{% endif %}</div>
+      {% if d.raison %}<p class="raison"><span>Pourquoi :</span> « {{ d.raison }} »</p>{% endif %}
+      {% if d.reponse %}<p class="reponse"><span>Je t'ai demandé :</span> {{ d.reponse.reponse or 'tu ne savais pas' }} ({{ d.reponse.issue }})</p>{% endif %}
+    </article>
+  {% endfor %}
+  </div>
+  {% endif %}
+  {% if tb.questions %}
+  <h3>Mes questions <small>et tes réponses</small></h3>
+  <ul class="questions">{% for q in tb.questions %}<li>{{ q.heure }}, {{ 'photo' if q.genre == 'photo' else 'chant' }} : je proposais {{ q.propose }} ; tu as répondu {{ q.reponse or '« je ne sais pas »' }} <span class="tampon">{{ q.issue }}</span></li>{% endfor %}</ul>
+  {% endif %}
+</section>
+{% endif %}
+
 <section class="journal">
   <h2>Journal de l'agent <small>ce que l'IA a fait, étape par étape, sur cet ordinateur</small></h2>
   <ol>
   {% for s in c.journal %}
-    <li{% if s.niveau == 2 %} class="sous"{% endif %}><span class="s">{{ '%.1f'|format(s.seconds)|replace('.', ',') }} s</span><span class="t">{{ s.title }}</span><br>{{ s.detail }}{% if s.tool %} · <span class="tool">{{ s.tool }}</span>{% endif %}</li>
+    <li{% if s.niveau == 2 %} class="sous"{% endif %}><span class="s">{{ '%.1f'|format(s.seconds)|replace('.', ',') }} s</span><span class="t">{{ s.title }}</span><br>{{ s.detail }}{% if s.tool %} · <span class="tool">{{ s.tool }}</span>{% endif %}{% if s.doutes and tb and tb.dossiers %} · {% if pdf %}détail dans les dossiers d'enquête{% else %}<a href="#decisions">les dossiers d'enquête ↑</a>{% endif %}{% endif %}</li>
   {% endfor %}
   </ol>
   <div class="local">Tes photos et tes enregistrements n'ont jamais quitté ton ordinateur : tous les modèles d'IA tournent en local. La carte, les fiches et les portraits viennent d'un cache local, rempli une fois.</div>

@@ -31,7 +31,7 @@ Carnets complets : chacun est une seule page HTML, lisible directement en ligne 
 | Camargue, digue des salins : 14 photos, 6 enregistrements, 1 h 10 de marche | [camargue-8b.html](exemple/pc-rtx5080/camargue-8b.html) | [camargue-14b.html](exemple/pc-rtx5080/camargue-14b.html) |
 | Massif du Néouvielle, du lac de Cap-de-Long au lac d'Orédon : 14 photos, 6 enregistrements, 3 h 31 de marche | [pyrenees-8b.html](exemple/pc-rtx5080/pyrenees-8b.html) | |
 
-Les mêmes carnets, à imprimer (PDF A4, 4 à 5 Mo) : [Fontainebleau](exemple/pc-rtx5080/fontainebleau-8b.pdf) · [Camargue](exemple/pc-rtx5080/camargue-8b.pdf) · [Néouvielle](exemple/pc-rtx5080/pyrenees-8b.pdf). Couverture illustrée, carte dépliée à l'italienne, relevé des observations, une planche par espèce, journal de l'agent ; chaque chant est dessiné en sonogramme, avec un QR code qui fait jouer l'enregistrement sur le téléphone, à partir du bon passage.
+Les mêmes carnets, à imprimer (PDF A4, 4 à 5 Mo) : [Fontainebleau](exemple/pc-rtx5080/fontainebleau-8b.pdf) · [Camargue](exemple/pc-rtx5080/camargue-8b.pdf) · [Néouvielle](exemple/pc-rtx5080/pyrenees-8b.pdf). Couverture illustrée, carte dépliée à l'italienne, relevé des observations, une planche par espèce, les décisions de l'agent et son journal ; chaque chant est dessiné en sonogramme, avec un QR code qui fait jouer l'enregistrement sur le téléphone, à partir du bon passage.
 
 ![Le carnet de Camargue imprimé : couverture, carte, relevé, planches, chants](exemple/captures/camargue-09-pdf.jpg)
 
@@ -104,7 +104,7 @@ Les garde-fous (`carnet/enquete.py`) :
 - **un budget** : 6 outils par observation, 80 par balade ; s'il n'a pas conclu, la règle décide ; un appel d'outil illisible lui est signalé une fois ;
 - **un repli** : si le modèle ne sait pas appeler d'outils (un fichier GGUF lu par llama.cpp, un modèle sans outils) ou si Ollama ne répond plus, l'agent revient à sa règle fixe et le note dans le journal.
 
-Chaque décision s'affiche en direct dans [l'appli](#lappli--glisse-ta-balade-regarde-lagent-travailler) et dans le journal du carnet. Extrait, sur la balade de Fontainebleau :
+Chaque décision s'affiche en direct dans [l'appli](#lappli--glisse-ta-balade-regarde-lagent-travailler), dans [les décisions de l'agent](#les-décisions-de-lagent-dans-le-carnet) et dans le journal du carnet. Extrait du journal, sur la balade de Fontainebleau :
 
 ```
 J'enquête sur mes doutes — 3 photo(s) et 2 chant(s) pas sûrs : pour chacun, ministral-3:8b choisit ses outils, 6 au plus, puis conclut ; mes mesures bornent ce qu'il peut affirmer
@@ -128,6 +128,16 @@ Mesuré sur le même témoin (`python tools/eval_2026.py run --agent ollama:mini
 | Chants : bonne espèce trouvée, espèces en plus | 52/60, 28 | 52/60, 28 | 52/60, 28 |
 
 L'enquête ne change jamais la meilleure piste : elle ne peut que s'arrêter plus haut, avec une raison, ou te demander. Sur le témoin, elle retire une espèce fausse de plus sans perdre de bonne. Sur les démos, elle prend 11 s (Fontainebleau) et 15 s (Camargue).
+
+### Les décisions de l'agent, dans le carnet
+
+Juste avant le journal, le carnet a une partie **« Les décisions de l'agent »** : ce que l'IA a choisi seule, et pourquoi. Un tampon sur la couverture (« 10 doutes examinés ») y mène.
+
+- **quatre comportements en chiffres** : *J'enquête sur mes doutes* (doutes examinés, vérifications choisies par Ministral), *Je n'affirme que ce que je mesure* (planches arrêtées avant l'espèce, demandes de Ministral refusées par les garde-fous, fois où il a été plus prudent que les mesures, espèces écartées car absentes de France), *Je te demande* (questions posées, tes réponses, réponses reprises de sa mémoire) ou *Je garde mes doutes* sans toi, et *Je me relis* (aquarelles relues par BioCLIP et refaites, phrases inventées retirées, phrases de la voix relues après Whisper) ;
+- **ce que Ministral a choisi de vérifier**, outil par outil ;
+- **un dossier par enquête**, relié à sa planche dans les deux sens : d'où l'agent partait (ce que les mesures permettaient), chaque outil choisi avec son résultat en quelques mots, les refus des garde-fous barrés en rouge, le verdict en tampon (« espèce affirmée », « arrêt à la famille », « remonté à la famille », « chant gardé », « chant écarté », « règle fixe ») et la raison donnée par Ministral, gardée seulement si elle ne cite aucun chiffre inventé.
+
+Sur la planche, une ligne mène à son enquête : « Enquête de l'agent : 3 vérifications, remonté à la famille ↓ ». Dans le PDF, la partie tient sur deux ou trois pages et remplace le détail outil par outil du journal. Dans l'appli, la même enquête s'écrit en direct sur chaque photo et chaque enregistrement, avec un tableau de bord en haut de la table (doutes examinés, vérifications choisies, refus des garde-fous, questions). Tout vient du journal de l'agent : chaque appel d'outil y porte sa photo ou son chant, son résultat en bref et, à la fin, son verdict (`carnet/enquete.py`, mis en page par `carnet/decisions.py`).
 
 ## Quand l'agent doute, il te demande
 
@@ -283,6 +293,7 @@ Les données hors-ligne se refont avec `tools/build_frequences.py` (une heure et
 Double-clic sur **`lancer-appli.bat`** (même installation que la démo, ci-dessous) : l'appli s'ouvre dans ton navigateur. Tu y glisses le dossier de ta balade, ou tu choisis une des trois balades d'exemple, et tu vois l'agent travailler en direct :
 
 - **son journal s'écrit étape par étape** dans la marge, avec l'outil employé et le temps passé, et la dernière ligne de ce qu'il est en train de faire ;
+- **son enquête s'écrit sur la photo ou le chant qu'il examine** : chaque outil que Ministral choisit, son résultat, les refus des garde-fous, puis le verdict en tampon et la raison ; en haut de la table, un tableau de bord compte les doutes examinés, les vérifications choisies, les refus et les questions ;
 - **tes photos sont posées sur la table, puis chacune se change en aquarelle** dès qu'elle est peinte, avec son étiquette d'herbier (numéro, nom, nom latin, heure, certitude) ; les oiseaux seulement entendus arrivent avec leur portrait et leur sonogramme, qu'on clique pour écouter ;
 - **quand il doute, il te montre la photo en grand**, ou te fait écouter le bon passage de l'enregistrement, avec ses candidats : tu cliques, tu tapes un autre nom (français ou latin, sans accents, « branchipe stag » suffit, les noms se proposent pendant la frappe), ou « je ne sais pas » ; « finis sans moi » le laisse aller au bout ;
 - **le carnet s'affiche à la fin dans l'appli**, avec le PDF à imprimer, ta collection, le dossier du carnet et **« Envoyer à un ami »** à un clic ; quelques minutes plus tard, la page se recharge avec sa lecture à voix haute.
@@ -381,6 +392,7 @@ Une centaine de tests vérifient la logique du carnet sans carte graphique, sans
 - la lecture d'une balade : heure, fuseau et position GPS dans l'EXIF des photos, heure dans le nom des enregistrements, trace GPX, position des sons entre deux photos ;
 - la reconnaissance : une espèce absente de France n'est jamais proposée, le lieu et la saison départagent deux espèces jumelles, les anciens noms mènent au nom actuel, l'agent n'affirme que le genre, l'ordre... quand l'espèce n'atteint pas 70 % ; pour les chants, un oiseau rare mais plausible reste, un égaré part ;
 - l'enquête, avec un faux Ministral qui appelle des outils écrits d'avance : rang plus fin que les mesures refusé, remontée sans raison refusée, nom jamais cité refusé, budget épuisé, appel illisible, repli quand le modèle ne sait pas appeler d'outils ;
+- les décisions de l'agent : un dossier par enquête refait depuis le journal et relié à sa planche, raison inventée écartée, les quatre comportements en chiffres, et leur mise en page à l'écran et sur papier ;
 - les questions de l'agent quand il doute, et sa mémoire d'une balade à l'autre ;
 - la collection : premières fois, retrouvailles, balade relancée sans rien compter deux fois, ordre des dates, page « Ma collection » ;
 - le garde-fou anti-invention : une phrase qui cite un chiffre absent des faits est retirée ;
