@@ -15,13 +15,13 @@
 
 ## Voir le résultat
 
-Vidéos de démo, montées à partir des carnets produits sur un PC Windows avec une RTX 5080 : une présentation du projet, puis une vidéo par balade, qui montre seulement le carnet obtenu. On y entend les vrais chants enregistrés, et une voix off faite elle aussi en local, sur le processeur, avec [Pocket TTS](https://github.com/kyutai-labs/pocket-tts) de Kyutai. Clique sur une image pour lancer la vidéo.
+Vidéos de démo, montées à partir des carnets produits sur un PC Windows avec une RTX 5080 : une présentation du projet, l'appli filmée pendant une vraie balade, puis une vidéo par balade, qui montre seulement le carnet obtenu. On y entend les vrais chants enregistrés, et une voix off faite elle aussi en local, sur le processeur, avec [Pocket TTS](https://github.com/kyutai-labs/pocket-tts) de Kyutai. Clique sur une image pour lancer la vidéo.
 
-| Présentation (35 s) | Exemple 1 : forêt de Fontainebleau, 18 mai 2023 | Exemple 2 : Camargue, 24 mai 2026 |
-|---|---|---|
-| [![Présentation](exemple/captures/fontainebleau-01-couverture.jpg)](https://swinn37.github.io/AACC_Carnet-de-terrain/#presentation) | [![Fontainebleau](exemple/video/vignette-fontainebleau.jpg)](https://swinn37.github.io/AACC_Carnet-de-terrain/#fontainebleau) | [![Camargue](exemple/video/vignette-camargue.jpg)](https://swinn37.github.io/AACC_Carnet-de-terrain/#camargue) |
+| Présentation (35 s) | L'appli en direct (67 s) | Exemple 1 : forêt de Fontainebleau, 18 mai 2023 | Exemple 2 : Camargue, 24 mai 2026 |
+|---|---|---|---|
+| [![Présentation](exemple/captures/fontainebleau-01-couverture.jpg)](https://swinn37.github.io/AACC_Carnet-de-terrain/#presentation) | [![L'appli](exemple/video/vignette-appli.jpg)](https://swinn37.github.io/AACC_Carnet-de-terrain/#appli) | [![Fontainebleau](exemple/video/vignette-fontainebleau.jpg)](https://swinn37.github.io/AACC_Carnet-de-terrain/#fontainebleau) | [![Camargue](exemple/video/vignette-camargue.jpg)](https://swinn37.github.io/AACC_Carnet-de-terrain/#camargue) |
 
-Fichiers vidéo dans le dépôt : [présentation](exemple/video/carnet-de-terrain-presentation.mp4) · [Fontainebleau](exemple/video/carnet-de-terrain-fontainebleau.mp4) · [Camargue](exemple/video/carnet-de-terrain-camargue.mp4).
+Fichiers vidéo dans le dépôt : [présentation](exemple/video/carnet-de-terrain-presentation.mp4) · [l'appli](exemple/video/carnet-de-terrain-appli.mp4) · [Fontainebleau](exemple/video/carnet-de-terrain-fontainebleau.mp4) · [Camargue](exemple/video/carnet-de-terrain-camargue.mp4).
 
 Carnets complets : chacun est une seule page HTML, lisible directement en ligne avec les chants : [Fontainebleau](https://swinn37.github.io/AACC_Carnet-de-terrain/exemple/pc-rtx5080/fontainebleau-8b.html) · [Camargue](https://swinn37.github.io/AACC_Carnet-de-terrain/exemple/pc-rtx5080/camargue-8b.html). Ils ont tous été produits sur le PC de test, avec les deux tailles de Ministral 3 :
 
@@ -275,6 +275,8 @@ Double-clic sur **`lancer-appli.bat`** (même installation que la démo, ci-dess
 
 ![L'appli pendant la peinture : le journal de l'agent à gauche, les photos de la Camargue qui deviennent des aquarelles une à une](exemple/captures/appli-peinture.jpg)
 
+En vidéo : [l'appli pendant une vraie balade](https://swinn37.github.io/AACC_Carnet-de-terrain/#appli) (67 s, [fichier](exemple/video/carnet-de-terrain-appli.mp4)). On glisse le dossier de la Camargue, l'agent travaille trois minutes sur la RTX 5080 (en accéléré à l'écran), il demande si le chant de 14 h 14 est bien celui du coucou gris (BirdNET n'en est sûr qu'à 31 %), on répond, et le carnet arrive dans l'appli.
+
 C'est un petit serveur sur ton ordinateur (`python -m carnet.appli`, adresse `http://127.0.0.1:8765/`), écrit avec la seule bibliothèque standard de Python : il n'accepte que les requêtes de sa propre page, et les fichiers glissés sont recopiés dans `sortie/_envois/`, sur ta machine. Recharger la page en cours de route rejoue tout depuis le début ; une seule balade à la fois, car la carte graphique est partagée entre les modèles. Mêmes options que la ligne de commande pour `--llm`, `--peinture`, `--cache` et `--sans-voix`.
 
 ## Lancer la démo
@@ -377,3 +379,5 @@ Les PDF de démo viennent de `python -m carnet demo/balade-camargue --sortie sor
 La collection d'exemple vient des deux démos faites dans l'ordre, Fontainebleau puis Camargue, avec `--collection <dossier neuf>`, puis de `python -m carnet.collection --collection <dossier> --sortie exemple/pc-rtx5080/ma-collection.html --lien 2023-05-18=fontainebleau-8b.html --lien 2026-05-24=camargue-8b.html` (pour que la page pointe vers les carnets publiés).
 
 `node tools/video/captures.js <carnet.html> <dossier> [prefixe]` refait les captures (Playwright). Dans l'environnement du carnet, `python tools/video/video.py --carnet <carnet.html> --balade demo/balade-camargue --voix --partie exemple --sortie demo.mp4` monte la vidéo (`--partie presentation` pour la présentation du projet, `tout` pour les deux à la suite ; ailleurs, `uv run --with numpy --with pillow --with beautifulsoup4 --with jinja2 --with imageio-ffmpeg python tools/video/video.py ...` marche aussi) : tout vient du carnet lui-même (page, journal et temps de l'agent, extraits des chants) ; la voix off est générée en local, sur le processeur, par [Pocket TTS](https://github.com/kyutai-labs/pocket-tts), chaque phrase réécoutée par Whisper pour garder la prise la plus juste (`carnet/voix.py`, la même voix que celle qui lit le carnet).
+
+La vidéo de l'appli se tourne pendant une vraie balade : `python -m carnet.appli --sans-navigateur --sans-voix --cache <copie du cache> --port 8770`, puis `node tools/video/appli.js http://127.0.0.1:8770/ <dossier de la balade> demo/balade-camargue/ground_truth.json sortie/_film` (Playwright filme l'écran, glisse le dossier et répond aux questions de l'agent comme la balade le dit), et `python tools/video/video_appli.py --film sortie/_film --balade demo/balade-camargue --voix --sortie exemple/video/carnet-de-terrain-appli.mp4` la monte : la souris est redessinée, l'attente accélérée (et signalée à l'écran), la voix off posée sur chaque moment, le chant en question joué là où l'agent doute.
