@@ -10,13 +10,15 @@ from bs4 import BeautifulSoup
 from carnet import agent, birds, render, vision
 from conftest import ROOT, copie_mini_balade
 
-PHOTOS = {  # fichier -> ce que le faux BioCLIP « voit »
-    "IMG_20230518_102414.jpg": ("Polygonatum odoratum", "espèce", "sûr", ["Polygonatum multiflorum"]),
-    "IMG_20230518_111051.jpg": ("Fringilla coelebs", "espèce", "probable", ["Fringilla montifringilla"]),
-    "IMG_20230518_122126.jpg": ("Aquilegia vulgaris", "espèce", "à confirmer", ["Aquilegia atrata", "Viola canina"]),
+PHOTOS = {  # fichier -> ce que le faux BioCLIP « voit » : ce qu'il affirme, et l'espèce qu'il préfère
+    "IMG_20230518_102414.jpg": ("Polygonatum odoratum", "espèce", "sûr", ["Polygonatum multiflorum"], "Polygonatum odoratum"),
+    "IMG_20230518_111051.jpg": ("Fringilla coelebs", "espèce", "probable", ["Fringilla montifringilla"], "Fringilla coelebs"),
+    # l'espèce n'atteint pas 70 % : le carnet n'affirme que le genre et garde l'ancolie commune comme piste
+    "IMG_20230518_122126.jpg": ("Aquilegia", "genre", "sûr", ["Aquilegia vulgaris", "Aquilegia atrata", "Viola canina"],
+                                "Aquilegia vulgaris"),
 }
 TAXO = {"Polygonatum odoratum": ("Plantae", "Liliopsida", "Asparagales"), "Fringilla coelebs": ("Animalia", "Aves", "Passeriformes"),
-        "Aquilegia vulgaris": ("Plantae", "Magnoliopsida", "Ranunculales")}
+        "Aquilegia": ("Plantae", "Magnoliopsida", "Ranunculales")}
 
 
 class FauxBioclip:
@@ -24,10 +26,10 @@ class FauxBioclip:
     device = "CPU"
 
     def identify(self, path, cl, lat, lon, date):
-        sci, rank, conf, alts = PHOTOS[path.name]
+        sci, rank, conf, alts, piste = PHOTOS[path.name]
         k, c, o = TAXO[sci]
         return {"sci": sci, "rank": rank, "confidence": conf, "score": 0.5, "alternatives": alts, "group": k, "class": c,
-                "order": o, "raw_top": [{"sci": sci}], "rejected_out_of_range": [], "regional_top": []}
+                "order": o, "raw_top": [{"sci": piste}], "rejected_out_of_range": [], "regional_top": [], "piste": piste}
 
 
 class FauxBirdnet:
@@ -58,7 +60,7 @@ def test_carnet_de_la_mini_balade(carnet):
     c, out = carnet
     e = c["entries"]
     # une fiche par espèce, dans l'ordre de la balade ; le pinson vu PUIS entendu n'a qu'une planche
-    assert [x["sci"] for x in e] == ["Polygonatum odoratum", "Fringilla coelebs", "Lullula arborea", "Aquilegia vulgaris"]
+    assert [x["sci"] for x in e] == ["Polygonatum odoratum", "Fringilla coelebs", "Lullula arborea", "Aquilegia"]
     assert [x["n"] for x in e] == [1, 2, 3, 4]
     assert [x["kind"] for x in e] == ["photo", "photo+son", "son", "photo"]
     assert [x["time"] for x in e] == ["10 h 24", "11 h 10", "12 h 14", "12 h 21"]
@@ -72,8 +74,11 @@ def test_carnet_de_la_mini_balade(carnet):
     assert "doute" not in e[0]
     assert e[1]["doute"] == "Probable : ce pourrait aussi être pinson du Nord."
     assert e[2]["doute"] == "À confirmer : BirdNET n'en est sûr qu'à 31 %."
-    assert e[3]["doute"].startswith("À confirmer : ce pourrait aussi être ")
-    assert c["mot"].startswith("Restent à confirmer : Pinson des arbres, Alouette lulu et Ancolie commune. La prochaine fois")
+    # arrêté au genre : le nom français du genre, et la piste écrite sur la planche
+    assert (e[3]["fr"], e[3]["rank"], e[3]["piste"]) == ("Ancolie", "genre", "Aquilegia vulgaris")
+    assert e[3]["doute"].startswith("Je m'arrête au genre : l'espèce n'est pas sûre. Sans doute ancolie commune (Aquilegia vulgaris), "
+                                    "peut-être ")
+    assert c["mot"].startswith("Restent à confirmer : Pinson des arbres, Alouette lulu et Ancolie. La prochaine fois")
     # planches, chants et sonogrammes fabriqués
     assert all("image" in x for x in e if "photo" in x["kind"])
     assert all(x["audio"].endswith(".mp3") and x["sonogram"].endswith(".png") for x in e if "bird" in x)
@@ -84,7 +89,8 @@ def test_carnet_de_la_mini_balade(carnet):
 def test_journal_de_l_agent(carnet):
     c, _ = carnet
     titres = [s["title"] for s in c["journal"]]
-    for etape in ("Je lis ta balade", "J'écoute les enregistrements", "Je regarde les photos", "Je garde mes doutes pour le carnet",
+    for etape in ("Je lis ta balade", "J'écoute les enregistrements", "Je regarde les photos", "Je n'affirme que ce que je mesure",
+                  "Je garde mes doutes pour le carnet",
                   "Je dessine la carte", "Je peins les planches", "Je consulte l'encyclopédie", "J'écris le carnet", "Je me relis",
                   "Je range la balade dans ta collection"):
         assert etape in titres
@@ -99,6 +105,7 @@ def test_carnet_json_et_page(carnet):
     assert [r["n"] for r in rows] == [1, 2, 3, 4]
     assert rows[1]["files"] == ["IMG_20230518_111051.jpg", "REC_20230518_103112.mp3"]
     assert rows[2]["confidence"] == "à confirmer" and rows[2]["doute"]
+    assert (rows[3]["sci"], rows[3]["rank"], rows[3]["piste"]) == ("Aquilegia", "genre", "Aquilegia vulgaris")
     page = out / "carnet.html"
     render.render(c, str(page))
     html = page.read_text(encoding="utf-8")

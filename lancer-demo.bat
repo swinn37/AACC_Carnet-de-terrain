@@ -20,8 +20,13 @@ pip install -r requirements.txt || goto echec
 echo ok> .venv\installation-ok
 :lancer
 call .venv\Scripts\activate
+REM lancer-appli.bat passe par ici : même installation, puis l'appli dans le navigateur
+if /i "%~1"=="appli" goto appli
 python -m carnet demo\balade-fontainebleau --sortie sortie --lieu "Forêt de Fontainebleau" --llm ollama:ministral-3:8b --sans-questions --pdf || goto echec
 start "" sortie\carnet.html
+exit /b 0
+:appli
+python -m carnet.appli || goto echec
 exit /b 0
 :echec
 echo.

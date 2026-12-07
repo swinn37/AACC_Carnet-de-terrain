@@ -9,7 +9,7 @@ import pathlib
 import re
 import time
 
-from . import birds, checklist, ingest, mapping, paint, sonogram
+from . import birds, checklist, evenements, ingest, mapping, paint, sonogram
 from .fiches import Encyclopedia
 from .llm import LLM
 from .refs import Portraits
@@ -81,11 +81,14 @@ class Journal:
         self.steps: list[dict] = []
         self._t = time.time()
 
-    def log(self, title: str, detail: str, tool: str = ""):
+    def log(self, title: str, detail: str, tool: str = "", **extra):
+        """extra : niveau=2 pour une décision de l'enquête, sous l'étape « J'enquête sur mes doutes »."""
         now = time.time()
-        self.steps.append({"title": title, "detail": detail, "tool": tool, "seconds": round(now - self._t, 1)})
+        self.steps.append({"title": title, "detail": detail, "tool": tool, "seconds": round(now - self._t, 1), **extra})
         self._t = now
-        print(f"[{self.steps[-1]['seconds']:>6.1f} s] {title} — {detail}" + (f" [{tool}]" if tool else ""), flush=True)
+        print(f"[{self.steps[-1]['seconds']:>6.1f} s] " + "    " * (extra.get("niveau", 1) - 1) + f"{title} — {detail}"
+              + (f" [{tool}]" if tool else ""), flush=True)
+        evenements.emettre("etape", **self.steps[-1])
 
 
 def run(folder: str, out_dir: str, llm_spec: str = "none", lieu: str | None = None, cache_dir: str | None = None,
@@ -127,7 +130,7 @@ def run(folder: str, out_dir: str, llm_spec: str = "none", lieu: str | None = No
         d["media"] = m
         seen.append(d)
         removed += [f"{c['sci']}" for c in d["rejected_out_of_range"]]
-        renamed += [f"{c['sci']} = {pid.renamed[c['sci']]}" for c in d["raw_top"][:1] if pid.renamed.get(c["sci"]) == d["sci"]]
+        renamed += [f"{c['sci']} = {pid.renamed[c['sci']]}" for c in d["raw_top"][:1] if pid.renamed.get(c["sci"]) == d.get("piste", d["sci"])]
     J.log("Je regarde les photos", f"{len(seen)} photos analysées parmi 950 000 espèces du vivant", f"BioCLIP 2 (ViT-L/14, {pid.device})")
     J.log("Je vérifie que chaque espèce vit bien en France",
           f"{len(removed)} propositions écartées car absentes de France (ex. : {', '.join(removed[:3])}) ; "
@@ -135,15 +138,30 @@ def run(folder: str, out_dir: str, llm_spec: str = "none", lieu: str | None = No
           + (f" ; genre renommé reconnu : {', '.join(dict.fromkeys(renamed))}" if renamed else ""),
           "liste régionale + fréquences par lieu et par mois")
 
-    if vision_check:
-        from .vlm import VisionChecker
-        vc = VisionChecker(vision_check, cache)
+    n_affirmes = sum(d["rank"] == "espèce" for d in seen)
+    J.log("Je n'affirme que ce que je mesure", f"{n_affirmes} photo(s) nommée(s) à l'espèce ; pour les {len(seen) - n_affirmes} autre(s), "
+          "l'espèce n'atteint pas 70 % : je m'arrête au genre, à la famille ou plus haut, et je garde l'espèce comme piste",
+          "BioCLIP 2, probabilités regroupées par genre, famille, ordre")
+
+    # 3 bis. the doubtful ones: Ministral chooses its tools to investigate each of them; the fixed rule otherwise
+    from .vlm import VisionChecker
+    vc = VisionChecker(vision_check, cache) if vision_check else None
+    enquete = False
+    if llm_spec.startswith("ollama:"):
+        from .enquete import Repli, enqueter
+        try:
+            J.log(*enqueter(seen, heard, cl, pid, listener, LLM(llm_spec, cache), J, poser, vc,
+                            (lat, lon, walk.start.replace(tzinfo=None))), "vision.trancher + BirdNET")
+            enquete = True
+        except Repli as err:
+            J.log("Je reviens à mon ordre fixe", f"{llm_spec} ne sait pas appeler d'outils ({err})", "repli")
+    if vc and not enquete:
         fixed = vc.check_all(seen, cl, pid)
         J.log("Je relis les photos douteuses avec mes propres yeux", fixed, vc.name)
-        del vc
-        import gc; gc.collect()
+    del vc
+    import gc; gc.collect()
 
-    # 3 bis. when in doubt, ask the walker; remember the answers for the next walks
+    # 3 ter. when in doubt, ask the walker; remember the answers for the next walks
     from . import questions
     titre_q, detail_q = questions.relire(seen, heard, cl, cache, poser)
     J.log(titre_q, detail_q, "toi + ma mémoire locale (memoire.json)")
@@ -152,13 +170,20 @@ def run(folder: str, out_dir: str, llm_spec: str = "none", lieu: str | None = No
     entries: dict[str, dict] = {}
     for d in seen:
         sci = d["sci"]
-        fr = cl.french(sci) if d["rank"] == "espèce" else ""
-        if not fr and d["alternatives"]:
-            alt_fr = cl.french(d["alternatives"][0])
-            fr = (alt_fr.split()[0] if alt_fr else "")
-        e = entries.setdefault(sci, {"sci": sci, "fr": fr, "rank": d["rank"], "kind": "photo", "group": group_label(d),
+        piste = d.get("piste") if d["rank"] != "espèce" and d.get("piste") else None
+        if d["rank"] == "espèce":
+            fr = cl.french(sci)
+        elif d["rank"] == "genre":  # le genre prend le premier mot du nom de son espèce la plus probable (Violette)
+            fr = (cl.french(piste or "") or cl.french(next((a for a in d["alternatives"] if a.startswith(sci + " ")), ""))).split(" ")[0]
+        elif d["rank"] == "règne":
+            fr = {"Plantae": "Plante", "Animalia": "Animal", "Fungi": "Champignon"}.get(sci, "Être vivant")
+        else:
+            fr = group_label(d)
+        e = entries.setdefault(sci, {"sci": sci, "fr": fr, "rank": d["rank"], "kind": "photo",
+                                     "group": fr if d["rank"] == "règne" else group_label(d),
                                      "confidence": d["confidence"], "how": f"BioCLIP 2, score {d['score']:.2f}".replace(".", ",") + d.get("toi", ""),
-                                     "time_dt": d["media"].time, "media": [], "alternatives": d["alternatives"]})
+                                     "time_dt": d["media"].time, "media": [], "alternatives": d["alternatives"], "piste": piste,
+                                     "autre_regne": d.get("autre_regne")})
         e["media"].append(d["media"])
     for h in heard:
         e = entries.get(h["sci"])
@@ -175,6 +200,23 @@ def run(folder: str, out_dir: str, llm_spec: str = "none", lieu: str | None = No
         e["n"] = i
         e["time"] = hhmm(e["time_dt"])
         e["fr"] = (e["fr"] or e["sci"])[:1].upper() + (e["fr"] or e["sci"])[1:]
+        nom = lambda a: f"{cl.french(a)[:1].lower() + cl.french(a)[1:]} ({a})" if cl.french(a) else a  # noqa: E731
+        if e.get("piste"):  # arrêté au genre, à la famille... : on le dit, avec la piste
+            from .enquete import AU
+            alts = [nom(a) for a in e["alternatives"] if a != e["piste"]][:2]
+            e["doute"] = (f"Je m'arrête {AU[e['rank']]} : l'espèce n'est pas sûre. Sans doute {nom(e['piste'])}"
+                          + (f", peut-être {' ou '.join(alts)}" if alts else "") + "."
+                          + (f" Un deuxième avis y voit plutôt {e['autre_regne']}." if e.get("autre_regne") else ""))
+        elif e["confidence"] != "sûr":
+            alts = [(cl.french(a)[:1].lower() + cl.french(a)[1:]) if cl.french(a) else a
+                    for a in e["alternatives"][:2] if a != e["sci"]]
+            if alts:
+                why = f"ce pourrait aussi être {' ou '.join(alts)}."
+            elif "bird" in e:
+                why = f"BirdNET n'en est sûr qu'à {round(e['bird']['best'] * 100)} %."
+            else:
+                why = "la photo ne suffit pas à trancher."
+            e["doute"] = ("À confirmer : " if e["confidence"] == "à confirmer" else "Probable : ") + why
 
     # 5. map (also gives the nearest named place of each observation)
     media_n: dict[str, list[int]] = {}
@@ -191,7 +233,7 @@ def run(folder: str, out_dir: str, llm_spec: str = "none", lieu: str | None = No
 
     # 6. paint, then have BioCLIP reread each painting: the genus seen on the photo must still be recognisable
     def recognisable(e):
-        taxon = e["sci"].split()[0]  # genus, or family when the photo was only identified that far
+        taxon = (e.get("piste") or e["sci"]).split()[0]  # genus of the best lead, even when only its family is affirmed
 
         def check(img):
             from bioclip import Rank
@@ -215,6 +257,8 @@ def run(folder: str, out_dir: str, llm_spec: str = "none", lieu: str | None = No
             clip = birds.extract_clip(src.path, s, t, work / f"chant_{e['n']:02d}.mp3")
             e["audio"] = clip
             e["sonogram"] = sonogram.sonogram(clip, str(work / f"sonogramme_{e['n']:02d}.png"))
+        if e.get("image") or e.get("audio"):
+            evenements.planche(e)
     portraits = Portraits(cache, online)
     n_port = 0
     for e in ordered:
@@ -224,6 +268,7 @@ def run(folder: str, out_dir: str, llm_spec: str = "none", lieu: str | None = No
                 e["image"] = painter.paint(ref["photo"], str(work / f"portrait_{e['n']:02d}.webp"), seed=100 + e["n"],
                                            check=recognisable(e))
                 e["image_credit"] = "Portrait peint d'après une photo de référence : " + ref["credit"]
+                evenements.planche(e)
                 n_port += 1
     painter.close()
     J.log("Je peins les planches", f"{sum(1 for e in ordered if 'photo' in e['kind'])} aquarelles d'après tes photos, "
@@ -264,16 +309,6 @@ def run(folder: str, out_dir: str, llm_spec: str = "none", lieu: str | None = No
         note, n_rm = guard(note, facts)
         removed_sentences += n_rm
         e["note"] = note or f"{how_seen.capitalize()} à {e['time']}."
-        if e["confidence"] != "sûr":
-            alts = [(cl.french(a)[:1].lower() + cl.french(a)[1:]) if cl.french(a) else a
-                    for a in e["alternatives"][:2] if a != e["sci"]]
-            if alts:
-                why = f"ce pourrait aussi être {' ou '.join(alts)}."
-            elif "bird" in e:
-                why = f"BirdNET n'en est sûr qu'à {round(e['bird']['best'] * 100)} %."
-            else:
-                why = "la photo ne suffit pas à trancher."
-            e["doute"] = ("À confirmer : " if e["confidence"] == "à confirmer" else "Probable : ") + why
     places = [p for p in dict.fromkeys(e.get("near") for e in ordered) if p]
     lieu = lieu or (places[0] if places else "")
     duree = walk.end - walk.start
@@ -301,7 +336,7 @@ def run(folder: str, out_dir: str, llm_spec: str = "none", lieu: str | None = No
             titre, recit = clean(first), clean(rest)
         recit, n_rm = guard(recit, facts)
         removed_sentences += n_rm
-    unsure = [e for e in ordered if e["confidence"] != "sûr"]
+    unsure = [e for e in ordered if e["confidence"] != "sûr" or e.get("piste")]
     sure = [e for e in ordered if e["confidence"] == "sûr"]
     mot = ""
     if unsure:
@@ -337,6 +372,6 @@ def run(folder: str, out_dir: str, llm_spec: str = "none", lieu: str | None = No
     (out / "carnet.json").write_text(json.dumps(
         [{"n": e["n"], "sci": e["sci"], "fr": e["fr"], "rank": e["rank"], "kind": e["kind"], "confidence": e["confidence"],
           "how": e["how"], "time": e["time"], "near": e.get("near"), "files": [m.path.name for m in e["media"]], "note": e["note"],
-          "doute": e.get("doute", "")}
+          "doute": e.get("doute", ""), "piste": e.get("piste") or ""}
          for e in ordered], ensure_ascii=False, indent=1), encoding="utf-8")
     return result

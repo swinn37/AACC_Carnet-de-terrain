@@ -93,6 +93,9 @@ details.credits summary{cursor:pointer;font-style:italic}
 .journal .t{font-family:"Caveat",cursive;font-size:22px;color:var(--ink);font-weight:700}
 .journal .tool{font-style:italic;color:var(--sepia)}
 .journal .s{float:right;font-variant-numeric:tabular-nums;color:#9a8875}
+.journal li.sous{padding:0 0 5px 46px;font-size:13.5px}
+.journal li.sous:before{left:22px;top:7px;width:7px;height:7px;border-width:1.5px}
+.journal li.sous .t{font-size:17px}
 .local{margin:14px 0 0;padding:10px 16px;border:1.5px dashed var(--green);border-radius:10px;color:var(--green);font-family:"Caveat",cursive;font-size:22px}
 footer{margin-top:40px;font-family:"Fell",Georgia,serif;font-size:12px;color:#8a7763;line-height:1.5}
 footer a{color:inherit}
@@ -141,6 +144,7 @@ footer a{color:inherit}
   .aside{margin:10mm auto 0;padding:5mm 7mm;transform:none;break-inside:avoid} .aside h3{font-size:20pt} .aside p{font-size:14pt}
   .journal{font-size:9.5pt;line-height:1.25} .journal ol{margin-top:2mm} .journal li{padding:.3mm 0 1.6mm 5mm;break-inside:avoid}
   .journal li:before{top:1.6mm} .journal .t{font-size:13pt}
+  .journal li.sous{padding:0 0 1mm 9mm;font-size:8.5pt} .journal li.sous .t{font-size:11pt}
   .local{font-size:14pt;margin-top:3mm;break-inside:avoid}
   footer{margin-top:8mm;font-size:7.5pt;break-inside:avoid}
   details.credits summary{list-style:none} details.credits::details-content{content-visibility:visible;display:block}
@@ -241,7 +245,7 @@ footer a{color:inherit}
   <h2>Journal de l'agent <small>ce que l'IA a fait, étape par étape, sur cet ordinateur</small></h2>
   <ol>
   {% for s in c.journal %}
-    <li><span class="s">{{ '%.1f'|format(s.seconds)|replace('.', ',') }} s</span><span class="t">{{ s.title }}</span><br>{{ s.detail }}{% if s.tool %} · <span class="tool">{{ s.tool }}</span>{% endif %}</li>
+    <li{% if s.niveau == 2 %} class="sous"{% endif %}><span class="s">{{ '%.1f'|format(s.seconds)|replace('.', ',') }} s</span><span class="t">{{ s.title }}</span><br>{{ s.detail }}{% if s.tool %} · <span class="tool">{{ s.tool }}</span>{% endif %}</li>
   {% endfor %}
   </ol>
   <div class="local">Tes photos et tes enregistrements n'ont jamais quitté ton ordinateur : les trois modèles d'IA tournent en local. La carte, les fiches et les portraits viennent d'un cache local, rempli une fois.</div>

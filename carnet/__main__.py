@@ -5,9 +5,7 @@
 from __future__ import annotations
 
 import argparse
-import html
 import pathlib
-import re
 import sys
 import time
 
@@ -25,9 +23,9 @@ def main():
     ap.add_argument("balade", help="dossier contenant les photos (JPEG avec GPS) et les enregistrements (mp3, wav, m4a...)")
     ap.add_argument("--sortie", default="sortie", help="dossier de sortie (défaut : sortie/)")
     ap.add_argument("--llm", default="ollama:ministral-3:8b",
-                    help="modèle d'écriture : ollama:<modèle>, gguf:<fichier.gguf> ou none (défaut : ollama:ministral-3:8b)")
+                    help="modèle qui enquête sur les doutes et écrit : ollama:<modèle>, gguf:<fichier.gguf> (écriture seule) ou none (défaut : ollama:ministral-3:8b)")
     ap.add_argument("--vision", default="auto",
-                    help="relecture des photos douteuses : ollama:<modèle>, gguf:<modèle>.gguf,<mmproj>.gguf ou none "
+                    help="deuxième avis visuel pendant l'enquête sur les doutes : ollama:<modèle>, gguf:<modèle>.gguf,<mmproj>.gguf ou none "
                          "(défaut : le modèle d'écriture s'il tourne dans Ollama)")
     ap.add_argument("--lieu", default=None, help="nom du lieu affiché en titre (sinon : le premier lieu-dit traversé)")
     ap.add_argument("--cache", default=None, help="dossier du cache hors-ligne (tuiles, fiches, portraits)")
@@ -52,12 +50,7 @@ def main():
     c = agent.run(a.balade, a.sortie, llm_spec=a.llm, lieu=a.lieu, cache_dir=a.cache, online=not a.hors_ligne,
                   vision_check=a.vision, poser=not a.sans_questions and sys.stdin.isatty(), peinture=a.peinture,
                   collection_dir=a.collection)
-    credits = pathlib.Path(a.balade) / "CREDITS.md"
-    credits_html = ""
-    if credits.exists():
-        rows = [r for r in credits.read_text(encoding="utf-8").splitlines() if r.startswith("| ") and "---" not in r and "Fichier" not in r]
-        credits_html = "Balade de démonstration : " + " ; ".join(
-            html.escape(re.sub(r"\s*\|\s*", " · ", r.strip("| "))) for r in rows)
+    credits_html = render.credits(a.balade)
     out = pathlib.Path(a.sortie) / "carnet.html"
     render.render(c, str(out), credits_html)
     print(f"\nCarnet écrit : {out}  ({out.stat().st_size / 1e6:.1f} Mo, {time.time() - t:.0f} s au total)")

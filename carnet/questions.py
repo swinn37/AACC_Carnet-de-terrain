@@ -19,6 +19,7 @@ import pathlib
 import unicodedata
 import webbrowser
 
+from . import evenements
 from .agent import MOIS, hhmm
 
 ANIMAUX = {"Insecta", "Aves", "Arachnida", "Mammalia", "Reptilia", "Amphibia", "Actinopterygii"}
@@ -97,6 +98,7 @@ def _applique(d: dict, sci: str, rang: str, cl, toi: str, confiance: str = "sûr
     if sci != d["sci"]:
         d.update(_taxo(d, sci, cl))
         d.update({"sci": sci, "rank": rang, "alternatives": []})
+    d["piste"] = None  # c'est ta réponse qui compte désormais
     d["confidence"] = confiance
     d["toi"] = toi
 
@@ -111,6 +113,15 @@ def _demande(prompt: str) -> str:
 def _question_photo(d: dict, cl, regle: dict | None) -> tuple[str, str] | None:
     m = d["media"]
     cands = list(dict.fromkeys(([regle["sci"]] if regle else []) + [d["sci"]] + d["alternatives"]))[:4]
+    if evenements.repondre:  # l'appli : la personne voit la photo et clique, ou tape un nom
+        r = evenements.repondre({
+            "type": "photo", "fichier": str(m.path), "heure": hhmm(m.time), "confiance": d["confidence"],
+            "candidats": [{"sci": sci, "fr": cl.french(sci), "rang": d["rank"] if sci == d["sci"] else "",
+                           "choix": sci == d["sci"], "correction": _date(regle["date"]) if regle and sci == regle["sci"] else ""}
+                          for sci in cands]})
+        if r in cands:
+            return r, d["rank"] if r == d["sci"] else ("espèce" if cl.get(r) else "genre")
+        return resoudre(r, cl) if r else None
     print(f"\n  ? Photo {m.path.name}, prise à {hhmm(m.time)} : BioCLIP 2 hésite (« {d['confidence']} »). Qu'as-tu vu ?")
     for i, sci in enumerate(cands, 1):
         rang = f", {d['rank']}" if sci == d["sci"] and d["rank"] != "espèce" else ""
@@ -136,6 +147,12 @@ def _question_photo(d: dict, cl, regle: dict | None) -> tuple[str, str] | None:
 
 def _question_son(h: dict, cl) -> bool | None:
     m = h["media"]
+    if evenements.repondre:
+        from .birds import best_window
+        r = evenements.repondre({"type": "son", "fichier": str(m.path), "heure": hhmm(m.time), "sci": h["sci"],
+                                 "fr": cl.french(h["sci"]), "pourcent": round(h["best"] * 100),
+                                 "debut": max(0, round(best_window(h)[1] - 1, 1)) if h.get("detections") else 0})
+        return {"oui": True, "non": False}.get(r)
     print(f"\n  ? Enregistrement {m.path.name} ({hhmm(m.time)}) : BirdNET croit entendre "
           f"{_nom(h['sci'], cl)}, mais n'en est sûr qu'à {round(h['best'] * 100)} %.")
     while True:
@@ -164,16 +181,16 @@ def relire(seen: list[dict], heard: list[dict], cl, cache, poser: bool) -> tuple
             print("\nJ'ai quelques doutes : réponds si tu sais, sinon appuie sur Entrée.")
 
     for d in sorted(seen, key=lambda d: d["media"].time):
-        cle, old = _empreinte(d["media"].path), d["sci"]
+        cle, old = _empreinte(d["media"].path), d.get("piste") or d["sci"]  # old : l'espèce que BioCLIP propose
         r = mem.fichiers.get(cle)  # déjà répondu pour cette photo : ta réponse prime, même si BioCLIP se croit sûr
         if r:
             souvenus.append(d["media"].path.name)
-        elif d["confidence"] == "sûr":
+        elif d["confidence"] == "sûr" and d["rank"] == "espèce":
             continue
         else:
             regle = mem.corrections.get(old)
             choix = None
-            if poser:
+            if poser and d.get("demander", True):  # après une enquête, seulement si l'agent a jugé bon de te demander
                 n_q += 1; entete()
                 choix = _question_photo(d, cl, regle)
             if choix:
@@ -207,7 +224,7 @@ def relire(seen: list[dict], heard: list[dict], cl, cache, poser: bool) -> tuple
             souvenus.append(h["media"].path.name)
         elif h["confidence"] == "sûr":
             continue
-        elif poser:
+        elif poser and h.get("demander", True):
             n_q += 1; entete()
             oui = _question_son(h, cl)
             if oui is not None:

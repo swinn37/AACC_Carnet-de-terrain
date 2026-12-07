@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import base64
+import html
 import io
 import mimetypes
 import os
@@ -17,6 +18,8 @@ from jinja2 import Environment, FileSystemLoader, select_autoescape
 from . import birds
 
 HERE = pathlib.Path(__file__).parent
+MIME = {".mp3": "audio/mpeg", ".webp": "image/webp", ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg",
+        ".woff2": "font/woff2"}
 
 
 def datauri(path: str | pathlib.Path, jpeg: bool = False) -> str:
@@ -31,9 +34,8 @@ def datauri(path: str | pathlib.Path, jpeg: bool = False) -> str:
         buf = io.BytesIO()
         ImageChops.multiply(flat, Image.new("RGB", im.size, (243, 234, 214))).save(buf, "JPEG", quality=85)
         return "data:image/jpeg;base64," + base64.b64encode(buf.getvalue()).decode()
-    mime = mimetypes.guess_type(p.name)[0] or {"webp": "image/webp", "woff2": "font/woff2"}.get(p.suffix[1:], "application/octet-stream")
-    if p.suffix == ".woff2":
-        mime = "font/woff2"
+    # types fixés ici : sous Windows, mimetypes lit le registre, qui peut dire audio/mp3 ou rien du tout
+    mime = MIME.get(p.suffix.lower()) or mimetypes.guess_type(p.name)[0] or "application/octet-stream"
     return f"data:{mime};base64," + base64.b64encode(p.read_bytes()).decode()
 
 
@@ -64,6 +66,15 @@ def render(c: dict, out_html: str, credits_html: str = "", pdf: bool = False, ur
                                                      carte_img=carte_img, carte_seule=carte_seule)
     pathlib.Path(out_html).write_text(html, encoding="utf-8")
     return out_html
+
+
+def credits(balade) -> str:
+    """Les auteurs des photos et des sons d'une balade de démonstration (son CREDITS.md), pour le pied du carnet."""
+    f = pathlib.Path(balade) / "CREDITS.md"
+    if not f.exists():
+        return ""
+    rows = [r for r in f.read_text(encoding="utf-8").splitlines() if r.startswith("| ") and "---" not in r and "Fichier" not in r]
+    return "Balade de démonstration : " + " ; ".join(html.escape(re.sub(r"\s*\|\s*", " · ", r.strip("| "))) for r in rows)
 
 
 def chromium() -> str | None:

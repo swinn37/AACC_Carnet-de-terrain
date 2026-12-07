@@ -115,6 +115,15 @@ def test_qr_code_vers_le_bon_passage(carnet, tmp_path, monkeypatch):
     assert len(urls) == 2
 
 
+def test_types_des_fichiers_embarques(tmp_path, monkeypatch):
+    # sous Windows, mimetypes lit le registre : il peut répondre audio/mp3, ou rien pour .webp
+    monkeypatch.setattr("mimetypes.guess_type", lambda name, strict=True: ("audio/mp3" if name.endswith(".mp3") else None, None))
+    for name, mime in (("a.mp3", "audio/mpeg"), ("a.webp", "image/webp"), ("a.png", "image/png"), ("a.JPG", "image/jpeg"),
+                       ("a.woff2", "font/woff2"), ("a.bin", "application/octet-stream")):
+        (tmp_path / name).write_bytes(b"x")
+        assert render.datauri(tmp_path / name).startswith(f"data:{mime};base64,")
+
+
 def test_qr_code_lisible():
     svg = render.qr_svg("https://exemple.org/sons/a.mp3#t=6")
     assert svg.startswith("<svg") and "<path" in svg

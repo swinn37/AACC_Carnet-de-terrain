@@ -1,7 +1,8 @@
 """Les décisions de la reconnaissance, avec de faux BioCLIP et BirdNET : aucun modèle téléchargé.
 
 Photos : une espèce absente de France n'est jamais proposée, le lieu et la saison départagent deux espèces
-semblables, un genre renommé est retrouvé, et l'agent remonte au genre ou à la famille quand l'espèce est floue.
+semblables, un genre renommé est retrouvé, et l'agent n'affirme que le genre, l'ordre... quand l'espèce n'atteint
+pas 70 %, en gardant l'espèce comme piste ; l'enquête peut s'arrêter plus haut, jamais plus bas.
 Chants : conversion des enregistrements de téléphone, oiseaux rares mais plausibles gardés, égarés écartés,
 anciens noms traduits, niveaux de certitude."""
 import datetime as dt
@@ -28,6 +29,7 @@ TAXONS = {  # genre -> règne, classe, ordre, famille
     "Fauvettus": ("Animalia", "Aves", "Passeriformes", "Sylviidae"),  # ancien nom fictif de Curruca
     "Pyrgus": ("Animalia", "Insecta", "Lepidoptera", "Hesperiidae"),
     "Viola": ("Archaeplastida", "Magnoliopsida", "Malpighiales", "Violaceae"),  # ancien nom de règne chez BioCLIP
+    "Fringilla": ("Animalia", "Aves", "Passeriformes", "Fringillidae"),
     "Apteryx": ("Animalia", "Aves", "Apterygiformes", "Apterygidae"),
 }
 
@@ -48,7 +50,8 @@ class FauxBioclip:
 
 
 NOMS = ["Upupa epops", "Upupa africana", "Upupa marginata", "Phylloscopus collybita", "Setophaga petechia",
-        "Pyrgus malvoides", "Pyrgus malvae", "Viola fausse", "Viola inventee", "Viola imaginaire",
+        "Pyrgus malvoides", "Pyrgus malvae", "Viola canina", "Viola riviniana", "Viola reichenbachiana",
+        "Fringilla coelebs",
         "Apteryx australis", "Apteryx owenii",
         "Curruca undata", "Curruca communis", "Curruca melanocephala",
         "Fauvettus undata", "Fauvettus communis", "Fauvettus melanocephala"]
@@ -65,14 +68,14 @@ def identifie(cl, monkeypatch):
         for sci, s in scores.items():
             probs[NOMS.index(sci)] = s
         pid._probs = lambda path: probs
-        return pid.identify("photo.jpg", cl, *lieu, date, k=8)
+        return pid.identify("photo.jpg", cl, *lieu, date)
     run.pid = pid
     return run
 
 
 def test_espece_nette(identifie):
     d = identifie({"Upupa epops": 0.9})
-    assert (d["sci"], d["rank"], d["confidence"]) == ("Upupa epops", "espèce", "sûr")
+    assert (d["sci"], d["rank"], d["confidence"], d["piste"]) == ("Upupa epops", "espèce", "sûr", "Upupa epops")
     assert (d["group"], d["class"], d["order"]) == ("Animalia", "Aves", "Bucerotiformes")
 
 
@@ -93,7 +96,9 @@ def test_bioclip_hesite_entre_trois_huppes(identifie):
                                                   (ALSACE, "Pyrgus malvae", "Pyrgus malvoides")])
 def test_le_lieu_departage_deux_especes_jumelles(identifie, lieu, attendu, autre):
     d = identifie({"Pyrgus malvoides": 0.45, "Pyrgus malvae": 0.45}, lieu=lieu)
-    assert d["sci"] == attendu and d["alternatives"][0] == autre
+    assert d["piste"] == attendu and autre in d["alternatives"]
+    # l'espèce n'est affirmée que si le lieu la porte à 70 % ; sinon le carnet affirme le genre, l'espèce en piste
+    assert (d["sci"], d["rank"]) in ((attendu, "espèce"), ("Pyrgus", "genre"))
 
 
 def test_genre_renomme_retrouve(identifie):
@@ -104,14 +109,26 @@ def test_genre_renomme_retrouve(identifie):
 
 
 def test_remonte_au_genre(identifie):
-    d = identifie({"Viola fausse": 0.25, "Viola inventee": 0.2, "Viola imaginaire": 0.2})
-    assert (d["sci"], d["rank"], d["confidence"]) == ("Viola", "genre", "probable")
+    d = identifie({"Viola canina": 0.25, "Viola riviniana": 0.2, "Viola reichenbachiana": 0.2})
+    assert (d["sci"], d["rank"], d["confidence"]) == ("Viola", "genre", "sûr")
+    assert d["piste"].startswith("Viola ") and d["alternatives"][0] == d["piste"]  # l'espèce reste la première piste
     assert d["group"] == "Plantae"  # « Archaeplastida » chez BioCLIP
+    assert [x[0] for x in d["chaine"]] == ["espèce", "genre", "famille", "ordre", "classe", "règne"]
 
 
-def test_remonte_a_la_famille(identifie):
-    d = identifie({"Apteryx australis": 0.5, "Apteryx owenii": 0.4})
-    assert (d["sci"], d["rank"], d["confidence"]) == ("Apterygidae", "famille", "à confirmer")
+def test_remonte_a_l_ordre(identifie):
+    d = identifie({"Fringilla coelebs": 0.3, "Curruca communis": 0.3, "Phylloscopus collybita": 0.3})
+    assert (d["rank"], d["sci"]) == ("ordre", "Passeriformes")  # trois familles de passereaux, aucune à 70 %
+
+
+def test_l_enquete_peut_s_arreter_plus_haut_jamais_plus_bas(identifie):
+    d = identifie({"Upupa epops": 0.9})
+    vision.trancher(d, "famille")  # l'agent choisit de ne pas affirmer l'espèce
+    assert (d["sci"], d["rank"], d["piste"]) == ("Upupidae", "famille", "Upupa epops")
+    assert d["alternatives"][0] == "Upupa epops"
+    d = identifie({"Viola canina": 0.25, "Viola riviniana": 0.2, "Viola reichenbachiana": 0.2})
+    vision.trancher(d, "espèce")  # demander l'espèce ne la rend pas plus sûre
+    assert d["rank"] == "genre"
 
 
 # ---------- chants ----------
@@ -127,11 +144,11 @@ def faux_birdnet(monkeypatch):
     recus, par_fichier = [], {}
 
     class Recording:
-        def __init__(self, analyzer, path, lat, lon, date, min_conf, return_all_detections):
+        def __init__(self, analyzer, path, lat, lon, date, min_conf, return_all_detections, **reglages):
             with wave.open(path) as w:
                 recus.append({"rate": w.getframerate(), "channels": w.getnchannels(), "lat": lat, "date": date,
-                              "min_conf": min_conf})
-            self.i = int(path.rsplit("/", 1)[-1].rsplit("\\", 1)[-1].split(".")[0])
+                              "min_conf": min_conf, **reglages})
+            self.i = len(recus) - 1  # les enregistrements sont lus dans l'ordre
 
         def analyze(self):
             self.detections = par_fichier[self.i]
