@@ -1,0 +1,54 @@
+{# « Attendu, vu » : ce que l'agent avait annoncé avant la balade (carnet/preparation.py), face au carnet. #}
+{% if c.attendu %}{% set a = c.attendu %}
+{% if not v or not v.meme %}<style>
+.attendu .scores{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 24px;margin:16px 0 6px}
+.attendu .scores .stat.surprise{border-color:rgba(163,51,61,.55);color:var(--red)}
+.attendu .colonnes{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:10px 34px;margin-top:8px}
+.attendu h3{font-size:28px;margin:12px 0 4px;color:var(--green)}
+.attendu .colonnes > div:last-child h3{color:var(--red)}
+.attendu ul{list-style:none;margin:0;padding:0}
+.attendu li{padding:4px 0;border-bottom:1px dotted rgba(122,92,66,.3);font-size:22px}
+.attendu li .latin{font-size:15px;margin-left:4px}
+.attendu li a,.attendu li .no{font-family:"Fell",Georgia,serif;font-size:14px;color:var(--sepia);margin-right:6px;text-decoration:none}
+.attendu li small{display:block;font-family:"Fell",Georgia,serif;font-style:italic;font-size:14px;color:var(--ink-soft)}
+.attendu .pari .coche{display:inline-block;width:22px;color:var(--ink-soft)}
+.attendu .pari.tenu .coche{color:var(--green);font-weight:700}
+.attendu .pari:not(.tenu){color:var(--ink-soft)}
+.attendu .tampon{margin-left:8px;transform:rotate(-2deg)}
+.attendu .surprise-li .tampon{--c:var(--red)}
+.attendu .pour-plus-tard{margin:14px 0 0;font-size:21px;color:var(--ink-soft)}
+.attendu .source{font-family:"Fell",Georgia,serif;font-style:italic;font-size:14px;color:var(--ink-soft);text-align:center;margin:2px 0 0}
+.annonce{font-family:"Fell",Georgia,serif;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--green);
+  border:1.3px solid currentColor;border-radius:3px;padding:0 5px;transform:rotate(-2deg)}
+.annonce.surprise{color:var(--red)}
+@media print{
+  .attendu{break-inside:avoid}
+  .attendu h3{font-size:16pt;margin-top:3mm} .attendu li{font-size:12.5pt;padding:1mm 0} .attendu li small{font-size:8.5pt}
+  .attendu li .latin{font-size:9pt} .attendu .pour-plus-tard{font-size:12pt} .annonce{font-size:7.5pt}
+}
+</style>{% endif %}
+<section class="attendu" id="{{ pre }}attendu">
+  <h2>{{ _('Attendu, vu') }} <small>{{ _("ce que j'avais annoncé avant la balade") }}</small></h2>
+  <div class="scores">
+    <span class="stat" style="--r:-1deg"><b>{{ a.vues|length }}</b> {{ _('sur') }} {{ a.n_attendues }} {{ _('espèces attendues') }}</span>
+    {% if a.paris %}<span class="stat" style="--r:.8deg"><b>{{ a.paris_tenus }}</b> {{ _('pari tenu' if a.paris_tenus < 2 else 'paris tenus') }} {{ _('sur') }} {{ a.paris|length }}</span>{% endif %}
+    {% if a.surprises %}<span class="stat surprise" style="--r:-.5deg"><b>{{ a.surprises|length }}</b> {{ _('surprise' if a.surprises|length < 2 else 'surprises') }}</span>{% endif %}
+  </div>
+  <p class="source">{% if v and v.langue == 'en' %}My outing sheet for {{ a.lieu }}: the species observed {{ a.source }}, before the day of your walk.{% else %}Ma fiche de sortie pour {{ a.lieu }} : les espèces observées {{ a.source }}, avant le jour de ta balade.{% endif %}</p>
+  <div class="colonnes">
+    {% if a.paris %}<div>
+      <h3>{{ _('Mes paris') }}</h3>
+      <ul>{% for e in a.paris %}<li class="pari{{ ' tenu' if e.vue }}"><span class="coche">{{ '✓' if e.vue else '·' }}</span>{{ e.fr }}<span class="latin">{{ e.sci }}</span></li>{% endfor %}</ul>
+    </div>{% endif %}
+    <div>
+      <h3>{{ _('Annoncées, et trouvées') }}</h3>
+      <ul>{% for o in a.vues %}<li>{% if pdf %}<span class="no">{{ _('n°') }} {{ o.n }}</span>{% else %}<a href="#{{ pre }}planche-{{ o.n }}">{{ _('n°') }} {{ o.n }}</a>{% endif %}{{ o.fr }}{% if o.pari %}<span class="tampon">{{ _('pari tenu') }}</span>{% endif %}</li>{% else %}<li>{{ _('Aucune cette fois.') }}</li>{% endfor %}</ul>
+    </div>
+    <div>
+      <h3>{{ _('Les surprises') }}</h3>
+      <ul>{% for o in a.surprises %}<li class="surprise-li">{% if pdf %}<span class="no">{{ _('n°') }} {{ o.n }}</span>{% else %}<a href="#{{ pre }}planche-{{ o.n }}">{{ _('n°') }} {{ o.n }}</a>{% endif %}{{ o.fr }}{% if o.rare %}<span class="tampon">{{ _('pépite') }}</span>{% endif %}<small>{{ o.rarete|capitalize }}</small></li>{% else %}<li>{{ _('Aucune : tout était sur ma liste.') }}</li>{% endfor %}</ul>
+    </div>
+  </div>
+  {% if a.manquees %}<p class="pour-plus-tard">{{ _('Pas croisées cette fois, à guetter la prochaine :') }} {{ a.manquees|map(attribute='fr')|join(', ') }}.</p>{% endif %}
+</section>
+{% endif %}

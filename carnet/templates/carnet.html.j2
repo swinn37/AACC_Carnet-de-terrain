@@ -330,7 +330,7 @@ footer a{color:inherit}
       <div class="art"><img {{ src(v, e.image_uri, '#planche-' ~ e.n ~ ' .art img') }} alt="{{ _('Aquarelle :') }} {{ e.fr }}"></div>
       <div class="name">{{ e.fr }}</div>
       <div class="latin">{{ e.sci }}{% if e.rank != 'espèce' %} ({{ _(e.rank) }}){% endif %}</div>
-      <div class="meta"><span class="tag">{{ e.group }}</span><span class="conf {{ e.conf_class }}">{{ _(e.confidence) }}</span>{% if e.premiere %}<span class="premiere">{{ e.premiere }}</span>{% endif %}</div>
+      <div class="meta"><span class="tag">{{ e.group }}</span><span class="conf {{ e.conf_class }}">{{ _(e.confidence) }}</span>{% if e.premiere %}<span class="premiere">{{ e.premiere }}</span>{% endif %}{% if e.annoncee %}<span class="annonce{{ ' surprise' if e.annoncee == 'Surprise' }}">{{ _(e.annoncee) }}</span>{% endif %}</div>
       <p class="note">{{ e.note }}</p>
       {% if e.doute %}<p class="doute">{{ e.doute }}</p>{% endif %}
       {% for dos in (tb.par_planche.get(e.n, []) if tb else []) %}<{{ 'span' if pdf else 'a' }} class="vers-enquete"{% if not pdf %} href="#{{ pre }}enquete-{{ dos.i }}"{% endif %}>{{ _("Enquête de l'agent :") }} {{ dos.verifications }} {{ _('vérification' if dos.verifications < 2 else 'vérifications') }}, {{ dos.issue }}{% if not pdf %} ↓{% endif %}</{{ 'span' if pdf else 'a' }}>{% endfor %}
@@ -354,7 +354,7 @@ footer a{color:inherit}
       {% if e.image %}<div class="art"><img {{ src(v, e.image_uri, '#planche-' ~ e.n ~ ' .art img') }} alt="{{ _('Portrait aquarelle :') }} {{ e.fr }}"></div>{% endif %}
       <div class="name">{{ e.fr }}</div>
       <div class="latin">{{ e.sci }}</div>
-      <div class="meta"><span class="tag">{{ e.group }}</span><span class="conf {{ e.conf_class }}">{{ _(e.confidence) }}</span>{% if e.premiere %}<span class="premiere">{{ e.premiere }}</span>{% endif %}</div>
+      <div class="meta"><span class="tag">{{ e.group }}</span><span class="conf {{ e.conf_class }}">{{ _(e.confidence) }}</span>{% if e.premiere %}<span class="premiere">{{ e.premiere }}</span>{% endif %}{% if e.annoncee %}<span class="annonce{{ ' surprise' if e.annoncee == 'Surprise' }}">{{ _(e.annoncee) }}</span>{% endif %}</div>
       {% if e.audio %}<div class="song" tabindex="0" role="button" aria-label="{{ _('Écouter le chant de') }} {{ e.fr }}" {{ src(v, e.audio_uri, '#planche-' ~ e.n ~ ' .song', 'data-src') }}><span class="play">▶</span><img {{ src(v, e.sonogram_uri, '#planche-' ~ e.n ~ ' .song img') }} alt="{{ _('Sonogramme du chant') }}"><span class="cursor"></span>{% if e.qr %}<span class="qr">{{ e.qr|safe }}{{ _('écouter') }}</span>{% endif %}</div>{% endif %}
       <p class="note">{{ e.note }}</p>
       {% if e.doute %}<p class="doute">{{ e.doute }}</p>{% endif %}
@@ -368,6 +368,8 @@ footer a{color:inherit}
   </div>
 </section>
 {% endif %}
+
+{% include "attendu.html.j2" %}
 
 {% if not pdf %}{{ mot }}{% endif %}
 

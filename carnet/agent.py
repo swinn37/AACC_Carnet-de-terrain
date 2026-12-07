@@ -116,7 +116,7 @@ def _position(e: dict) -> dict:
 
 def run(folder: str, out_dir: str, llm_spec: str = "none", lieu: str | None = None, cache_dir: str | None = None,
         online: bool = True, vision_check: str | None = None, poser: bool = False, peinture: str = "auto",
-        collection_dir: str | None = None) -> dict:
+        collection_dir: str | None = None, preparation: str | None = None) -> dict:
     out = pathlib.Path(out_dir); out.mkdir(parents=True, exist_ok=True)
     work = out / "_atelier"; work.mkdir(exist_ok=True)
     cache = pathlib.Path(cache_dir or (pathlib.Path.home() / ".cache" / "carnet-de-terrain"))
@@ -409,6 +409,14 @@ def run(folder: str, out_dir: str, llm_spec: str = "none", lieu: str | None = No
               "n_photo": n_photo, "n_son": n_son, "entries": ordered, "carte": carte, "journal": J.steps, "decisions": decisions,
               "modeles": {"oiseaux": "BirdNET 2.4", "photos": "BioCLIP 2", "texte": llm.name,
                           "peinture": "FLUX.2 [klein] 4B" if painter.name.startswith("FLUX") else ""}}
+    # 8 bis. expected vs seen: the sortie prepared before the walk (python -m carnet.preparation), if there is one
+    from . import preparation as prep
+    p = prep.trouver(folder, walk.start.date(), lat, lon, collection_dir or cache / "collection", preparation)
+    if p:
+        result["attendu"] = prep.comparer(p, ordered, cl)
+        J.log("Je compare à ce que j'avais annoncé", prep.bilan(result["attendu"]),
+              "ma fiche de sortie (python -m carnet.preparation)")
+
     # 9. remember: the walk joins the collection of every walk, which tells what is seen for the first time
     from . import collection, saisons
     J.log("Je range la balade dans ta collection",

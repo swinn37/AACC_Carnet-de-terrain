@@ -40,6 +40,7 @@ GROUPES = {"Oiseau": "Bird", "Papillon": "Butterfly", "Coléoptère": "Beetle", 
 TITRES = {
     "Je lis ta balade": "I read your walk",
     "Je reconnais ce sentier": "I recognise this trail",
+    "Je compare à ce que j'avais annoncé": "I compare with what I announced",
     "Je cherche si tu es déjà passé par ces sentiers": "I check whether you have walked these trails before",
     "J'ouvre la liste des espèces de France": "I open the list of the species of France",
     "J'écoute les enregistrements": "I listen to the recordings",
@@ -426,6 +427,10 @@ JOURNAL = [
     (r"(\d+) retrouvailles?: ([^;]+)", lambda m: f"{m[1]} met again: {m[2]}"),
     (r"ta collection compte maintenant (\d+) espèces? en (\d+) balades?",
      lambda m: f"your collection now holds {_n(m[1], 'species', 'species')} from {_n(m[2], 'walk')}"),
+    # preparation.py (« Attendu, vu »)
+    (r"sur (\d+) espèces attendues, (\d+) vues? ou entendues?", lambda m: f"of {m[1]} expected species, {m[2]} seen or heard"),
+    (r"(\d+) paris? tenus? sur (\d+)", lambda m: f"{_n(m[1], 'bet')} won out of {m[2]}"),
+    (r"(\d+) surprises?: ([^;]+)", lambda m: f"{_n(m[1], 'surprise')}: {m[2]}"),
     # voix.py
     (r"(\d+) passages, (\d+) min d'écoute", lambda m: f"{m[1]} passages, {m[2]} min of listening"),
     (r"Whisper réécoute chaque phrase \(fidélité ([\d.]+)\), (\d+) relues? pour mieux les dire",
@@ -441,6 +446,41 @@ def _journal(p: str) -> str | None:
         if m:
             return f(m)
     return None
+
+
+def _ou(fr: str) -> str:
+    m = re.fullmatch(r"à moins de (\d+) km", fr)
+    return f"within {m[1]} km" if m else "in the region" if fr == "dans la région" else fr
+
+
+def _attendu(a: dict, noms_planches: dict, cl) -> dict:
+    """La comparaison « Attendu, vu » en anglais : noms des planches, noms anglais des paris, période, rareté."""
+    a = copy.deepcopy(a)
+    for k in ("vues", "surprises"):
+        for o in a.get(k, []):
+            o["fr"] = noms_planches.get(o.get("n")) or nom(o.get("sci", ""), cl)
+    for k in ("paris", "manquees"):  # ici « n » compte les observations, ce n'est pas un numéro de planche
+        for o in a.get(k, []):
+            o["fr"] = nom(o.get("sci", ""), cl)
+    mois = dict(zip(MOIS, MONTHS))
+    m = re.fullmatch(r"(à moins de \d+ km|dans la région \(zone d'environ (\d+) km\)), (?:de |d')(\w+) à (\w+)", a.get("source", ""))
+    if m:
+        ou = f"in the region (an area of about {m[2]} km)" if m[2] else _ou(m[1])
+        a["source"] = f"{ou}, from {mois.get(m[3], m[3])} to {mois.get(m[4], m[4])}"
+    for o in a.get("surprises", []):
+        r, nb = o.get("rarete", ""), r"(\d[\d\u202f\u00a0 ]*)"
+        x = (re.fullmatch(r"aucune observation (.+) à cette saison avant ta balade", r)
+             or re.fullmatch(rf"seulement {nb} observations? (.+) à cette saison", r)
+             or re.fullmatch(rf"{nb} observations (.+) à cette saison, pas assez pour ma liste", r))
+        if x:
+            n = re.sub(r"[\u202f\u00a0 ]", ",", x[1]) if x.re.groups == 2 else ""
+            o["rarete"] = (f"no observation {_ou(x[1])} in this season before your walk" if not n else
+                           f"only {n} observation{'s' * (n != '1')} {_ou(x[2])} in this season" if r.startswith("seulement") else
+                           f"{n} observations {_ou(x[2])} in this season, not enough for my list")
+    for k in ("date_fr", "creee_fr"):
+        if a.get(k):
+            a[k] = date(a[k])
+    return a
 
 
 def _meme_endroit(fr: str, cl, T: "Traducteur") -> str:
@@ -572,6 +612,8 @@ def traduire(c: dict, llm_spec: str = "none", cache_dir: str | pathlib.Path | No
         en["saisons"] = dict(sa, chiffre=sa.get("chiffre", "").replace(",", "."),
                              texte=(f"{'already walked' if m[1].startswith('déjà') else 'also walked'} on {date(m[2])}" if m
                                     else T.texte(sa.get("texte", ""), court=True)))
+    if c.get("attendu"):  # « Attendu, vu » : la fiche de sortie préparée avant la balade (carnet/preparation.py)
+        en["attendu"] = _attendu(c["attendu"], noms_planches, cl)
     if c.get("modeles"):
         en["modeles"] = {k: T.prepare(v) if isinstance(v, str) else v for k, v in c["modeles"].items()}
 
@@ -670,7 +712,15 @@ PAGE = {
     "read on this computer",
     "L'itinéraire": "The route", "de": "from", "à": "to", "reconstitué sur les sentiers": "rebuilt along the trails",
     "Carte aquarelle de la balade": "Watercolour map of the walk", "Revivre la balade": "Relive the walk",
-    "Le même sentier, à deux saisons": "The same trail, in two seasons", "photo": "photo", "enregistrement": "recording",
+    "Le même sentier, à deux saisons": "The same trail, in two seasons",
+    # « Attendu, vu » (templates/attendu.html.j2) et le tampon des planches
+    "Attendu, vu": "Expected, seen", "ce que j'avais annoncé avant la balade": "what I announced before the walk",
+    "sur": "out of", "espèces attendues": "expected species", "pari tenu": "bet won", "paris tenus": "bets won",
+    "surprise": "surprise", "surprises": "surprises", "Mes paris": "My bets", "Annoncées, et trouvées": "Announced, and found",
+    "Les surprises": "The surprises", "Aucune cette fois.": "None this time.", "pépite": "gem",
+    "Aucune : tout était sur ma liste.": "None: everything was on my list.",
+    "Pas croisées cette fois, à guetter la prochaine :": "Not met this time, to look out for next time:",
+    "Pari tenu": "Bet won", "Annoncée": "Announced", "Surprise": "Surprise", "photo": "photo", "enregistrement": "recording",
     "itinéraire": "route", "Le mot de ton carnet": "A word from your notebook",
     "Relevé des observations": "Record of observations", "espèces, dans l'ordre de la balade": "species, in the order of the walk",
     "n°": "no.", "heure": "time", "espèce": "species", "lieu-dit": "place", "certitude": "certainty",

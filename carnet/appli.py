@@ -207,6 +207,51 @@ class Atelier:
         self.publier({"type": "fin"})
 
 
+class Preparations:
+    """« Avant la balade » : une préparation à la fois, dans un fil à part ; la page suit ses étapes."""
+
+    def __init__(self, options):
+        self.o = options
+        self.verrou = threading.Lock()
+        self.fil: threading.Thread | None = None
+        self.etat: dict = {"etapes": [], "fini": True}
+
+    def lancer(self, lieu: str, date: str, envies: str) -> str:
+        """"" si la préparation démarre, sinon pourquoi."""
+        import datetime as dt
+        if not lieu:
+            return "Dis-moi où tu vas."
+        try:
+            jour = dt.date.fromisoformat(date) if date else dt.date.today() + dt.timedelta(days=1)
+        except ValueError:
+            return "Je ne comprends pas cette date."
+        with self.verrou:
+            if self.fil and self.fil.is_alive():
+                return "Je prépare déjà une sortie."
+            self.etat = {"etapes": [], "fini": False, "lieu": lieu}
+            self.fil = threading.Thread(target=self._travail, args=(lieu, jour, envies), daemon=True)
+            self.fil.start()
+        return ""
+
+    def _travail(self, lieu, jour, envies):
+        from . import preparation
+        try:
+            p = preparation.preparer(lieu, jour, envies, self.o.llm, getattr(self.o, "cache", None), True,
+                                     sortie=SORTIE / "preparations" / f"{jour.isoformat()}_{preparation.nom_propre(lieu)}",
+                                     suivre=lambda s: self.etat["etapes"].append(s))
+            lien = f"{telephone.APPLI}#guetter=" + preparation.pour_telephone(p)
+            self.etat["resultat"] = {
+                "lieu": p["lieu"], "date": p["date_fr"], "conseil": p["conseil"], "mode": p["mode"], "modele": p["modele"],
+                "paris": [{k: e[k] for k in ("fr", "sci", "etiquette", "pourquoi", "nouvelle")} for e in p["paris"]],
+                "attendues": len(p["attendues"]), "source": p["source"], "collection": p["collection"],
+                "fiche": url(p["html"]) + f"?v={int(time.time())}", "qr": preparation.qr_svg(lien), "lien": lien}
+        except Exception as ex:
+            traceback.print_exc()
+            self.etat["erreur"] = str(ex) or ex.__class__.__name__
+        finally:
+            self.etat["fini"] = True
+
+
 class Sortie:
     """Recopie ce que l'agent écrit dans la console vers la page, ligne par ligne, sans rien enlever au terminal."""
 
@@ -262,8 +307,9 @@ def demos() -> list[dict]:
     return out
 
 
-def handler(atelier: Atelier, port: int):
+def handler(atelier: Atelier, port: int, preparations: Preparations | None = None):
     hotes = {f"127.0.0.1:{port}", f"localhost:{port}"}
+    preparations = preparations or Preparations(atelier.o)
 
     class H(BaseHTTPRequestHandler):
         protocol_version = "HTTP/1.1"
@@ -358,6 +404,8 @@ def handler(atelier: Atelier, port: int):
                 return self._json(demos())
             if chemin == "/api/especes":
                 return self._json(especes(urllib.parse.parse_qs(qs).get("q", [""])[0]))
+            if chemin == "/api/preparation":
+                return self._json(preparations.etat)
             if chemin == "/api/telephone":
                 etat = atelier.telephone.etat() if atelier.telephone else {"actif": False}
                 return self._json(dict(etat, recues=balades_du_telephone()))
@@ -415,6 +463,10 @@ def handler(atelier: Atelier, port: int):
                     except OSError:
                         return self._json({"ok": False, "raison": f"Le port {port} est déjà pris : ferme l'autre appli qui s'en sert."}, 409)
                 return self._json(dict(atelier.telephone.etat(), ok=True, recues=balades_du_telephone()))
+            if chemin == "/api/preparer":  # « Avant la balade » : où, quand, tes envies
+                raison = preparations.lancer(str(corps.get("lieu") or "").strip()[:80], str(corps.get("date") or "")[:10],
+                                             str(corps.get("envies") or "").strip()[:120])
+                return self._json({"ok": not raison, "raison": raison}, 409 if raison else 200)
             if chemin == "/api/reponse":
                 atelier.repondre(corps.get("id"), corps.get("reponse"))
                 return self._json({"ok": True})

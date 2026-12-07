@@ -198,6 +198,39 @@ def test_une_page_deux_langues(bilingue):
     assert "Your photos and recordings never left your computer" in en.select_one(".local").get_text()
 
 
+def test_attendu_vu_en_anglais(bilingue, tmp_path, cl):
+    """La partie « Attendu, vu » (fiche de sortie préparée avant la balade) dans les deux langues."""
+    c, _ = bilingue
+    c = copy.deepcopy(c)
+    e1, e2 = c["entries"][0], c["entries"][1]
+    e1["annoncee"], e2["annoncee"] = "Pari tenu", "Surprise"
+    c["attendu"] = {"lieu": "Forêt de Fontainebleau", "date_fr": "jeudi 18 mai 2023", "creee_fr": "7 décembre 2026",
+                    "source": "à moins de 5 km, d'avril à juin", "n_attendues": 40, "paris_tenus": 1,
+                    "vues": [{"n": e1["n"], "fr": e1["fr"], "sci": e1["sci"], "pari": True}],
+                    "paris": [{"sci": e1["sci"], "fr": e1["fr"], "n": 68, "vue": True},
+                              {"sci": "Fringilla coelebs", "fr": "Pinson des arbres", "n": 50, "vue": False}],
+                    "surprises": [{"n": e2["n"], "fr": e2["fr"], "sci": e2["sci"], "pari": False, "rare": True,
+                                   "rarete": "seulement 3 observations à moins de 5 km à cette saison"}],
+                    "manquees": [{"sci": "Turdus merula", "fr": "Merle noir"}]}
+    c["en"] = anglais.traduire(c)
+    a = c["en"]["attendu"]
+    assert a["source"] == "within 5 km, from April to June"
+    assert a["surprises"][0]["rarete"] == "only 3 observations within 5 km in this season"
+    assert a["paris"][1]["fr"] == "Common Chaffinch" and a["manquees"][0]["fr"] == anglais.nom("Turdus merula", cl)
+    assert a["vues"][0]["fr"] == c["en"]["entries"][0]["fr"]  # le nom de la planche
+    anglais.manquants.clear()
+    render.render(c, str(tmp_path / "carnet.html"))
+    page = BeautifulSoup((tmp_path / "carnet.html").read_text(encoding="utf-8"), "html.parser")
+    fr, en = page.select("main")
+    assert fr.select_one("#attendu h2").get_text(" ", strip=True).startswith("Attendu, vu")
+    assert en.select_one("#en-attendu h2").get_text(" ", strip=True).startswith("Expected, seen")
+    assert "My outing sheet for" in en.select_one(".attendu .source").get_text()
+    assert [x.get_text() for x in en.select(".annonce")] == ["Bet won", "Surprise"]
+    assert all(x["href"].startswith("#en-planche-") for x in en.select(".attendu a"))
+    assert anglais.manquants == set()
+    assert sum(".attendu .scores{" in st.get_text() for st in page.select("style")) == 1  # son style, une seule fois
+
+
 def test_pdf_en_anglais(bilingue, tmp_path):
     c, out = bilingue
     page = tmp_path / "en.html"

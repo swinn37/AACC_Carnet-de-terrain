@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Avant la balade · {{ p.lieu }} · {{ p.date_fr }}</title>
+<style>
+@font-face{font-family:"Caveat";src:url({{ fonts.caveat }}) format("woff2");font-weight:400 700}
+@font-face{font-family:"Fell";src:url({{ fonts.fell }}) format("woff2")}
+@font-face{font-family:"Fell";font-style:italic;src:url({{ fonts.fell_italic }}) format("woff2")}
+:root{--paper:#f3ead6;--ink:#33271d;--ink-soft:#5b4a3a;--sepia:#7a5c42;--green:#2f6b4f;--blue:#2f5d8a;--red:#a3333d;--ochre:#b07a1e;
+  --tape:rgba(226,211,160,.72)}
+*{box-sizing:border-box}
+html{background:var(--paper)}
+body{margin:0;color:var(--ink);font-family:"Caveat",cursive;font-size:22px;line-height:1.28;background-color:var(--paper);
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' seed='3'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .36 0 0 0 0 .22 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='400' height='400' filter='url(%23p)'/%3E%3C/svg%3E"),
+    radial-gradient(ellipse at 50% 0%,rgba(255,255,255,.5),transparent 60%)}
+main{max-width:1060px;margin:0 auto;padding:26px max(18px,env(safe-area-inset-left,0px)) 50px}
+.serif{font-family:"Fell",Georgia,serif}
+.latin{font-family:"Fell",Georgia,serif;font-style:italic;color:var(--ink-soft);font-size:17px}
+header{text-align:center;padding:10px 0 4px}
+.kicker{font-family:"Fell",Georgia,serif;letter-spacing:.32em;text-transform:uppercase;font-size:14px;color:var(--sepia)}
+h1{font-weight:700;font-size:clamp(42px,7vw,70px);line-height:1;margin:.16em 0 .1em}
+.sub{font-family:"Fell",Georgia,serif;font-style:italic;font-size:20px;color:var(--ink-soft)}
+.envies{margin:10px auto 0;max-width:640px;font-size:23px;color:var(--sepia)}
+.stats{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 22px;margin:18px 0 4px}
+.stat{border:2px solid rgba(122,92,66,.55);border-radius:46% 54% 50% 50%/55% 45% 55% 45%;padding:3px 16px;
+  transform:rotate(var(--r,-1deg));font-size:22px;color:var(--sepia);background:rgba(255,255,255,.18)}
+.stat b{font-size:28px;color:var(--ink)}
+.stat.agent{border-color:rgba(47,93,138,.6);color:var(--blue)}
+h2{font-weight:700;font-size:40px;margin:40px 0 6px;display:flex;align-items:baseline;gap:14px}
+h2 small{font-family:"Fell",Georgia,serif;font-style:italic;font-size:17px;font-weight:400;color:var(--ink-soft)}
+h2:after{content:"";flex:1;border-bottom:1.5px dashed rgba(122,92,66,.45);transform:translateY(-8px)}
+.paris{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:22px 26px;margin-top:14px}
+.pari{position:relative;padding:10px 12px 12px;background:rgba(255,253,245,.5);box-shadow:0 10px 26px -20px rgba(60,40,20,.6);
+  transform:rotate(var(--r,0deg));break-inside:avoid}
+.pari .tape{position:absolute;top:-11px;left:50%;width:96px;height:24px;margin-left:-48px;background:var(--tape);transform:rotate(-3deg)}
+.pari figure{margin:0 0 6px;aspect-ratio:4/3;overflow:hidden;background:rgba(122,92,66,.08)}
+.pari img{width:100%;height:100%;object-fit:cover;filter:sepia(.25) saturate(.9) contrast(.95)}
+.pari .nom{font-size:31px;font-weight:700;line-height:1}
+.pari .meta{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin:5px 0 3px;font-size:18px}
+.tag{border:1.5px solid rgba(122,92,66,.5);border-radius:12px;padding:0 9px;color:var(--sepia)}
+.nouvelle{border-color:var(--red);color:var(--red);transform:rotate(-2deg)}
+.deja{font-family:"Fell",Georgia,serif;font-style:italic;font-size:15px;color:var(--ink-soft)}
+.pari p{margin:4px 0 0;font-size:21px}
+.pari .credit{font-family:"Fell",Georgia,serif;font-size:11px;color:#7a6a5a;margin-top:6px}
+.case{display:inline-block;width:20px;height:20px;border:2px solid var(--ink-soft);border-radius:3px;vertical-align:-3px;margin-right:6px;flex:none}
+.pari .case{position:absolute;top:16px;right:18px;width:30px;height:30px;background:rgba(251,246,234,.9);z-index:2}
+.conseil{max-width:780px;margin:30px auto 0;padding:14px 22px;border-left:4px solid var(--ochre);background:rgba(176,122,30,.08);font-size:25px}
+.conseil h3{margin:0 0 4px;font-size:22px;color:var(--ochre);font-family:"Fell",Georgia,serif;font-weight:400;letter-spacing:.06em}
+.conseil p{margin:0}
+.groupes{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:8px 30px;margin-top:10px}
+.groupe h3{font-size:26px;margin:14px 0 4px;color:var(--green)}
+.groupe ul{list-style:none;margin:0;padding:0}
+.groupe li{display:flex;align-items:baseline;gap:4px;padding:2px 0;border-bottom:1px dotted rgba(122,92,66,.3);font-size:21px}
+.groupe li .latin{font-size:14px;margin-left:4px}
+.groupe li .n{margin-left:auto;font-family:"Fell",Georgia,serif;font-size:13px;color:var(--ink-soft);white-space:nowrap;padding-left:8px}
+.groupe li.pari-li{color:var(--red)}
+.journal ol{list-style:none;margin:10px 0 0;padding:0;font-family:"Fell",Georgia,serif;font-size:15px;color:var(--ink-soft)}
+.journal li{padding:5px 0 5px 64px;position:relative;border-bottom:1px dotted rgba(122,92,66,.25)}
+.journal li.sous{padding-left:92px;font-size:14px}
+.journal li.refuse .t{text-decoration:line-through;text-decoration-color:var(--red)}
+.journal .s{position:absolute;left:0;width:56px;text-align:right;color:var(--sepia)}
+.journal li.sous .s{width:84px}
+.journal .t{font-family:"Caveat",cursive;font-weight:700;font-size:20px;color:var(--ink)}
+.journal .tool{font-style:italic}
+footer{margin-top:34px;font-family:"Fell",Georgia,serif;font-size:13px;color:var(--ink-soft);text-align:center}
+@media print{
+  @page{size:A4;margin:12mm}
+  body{background:none;font-size:18px}
+  main{padding:0;max-width:none}
+  h1{font-size:46px} h2{font-size:30px;margin-top:18px}
+  .paris{grid-template-columns:repeat(3,1fr);gap:12px}
+  .pari{box-shadow:none;transform:none;border:1px solid rgba(122,92,66,.35)}
+  .pari .nom{font-size:24px} .pari p{font-size:17px}
+  .groupes{grid-template-columns:repeat(2,1fr)}
+  .journal{break-before:page}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div class="kicker">Avant la balade</div>
+  <h1>{{ p.lieu }}</h1>
+  <div class="sub">{{ p.date_fr|capitalize }} · {% if p.creee[:10] > p.date %}d'après les observations jusqu'à la veille{% else %}fiche préparée le {{ p.creee_fr }}{% endif %}</div>
+  {% if p.envies %}<p class="envies">Tes envies : « {{ p.envies }} »</p>{% endif %}
+  <div class="stats">
+    <span class="stat" style="--r:-1.5deg"><b>{{ p.paris|length }}</b> espèces à guetter</span>
+    <span class="stat" style="--r:1deg"><b>{{ p.attendues|length }}</b> espèces attendues</span>
+    {% if p.mode == 'modèle' %}<span class="stat agent" style="--r:-.6deg"><b>{{ p.outils|length }}</b> outils choisis par {{ p.modele }}</span>{% endif %}
+  </div>
+</header>
+
+<section>
+  <h2>À guetter <small>{% if p.mode == 'modèle' %}choisies par l'agent{% else %}les plus observées ici{% endif %}, {{ p.source }}</small></h2>
+  <div class="paris">
+  {% for e in p.paris %}
+    <article class="pari" style="--r:{{ ['-.6deg', '.5deg', '-.3deg', '.7deg', '-.5deg', '.3deg'][loop.index0 % 6] }}">
+      <span class="tape"></span><span class="case" aria-hidden="true"></span>
+      {% if e.image %}<figure><img src="{{ e.image }}" alt="Photo de référence : {{ e.fr }}"></figure>{% endif %}
+      <div class="nom">{{ e.fr }}</div>
+      <div class="latin">{{ e.sci }}</div>
+      <div class="meta"><span class="tag">{{ e.etiquette }}</span>{% if e.nouvelle and p.collection %}<span class="tag nouvelle">nouvelle pour toi</span>{% elif e.deja %}<span class="deja">{{ e.deja }}</span>{% endif %}</div>
+      <p>{{ e.pourquoi }}</p>
+      {% if e.credit %}<div class="credit">Photo de référence : {{ e.credit }}</div>{% endif %}
+    </article>
+  {% endfor %}
+  </div>
+  {% if p.conseil %}<div class="conseil"><h3>LE CONSEIL DE L'AGENT</h3><p>{{ p.conseil }}</p></div>{% endif %}
+</section>
+
+<section>
+  <h2>Ce qu'on observe ici à cette saison <small>{{ p.source }} ; coche ce que tu vois</small></h2>
+  <div class="groupes">
+  {% set pris = p.paris|map(attribute='sci')|list %}
+  {% for g in p.groupes %}
+    <div class="groupe">
+      <h3>{{ g.titre }}</h3>
+      <ul>{% for e in g.especes %}<li{% if e.sci in pris %} class="pari-li"{% endif %}><span class="case" aria-hidden="true"></span>{{ e.fr }}<span class="latin">{{ e.sci }}</span><span class="n">{{ '%.0f'|format(e.n) if p.rayon else '≈ %.0f'|format(e.n) }} obs.</span></li>{% endfor %}</ul>
+    </div>
+  {% endfor %}
+  </div>
+</section>
+
+<section class="journal">
+  <h2>Comment j'ai préparé ta sortie <small>le journal de l'agent</small></h2>
+  <ol>
+  {% for s in p.journal %}
+    <li class="{{ 'sous' if s.niveau == 2 }}{{ ' refuse' if s.refuse }}"><span class="s">{{ '%.1f'|format(s.seconds)|replace('.', ',') }} s</span><span class="t">{{ s.title }}</span><br>{{ s.detail }}{% if s.tool %} · <span class="tool">{{ s.tool }}</span>{% endif %}</li>
+  {% endfor %}
+  </ol>
+</section>
+
+<footer>
+  Au retour, glisse ta balade dans Carnet de terrain : le carnet comparera ce que j'avais annoncé à ce que tu as vu et entendu.<br>
+  Observations : {% if p.rayon %}iNaturalist (observations vérifiables de ses contributeurs){% else %}liste hors-ligne des espèces de France, d'après iNaturalist{% endif %} ; lieu : © les contributeurs d'OpenStreetMap{% if p.paris|selectattr('credit')|list %} ; photos de référence : leurs auteurs, sous licence libre{% endif %}.
+</footer>
+</main>
+</body>
+</html>
