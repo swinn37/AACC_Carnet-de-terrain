@@ -94,6 +94,10 @@ h2:after{content:"";flex:1;border-bottom:1.5px dashed rgba(122,92,66,.45);transf
 .deja{font-family:"Fell",Georgia,serif;font-style:italic;font-size:15px;color:var(--sepia);margin:4px 0 0}
 a.stat{text-decoration:none} .stat.col{border-color:rgba(163,51,61,.6);color:var(--red)} .stat.col b{color:var(--red)}
 a.stat.col:hover,a.stat.col:focus-visible{background:rgba(163,51,61,.08)}
+.stat.saison{border-color:rgba(194,84,31,.6);color:#a8461a} .stat.saison b{color:#a8461a}
+a.stat.saison:hover,a.stat.saison:focus-visible{background:rgba(194,84,31,.08)}
+.meme-endroit{font-family:"Fell",Georgia,serif;font-style:italic;font-size:15px;color:#a8461a;margin:4px 0 0}
+a.meme-endroit{display:block;text-decoration:none} a.meme-endroit:hover,a.meme-endroit:focus-visible{text-decoration:underline}
 .how{font-family:"Fell",Georgia,serif;font-style:italic;font-size:14px;color:#8a7763;margin-top:6px}
 .song{position:relative;margin-top:6px;cursor:pointer;border-radius:6px;padding:2px 0 2px 54px;min-height:92px}
 .song img{width:100%;height:92px;display:block;object-fit:fill}
@@ -230,7 +234,7 @@ footer a{color:inherit}
   .plate{padding:1mm 0 2mm} .plate .art{aspect-ratio:auto;height:56mm} .plate.son .art{aspect-ratio:auto;height:34mm} .plate.noart{padding-top:12mm}
   .num{width:9mm;height:9mm;font-size:14pt;border-width:1.4pt} .when{font-size:12pt;top:1mm}
   .name{font-size:20pt} .latin{font-size:10.5pt} .meta{font-size:11pt;margin:1mm 0} .note{font-size:13pt;line-height:1.2}
-  .doute{font-size:12pt} .how{font-size:8pt;margin-top:1mm} .credit{font-size:7pt} .premiere{font-size:8pt} .deja{font-size:8.5pt;margin-top:1mm}
+  .doute{font-size:12pt} .how{font-size:8pt;margin-top:1mm} .credit{font-size:7pt} .premiere{font-size:8pt} .deja{font-size:8.5pt;margin-top:1mm} .meme-endroit{font-size:8.5pt;margin-top:1mm}
   .song{display:flex;align-items:center;gap:3mm;padding:0;min-height:0;margin-top:2mm;cursor:auto}
   .song img{flex:1;min-width:0;height:19mm} .song .play,.song .cursor{display:none}
   .qr{flex:none;width:20mm;text-align:center;font-size:10pt;line-height:1;color:var(--blue)} .qr svg{display:block;width:20mm;height:20mm;margin-bottom:.5mm} .qr path{fill:var(--ink)}
@@ -278,6 +282,7 @@ footer a{color:inherit}
     <span class="stat" style="--r:-1deg"><b>{{ c.n_photo }}</b> espèces vues</span>
     <span class="stat" style="--r:2deg"><b>{{ c.n_son }}</b> entendues</span>
     {% if c.collection %}{% set balise = 'span' if pdf else 'a' %}<{{ balise }} class="stat col" style="--r:-1.5deg"{% if not pdf %} href="{{ c.collection.page }}" title="Ouvrir ma collection"{% endif %}><b>{{ c.collection.chiffre }}</b> {{ c.collection.texte }}</{{ balise }}>{% endif %}
+    {% if c.saisons %}{% set balise = 'span' if pdf else 'a' %}<{{ balise }} class="stat saison" style="--r:-1deg"{% if not pdf %} href="{{ c.saisons.page }}" title="Le même sentier, à deux saisons"{% endif %}><b>{{ c.saisons.chiffre }}</b> {{ c.saisons.texte }}</{{ balise }}>{% endif %}
     {% if tb and tb.dossiers %}{% set balise = 'span' if pdf else 'a' %}<{{ balise }} class="stat agent" style="--r:1deg"{% if not pdf %} href="#decisions" title="Voir les décisions de l'agent"{% endif %}><b>{{ tb.dossiers|length }}</b> {{ 'doute examiné' if tb.dossiers|length < 2 else 'doutes examinés' }}</{{ balise }}>{% endif %}
   </div>
   {% if voix %}<button type="button" class="ecouter">▶ Écouter le carnet <small>{{ c.voix_min }} min, lu sur cet ordinateur</small></button>{% endif %}
@@ -320,6 +325,7 @@ footer a{color:inherit}
       {% if e.doute %}<p class="doute">{{ e.doute }}</p>{% endif %}
       {% for dos in (tb.par_planche.get(e.n, []) if tb else []) %}<{{ 'span' if pdf else 'a' }} class="vers-enquete"{% if not pdf %} href="#enquete-{{ dos.i }}"{% endif %}>Enquête de l'agent : {{ dos.verifications }} {{ 'vérification' if dos.verifications < 2 else 'vérifications' }}, {{ dos.issue }}{% if not pdf %} ↓{% endif %}</{{ 'span' if pdf else 'a' }}>{% endfor %}
       {% if e.deja %}<p class="deja">{{ e.deja }}</p>{% endif %}
+      {% if e.meme_endroit %}{% if pdf %}<p class="meme-endroit">{{ e.meme_endroit }}</p>{% else %}<a class="meme-endroit" href="{{ c.saisons.page }}#endroits">{{ e.meme_endroit }} →</a>{% endif %}{% endif %}
       {% if e.audio_uri %}<div class="song" tabindex="0" role="button" aria-label="Écouter le chant" data-src="{{ e.audio_uri }}"><span class="play">▶</span><img src="{{ e.sonogram_uri }}" alt="Sonogramme"><span class="cursor"></span>{% if e.qr %}<span class="qr">{{ e.qr|safe }}écouter</span>{% endif %}</div>{% endif %}
       <div class="how">{{ e.how }}</div>
     </article>
@@ -344,6 +350,7 @@ footer a{color:inherit}
       {% if e.doute %}<p class="doute">{{ e.doute }}</p>{% endif %}
       {% for dos in (tb.par_planche.get(e.n, []) if tb else []) %}<{{ 'span' if pdf else 'a' }} class="vers-enquete"{% if not pdf %} href="#enquete-{{ dos.i }}"{% endif %}>Enquête de l'agent : {{ dos.verifications }} {{ 'vérification' if dos.verifications < 2 else 'vérifications' }}, {{ dos.issue }}{% if not pdf %} ↓{% endif %}</{{ 'span' if pdf else 'a' }}>{% endfor %}
       {% if e.deja %}<p class="deja">{{ e.deja }}</p>{% endif %}
+      {% if e.meme_endroit %}{% if pdf %}<p class="meme-endroit">{{ e.meme_endroit }}</p>{% else %}<a class="meme-endroit" href="{{ c.saisons.page }}#endroits">{{ e.meme_endroit }} →</a>{% endif %}{% endif %}
       <div class="how">{{ e.how }}</div>
       {% if e.image_credit %}<div class="credit">{{ e.image_credit }}</div>{% endif %}
     </article>

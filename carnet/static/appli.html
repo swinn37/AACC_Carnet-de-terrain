@@ -338,6 +338,7 @@ dialog::backdrop{background:rgba(48,56,40,.55);overflow:hidden;overscroll-behavi
         <a class="btn plein" id="ouvrir-carnet" target="_blank" rel="noopener">Ouvrir le carnet dans un onglet</a>
         <a class="btn" id="pdf" aria-disabled="true" download>Le PDF s'imprime…</a>
         <a class="btn" id="ouvrir-collection" target="_blank" rel="noopener" hidden>Ma collection</a>
+        <a class="btn" id="ouvrir-saisons" target="_blank" rel="noopener" hidden>Les deux saisons</a>
         <button class="btn" id="partager" type="button" title="Une copie en un seul fichier, à envoyer à qui tu veux">Envoyer à un ami</button>
         <a class="btn" id="envoi" download hidden></a>
         <button class="btn" id="sciences" type="button" title="Les observations sûres, prêtes à importer sur iNaturalist, Faune-France ou au GBIF : rien n'est envoyé">Partager avec la science</button>
@@ -532,7 +533,7 @@ fetch("/api/demos").then((r) => r.json()).then((demos) => {
   $("#exemples").append(...demos.map((d) => h("button", {class: "exemple", type: "button", onclick: () => lancer({demo: d.id})},
     h("span", {class: "bande", "aria-hidden": "true"}, d.apercu.map((u) => h("img", {src: u, alt: "", loading: "lazy"}))),
     h("span", {class: "texte"}, h("span", {class: "lieu"}, d.lieu),
-      h("span", {class: "compte"}, `${d.photos} photos, ${d.sons} enregistrements`)))));
+      h("span", {class: "compte"}, `${d.photos} photos, ${d.sons} enregistrements${d.date ? " · " + d.date : ""}`)))));
   if (!demos.length) $(".exemples").hidden = true;
 });
 
@@ -673,7 +674,7 @@ function evenement(ev) {
       $("#tableau").hidden = true; $("#tb-sur").textContent = "";
       $("#balade-nom").textContent = ev.lieu || ev.nom;
       $("#encours").hidden = false; $("#nouvelle").hidden = true; $("#bascule").hidden = true;
-      $("#vue-arret").hidden = true; $("#carnet").removeAttribute("src");
+      $("#vue-arret").hidden = true; $("#carnet").removeAttribute("src"); $("#ouvrir-saisons").hidden = true;
       $("#pdf").setAttribute("aria-disabled", "true"); $("#pdf").removeAttribute("href"); $("#pdf").textContent = "Le PDF s'imprime…";
       pretAEnvoyer(null); $("#sciences-bilan").hidden = true;
       $("#encours-texte").textContent = "Je me mets au travail"; $("#console").textContent = "";
@@ -724,6 +725,10 @@ function evenement(ev) {
       $("#carnet").src = ev.url;
       $("#ouvrir-carnet").href = ev.url;
       if (ev.collection) { $("#ouvrir-collection").href = ev.collection; $("#ouvrir-collection").hidden = false; }
+      if (ev.saisons) {  // le même sentier, déjà parcouru à une autre saison : la comparaison côte à côte
+        $("#ouvrir-saisons").href = ev.saisons; $("#ouvrir-saisons").hidden = false;
+        $("#ouvrir-saisons").title = `Le même sentier que le ${ev.saisons_avec}, côte à côte`;
+      }
       $("#bascule").hidden = false;
       $("#encours-texte").textContent = "J'imprime le PDF";
       montrerTable("carnet");

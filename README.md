@@ -73,6 +73,7 @@ Tu lui donnes un dossier : les photos (JPEG avec la position GPS, comme tous les
 | Se documenter | fiches Wikipédia FR en cache | les faits que l'écrivain a le droit d'utiliser |
 | Écrire | **Ministral 3 8B** (via Ollama, ou un fichier GGUF avec llama.cpp) | titre, récit de la journée, une note par espèce, un défi pour la prochaine balade |
 | Se souvenir | ta collection, dans un dossier local | range la balade avec toutes les précédentes, signale dans le carnet les premières fois, tient à jour la page « Ma collection » ([détails](#ta-collection-dune-balade-à-lautre)) |
+| Comparer les saisons | ta collection, les observations mois par mois de la liste de France, **Ministral 3 8B** | reconnaît un sentier déjà parcouru à une autre saison, met les deux balades côte à côte et explique chaque espèce absente par le calendrier ([détails](#le-même-sentier-dune-saison-à-lautre)) |
 | Lire le carnet à voix haute | **Pocket TTS** (Kyutai), voix « Estelle », sur le processeur ; **Whisper** large-v3-turbo sur la carte graphique (small sur le processeur sinon) | le carnet lu dans la page, planche par planche, chaque oiseau suivi de son vrai chant ; Whisper réécoute chaque phrase, et l'agent la fait relire si un nom d'espèce ou de lieu est mal entendu |
 
 Les aquarelles sont peintes d'après tes photos par un modèle de diffusion qui tourne sur la carte graphique, avec la consigne d'en faire une copie fidèle (même cadrage, même sujet, mêmes couleurs, rien d'ajouté). L'agent recale ensuite les couleurs de chaque aquarelle sur celles de la photo, puis la fait relire par BioCLIP : si l'espèce n'y est plus reconnaissable, il la repeint, et au second échec il garde le filtre classique.
@@ -197,6 +198,31 @@ Les règles du jeu :
 - le premier carnet ne tamponne pas chaque planche : sa couverture dit seulement combien d'espèces ouvrent ta collection.
 
 La collection vit dans `~/.cache/carnet-de-terrain/collection/` (un fichier `collection.json` et une vignette par espèce et par balade) et ne quitte pas la machine ; `--collection <dossier>` en choisit un autre, et pour tout oublier, il suffit d'effacer ce dossier. `python -m carnet.collection --sortie ma-collection.html` refait la page à tout moment. Depuis un autre programme, `carnet.collection.resume()` renvoie toute la collection (prête pour JSON) et `carnet.collection.page()` écrit la page. `tests/test_collection.py` vérifie tout cela sans aucun modèle.
+
+## Le même sentier, d'une saison à l'autre
+
+Retourne sur un sentier déjà parcouru, à une autre saison : l'agent s'en aperçoit tout seul. Après chaque carnet, il pose l'itinéraire de la balade (celui recalé sur les vrais sentiers) sur ceux de ta collection. S'il en longe un à moins de 150 m sur au moins 1 km, et sur au moins un quart de la balade, c'est le même sentier ; entre plusieurs, il choisit une balade d'un autre mois, puis celle qui partage le plus de chemin.
+
+Il écrit alors, à côté du carnet, la page **`saisons.html`**, qui met les deux balades face à face :
+
+- **les deux chemins** sur une même carte aquarelle, chacun de sa couleur, avec les endroits revus numérotés ;
+- **au même endroit** : les observations faites à moins de 350 m l'une de l'autre, une de chaque saison, côte à côte ;
+- **ce que la saison a changé** : les espèces sûres ou probables de chaque balade, par groupe (oiseaux, plantes, champignons...) ;
+- **seulement en mai, seulement en octobre, aux deux saisons** : chaque espèce absente de l'autre balade reçoit son explication, tirée des observations mois par mois de la liste des espèces de France. Par exemple : « Hors saison en octobre : 0,5 % de ses observations en France sont faites en octobre, 55 % en mai » pour l'ancolie commune. *Hors saison*, c'est moins de 2 % des observations de l'année dans le mois de l'autre balade, et au moins quatre fois moins que le mois où l'espèce a été vue ; *plus rare*, deux fois moins ; sinon elle est *toujours là*, mais pas dans ce carnet ;
+- un court récit, écrit par Ministral 3 à partir de ces seuls chiffres et passé au même garde-fou que le carnet : une phrase qui cite un nombre absent des faits est retirée.
+
+Dans le carnet lui-même, la couverture porte un tampon (« 5,0 km déjà parcourus le 18 mai 2023 ») qui ouvre la page, et chaque planche prise près d'une observation de l'autre balade le dit : « Au même endroit le 18 mai 2023 : Pic noir, à 90 m d'ici ». Dans l'appli, un bouton « Les deux saisons » apparaît à côté du carnet. La copie à envoyer à un ami garde ces mentions, sans le lien : la page reste chez toi.
+
+Pour essayer avec les démos, dans le même dossier de collection, mai puis octobre :
+
+```
+python -m carnet demo/balade-fontainebleau --sortie sortie-mai --lieu "Forêt de Fontainebleau" --collection essai-saisons
+python -m carnet demo/balade-fontainebleau-automne --sortie sortie-octobre --lieu "Forêt de Fontainebleau" --collection essai-saisons
+```
+
+Le second carnet reconnaît le sentier du premier, et `sortie-octobre/saisons.html` compare les deux. `python -m carnet.saisons --collection essai-saisons --balade 2023-10-07` refait la page à tout moment (`--avec 2023-05-18` choisit l'autre balade, `--llm ollama:ministral-3:8b` fait écrire le récit ; sans lui, une phrase écrite par le code).
+
+La balade d'automne de démo (`demo/balade-fontainebleau-automne`) est recomposée, et le dit : trois photos ont été prises le 7 octobre 2023 sur le sentier de la balade de mai, par le même naturaliste ; les neuf autres viennent d'autres naturalistes, en forêt de Fontainebleau, en automne (de 2023 à 2026), à leur vraie position GPS, avec l'heure remise dans l'ordre du parcours ; les six chants sont des enregistrements d'automne, trois à Fontainebleau et trois dans d'autres forêts de France. Tout est sous licence libre, auteur par auteur, dans ses [crédits](demo/balade-fontainebleau-automne/CREDITS.md). `tests/test_saisons.py` vérifie la comparaison sans aucun modèle.
 
 ## Envoyer un carnet à quelqu'un
 
@@ -418,6 +444,7 @@ Plus de 160 tests vérifient la logique du carnet sans carte graphique, sans con
 - les décisions de l'agent : un dossier par enquête refait depuis le journal et relié à sa planche, raison inventée écartée, les quatre comportements en chiffres, et leur mise en page à l'écran et sur papier ;
 - les questions de l'agent quand il doute, et sa mémoire d'une balade à l'autre ;
 - la collection : premières fois, retrouvailles, balade relancée sans rien compter deux fois, ordre des dates, page « Ma collection » ;
+- le même sentier à deux saisons : kilomètres en commun, sentier voisin qui n'est pas le même, endroits revus, « hors saison » ou « toujours là » d'après les observations mois par mois, récit sans chiffre inventé, tampon de couverture, mention sur la planche et copie à envoyer ;
 - le garde-fou anti-invention : une phrase qui cite un chiffre absent des faits est retirée ;
 - la carte, sur des tuiles fabriquées pour l'occasion : itinéraire recalé sur les sentiers, détour absurde refusé, lieu-dit le plus proche ;
 - les planches et les chants : filtre aquarelle, recalage des couleurs de l'IA, sonogramme (une note de 2 kHz est dessinée à 2 kHz), extrait du chant ;
@@ -442,15 +469,17 @@ Le code de ce dépôt est sous licence MIT ([`LICENSE`](LICENSE)). Les modèles 
 
 ## Crédits
 
-Photos et sons des démos : voir [`demo/balade-fontainebleau/CREDITS.md`](demo/balade-fontainebleau/CREDITS.md) et [`demo/balade-camargue/CREDITS.md`](demo/balade-camargue/CREDITS.md) et [`demo/balade-pyrenees/CREDITS.md`](demo/balade-pyrenees/CREDITS.md). Liste des espèces de France : iNaturalist. Carte : © contributeurs OpenStreetMap (ODbL), tuiles OpenFreeMap. Fiches : Wikipédia (CC BY-SA). Polices : Caveat et IM Fell English (SIL OFL). Modèles : BirdNET (CC BY-NC-SA 4.0), BioCLIP 2 (MIT), Ministral 3 (Apache 2.0), FLUX.2 [klein] 4B de Black Forest Labs (Apache 2.0), Whisper d'OpenAI (MIT, via faster-whisper). Voix du carnet et des vidéos : Pocket TTS de Kyutai (modèle français, CC BY 4.0), voix « Estelle » (CC0).
+Photos et sons des démos : voir [`demo/balade-fontainebleau/CREDITS.md`](demo/balade-fontainebleau/CREDITS.md) et [`demo/balade-camargue/CREDITS.md`](demo/balade-camargue/CREDITS.md) et [`demo/balade-pyrenees/CREDITS.md`](demo/balade-pyrenees/CREDITS.md) et [`demo/balade-fontainebleau-automne/CREDITS.md`](demo/balade-fontainebleau-automne/CREDITS.md). Liste des espèces de France : iNaturalist. Carte : © contributeurs OpenStreetMap (ODbL), tuiles OpenFreeMap. Fiches : Wikipédia (CC BY-SA). Polices : Caveat et IM Fell English (SIL OFL). Modèles : BirdNET (CC BY-NC-SA 4.0), BioCLIP 2 (MIT), Ministral 3 (Apache 2.0), FLUX.2 [klein] 4B de Black Forest Labs (Apache 2.0), Whisper d'OpenAI (MIT, via faster-whisper). Voix du carnet et des vidéos : Pocket TTS de Kyutai (modèle français, CC BY 4.0), voix « Estelle » (CC0).
 
 ## Refaire les captures, les PDF et les vidéos
 
-Les balades de démo se refont avec `python tools/fetch_demo_walk.py fontainebleau` (ou `camargue`, `pyrenees`) : photos et chants iNaturalist sous licence libre, heure et position remises dans l'EXIF, crédits et vérité dans le dossier.
+Les balades de démo se refont avec `python tools/fetch_demo_walk.py fontainebleau` (ou `camargue`, `pyrenees`, `fontainebleau-automne`) : photos et chants iNaturalist sous licence libre, heure et position remises dans l'EXIF, crédits et vérité dans le dossier.
 
 Les PDF de démo viennent de `python -m carnet demo/balade-camargue --sortie sortie-camargue --lieu "Camargue" --sans-questions --pdf --url-sons https://swinn37.github.io/AACC_Carnet-de-terrain/demo/balade-camargue/sons/` (de même pour Fontainebleau et le Néouvielle, `--lieu "Massif du Néouvielle"`) : chaque PDF publié sort du même passage que le carnet HTML publié (le modèle écrit un peu différemment à chaque passage).
 
 La collection d'exemple vient des trois démos faites dans l'ordre, Fontainebleau, Camargue puis Néouvielle, avec `--collection <dossier neuf>`, puis de `python -m carnet.collection --collection <dossier> --sortie exemple/pc-rtx5080/ma-collection.html --lien 2023-05-18=fontainebleau-8b.html --lien 2026-05-24=camargue-8b.html --lien 2026-07-29=pyrenees-8b.html` (pour que la page pointe vers les carnets publiés).
+
+La comparaison des deux saisons se fait dans une collection à part, pour ne rien changer à celle des trois balades : `python -m carnet demo/balade-fontainebleau ... --collection <autre dossier neuf>`, puis `python -m carnet demo/balade-fontainebleau-automne --sortie sortie-automne --lieu "Forêt de Fontainebleau" --sans-questions --pdf --collection <ce dossier>`, et enfin `python -m carnet.saisons --collection <ce dossier> --balade 2023-10-07 --avec 2023-05-18 --llm ollama:ministral-3:8b --sortie exemple/pc-rtx5080/saisons.html --lien 2023-05-18=fontainebleau-8b.html --lien 2023-10-07=fontainebleau-automne-8b.html`.
 
 `node tools/video/captures.js <carnet.html> <dossier> [prefixe]` refait les captures (Playwright). Dans l'environnement du carnet, `python tools/video/video.py --carnet <carnet.html> --balade demo/balade-camargue --voix --partie exemple --sortie demo.mp4` monte la vidéo (`--partie presentation` pour la présentation du projet, `tout` pour les deux à la suite ; ailleurs, `uv run --with numpy --with pillow --with beautifulsoup4 --with jinja2 --with imageio-ffmpeg python tools/video/video.py ...` marche aussi) : tout vient du carnet lui-même (page, journal et temps de l'agent, extraits des chants) ; la voix off est générée en local, sur le processeur, par [Pocket TTS](https://github.com/kyutai-labs/pocket-tts), chaque phrase réécoutée par Whisper pour garder la prise la plus juste (`carnet/voix.py`, la même voix que celle qui lit le carnet).
 

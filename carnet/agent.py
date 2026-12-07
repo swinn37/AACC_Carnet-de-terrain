@@ -265,8 +265,10 @@ def run(folder: str, out_dir: str, llm_spec: str = "none", lieu: str | None = No
     trace = trace_de(walk, minuit)
     carte = mapping.build_map(pts, cache, online=online, trace=trace, heures=(hhmm(walk.start), hhmm(walk.end)))
     near = {p["path"]: p.get("near") for p in pts}
+    pos = {p["path"]: (p["lat"], p["lon"]) for p in pts}
     for e in ordered:
         e["near"] = near.get(str(e["media"][0].path))
+        e["lat"], e["lon"] = pos.get(str(e["media"][0].path), (None, None))
     J.log("Je dessine la carte", (f"itinéraire suivi par le GPS du téléphone : {carte['km']:.1f} km" if trace else
                                   f"itinéraire reconstitué sur les sentiers : {carte['km']:.1f} km").replace(".", ","),
           "OpenStreetMap hors-ligne + aquarelle SVG")
@@ -408,10 +410,15 @@ def run(folder: str, out_dir: str, llm_spec: str = "none", lieu: str | None = No
               "modeles": {"oiseaux": "BirdNET 2.4", "photos": "BioCLIP 2", "texte": llm.name,
                           "peinture": "FLUX.2 [klein] 4B" if painter.name.startswith("FLUX") else ""}}
     # 9. remember: the walk joins the collection of every walk, which tells what is seen for the first time
-    from . import collection
+    from . import collection, saisons
     J.log("Je range la balade dans ta collection",
           collection.noter(result, walk.start, out / "carnet.html", collection_dir or cache / "collection"),
           "ma collection locale (collection.json)")
+    # 10. the same trail at another season: compare, side by side, with the walk of the collection that followed it
+    meme = saisons.noter(result, walk.start, out / "carnet.html", collection_dir or cache / "collection", llm, cache, online)
+    if meme:
+        J.log("Je reconnais ce sentier" if result.get("saisons") else "Je cherche si tu es déjà passé par ces sentiers", meme,
+              "ma collection locale + saisons des espèces (liste de France, par mois)")
     (out / "carnet.json").write_text(json.dumps(
         [{"n": e["n"], "sci": e["sci"], "fr": e["fr"], "rank": e["rank"], "kind": e["kind"], "confidence": e["confidence"],
           "how": e["how"], "time": e["time"], "near": e.get("near"), "files": [m.path.name for m in e["media"]], "note": e["note"],

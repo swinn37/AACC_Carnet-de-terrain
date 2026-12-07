@@ -26,15 +26,16 @@ import urllib.parse
 import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-from . import evenements, partage, render, sciences, telephone, voix
-from .ingest import PHOTO_EXT, SOUND_EXT
+from . import collection, evenements, partage, render, sciences, telephone, voix
+from .ingest import PHOTO_EXT, SOUND_EXT, TIME_IN_NAME
 
 HERE = pathlib.Path(__file__).parent
 ROOT = HERE.parent
 DEMO = ROOT / "demo"
 SORTIE = ROOT / "sortie"
 ENVOIS = SORTIE / "_envois"  # les dossiers glissés dans la page, recopiés ici
-LIEUX = {"balade-fontainebleau": "Forêt de Fontainebleau", "balade-camargue": "Camargue", "balade-pyrenees": "Massif du Néouvielle"}
+LIEUX = {"balade-fontainebleau": "Forêt de Fontainebleau", "balade-camargue": "Camargue", "balade-pyrenees": "Massif du Néouvielle",
+         "balade-fontainebleau-automne": "Forêt de Fontainebleau"}
 GARDES = PHOTO_EXT | SOUND_EXT | telephone.CATEGORIES["videos"] | {".gpx", ".md", ".json", ".zip"}
 JOURNAL = re.compile(r"\[\s*[\d.]+ s\] ")  # une ligne du journal de l'agent, telle que Journal.log l'écrit
 
@@ -180,7 +181,9 @@ class Atelier:
             self.carnet, self.infos = html, {"lieu": c.get("lieu") or "", "date": c.get("date") or ""}
             self.publier({"type": "carnet", "url": url(html) + f"?v={int(time.time())}", "titre": c["titre"],
                           "date": c["date"], "lieu": c["lieu"], "especes": len(c["entries"]),
-                          "collection": url(out / "ma-collection.html") + f"?v={int(time.time())}"})
+                          "collection": url(out / "ma-collection.html") + f"?v={int(time.time())}",
+                          "saisons": url(out / "saisons.html") + f"?v={int(time.time())}" if c.get("saisons") else "",
+                          "saisons_avec": (c.get("saisons") or {}).get("avec", "")})
             pdf = render.to_pdf(c, str(html.with_suffix(".pdf")), credits)
             self.publier({"type": "pdf", "url": url(pdf) if pdf else "",
                           "erreur": "" if pdf else "Il faut Edge, Chrome ou Chromium sur cet ordinateur pour imprimer le PDF."})
@@ -247,8 +250,11 @@ def demos() -> list[dict]:
         photos = [p for p in fichiers if p.suffix.lower() in PHOTO_EXT]
         sons = [p for p in fichiers if p.suffix.lower() in SOUND_EXT]
         if photos or sons:
+            # la date de la balade, lue dans le nom de sa première photo : deux balades au même endroit se distinguent
+            m = TIME_IN_NAME.search((photos or sons)[0].name)
+            date = collection.date_fr(f"{m[1]}-{m[2]}-{m[3]}") if m else ""
             out.append({"id": d.name, "lieu": LIEUX.get(d.name, d.name.replace("balade-", "").capitalize()),
-                        "photos": len(photos), "sons": len(sons), "apercu": [url(p) for p in photos[:5]]})
+                        "photos": len(photos), "sons": len(sons), "apercu": [url(p) for p in photos[:5]], "date": date})
     return out
 
 

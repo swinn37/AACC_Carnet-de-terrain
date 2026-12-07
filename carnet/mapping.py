@@ -37,6 +37,14 @@ def lonlat_to_world(lat: float, lon: float) -> tuple[float, float]:
     return x * EXT, y * EXT
 
 
+def world_to_lonlat(x: float, y: float) -> tuple[float, float]:
+    """L'inverse de lonlat_to_world : (lat, lon) d'un point de la carte."""
+    n = 2 ** Z
+    lon = x / EXT / n * 360 - 180
+    lat = math.degrees(math.atan(math.sinh(math.pi * (1 - 2 * y / EXT / n))))
+    return lat, lon
+
+
 def metres_per_unit(lat: float) -> float:
     return 40075016.686 * math.cos(math.radians(lat)) / (2 ** Z) / EXT
 
@@ -94,11 +102,14 @@ def _path_d(geom, fx, closed=True) -> str:
 
 
 def build_map(points: list[dict], cache_dir, width: int = 1100, online: bool = True,
-              trace: list[tuple[float, float]] | None = None, heures: tuple[str, str] | None = None) -> dict:
+              trace: list[tuple[float, float]] | None = None, heures: tuple[str, str] | None = None,
+              couleurs: tuple[str, str] = ("#c8505a", "#a3333d"), autres: list | None = None, drapeaux: bool = True) -> dict:
     """points: [{"lat", "lon", "n", "kind", "time", "t"}] in walk order ("t": seconds since midnight, optional).
     Returns svg + route length. trace: the phone's GPS track as (lat, lon) or (lat, lon, t) in walk order; the route
     then follows it, and only its gaps (screen off, no signal) are rebuilt along the paths. heures: start and end
-    times for the flags. The svg also carries the replay of the walk (data-film), played by the notebook."""
+    times for the flags. The svg also carries the replay of the walk (data-film), played by the notebook.
+    couleurs: wash and ink of the route. autres: other routes painted under it, [(chemin en (lat, lon), (lavis, encre))]
+    (the same trail at another season, carnet/saisons.py). drapeaux: False for no start / end labels."""
     from shapely.geometry import box, LineString, Point
     from shapely.ops import unary_union
     import networkx as nx
@@ -261,11 +272,17 @@ def build_map(points: list[dict], cache_dir, width: int = 1100, online: bool = T
             if d:
                 parts.append(f'<path d="{d}" stroke="{col}" stroke-width="{wdt}"{da} opacity="0.75"/>')
     parts.append("</g>")
-    # route: a soft red wash under a dotted ink line
+    # route: a soft red wash under a dotted ink line (other routes first, underneath, in their own colours)
+    for autre, (lavis, encre) in autres or []:
+        if len(autre) < 2:
+            continue
+        ad = _path_d(LineString([lonlat_to_world(la, lo) for la, lo in autre]), fx)
+        parts.append(f'<path d="{ad}" fill="none" stroke="{lavis}" stroke-width="16" opacity="0.3" stroke-linecap="round" stroke-linejoin="round" filter="url(#wash2)"/>')
+        parts.append(f'<path d="{ad}" fill="none" stroke="{encre}" stroke-width="3.2" stroke-dasharray="7 6" stroke-linecap="round" stroke-linejoin="round" filter="url(#ink)"/>')
     rd = _path_d(route_ls, fx)
     parts.append('<g class="trajet">')
-    parts.append(f'<path d="{rd}" fill="none" stroke="#c8505a" stroke-width="12" opacity="0.28" stroke-linecap="round" stroke-linejoin="round" filter="url(#wash2)"/>')
-    parts.append(f'<path d="{rd}" fill="none" stroke="#a3333d" stroke-width="3.2" stroke-dasharray="1 7" stroke-linecap="round" stroke-linejoin="round" filter="url(#ink)"/>')
+    parts.append(f'<path d="{rd}" fill="none" stroke="{couleurs[0]}" stroke-width="12" opacity="0.28" stroke-linecap="round" stroke-linejoin="round" filter="url(#wash2)"/>')
+    parts.append(f'<path d="{rd}" fill="none" stroke="{couleurs[1]}" stroke-width="3.2" stroke-dasharray="1 7" stroke-linecap="round" stroke-linejoin="round" filter="url(#ink)"/>')
     parts.append('</g>')
     # labels, without collisions
     placed = []
@@ -293,7 +310,7 @@ def build_map(points: list[dict], cache_dir, width: int = 1100, online: bool = T
             ang = k * 2.4
             px, py = ox + 15 * math.sqrt(k) * math.cos(ang), oy + 15 * math.sqrt(k) * math.sin(ang)
         placed_m.append((px, py))
-        col = "#2f6b4f" if p["kind"] == "photo" else "#2f5d8a"
+        col = p.get("couleur") or ("#2f6b4f" if p["kind"] == "photo" else "#2f5d8a")
         label = str(p["n"])
         r = 13 if len(label) <= 2 else 9 + 4.2 * len(label) / 1.6
         # one group per observation: the notebook's replay shows it when the walker gets there
@@ -308,7 +325,9 @@ def build_map(points: list[dict], cache_dir, width: int = 1100, online: bool = T
     # start / end flags
     h0, h1 = heures or (points[0]["time"], points[-1]["time"])
     sx, sy = fx(*chemin[0]); ex, ey = fx(*chemin[-1])
-    if math.dist((sx, sy), (ex, ey)) > 160:
+    if not drapeaux:
+        pass
+    elif math.dist((sx, sy), (ex, ey)) > 160:
         parts.append(f'<text class="depart" x="{sx:.0f}" y="{sy - 20:.0f}" text-anchor="middle">départ {h0}</text>')
         parts.append(f'<text class="depart arrivee" x="{ex:.0f}" y="{ey + 32:.0f}" text-anchor="middle">arrivée {h1}</text>')
     else:  # a loop: one label, so that the two do not overlap
@@ -326,7 +345,11 @@ def build_map(points: list[dict], cache_dir, width: int = 1100, online: bool = T
     parts.append(f'<text class="credit-carte" x="{width - 10}" y="{height - 8}" text-anchor="end">'
                  '© contributeurs OpenStreetMap · tuiles OpenFreeMap</text>')
     parts.append("</svg>")
-    return {"svg": "".join(parts), "km": route_len_km, "width": width, "height": height}
+    # le chemin suivi, en (lat, lon) arrondis au mètre près, un point tous les 25 m au plus : la collection le garde
+    # pour reconnaître le même sentier à une autre saison (carnet/saisons.py)
+    suivi = [world_to_lonlat(x, y) for x, y in route_ls.simplify(25 / mpu).coords]
+    return {"svg": "".join(parts), "km": route_len_km, "width": width, "height": height,
+            "chemin": [(round(la, 5), round(lo, 5)) for la, lo in suivi]}
 
 
 def _esc(s: str) -> str:

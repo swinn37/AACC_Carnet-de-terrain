@@ -1,12 +1,17 @@
 """Build a demo walk folder from real, openly licensed field data.
 
-    python tools/fetch_demo_walk.py fontainebleau      (or: camargue, pyrenees)
+    python tools/fetch_demo_walk.py fontainebleau      (or: camargue, pyrenees, fontainebleau-automne)
 
 Photos: one naturalist's real walk in the forest of Fontainebleau on 18 May 2023
 (iNaturalist user "clementm", CC-BY). GPS and time come from the observation
 records and are written back into the JPEG EXIF, as a phone would do.
 Sounds: real bird recordings made in the forest of Fontainebleau (iNaturalist,
 CC0 / CC-BY), renamed with a time slot of the walk as a phone recorder would.
+
+The autumn walk on the same trail (fontainebleau-automne) is rebuilt: three photos
+taken there by the same naturalist on 7 October 2023, the others taken in autumn by
+other naturalists near the same trail. Each photo keeps its real GPS position; a photo
+listed with a time slot gets that time on the walk's day, written in its EXIF.
 
 The species names from iNaturalist are kept ONLY in ground_truth.json, used to
 score the agent afterwards. The agent never sees them.
@@ -51,6 +56,25 @@ WALKS = {
                   "Sons : enregistrements réels faits dans les Pyrénées par d'autres naturalistes (Hautes-Pyrénées, Ariège, "
                   "Aude, Canigó ; dates diverses), renommés sur un horaire de la balade, coupés à 75 s et convertis en MP3."),
     },
+    "fontainebleau-automne": {
+        "out": "demo/balade-fontainebleau-automne", "day": "2023-10-07", "tz": "+02:00",
+        # (iNat observation id, time slot on the walk or None for the real time, photo of the observation)
+        "photos": [(320036034, "13:44:00", 0), (247076134, "13:52:10", 0), (247076137, "14:01:30", 1),
+                   (414375720, "14:09:40", 0), (247076133, "14:16:20", 0), (414480885, "14:24:50", 0),
+                   (319589232, "14:52:30", 0), (407231340, "15:01:10", 0), (186540587, None, 0),
+                   (378442655, "16:58:40", 0), (186571431, None, 0), (186571305, None, 0)],
+        "sounds": [(253392275, "14:05:20"), (334604118, "14:40:10"), (316758450, "15:30:40"),
+                   (334721488, "16:12:30"), (409633026, "17:05:50"), (326358264, "17:58:20")],
+        "intro": ("Photos : balade d'automne recomposée sur le même sentier que la balade du 18 mai 2023, de la Roche-Éponge "
+                  "aux gorges de Franchard. Trois photos ont été prises sur ce sentier le 7 octobre 2023 par l'utilisateur "
+                  "iNaturalist *clementm*, l'auteur des photos de mai ; les neuf autres, par d'autres naturalistes en automne "
+                  "(de 2023 à 2026), au départ du sentier ou à côté de lui. Chaque photo garde sa position GPS réelle ; "
+                  "l'heure est celle de la prise de vue pour les photos du 7 octobre 2023, un horaire de l'après-midi pour les "
+                  "autres, réécrits dans l'EXIF des JPEG.\n\n"
+                  "Sons : enregistrements réels faits en automne (septembre à novembre) par des naturalistes, en forêt de "
+                  "Fontainebleau pour trois d'entre eux, dans d'autres forêts de France pour les autres (dates diverses), "
+                  "renommés sur un horaire de la balade, coupés à 75 s et convertis en MP3."),
+    },
 }
 NAME = sys.argv[1] if len(sys.argv) > 1 else "fontainebleau"
 W = WALKS[NAME]
@@ -70,12 +94,13 @@ def get_obs(ids):
 def main():
     (OUT / "photos").mkdir(parents=True, exist_ok=True); (OUT / "sons").mkdir(exist_ok=True)
     truth, credits = {"photos": {}, "sons": {}}, []
-    obs = get_obs(PHOTO_OBS)
-    for i, oid in enumerate(PHOTO_OBS, 1):
-        o = obs[oid]; p = o["photos"][0]
+    photos = [x if isinstance(x, tuple) else (x, None, 0) for x in PHOTO_OBS]
+    obs = get_obs([x[0] for x in photos])
+    for oid, slot, k in photos:
+        o = obs[oid]; p = o["photos"][k]
         url = p["url"].replace("square", "large")
         img = Image.open(io.BytesIO(S.get(url, timeout=60).content)).convert("RGB")
-        t = dt.datetime.fromisoformat(o["time_observed_at"])
+        t = dt.datetime.fromisoformat(f"{DAY}T{slot}{W['tz']}" if slot else o["time_observed_at"])
         while (OUT / "photos" / f"IMG_{t.strftime('%Y%m%d_%H%M%S')}.jpg").exists():
             t += dt.timedelta(seconds=40)  # two photos noted in the same minute
         lat, lon = map(float, o["location"].split(","))
@@ -87,7 +112,8 @@ def main():
         name = f"IMG_{t.strftime('%Y%m%d_%H%M%S')}.jpg"
         img.save(OUT / "photos" / name, quality=88, exif=piexif.dump(exif))
         tx = o["taxon"]
-        truth["photos"][name] = {"sci": tx["name"], "fr": tx.get("preferred_common_name"), "rank": tx["rank"], "inat": o["uri"]}
+        truth["photos"][name] = {"sci": tx["name"], "fr": tx.get("preferred_common_name"), "rank": tx["rank"], "inat": o["uri"],
+                                 **({"photographed_on": o.get("observed_on")} if slot else {})}
         credits.append(f"| photos/{name} | {o['user']['login']} | {p['license_code'].upper()} | {o['uri']} |")
         print("photo", name, tx["name"])
     obs = get_obs([s[0] for s in SOUND_OBS])
