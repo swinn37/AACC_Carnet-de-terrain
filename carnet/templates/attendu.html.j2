@@ -1,6 +1,6 @@
 {# « Attendu, vu » : ce que l'agent avait annoncé avant la balade (carnet/preparation.py), face au carnet. #}
 {% if c.attendu %}{% set a = c.attendu %}
-<style>
+{% if not v or not v.meme %}<style>
 .attendu .scores{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 24px;margin:16px 0 6px}
 .attendu .scores .stat.surprise{border-color:rgba(163,51,61,.55);color:var(--red)}
 .attendu .colonnes{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:10px 34px;margin-top:8px}
@@ -26,29 +26,29 @@
   .attendu h3{font-size:16pt;margin-top:3mm} .attendu li{font-size:12.5pt;padding:1mm 0} .attendu li small{font-size:8.5pt}
   .attendu li .latin{font-size:9pt} .attendu .pour-plus-tard{font-size:12pt} .annonce{font-size:7.5pt}
 }
-</style>
-<section class="attendu" id="attendu">
-  <h2>Attendu, vu <small>ce que j'avais annoncé avant la balade</small></h2>
+</style>{% endif %}
+<section class="attendu" id="{{ pre }}attendu">
+  <h2>{{ _('Attendu, vu') }} <small>{{ _("ce que j'avais annoncé avant la balade") }}</small></h2>
   <div class="scores">
-    <span class="stat" style="--r:-1deg"><b>{{ a.vues|length }}</b> sur {{ a.n_attendues }} espèces attendues</span>
-    {% if a.paris %}<span class="stat" style="--r:.8deg"><b>{{ a.paris_tenus }}</b> {{ 'pari tenu' if a.paris_tenus < 2 else 'paris tenus' }} sur {{ a.paris|length }}</span>{% endif %}
-    {% if a.surprises %}<span class="stat surprise" style="--r:-.5deg"><b>{{ a.surprises|length }}</b> {{ 'surprise' if a.surprises|length < 2 else 'surprises' }}</span>{% endif %}
+    <span class="stat" style="--r:-1deg"><b>{{ a.vues|length }}</b> {{ _('sur') }} {{ a.n_attendues }} {{ _('espèces attendues') }}</span>
+    {% if a.paris %}<span class="stat" style="--r:.8deg"><b>{{ a.paris_tenus }}</b> {{ _('pari tenu' if a.paris_tenus < 2 else 'paris tenus') }} {{ _('sur') }} {{ a.paris|length }}</span>{% endif %}
+    {% if a.surprises %}<span class="stat surprise" style="--r:-.5deg"><b>{{ a.surprises|length }}</b> {{ _('surprise' if a.surprises|length < 2 else 'surprises') }}</span>{% endif %}
   </div>
-  <p class="source">Ma fiche de sortie pour {{ a.lieu }} : les espèces observées {{ a.source }}, avant le jour de ta balade.</p>
+  <p class="source">{% if v and v.langue == 'en' %}My outing sheet for {{ a.lieu }}: the species observed {{ a.source }}, before the day of your walk.{% else %}Ma fiche de sortie pour {{ a.lieu }} : les espèces observées {{ a.source }}, avant le jour de ta balade.{% endif %}</p>
   <div class="colonnes">
     {% if a.paris %}<div>
-      <h3>Mes paris</h3>
+      <h3>{{ _('Mes paris') }}</h3>
       <ul>{% for e in a.paris %}<li class="pari{{ ' tenu' if e.vue }}"><span class="coche">{{ '✓' if e.vue else '·' }}</span>{{ e.fr }}<span class="latin">{{ e.sci }}</span></li>{% endfor %}</ul>
     </div>{% endif %}
     <div>
-      <h3>Annoncées, et trouvées</h3>
-      <ul>{% for o in a.vues %}<li>{% if pdf %}<span class="no">n° {{ o.n }}</span>{% else %}<a href="#planche-{{ o.n }}">n° {{ o.n }}</a>{% endif %}{{ o.fr }}{% if o.pari %}<span class="tampon">pari tenu</span>{% endif %}</li>{% else %}<li>Aucune cette fois.</li>{% endfor %}</ul>
+      <h3>{{ _('Annoncées, et trouvées') }}</h3>
+      <ul>{% for o in a.vues %}<li>{% if pdf %}<span class="no">{{ _('n°') }} {{ o.n }}</span>{% else %}<a href="#{{ pre }}planche-{{ o.n }}">{{ _('n°') }} {{ o.n }}</a>{% endif %}{{ o.fr }}{% if o.pari %}<span class="tampon">{{ _('pari tenu') }}</span>{% endif %}</li>{% else %}<li>{{ _('Aucune cette fois.') }}</li>{% endfor %}</ul>
     </div>
     <div>
-      <h3>Les surprises</h3>
-      <ul>{% for o in a.surprises %}<li class="surprise-li">{% if pdf %}<span class="no">n° {{ o.n }}</span>{% else %}<a href="#planche-{{ o.n }}">n° {{ o.n }}</a>{% endif %}{{ o.fr }}{% if o.rare %}<span class="tampon">pépite</span>{% endif %}<small>{{ o.rarete|capitalize }}</small></li>{% else %}<li>Aucune : tout était sur ma liste.</li>{% endfor %}</ul>
+      <h3>{{ _('Les surprises') }}</h3>
+      <ul>{% for o in a.surprises %}<li class="surprise-li">{% if pdf %}<span class="no">{{ _('n°') }} {{ o.n }}</span>{% else %}<a href="#{{ pre }}planche-{{ o.n }}">{{ _('n°') }} {{ o.n }}</a>{% endif %}{{ o.fr }}{% if o.rare %}<span class="tampon">{{ _('pépite') }}</span>{% endif %}<small>{{ o.rarete|capitalize }}</small></li>{% else %}<li>{{ _('Aucune : tout était sur ma liste.') }}</li>{% endfor %}</ul>
     </div>
   </div>
-  {% if a.manquees %}<p class="pour-plus-tard">Pas croisées cette fois, à guetter la prochaine : {{ a.manquees|map(attribute='fr')|join(', ') }}.</p>{% endif %}
+  {% if a.manquees %}<p class="pour-plus-tard">{{ _('Pas croisées cette fois, à guetter la prochaine :') }} {{ a.manquees|map(attribute='fr')|join(', ') }}.</p>{% endif %}
 </section>
 {% endif %}

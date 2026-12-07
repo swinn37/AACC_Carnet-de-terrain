@@ -57,6 +57,9 @@ button,input{font:inherit;color:inherit}
 .depot label{display:grid;gap:4px;font-size:15px;color:var(--encre-douce);flex:0 1 auto;min-width:0;max-width:100%}
 .depot input[type=text]{width:min(17em,100%);padding:.45em .1em;border:0;border-bottom:1.5px solid var(--sepia);background:transparent;font-family:"Caveat",cursive;font-size:24px}
 .depot input[type=text]:focus-visible{outline:0;border-bottom-color:var(--tampon)}
+.depot label.case{grid-template-columns:auto 1fr;column-gap:8px;align-items:center;font-size:17px;color:var(--encre);cursor:pointer}
+.depot label.case small{grid-column:2;font-size:14px;font-style:italic;color:var(--encre-douce)}
+.depot input[type=checkbox]{width:18px;height:18px;margin:0;accent-color:var(--tampon)}
 body.survol .depot{outline-color:var(--tampon);background:#efe6d1}
 .depot progress{width:min(420px,100%);height:10px;accent-color:var(--tampon)}
 .depot .erreur{color:var(--rouge);margin-top:14px}
@@ -279,6 +282,9 @@ dialog::backdrop{background:rgba(48,56,40,.55);overflow:hidden;overscroll-behavi
         <button class="btn plein" id="choisir" type="button">Choisir le dossier</button>
         <label>Lieu de la balade (facultatif)
           <input type="text" id="lieu" placeholder="Marais de Brière" autocomplete="off">
+        </label>
+        <label class="case"><input type="checkbox" id="anglais"> Aussi en anglais
+          <small>le carnet traduit sur cet ordinateur, dans le même fichier</small>
         </label>
       </div>
       <input type="file" id="dossier" webkitdirectory multiple hidden>
@@ -509,8 +515,12 @@ async function envoyer(nom, fichiers) {
   }
 }
 
+// la case « Aussi en anglais » garde son état d'une balade à l'autre
+try { $("#anglais").checked = localStorage.getItem("carnet-anglais") === "1"; } catch (e) { /* stockage bloqué */ }
+$("#anglais").addEventListener("change", (e) => { try { localStorage.setItem("carnet-anglais", e.target.checked ? "1" : ""); } catch (_) { /* idem */ } });
+
 async function lancer(corps) {
-  const r = await post("/api/lancer", corps);
+  const r = await post("/api/lancer", {...corps, anglais: $("#anglais").checked});
   if (!r.ok) erreurDepot((await r.json()).raison || "L'agent n'a pas pu démarrer.");
 }
 

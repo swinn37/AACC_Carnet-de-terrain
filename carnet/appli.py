@@ -26,7 +26,7 @@ import urllib.parse
 import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-from . import collection, evenements, partage, render, sciences, telephone, voix
+from . import anglais, collection, evenements, partage, render, sciences, telephone, voix
 from .ingest import PHOTO_EXT, SOUND_EXT, TIME_IN_NAME
 
 HERE = pathlib.Path(__file__).parent
@@ -150,18 +150,18 @@ class Atelier:
             self.reponses.put(None)
 
     # --- l'agent ------------------------------------------------------------------------------------------
-    def lancer(self, balade: pathlib.Path, lieu: str) -> bool:
+    def lancer(self, balade: pathlib.Path, lieu: str, anglais: bool = False) -> bool:
         if self.fil and self.fil.is_alive():
             return False
         with self.cond:
             self.events, self.tour, self.seul, self.carnet = [], self.tour + 1, False, None
             self.balade, self.infos = balade, {}
             self.cond.notify_all()
-        self.fil = threading.Thread(target=self._travail, args=(balade, lieu), daemon=True)
+        self.fil = threading.Thread(target=self._travail, args=(balade, lieu, anglais), daemon=True)
         self.fil.start()
         return True
 
-    def _travail(self, balade: pathlib.Path, lieu: str):
+    def _travail(self, balade: pathlib.Path, lieu: str, en_anglais: bool = False):
         from . import agent
         out = SORTIE / balade.name
         self.publier({"type": "debut", "nom": balade.name, "lieu": lieu, "sortie": str(out)})
@@ -175,6 +175,8 @@ class Atelier:
             vision = o.llm if o.llm.startswith("ollama:") else None
             c = agent.run(str(balade), str(out), llm_spec=o.llm, lieu=lieu or None, cache_dir=o.cache, online=True,
                           vision_check=vision, poser=True, peinture=o.peinture)
+            if en_anglais or getattr(o, "anglais", False):  # la version anglaise, dans le même fichier
+                c["en"] = anglais.traduire(c, o.llm, dossier_cache(o))
             credits = render.credits(balade)
             html = out / "carnet.html"
             render.render(c, str(html), credits)
@@ -191,6 +193,8 @@ class Atelier:
             if not getattr(o, "sans_voix", False):
                 try:
                     if voix.lire_carnet(c, out / "_atelier"):
+                        if c.get("en"):  # l'étape de la voix entre aussi au journal anglais (le reste vient du cache)
+                            c["en"] = anglais.traduire(c, o.llm, dossier_cache(o))
                         render.render(c, str(html), credits)
                         self.publier({"type": "voix", "url": url(html) + f"?v={int(time.time())}"})
                 except Exception:
@@ -449,7 +453,7 @@ def handler(atelier: Atelier, port: int, preparations: Preparations | None = Non
                         lieu = str(json.loads((src / telephone.FICHE).read_text(encoding="utf-8")).get("nom") or "")[:80]
                     except ValueError:
                         pass
-                ok = atelier.lancer(src, lieu)
+                ok = atelier.lancer(src, lieu, bool(corps.get("anglais")))
                 return self._json({"ok": ok, "raison": "" if ok else "Une balade est déjà en cours."}, 200 if ok else 409)
             if chemin == "/api/telephone":  # « Recevoir du téléphone » : le serveur du réseau local s'ouvre
                 if atelier.telephone is None:
@@ -534,6 +538,8 @@ def main():
     ap.add_argument("--cache", default=None, help="dossier du cache hors-ligne et de la mémoire des réponses")
     ap.add_argument("--sans-navigateur", action="store_true", help="ne pas ouvrir le navigateur")
     ap.add_argument("--sans-voix", action="store_true", help="ne pas lire le carnet à voix haute, comme pour python -m carnet")
+    ap.add_argument("--anglais", action="store_true",
+                    help="toujours ajouter la version anglaise du carnet, comme pour python -m carnet (sinon : la case de la page)")
     ap.add_argument("--port-telephone", type=int, default=telephone.PORT,
                     help=f"port du réseau local où le téléphone envoie ses balades (défaut : {telephone.PORT})")
     o = ap.parse_args()

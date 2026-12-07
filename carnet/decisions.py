@@ -34,9 +34,10 @@ def _fichiers(e: dict) -> list[str]:
     return [pathlib.Path(str(getattr(m, "path", m))).name for m in e.get("media", [])] or e.get("files", [])
 
 
-def dossiers(journal: list[dict], entries: list[dict]) -> list[dict]:
+def dossiers(journal: list[dict], entries: list[dict], outils: dict = OUTILS, regle: str = "ma règle") -> list[dict]:
     """Un dossier par observation examinée : d'où l'agent partait, chaque outil choisi avec son résultat en quelques
-    mots, les refus des garde-fous, le verdict et la raison donnée par le modèle ; n : le numéro de sa planche."""
+    mots, les refus des garde-fous, le verdict et la raison donnée par le modèle ; n : le numéro de sa planche.
+    outils, regle : les noms des outils dans la langue du carnet (carnet/anglais.py pour l'anglais)."""
     par_obs: dict[tuple, dict] = {}
     for s in journal:
         o = s.get("obs")
@@ -49,7 +50,7 @@ def dossiers(journal: list[dict], entries: list[dict]) -> list[dict]:
             if s.get("tool") == "conclure":
                 continue  # la conclusion, c'est le tampon du dossier
         d["question"] |= bool(s.get("question"))
-        d["etapes"].append({"outil": s.get("tool", ""), "nom": OUTILS.get(s.get("tool", ""), "ma règle"),
+        d["etapes"].append({"outil": s.get("tool", ""), "nom": outils.get(s.get("tool", ""), regle),
                             "bref": s.get("bref") or s.get("detail", ""), "detail": s.get("detail", ""),
                             "refuse": bool(s.get("refuse"))})
     planche = {f: e["n"] for e in entries for f in _fichiers(e)}
@@ -60,13 +61,18 @@ def dossiers(journal: list[dict], entries: list[dict]) -> list[dict]:
     return out
 
 
-def tableau(c: dict) -> dict | None:
-    """Ce que montre la partie « Les décisions de l'agent » ; None pour un carnet fait avant elle."""
+def tableau(c: dict, langue: str = "fr") -> dict | None:
+    """Ce que montre la partie « Les décisions de l'agent » ; None pour un carnet fait avant elle.
+    langue="en" : la même partie en anglais, pour la version anglaise du carnet (c["en"], carnet/anglais.py)."""
     D = c.get("decisions")
     if D is None:
         return None
     entries = c["entries"]
-    ds = dossiers(c.get("journal", []), entries)
+    if langue == "en":
+        from .anglais import OUTILS as OUTILS_EN
+        ds = dossiers(c.get("journal", []), entries, OUTILS_EN, "my rule")
+    else:
+        ds = dossiers(c.get("journal", []), entries)
     modele = nom_modele((c.get("modeles") or {}).get("texte", "")) if D.get("enquete") == "modèle" else ""
     etapes = [p for d in ds for p in d["etapes"]]
     verifs = Counter(p["outil"] for p in etapes if p["outil"] in OUTILS and p["outil"] != "conclure")
@@ -77,6 +83,13 @@ def tableau(c: dict) -> dict | None:
     posees = Q.get("posees", [])
     for d in ds:  # ta réponse, sur le dossier de la photo ou du chant
         d["reponse"] = next((q for q in posees if q["fichier"] == d["fichier"]), None)
+
+    if langue == "en":
+        tuiles = _tuiles_en(ds, D, Q, posees, modele, verifs, verdicts, refus, doutes, entries)
+        return {"modele": modele, "tuiles": tuiles, "dossiers": ds,
+                "par_planche": {n: [d for d in ds if d["n"] == n] for n in {d["n"] for d in ds if d["n"]}},
+                "outils": [(OUTILS_EN[k], v) for k, v in verifs.most_common()], "max": max(verifs.values(), default=1),
+                "questions": [q for q in posees if not any(d["reponse"] is q for d in ds)]}
 
     tuiles = []
     # 1. il enquête
@@ -148,3 +161,75 @@ def tableau(c: dict) -> dict | None:
     return {"modele": modele, "tuiles": tuiles, "dossiers": ds, "par_planche": {n: [d for d in ds if d["n"] == n] for n in {d["n"] for d in ds if d["n"]}},
             "outils": [(OUTILS[k], v) for k, v in verifs.most_common()], "max": max(verifs.values(), default=1),
             "questions": [q for q in posees if not any(d["reponse"] is q for d in ds)]}
+
+
+REPONSES_EN = {"confirmé": ("confirmation", "confirmations"), "corrigé": ("correction", "corrections"),
+               "écarté": ("song discarded", "songs discarded"), "je ne sais pas": ("“I don't know”", "“I don't know”")}
+
+
+def _tuiles_en(ds, D, Q, posees, modele, verifs, verdicts, refus, doutes, entries) -> list[dict]:
+    """Les quatre comportements de l'agent, en anglais : mêmes chiffres que tableau() en français."""
+    def pl(n, un, plusieurs):
+        return un if n == 1 else plusieurs
+    tuiles = []
+    if ds:
+        n = sum(verifs.values())
+        lignes = [f"{modele or 'The model'} chose {n} {pl(n, 'check', 'checks')} on its own, one at a time, before concluding"]
+        if verdicts["regle"]:
+            lignes.append(f"{verdicts['regle']} {pl(verdicts['regle'], 'time', 'times')}, with its tool budget spent, "
+                          "my fixed rule decided")
+        if D.get("enquete") == "repli":
+            lignes.append("then it stopped answering: my fixed rule for the rest")
+        tuiles.append({"titre": "I investigate my doubts", "chiffre": len(ds),
+                       "unite": pl(len(ds), "doubt examined", "doubts examined"), "lignes": lignes, "c": "blue"})
+    else:
+        lignes = (["All identifications were certain: nothing to examine"] if not doutes else
+                  ["The model cannot call tools: my fixed rule decided them"] if D.get("enquete") == "repli" else
+                  ["Without an investigation model, my fixed rule decided them"])
+        tuiles.append({"titre": "I investigate my doubts", "chiffre": doutes, "unite": pl(doutes, "doubt", "doubts"),
+                       "lignes": lignes, "c": "blue"})
+    arrets = sum(e["rank"] != "espèce" for e in entries)
+    lignes = ["a species is named only if it reaches 70%"]
+    if refus:
+        lignes.append(f"{refus} {pl(refus, 'request', 'requests')} from {modele or 'the model'} refused by my guardrails")
+    if verdicts["remonte"]:
+        lignes.append(f"{verdicts['remonte']} {pl(verdicts['remonte'], 'time', 'times')} more cautious than my "
+                      "measurements, for a reason found by a tool")
+    if D.get("hors_france"):
+        k = D["hors_france"]
+        lignes.append(f"{k} {pl(k, 'suggestion', 'suggestions')} discarded: not found in France")
+    tuiles.append({"titre": "I only claim what I measure", "chiffre": arrets,
+                   "unite": pl(arrets, "plate stopped before species", "plates stopped before species"),
+                   "lignes": lignes, "c": "red"})
+    if Q.get("poser"):
+        n = len(posees)
+        rep = Counter(q["issue"] for q in posees)
+        lignes = [f"{k} chosen by {modele} during the investigation" for k in [sum(d["question"] for d in ds)] if k and modele]
+        lignes += (["your answers: " + ", ".join(f"{v} {pl(v, *REPONSES_EN[k])}" for k, v in rep.items())] if rep
+                   else ["I had nothing to ask you"])
+        if Q.get("souvenues"):
+            k = Q["souvenues"]
+            lignes.append(f"{k} {pl(k, 'answer', 'answers')} taken from my memory, without asking you again")
+        tuiles.append({"titre": "I ask you", "chiffre": n, "unite": pl(n, "question", "questions"), "lignes": lignes,
+                       "c": "ochre"})
+    else:
+        g = Q.get("gardees", 0)
+        tuiles.append({"titre": "I keep my doubts", "chiffre": g, "unite": pl(g, "doubt flagged", "doubts flagged"),
+                       "lignes": ["notebook made without you: I asked nothing",
+                                  "each doubt is written on its plate, with my lead"], "c": "ochre"})
+    relues = [e for e in entries if "ratees" in e]
+    refaites = sum(e["ratees"] >= 1 for e in relues)
+    phrases, voix = D.get("phrases_retirees", 0), D.get("voix_relues")
+    lignes = []
+    if relues:
+        filtre = sum(e["ratees"] >= 2 for e in relues)
+        lignes.append(f"{len(relues)} watercolours reread by BioCLIP: {refaites} redone"
+                      + (f", {filtre} of them with the classic filter" if filtre else ""))
+    if D.get("textes"):
+        lignes.append(f"{D['textes']} texts checked against the facts: {phrases} {pl(phrases, 'sentence', 'sentences')} removed")
+    if voix is not None:
+        lignes.append(f"the French voice listened to again by Whisper: {voix} {pl(voix, 'sentence', 'sentences')} redone")
+    n = refaites + phrases + (voix or 0)
+    tuiles.append({"titre": "I check what I wrote", "chiffre": n, "unite": pl(n, "correction", "corrections"),
+                   "lignes": lignes or ["nothing to correct"], "c": "green"})
+    return tuiles
