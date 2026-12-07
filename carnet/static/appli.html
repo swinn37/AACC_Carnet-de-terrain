@@ -191,6 +191,8 @@ body.survol .depot{outline-color:var(--tampon);background:#efe6d1}
 .carnet-vue{display:grid;gap:14px}
 .carnet-vue iframe{width:100%;height:calc(100vh - 110px);border:0;background:var(--papier);box-shadow:var(--ombre)}
 .outils{display:flex;flex-wrap:wrap;gap:10px}
+.sciences-bilan{margin:0;font-size:15px;line-height:1.35} .sciences-bilan b{font-family:"Caveat",cursive;font-size:21px}
+.sciences-bilan .demo{color:var(--rouge)} .sciences-bilan a{color:var(--bleu)}
 .arret{padding:26px 30px;max-width:40em}
 .arret h3{font-family:"Caveat",cursive;font-size:32px;margin:0 0 6px;color:var(--rouge)}
 
@@ -339,8 +341,10 @@ dialog::backdrop{background:rgba(48,56,40,.55);overflow:hidden;overscroll-behavi
         <a class="btn" id="ouvrir-saisons" target="_blank" rel="noopener" hidden>Les deux saisons</a>
         <button class="btn" id="partager" type="button" title="Une copie en un seul fichier, à envoyer à qui tu veux">Envoyer à un ami</button>
         <a class="btn" id="envoi" download hidden></a>
+        <button class="btn" id="sciences" type="button" title="Les observations sûres, prêtes à importer sur iNaturalist, Faune-France ou au GBIF : rien n'est envoyé">Partager avec la science</button>
         <button class="btn" id="ouvrir-dossier" type="button">Ouvrir le dossier</button>
       </div>
+      <p class="sciences-bilan" id="sciences-bilan" hidden></p>
       <iframe id="carnet" title="Le carnet de la balade"></iframe>
     </div>
 
@@ -672,7 +676,7 @@ function evenement(ev) {
       $("#encours").hidden = false; $("#nouvelle").hidden = true; $("#bascule").hidden = true;
       $("#vue-arret").hidden = true; $("#carnet").removeAttribute("src"); $("#ouvrir-saisons").hidden = true;
       $("#pdf").setAttribute("aria-disabled", "true"); $("#pdf").removeAttribute("href"); $("#pdf").textContent = "Le PDF s'imprime…";
-      pretAEnvoyer(null);
+      pretAEnvoyer(null); $("#sciences-bilan").hidden = true;
       $("#encours-texte").textContent = "Je me mets au travail"; $("#console").textContent = "";
       montrerTable("table"); montrer("atelier");
       break;
@@ -788,6 +792,28 @@ $("#partager").addEventListener("click", async () => {
     pretAEnvoyer(null);
     bouton.textContent = "Je n'y arrive pas";
   }
+});
+
+/* ---------- partager avec la science : les observations sûres, prêtes à importer, rien n'est envoyé ---------- */
+$("#sciences").addEventListener("click", async () => {
+  const bouton = $("#sciences"), bilan = $("#sciences-bilan");
+  bouton.setAttribute("aria-disabled", "true");
+  bouton.textContent = "Je prépare les fichiers…";
+  let r;
+  try { r = await (await post("/api/sciences")).json(); } catch (e) { r = {ok: false}; }
+  bouton.removeAttribute("aria-disabled");
+  bouton.textContent = "Partager avec la science";
+  if (!r.ok) { bilan.replaceChildren(r.raison || "Je n'y arrive pas."); bilan.hidden = false; return; }
+  const pl = (n, mot) => `${n} ${mot}${n > 1 ? "s" : ""}`;
+  bilan.replaceChildren(
+    h("b", {}, r.pretes ? `${pl(r.pretes, "observation")} prête${r.pretes > 1 ? "s" : ""} à partager` : "Rien d'assez sûr à partager"),
+    r.genre ? ` (dont ${r.genre} au genre seulement)` : "",
+    r.pretes ? " : iNaturalist, Faune-France, GBIF. " : ". ",
+    r.gardees ? `${pl(r.gardees, "autre")}, pas assez sûre${r.gardees > 1 ? "s" : ""}, reste${r.gardees > 1 ? "nt" : ""} dans le carnet. ` : "",
+    r.demo ? h("span", {class: "demo"}, "Balade de démonstration : ses photos et ses sons ne sont pas à toi, n'envoie rien en ton nom. ") : "",
+    h("a", {href: r.lisez_moi, target: "_blank", rel: "noopener"}, "Le mode d'emploi"), " · ",
+    h("a", {href: "#", onclick: (e) => { e.preventDefault(); post("/api/ouvrir", {quoi: "sciences"}); }}, "ouvrir le dossier"));
+  bilan.hidden = false;
 });
 
 /* ---------- les questions de l'agent ---------- */

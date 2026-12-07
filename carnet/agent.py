@@ -91,9 +91,10 @@ class Journal:
         evenements.emettre("etape", **self.steps[-1])
 
 
-def trace_de(walk) -> list[tuple[float, float]] | None:
+def trace_de(walk, minuit: dt.datetime | None = None) -> list[tuple] | None:
     """La trace GPS du téléphone, telle quelle ; une photo ou un son ne s'y ajoute que là où elle a un trou
-    (plus d'une minute sans point) : ailleurs, ils sont déjà sur le chemin."""
+    (plus d'une minute sans point) : ailleurs, ils sont déjà sur le chemin. Avec minuit, chaque point garde
+    aussi son heure, en secondes depuis minuit (pour rejouer la balade sur la carte)."""
     if not walk.track:
         return None
     import bisect
@@ -103,7 +104,14 @@ def trace_de(walk) -> list[tuple[float, float]] | None:
         i = bisect.bisect_left(temps, m.time)
         return all(abs((t - m.time).total_seconds()) > 60 for t in temps[max(0, i - 1):i + 1])
     suite = sorted(walk.track + [(m.time, m.lat, m.lon) for m in walk.all if m.lat is not None and isole(m)], key=lambda x: x[0])
+    if minuit is not None:
+        return [(la, lo, (t - minuit).total_seconds()) for t, la, lo in suite]
     return [(la, lo) for _, la, lo in suite]
+
+
+def _position(e: dict) -> dict:
+    m = next((m for m in e["media"] if m.lat is not None), None)
+    return {"lat": round(m.lat, 6), "lon": round(m.lon, 6)} if m else {"lat": None, "lon": None}
 
 
 def run(folder: str, out_dir: str, llm_spec: str = "none", lieu: str | None = None, cache_dir: str | None = None,
@@ -251,9 +259,10 @@ def run(folder: str, out_dir: str, llm_spec: str = "none", lieu: str | None = No
     for e in ordered:
         for m in e["media"]:
             media_n.setdefault(str(m.path), []).append(e["n"])
-    pts = [{"lat": m.lat, "lon": m.lon, "kind": m.kind, "time": hhmm(m.time),
+    minuit = walk.start.replace(hour=0, minute=0, second=0, microsecond=0)  # l'horloge de la balade rejouée sur la carte
+    pts = [{"lat": m.lat, "lon": m.lon, "kind": m.kind, "time": hhmm(m.time), "t": (m.time - minuit).total_seconds(),
             "n": "·".join(map(str, media_n.get(str(m.path), []))) or None, "path": str(m.path)} for m in walk.all]
-    trace = trace_de(walk)
+    trace = trace_de(walk, minuit)
     carte = mapping.build_map(pts, cache, online=online, trace=trace, heures=(hhmm(walk.start), hhmm(walk.end)))
     near = {p["path"]: p.get("near") for p in pts}
     pos = {p["path"]: (p["lat"], p["lon"]) for p in pts}
@@ -413,6 +422,8 @@ def run(folder: str, out_dir: str, llm_spec: str = "none", lieu: str | None = No
     (out / "carnet.json").write_text(json.dumps(
         [{"n": e["n"], "sci": e["sci"], "fr": e["fr"], "rank": e["rank"], "kind": e["kind"], "confidence": e["confidence"],
           "how": e["how"], "time": e["time"], "near": e.get("near"), "files": [m.path.name for m in e["media"]], "note": e["note"],
-          "doute": e.get("doute", ""), "piste": e.get("piste") or ""}
+          "doute": e.get("doute", ""), "piste": e.get("piste") or "", "groupe": e["group"],
+          # l'heure et la position de la fiche : ce qu'il faut pour la partager (carnet/sciences.py)
+          "date": e["time_dt"].isoformat(timespec="seconds"), **_position(e)}
          for e in ordered], ensure_ascii=False, indent=1), encoding="utf-8")
     return result

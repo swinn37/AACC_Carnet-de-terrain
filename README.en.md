@@ -44,7 +44,7 @@ You give it a folder: photos (JPEG with GPS position, like any phone takes) and 
 | Only claim what it measures | BioCLIP's probabilities summed by genus, family, order, class, kingdom | a species is named only if it reaches 70%; otherwise the notebook stops at the genus, the family... and keeps the likeliest species as a lead |
 | Investigate its doubts | **Ministral 3 8B** (Mistral AI, through Ollama), calling the agent's tools itself | for each uncertain photo or song it chooses what to check: crop the photo and run BioCLIP again, compare two candidates, look up place and season, ask for a visual second opinion (Ministral sees images), listen again with other settings, ask you; then it decides how far to claim |
 | Ask you | you, in the console or the app, and its local memory | when still in doubt, it shows its candidates and lets you decide; it remembers your answer for later walks |
-| Draw the map | cached OpenStreetMap tiles | route rebuilt along the real paths, watercolour washes, place names |
+| Draw the map | cached OpenStreetMap tiles | route rebuilt along the real paths, watercolour washes, place names; the walk replayed on the map, one observation at a time |
 | Paint | **FLUX.2 [klein] 4B** (Black Forest Labs), on the GPU; an OpenCV filter without one; librosa | one watercolour per photo, a portrait of each bird heard, an ink sonogram per song |
 | Check the paintings | **BioCLIP 2** | the species must still be recognisable on each watercolour; otherwise the agent paints it again, then falls back to the filter |
 | Read up | cached French Wikipedia articles | the only facts the writer may use |
@@ -56,6 +56,8 @@ You give it a folder: photos (JPEG with GPS position, like any phone takes) and 
 The watercolours are painted from your photos by a diffusion model running on the GPU, told to make a faithful copy (same framing, same subject, same colours, nothing added). The agent then brings each painting's colours back to the photo's, and has BioCLIP check it.
 
 ![Watercolours: before / after](exemple/captures/aquarelles-avant-apres.jpg)
+
+Under the map, **« Revivre la balade »** (relive the walk) replays the day in about twenty seconds: the line moves along the paths, the clock turns in a corner of the map, and each observation appears where and when it was made, with its name and painted thumbnail. The replay weighs time and distance equally, so a long stop does not freeze it and a long stretch with nothing seen is not skipped; with the phone's GPS track, it follows the track's times. It is all inside the notebook file and plays offline; the printed map stays the whole map.
 
 Safeguards: the writer only gets facts (the observation and the encyclopedia sheet) and is told to invent nothing; the agent writes times, places and doubts itself, and removes any sentence quoting a number found nowhere in the facts. Every identification shows its certainty ("sûr", "probable", "à confirmer") and the score of the model behind it.
 
@@ -101,6 +103,10 @@ After each notebook, the agent lays the walk's route (the one snapped to real pa
 
 The notebook is already a single file: watercolours, map, sonograms, bird songs, the reading aloud and the fonts are all inside, nothing is loaded from elsewhere. What is left is what only works on your own machine, and `python -m carnet.partage sortie/carnet.html` writes a copy ready to send: the link to *Ma collection* is dropped (that page lives on your machine only), the notebook speaks of its author in the third person, and the file is named for a mailbox — `Carnet de terrain - Forêt de Fontainebleau - 18 mai 2023.html`. If your mail service limits attachments, `--max 5` goes under 5 MB, least damage first: smaller watercolours, then a duller voice, then no voice at all — the recordings and their sonograms are never touched. `--sans-voix` drops the reading aloud in one go, `--partager` writes that copy right after the notebook, and in the app the **« Envoyer à un ami »** button prepares it.
 
+## Sharing with citizen science
+
+A well-recorded walk is also useful to science. `python -m carnet my-walk --sciences`, or the **« Partager avec la science »** button in the app, prepares your observations in `sortie/sciences-participatives/` — nothing is sent, you choose where, with your own account. **Only what the notebook claims without doubt goes**: a "sure" species at species level, or the genus alone, flagged as such, when the agent confidently stopped there; the rest stays in the notebook with its reason (on the published Fontainebleau notebook, 12 observations out of 19 go). `inaturalist/` holds the photos and recordings named after the taxon (photos keep their EXIF time and GPS and get the name as an XMP keyword, so iNaturalist's uploader fills in species, time and place), `faune-france.xlsx` the animals for Faune-France's import, `darwin-core.zip` a Darwin Core archive for GBIF, atlases and societies, and `LISEZ-MOI.txt` the step-by-step guide. `python -m carnet.sciences sortie/` does it for a notebook already written (`--balade <folder>` for one written before this export).
+
 ## Results on three real walks
 
 - **Fontainebleau forest** (a real iNaturalist walk, 12 CC-BY photos with position and time put back in the EXIF, and 6 bird recordings from the same forest): photos 9/12 right (best lead), songs 6/6; the notebook claims 6 species and 3 genera, all right. The agent never sees the species names; they are only used to score it afterwards (`tools/score_demo.py`). The three missed photos no longer produce a wrong species: the agent stops at the family or higher and gives its lead.
@@ -118,7 +124,7 @@ The notebook is already a single file: watercolours, map, sonograms, bird songs,
 
 ## The app: drop your walk, watch the agent work
 
-Double-click **`lancer-appli.bat`** (same setup as the demo below): the app opens in your browser. Drop your walk's folder, or pick one of the three example walks, and watch the agent live: its log written step by step, each tool Ministral picks written on the photo or recording it is investigating, your photos laid on the table and turned one by one into watercolours, its questions with the photo shown large or the right passage of the recording, then the finished notebook with its PDF and a button that prepares a copy to send to a friend.
+Double-click **`lancer-appli.bat`** (same setup as the demo below): the app opens in your browser. Drop your walk's folder, or pick one of the three example walks, and watch the agent live: its log written step by step, each tool Ministral picks written on the photo or recording it is investigating, your photos laid on the table and turned one by one into watercolours, its questions with the photo shown large or the right passage of the recording, then the finished notebook with its PDF, a button that prepares a copy to send to a friend, and one that prepares the sure observations for citizen science.
 
 ![The app while painting: the agent's log on the left, the Camargue photos turning into watercolours one by one](exemple/captures/appli-peinture.jpg)
 
@@ -184,7 +190,7 @@ With `--sans-voix` the notebook is ready in two and a half to three minutes; wit
 
 ## Automated tests
 
-Over 160 tests check the notebook's logic without a GPU, without a network and without downloading any model: BioCLIP, BirdNET and Ollama are replaced by stand-ins that answer what they are told. They run on every change, on GitHub, on Windows and Linux (badge at the top). They cover reading a walk (EXIF time zone and GPS, GPX), recognition decisions (no species from another continent, place and season, old names, stopping at the genus), the investigation's guard rails, the questions and memory, the number safeguard, the map on hand-made tiles, watercolour filter and sonograms, HTML and PDF layout, reading aloud, the copy prepared to be sent, the agent end to end on a mini-walk, a clear message at launch when Ollama is not running, and the local app.
+Over 160 tests check the notebook's logic without a GPU, without a network and without downloading any model: BioCLIP, BirdNET and Ollama are replaced by stand-ins that answer what they are told. They run on every change, on GitHub, on Windows and Linux (badge at the top). They cover reading a walk (EXIF time zone and GPS, GPX), recognition decisions (no species from another continent, place and season, old names, stopping at the genus), the investigation's guard rails, the questions and memory, the number safeguard, the map on hand-made tiles, watercolour filter and sonograms, HTML and PDF layout, reading aloud, the copy prepared to be sent, the citizen-science export (what goes and what stays, EXIF kept and XMP added without re-encoding, the spreadsheet and Darwin Core archive read back), the agent end to end on a mini-walk, a clear message at launch when Ollama is not running, and the local app.
 
 ```
 pip install -r tests/requirements.txt
