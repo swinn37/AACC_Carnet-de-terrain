@@ -34,8 +34,14 @@ def datauri(path: str | pathlib.Path, jpeg: bool = False) -> str:
         buf = io.BytesIO()
         ImageChops.multiply(flat, Image.new("RGB", im.size, (243, 234, 214))).save(buf, "JPEG", quality=85)
         return "data:image/jpeg;base64," + base64.b64encode(buf.getvalue()).decode()
+<<<<<<< HEAD
     # types fixés ici : sous Windows, mimetypes lit le registre, qui peut dire audio/mp3 ou rien du tout
     mime = MIME.get(p.suffix.lower()) or mimetypes.guess_type(p.name)[0] or "application/octet-stream"
+=======
+    # Windows tire ces types du registre : .mp3 y devient parfois « audio/mp3 », .woff2 n'y est pas toujours
+    mime = ({".mp3": "audio/mpeg", ".woff2": "font/woff2"}.get(p.suffix) or mimetypes.guess_type(p.name)[0]
+            or {".webp": "image/webp"}.get(p.suffix, "application/octet-stream"))
+>>>>>>> c40cd5a (Lecteur : tests, reprise sans chevauchement, type MIME du mp3)
     return f"data:{mime};base64," + base64.b64encode(p.read_bytes()).decode()
 
 

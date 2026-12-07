@@ -314,7 +314,7 @@ footer a{color:inherit}
   pp.addEventListener('click',function(){
     if(lit){ lecture.pause(); coupe(); }
     else if(voix.ended) va(i+1);  // en pause pendant le chant : on passe à la suite
-    else { lit=true; voix.play(); etat(); }
+    else { coupe(); lit=true; voix.play(); etat(); }  // un chant lancé à la main pendant la pause s'arrête
   });
   bar.querySelector('.suiv').addEventListener('click',function(){ va(i+1); });
   bar.querySelector('.stop').addEventListener('click',arrete);
