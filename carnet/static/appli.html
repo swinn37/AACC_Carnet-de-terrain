@@ -1,0 +1,659 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Carnet de terrain</title>
+<style>
+@font-face{font-family:"Caveat";src:url(/static/fonts/caveat.woff2) format("woff2");font-weight:400 700;font-display:swap}
+@font-face{font-family:"Fell";src:url(/static/fonts/fell.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Fell";font-style:italic;src:url(/static/fonts/fell-italic.woff2) format("woff2");font-display:swap}
+@property --r{syntax:"<percentage>";inherits:false;initial-value:0%}
+
+:root{
+  /* la table du naturaliste : un buvard d'herbier vert-de-gris, des feuilles de carnet, l'encre du carnet,
+     et le violet des tampons d'herbier pour tout ce qu'on peut cliquer */
+  --buvard:#c6cdbb; --buvard-2:#b7bfab; --papier:#f3ead6; --papier-2:#ebe0c6; --etiquette:#fbf6ea;
+  --encre:#33271d; --encre-douce:#5b4a3a; --sepia:#7a5c42; --tampon:#47478a; --tampon-2:#36366e;
+  --vert:#2f6b4f; --ocre:#9a6a17; --rouge:#a3333d; --bleu:#2f5d8a; --scotch:rgba(226,211,160,.75);
+  --ombre:0 1px 0 rgba(51,39,29,.08),0 10px 24px -14px rgba(40,48,30,.55);
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{background:var(--buvard);color:var(--encre);font:17px/1.45 "Fell",Georgia,serif;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 .2 0 0 0 0 .24 0 0 0 0 .16 0 0 0 .11 0'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23f)'/%3E%3C/svg%3E")}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--tampon);outline-offset:3px}
+[hidden]{display:none!important}
+.main{font-family:"Caveat",cursive}
+.latin{font-style:italic;color:var(--encre-douce)}
+.discret{color:var(--encre-douce)}
+
+/* boutons-tampons */
+.btn{display:inline-flex;align-items:center;gap:.45em;padding:.5em 1.05em;border:1.5px solid var(--tampon);border-radius:4px;
+  background:transparent;color:var(--tampon);cursor:pointer;text-decoration:none;font-size:16px;line-height:1.2}
+.btn:hover{background:rgba(71,71,138,.08)}
+.btn.plein{background:var(--tampon);color:var(--etiquette)}
+.btn.plein:hover{background:var(--tampon-2)}
+.btn[aria-disabled=true]{opacity:.55;pointer-events:none}
+.lien{background:none;border:0;padding:0;color:var(--tampon);text-decoration:underline;text-underline-offset:3px;cursor:pointer;font-size:15px}
+
+/* feuille de carnet scotchée */
+.feuille{position:relative;background:var(--papier);box-shadow:var(--ombre);border-radius:2px}
+.feuille.scotch::before,.feuille.scotch::after{content:"";position:absolute;width:92px;height:26px;background:var(--scotch);
+  top:-11px;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.feuille.scotch::before{left:34px;transform:rotate(-4deg)}
+.feuille.scotch::after{right:34px;transform:rotate(3deg)}
+
+/* ---------- accueil ---------- */
+#accueil{max-width:1040px;margin:0 auto;padding:56px 28px 40px}
+#accueil h1{font-weight:400;font-size:clamp(44px,6vw,68px);line-height:1;margin:0;letter-spacing:-.01em}
+#accueil .chapo{font-style:italic;font-size:21px;color:var(--encre-douce);margin:12px 0 38px;max-width:36em}
+.depot{padding:46px 48px 40px;outline:2px dashed transparent;outline-offset:-14px;transition:outline-color .15s,background-color .15s}
+.depot h2{font-family:"Caveat",cursive;font-weight:700;font-size:46px;line-height:1;margin:0 0 8px}
+.depot p{margin:0 0 26px;color:var(--encre-douce);max-width:34em}
+.depot .actions{display:flex;flex-wrap:wrap;align-items:end;gap:18px 28px}
+.depot label{display:grid;gap:4px;font-size:15px;color:var(--encre-douce);flex:0 1 auto;min-width:0;max-width:100%}
+.depot input[type=text]{width:min(17em,100%);padding:.45em .1em;border:0;border-bottom:1.5px solid var(--sepia);background:transparent;font-family:"Caveat",cursive;font-size:24px}
+.depot input[type=text]:focus-visible{outline:0;border-bottom-color:var(--tampon)}
+body.survol .depot{outline-color:var(--tampon);background:#efe6d1}
+.depot progress{width:min(420px,100%);height:10px;accent-color:var(--tampon)}
+.depot .erreur{color:var(--rouge);margin-top:14px}
+
+.exemples{margin-top:46px}
+.exemples h2{font-weight:400;font-size:22px;margin:0 0 16px}
+.exemples .liste{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:22px}
+.exemple{display:grid;grid-template-rows:auto auto;text-align:left;padding:0;border:0;cursor:pointer;background:var(--etiquette);box-shadow:var(--ombre);border-radius:2px;overflow:hidden}
+.exemple .bande{display:grid;grid-template-columns:repeat(5,1fr);height:96px}
+.exemple .bande img{width:100%;height:100%;object-fit:cover;display:block;filter:saturate(.85)}
+.exemple .texte{padding:12px 16px 14px;display:flex;align-items:baseline;justify-content:space-between;gap:12px;border-top:1px solid var(--papier-2)}
+.exemple .lieu{font-family:"Caveat",cursive;font-weight:700;font-size:30px;line-height:1}
+.exemple .compte{font-size:15px;color:var(--encre-douce)}
+.exemple:hover .lieu{color:var(--tampon)}
+.exemple:hover{transform:translateY(-1px)}
+.local{margin-top:44px;font-size:15px;color:var(--encre-douce);max-width:46em}
+.local b{font-weight:400;color:var(--encre)}
+
+/* ---------- atelier ---------- */
+#atelier{display:grid;grid-template-columns:minmax(300px,370px) 1fr;min-height:100vh}
+.journal{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;background:var(--papier);
+  background-image:linear-gradient(90deg,transparent 52px,rgba(163,51,61,.45) 52px,rgba(163,51,61,.45) 53.5px,transparent 53.5px),
+  repeating-linear-gradient(transparent 0 31px,rgba(47,93,138,.16) 31px 32px);box-shadow:var(--ombre)}
+.journal header{padding:20px 20px 10px 66px}
+.journal .retour{font-size:14px}
+.journal h1{font-family:"Caveat",cursive;font-weight:700;font-size:36px;line-height:1;margin:6px 0 2px}
+.journal .sous{font-size:15px;color:var(--encre-douce);font-style:italic}
+.etapes{flex:1;overflow:auto;list-style:none;margin:0;padding:6px 18px 10px 0}
+.etape{display:grid;grid-template-columns:46px 1fr;column-gap:20px;padding:6px 0 8px}
+.etape .duree{font-family:"Caveat",cursive;font-size:16px;line-height:1.05;color:var(--rouge);text-align:right;padding-top:6px}
+.etape .titre{font-family:"Caveat",cursive;font-weight:700;font-size:24px;line-height:1.1}
+.etape .detail{font-size:14.5px;line-height:1.4;color:var(--encre-douce);margin-top:2px;overflow-wrap:anywhere}
+.etape .outil{font-size:13.5px;font-style:italic;color:var(--sepia);margin-top:3px}
+.etape.sous{padding:0 0 5px}
+.etape.sous > div{border-left:2px solid var(--papier-2);padding-left:12px;margin-left:6px}
+.etape.sous .titre{font-size:19px;font-weight:400}
+.etape.sous .duree{font-size:14px;opacity:.75}
+.etape.fin .titre{color:var(--vert)}
+.etape.erreur .titre{color:var(--rouge)}
+.encours{border-top:1px solid var(--papier-2);padding:12px 18px 16px 66px;background:rgba(243,234,214,.92)}
+.encours .quoi{display:flex;align-items:baseline;gap:10px;font-family:"Caveat",cursive;font-size:23px}
+.encours .chrono{font-size:14px;color:var(--sepia)}
+.encours .console{font-size:12.5px;color:var(--encre-douce);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:3px;min-height:1.4em}
+.plume{width:9px;height:9px;border-radius:50%;background:var(--encre);align-self:center;animation:goutte 1.4s ease-in-out infinite}
+@keyframes goutte{50%{transform:scale(.55);opacity:.45}}
+
+.table{padding:26px 30px 60px;min-width:0}
+.bandeau{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;margin-bottom:22px;min-height:42px}
+.bandeau h2{font-weight:400;font-size:24px;margin:0;margin-right:auto}
+.bascule{display:inline-flex;border:1.5px solid var(--tampon);border-radius:4px;overflow:hidden}
+.bascule button{border:0;background:transparent;color:var(--tampon);padding:.45em 1em;cursor:pointer;font-size:15px}
+.bascule button[aria-pressed=true]{background:var(--tampon);color:var(--etiquette)}
+.section-titre{font-family:"Caveat",cursive;font-weight:700;font-size:28px;margin:8px 0 12px;color:var(--encre)}
+.section-titre .discret{font-family:"Fell",Georgia,serif;font-weight:400;font-size:15px;margin-left:8px}
+.planches{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:22px 20px;margin-bottom:34px}
+
+.fiche{margin:0;background:var(--papier);box-shadow:var(--ombre);border-radius:2px;padding:10px 10px 0;display:flex;flex-direction:column}
+.cadre{position:relative;aspect-ratio:4/3;overflow:hidden;background:var(--papier-2)}
+.cadre img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cadre .aquarelle{object-fit:contain;mix-blend-mode:multiply;opacity:0;
+  -webkit-mask-image:radial-gradient(circle at 48% 52%,#000 var(--r),transparent calc(var(--r) + 22%));
+  mask-image:radial-gradient(circle at 48% 52%,#000 var(--r),transparent calc(var(--r) + 22%))}
+.cadre .photo{transition:opacity 1.6s ease .3s}
+.peinte .cadre{background:var(--papier)}
+.peinte .cadre .photo{opacity:0}
+.peinte .cadre .aquarelle{opacity:1;animation:lavis 2.2s cubic-bezier(.2,.6,.3,1) both}
+@keyframes lavis{from{--r:0%}to{--r:110%}}
+.cadre.son{display:grid;place-items:center;aspect-ratio:4/3}
+.cadre.son svg{width:62%;opacity:.55}
+.sono{display:block;width:100%;margin-top:8px;border:0;padding:0;background:none;cursor:pointer;position:relative}
+.sono img{display:block;width:100%;height:46px;object-fit:cover;mix-blend-mode:multiply}
+.sono::after{content:"▶";position:absolute;left:6px;top:50%;transform:translateY(-50%);font-size:13px;color:var(--bleu)}
+.sono.joue::after{content:"■"}
+.etiquette{margin:10px -10px 0;padding:9px 12px 11px;background:var(--etiquette);border-top:1px solid var(--papier-2);display:grid;grid-template-columns:auto 1fr auto;column-gap:9px;align-items:baseline;min-height:68px}
+.etiquette .num{font-family:"Caveat",cursive;font-weight:700;font-size:21px;color:var(--vert);grid-row:span 2}
+.etiquette .num.son{color:var(--bleu)}
+.etiquette .nom{font-family:"Caveat",cursive;font-weight:700;font-size:23px;line-height:1.05}
+.etiquette .heure{font-size:13.5px;color:var(--sepia);white-space:nowrap}
+.etiquette .latin{font-size:14px;grid-column:2/4}
+.etiquette.attente{color:var(--encre-douce);grid-template-columns:1fr;font-size:14px;align-content:center}
+.etiquette.attente .latin{grid-column:1}
+.etiquette .piste{grid-column:2/4;font-size:13.5px;font-style:italic;color:var(--ocre)}
+.etiquette .doute{grid-column:2/4;margin-top:6px;font-family:"Caveat",cursive;font-size:17px;line-height:1.1;color:var(--rouge)}
+.certitude{justify-self:start;grid-column:2/4;margin-top:5px;font-size:13px;padding:0 .55em;border:1.3px solid;border-radius:3px;transform:rotate(-1.5deg)}
+.certitude.sur{color:var(--vert)} .certitude.probable{color:var(--ocre)} .certitude.aconfirmer{color:var(--rouge)}
+
+.cassettes{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:20px;list-style:none;padding:0}
+.cassette{display:flex;align-items:center;gap:10px;background:var(--etiquette);box-shadow:var(--ombre);border-radius:3px;padding:6px 12px 6px 6px;font-size:14px}
+.cassette button{width:30px;height:30px;border-radius:50%;border:1.5px solid var(--bleu);background:transparent;color:var(--bleu);cursor:pointer;font-size:11px}
+.cassette .trouves{font-family:"Caveat",cursive;font-weight:700;font-size:18px;color:var(--bleu)}
+
+.carnet-vue{display:grid;gap:14px}
+.carnet-vue iframe{width:100%;height:calc(100vh - 110px);border:0;background:var(--papier);box-shadow:var(--ombre)}
+.outils{display:flex;flex-wrap:wrap;gap:10px}
+.arret{padding:26px 30px;max-width:40em}
+.arret h3{font-family:"Caveat",cursive;font-size:32px;margin:0 0 6px;color:var(--rouge)}
+
+/* ---------- la question ---------- */
+dialog{border:0;padding:0;background:var(--papier);color:var(--encre);box-shadow:0 30px 80px -20px rgba(20,24,14,.6);
+  width:min(1020px,94vw);max-height:92vh;border-radius:3px}
+dialog:modal{overscroll-behavior:contain}
+dialog::backdrop{background:rgba(48,56,40,.55);overflow:hidden;overscroll-behavior:contain}
+.q{display:grid;grid-template-columns:1.15fr 1fr;min-height:min(560px,86vh)}
+.q .vue{background:#2b2620;display:grid;place-items:center;min-height:260px}
+.q .vue img{max-width:100%;max-height:86vh;display:block}
+.q .vue.son{background:var(--papier-2);padding:30px;align-content:center;gap:18px}
+.q .vue.son svg{width:min(320px,80%);opacity:.6}
+.q .vue audio{width:min(360px,100%)}
+.q .texte{padding:30px 32px 26px;display:flex;flex-direction:column;gap:14px;overflow:auto}
+.q h1{font-family:"Caveat",cursive;font-weight:700;font-size:38px;line-height:1.05;margin:0}
+.q .pourquoi{margin:0;color:var(--encre-douce)}
+.choix{display:grid;gap:8px}
+.choix button{display:grid;grid-template-columns:1fr auto;align-items:baseline;gap:2px 12px;text-align:left;padding:.55em .85em;
+  border:1.5px solid var(--papier-2);border-radius:4px;background:var(--etiquette);cursor:pointer}
+.choix button:hover{border-color:var(--tampon)}
+.choix .fr{font-family:"Caveat",cursive;font-weight:700;font-size:24px;line-height:1.1}
+.choix .latin{font-size:14.5px;grid-column:1}
+.choix .marque{grid-row:1/3;grid-column:2;font-size:13px;color:var(--tampon);font-style:italic;text-align:right}
+.autre label{font-size:15px;color:var(--encre-douce)}
+.autre input{width:100%;padding:.4em .1em;border:0;border-bottom:1.5px solid var(--sepia);background:transparent;font-family:"Caveat",cursive;font-size:24px}
+.autre input:focus-visible{outline:0;border-bottom-color:var(--tampon)}
+.autre .rien{font-size:14px;color:var(--rouge);margin-top:4px}
+.q .bas{margin-top:auto;display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px}
+
+@media (max-width:860px){
+  #atelier{grid-template-columns:1fr}
+  .journal{position:static;height:auto;max-height:60vh}
+  .q{grid-template-columns:1fr}
+  .q .vue img{max-height:40vh}
+  .depot{padding:36px 24px 30px}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+</style>
+</head>
+<body>
+
+<main id="accueil" hidden>
+  <h1>Carnet de terrain</h1>
+  <p class="chapo">Tes photos et tes chants d'oiseaux deviennent un carnet naturaliste, peint et écrit sur cet ordinateur.</p>
+
+  <section class="feuille scotch depot" aria-labelledby="depot-titre">
+    <div id="depot-choix">
+      <h2 id="depot-titre">Glisse ici le dossier de ta balade</h2>
+      <p>Les photos du téléphone, avec leur position GPS, et les enregistrements de chants (mp3, m4a, wav). L'agent s'occupe du reste, et te demande quand il hésite.</p>
+      <div class="actions">
+        <button class="btn plein" id="choisir" type="button">Choisir le dossier</button>
+        <label>Lieu de la balade (facultatif)
+          <input type="text" id="lieu" placeholder="Marais de Brière" autocomplete="off">
+        </label>
+      </div>
+      <input type="file" id="dossier" webkitdirectory multiple hidden>
+    </div>
+    <div id="depot-envoi" hidden>
+      <h2>J'apporte tes fichiers à l'agent</h2>
+      <p id="envoi-texte"></p>
+      <progress id="envoi-barre" max="1" value="0"></progress>
+    </div>
+    <p class="erreur" id="depot-erreur" role="alert" hidden></p>
+  </section>
+
+  <section class="exemples" aria-labelledby="exemples-titre">
+    <h2 id="exemples-titre">Pas de balade sous la main ? Essaie avec une vraie balade d'exemple.</h2>
+    <div class="liste" id="exemples"></div>
+  </section>
+
+  <p class="local">Tes photos et tes sons ne quittent pas cet ordinateur. Ici tournent <b>BirdNET</b> pour les chants,
+    <b>BioCLIP 2</b> pour les photos, <b>FLUX.2 [klein]</b> pour les aquarelles et <b>Ministral 3</b> pour le texte.</p>
+</main>
+
+<div id="atelier" hidden>
+  <aside class="journal" aria-labelledby="journal-titre">
+    <header>
+      <button class="lien retour" id="nouvelle" type="button" hidden>Nouvelle balade</button>
+      <h1 id="journal-titre">Journal de l'agent</h1>
+      <div class="sous"><span id="balade-nom"></span><span id="total"></span></div>
+    </header>
+    <ol class="etapes" id="etapes" aria-live="polite"></ol>
+    <div class="encours" id="encours">
+      <div class="quoi"><span class="plume" aria-hidden="true"></span><span id="encours-texte">Je me mets au travail</span></div>
+      <div class="chrono" id="chrono"></div>
+      <div class="console" id="console"></div>
+    </div>
+  </aside>
+
+  <main class="table">
+    <div class="bandeau">
+      <h2 id="table-titre">La table de travail</h2>
+      <div class="bascule" id="bascule" hidden>
+        <button type="button" data-vue="carnet" aria-pressed="true">Le carnet</button>
+        <button type="button" data-vue="table" aria-pressed="false">La table de travail</button>
+      </div>
+    </div>
+
+    <div id="vue-table">
+      <h3 class="section-titre">Ce que tu as vu <span class="discret" id="compte-photos"></span></h3>
+      <div class="planches" id="photos"></div>
+      <h3 class="section-titre" id="titre-sons">Ce que tu as entendu <span class="discret" id="compte-sons"></span></h3>
+      <ul class="cassettes" id="sons"></ul>
+      <div class="planches" id="oiseaux"></div>
+    </div>
+
+    <div id="vue-carnet" class="carnet-vue" hidden>
+      <div class="outils">
+        <a class="btn plein" id="ouvrir-carnet" target="_blank" rel="noopener">Ouvrir le carnet dans un onglet</a>
+        <a class="btn" id="pdf" aria-disabled="true" download>Le PDF s'imprime…</a>
+        <button class="btn" id="ouvrir-dossier" type="button">Ouvrir le dossier</button>
+      </div>
+      <iframe id="carnet" title="Le carnet de la balade"></iframe>
+    </div>
+
+    <div id="vue-arret" class="feuille arret" hidden>
+      <h3>L'agent s'est arrêté</h3>
+      <p id="arret-texte"></p>
+      <button class="btn plein" type="button" id="arret-retour">Revenir à l'accueil</button>
+    </div>
+  </main>
+</div>
+
+<dialog id="question" aria-labelledby="q-titre">
+  <div class="q">
+    <div class="vue" id="q-vue"></div>
+    <div class="texte">
+      <h1 id="q-titre"></h1>
+      <p class="pourquoi" id="q-pourquoi"></p>
+      <div class="choix" id="q-choix"></div>
+      <div class="autre" id="q-autre">
+        <label for="q-nom">Un autre nom, en français ou en latin</label>
+        <input id="q-nom" type="text" autocomplete="off" placeholder="genévrier, Juniperus…">
+        <div class="choix" id="q-suggestions" aria-live="polite"></div>
+        <div class="rien" id="q-rien" hidden></div>
+      </div>
+      <div class="bas">
+        <button class="btn" type="button" data-reponse="">Je ne sais pas</button>
+        <button class="lien" type="button" id="q-seul">Ne plus me demander : finis sans moi</button>
+      </div>
+    </div>
+  </div>
+</dialog>
+
+<script>
+"use strict";
+const $ = (s) => document.querySelector(s);
+function h(tag, attrs = {}, ...kids) {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (k === "class") el.className = v;
+    else if (k.startsWith("on")) el.addEventListener(k.slice(2), v);
+    else if (v !== false && v != null) el.setAttribute(k, v === true ? "" : v);
+  }
+  el.append(...kids.flat().filter((x) => x != null && x !== false));
+  return el;
+}
+const post = (url, data) => fetch(url, {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(data || {})});
+const secondes = (s) => (s < 60 ? `${s.toFixed(s < 10 ? 1 : 0)} s` : `${Math.floor(s / 60)} min ${String(Math.round(s % 60)).padStart(2, "0")}`).replace(".", ",");
+const CERT = {"sûr": "sur", "probable": "probable", "à confirmer": "aconfirmer"};
+const ONDE = `<svg viewBox="0 0 120 40" aria-hidden="true"><path d="M2 20h10l3-9 4 18 4-24 4 30 4-26 4 20 3-12 3 8h8l3-6 3 10 3-14 3 16 3-8h10l2-5 3 9 3-6h20" fill="none" stroke="#2f5d8a" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/></svg>`;
+
+/* ---------- accueil : dossier glissé ou choisi, balades d'exemple ---------- */
+const GARDES = /\.(jpe?g|png|heic|webp|wav|mp3|m4a|flac|ogg|aac|gpx)$/i;
+
+async function lireEntree(entree, chemin) {
+  if (entree.isFile) return [await new Promise((ok, ko) => entree.file((f) => ok({f, chemin: chemin + f.name}), ko))];
+  const lecteur = entree.createReader(), tout = [];
+  for (;;) {
+    const lot = await new Promise((ok, ko) => lecteur.readEntries(ok, ko));
+    if (!lot.length) break;
+    tout.push(...lot);
+  }
+  return (await Promise.all(tout.map((e) => lireEntree(e, chemin + entree.name + "/")))).flat();
+}
+
+function erreurDepot(texte) {
+  $("#depot-erreur").textContent = texte;
+  $("#depot-erreur").hidden = !texte;
+  $("#depot-choix").hidden = false;
+  $("#depot-envoi").hidden = true;
+}
+
+async function envoyer(nom, fichiers) {
+  fichiers = fichiers.filter((x) => GARDES.test(x.f.name));
+  if (!fichiers.length) return erreurDepot("Je ne trouve ni photo ni enregistrement dans ce dossier.");
+  erreurDepot("");
+  $("#depot-choix").hidden = true;
+  $("#depot-envoi").hidden = false;
+  const id = `${nom}-${new Date().toISOString().slice(0, 19).replace(/\D/g, "")}`;
+  const barre = $("#envoi-barre");
+  barre.max = fichiers.length;
+  let fait = 0;
+  const suivant = () => {
+    barre.value = fait;
+    $("#envoi-texte").textContent = `${fait} fichier${fait > 1 ? "s" : ""} sur ${fichiers.length}`;
+  };
+  suivant();
+  const file = [...fichiers];
+  async function ouvrier() {
+    for (let x; (x = file.shift()); ) {
+      const chemin = x.chemin.split("/").slice(1).map(encodeURIComponent).join("/") || encodeURIComponent(x.f.name);
+      const r = await fetch(`/api/envoi/${encodeURIComponent(id)}/${chemin}`, {method: "PUT", body: x.f, headers: {"X-Date": String(x.f.lastModified)}});
+      if (!r.ok && r.status !== 400) throw new Error(`envoi de ${x.f.name} : ${r.status}`);
+      fait++;
+      suivant();
+    }
+  }
+  try {
+    await Promise.all([ouvrier(), ouvrier(), ouvrier()]);
+    await lancer({envoi: id, lieu: $("#lieu").value});
+  } catch (e) {
+    erreurDepot(`L'envoi s'est arrêté (${e.message}). Réessaie.`);
+  }
+}
+
+async function lancer(corps) {
+  const r = await post("/api/lancer", corps);
+  if (!r.ok) erreurDepot((await r.json()).raison || "L'agent n'a pas pu démarrer.");
+}
+
+let profondeur = 0;
+addEventListener("dragenter", (e) => { if (!$("#accueil").hidden) { e.preventDefault(); profondeur++; document.body.classList.add("survol"); } });
+addEventListener("dragleave", () => { if (--profondeur <= 0) { profondeur = 0; document.body.classList.remove("survol"); } });
+addEventListener("dragover", (e) => { if (!$("#accueil").hidden) e.preventDefault(); });
+addEventListener("drop", (e) => {
+  e.preventDefault();
+  profondeur = 0;
+  document.body.classList.remove("survol");
+  if ($("#accueil").hidden) return;
+  const entrees = [...e.dataTransfer.items].map((i) => i.webkitGetAsEntry && i.webkitGetAsEntry()).filter(Boolean);
+  if (!entrees.length) return;
+  const nom = entrees.length === 1 && entrees[0].isDirectory ? entrees[0].name : "balade";
+  // chemins « Dossier/sous-dossier/fichier » : envoyer() enlève le premier niveau
+  Promise.all(entrees.map((en) => lireEntree(en, en.isDirectory ? "" : "balade/")))
+    .then((l) => envoyer(nom, l.flat()))
+    .catch(() => erreurDepot("Je n'arrive pas à lire ce dossier."));
+});
+$("#choisir").addEventListener("click", () => $("#dossier").click());
+$("#dossier").addEventListener("change", (e) => {
+  const fs = [...e.target.files];
+  if (!fs.length) return;
+  envoyer(fs[0].webkitRelativePath.split("/")[0] || "balade", fs.map((f) => ({f, chemin: f.webkitRelativePath || "balade/" + f.name})));
+  e.target.value = "";
+});
+
+fetch("/api/demos").then((r) => r.json()).then((demos) => {
+  $("#exemples").append(...demos.map((d) => h("button", {class: "exemple", type: "button", onclick: () => lancer({demo: d.id})},
+    h("span", {class: "bande", "aria-hidden": "true"}, d.apercu.map((u) => h("img", {src: u, alt: "", loading: "lazy"}))),
+    h("span", {class: "texte"}, h("span", {class: "lieu"}, d.lieu),
+      h("span", {class: "compte"}, `${d.photos} photos, ${d.sons} enregistrements`)))));
+  if (!demos.length) $(".exemples").hidden = true;
+});
+
+/* ---------- l'atelier, construit à partir des événements de l'agent ---------- */
+let vue = "accueil", debut = 0, derniere = 0, actif = false, carnetPret = false;
+const lecteur = new Audio();
+let boutonJoue = null;
+
+function montrer(v) {
+  vue = v;
+  $("#accueil").hidden = v !== "accueil";
+  $("#atelier").hidden = v === "accueil";
+  if (v === "accueil") { erreurDepot(""); $("#lieu").focus(); }
+}
+function montrerTable(quoi) {
+  $("#vue-table").hidden = quoi !== "table";
+  $("#vue-carnet").hidden = quoi !== "carnet";
+  for (const b of document.querySelectorAll("#bascule button")) b.setAttribute("aria-pressed", String(b.dataset.vue === quoi));
+  $("#table-titre").textContent = quoi === "carnet" ? $("#table-titre").dataset.carnet || "Ton carnet" : "La table de travail";
+}
+document.querySelectorAll("#bascule button").forEach((b) => b.addEventListener("click", () => montrerTable(b.dataset.vue)));
+
+function jouer(bouton, src) {
+  if (boutonJoue === bouton && !lecteur.paused) { lecteur.pause(); return; }
+  lecteur.src = src;
+  lecteur.play();
+  boutonJoue?.classList.remove("joue");
+  boutonJoue = bouton;
+  bouton.classList.add("joue");
+}
+lecteur.addEventListener("pause", () => boutonJoue?.classList.remove("joue"));
+lecteur.addEventListener("ended", () => boutonJoue?.classList.remove("joue"));
+
+function etiquette(p) {
+  return h("figcaption", {class: "etiquette"},
+    h("span", {class: "num" + (p.kind === "son" ? " son" : "")}, p.n),
+    h("span", {class: "nom"}, p.fr),
+    h("span", {class: "heure"}, p.time),
+    p.fr !== p.sci || (p.rank && p.rank !== "espèce")
+      ? h("span", {class: "latin"}, p.sci + (p.rank && p.rank !== "espèce" ? ` (${p.rank})` : "")) : null,
+    p.piste ? h("span", {class: "piste"}, `piste : ${p.piste}`) : null,
+    h("span", {class: "certitude " + (CERT[p.confidence] || "aconfirmer")}, p.confidence),
+    p.doute ? h("span", {class: "doute"}, p.doute) : null);
+}
+
+function fichePhoto(x) {
+  return h("figure", {class: "fiche", "data-fichier": x.nom},
+    h("div", {class: "cadre"}, h("img", {class: "photo", src: x.url, alt: `Photo ${x.nom}`, loading: "lazy"})),
+    h("figcaption", {class: "etiquette attente"}, h("span", {}, x.nom), h("span", {class: "latin"}, "pas encore peinte")));
+}
+
+function planche(p) {
+  const photo = p.fichiers.map((f) => document.querySelector(`#photos .fiche[data-fichier="${CSS.escape(f)}"]`)).find(Boolean);
+  let fiche = photo || document.querySelector(`#oiseaux .fiche[data-n="${p.n}"]`);
+  if (!fiche) {
+    fiche = h("figure", {class: "fiche"}, h("div", {class: "cadre son"}), h("figcaption"));
+    fiche.querySelector(".cadre").innerHTML = ONDE;
+    $("#oiseaux").append(fiche);
+  }
+  fiche.dataset.n = p.n;
+  const cadre = fiche.querySelector(".cadre");
+  if (p.image && !cadre.querySelector(".aquarelle")) {
+    cadre.classList.remove("son");
+    cadre.querySelector("svg")?.remove();
+    const img = h("img", {class: "aquarelle", alt: `Aquarelle : ${p.fr}`});
+    img.addEventListener("load", () => fiche.classList.add("peinte"), {once: true});
+    img.src = p.image;
+    cadre.append(img);
+  }
+  if (p.sonogram && !fiche.querySelector(".sono")) {
+    const b = h("button", {class: "sono", type: "button", "aria-label": `Écouter le chant : ${p.fr}`}, h("img", {src: p.sonogram, alt: ""}));
+    b.addEventListener("click", () => jouer(b, p.audio));
+    cadre.after(b);
+  }
+  fiche.querySelector("figcaption").replaceWith(etiquette(p));
+  for (const f of p.fichiers) {
+    const c = document.querySelector(`#sons .cassette[data-fichier="${CSS.escape(f)}"] .trouves`);
+    if (!c) continue;
+    const ns = new Set((c.dataset.ns || "").split(",").filter(Boolean)).add(String(p.n));
+    c.dataset.ns = [...ns].join(",");
+    c.textContent = [...ns].map((n) => `n° ${n}`).join(", ");
+  }
+}
+
+function etape(titre, detail, outil, duree, classe) {
+  const li = h("li", {class: "etape" + (classe ? " " + classe : "")},
+    h("span", {class: "duree"}, duree),
+    h("div", {}, h("div", {class: "titre"}, titre), detail ? h("div", {class: "detail"}, detail) : null,
+      outil ? h("div", {class: "outil"}, "avec " + outil) : null));
+  $("#etapes").append(li);
+  const liste = $("#etapes");
+  liste.scrollTop = liste.scrollHeight;
+}
+
+function evenement(ev) {
+  switch (ev.type) {
+    case "debut":
+      debut = derniere = ev.t; actif = true; carnetPret = false;
+      $("#etapes").replaceChildren(); $("#photos").replaceChildren(); $("#sons").replaceChildren(); $("#oiseaux").replaceChildren();
+      $("#balade-nom").textContent = ev.lieu || ev.nom;
+      $("#encours").hidden = false; $("#nouvelle").hidden = true; $("#bascule").hidden = true;
+      $("#vue-arret").hidden = true; $("#carnet").removeAttribute("src");
+      $("#pdf").setAttribute("aria-disabled", "true"); $("#pdf").removeAttribute("href"); $("#pdf").textContent = "Le PDF s'imprime…";
+      $("#encours-texte").textContent = "Je me mets au travail"; $("#console").textContent = "";
+      montrerTable("table"); montrer("atelier");
+      break;
+    case "balade":
+      $("#photos").append(...ev.photos.map(fichePhoto));
+      $("#compte-photos").textContent = ev.photos.length ? `${ev.photos.length} photos` : "";
+      $("#sons").append(...ev.sons.map((x) => {
+        const b = h("button", {type: "button", "aria-label": `Écouter ${x.nom}`}, "▶");
+        b.addEventListener("click", () => jouer(b, x.url));
+        return h("li", {class: "cassette", "data-fichier": x.nom}, b, h("span", {}, x.nom), h("span", {class: "trouves"}));
+      }));
+      $("#compte-sons").textContent = ev.sons.length ? `${ev.sons.length} enregistrements` : "";
+      $("#titre-sons").hidden = !ev.sons.length;
+      break;
+    case "etape":
+      etape(ev.title, ev.detail, ev.tool, secondes(ev.seconds), ev.niveau === 2 ? "sous" : "");
+      derniere = ev.t;
+      $("#encours-texte").textContent = "Je travaille";
+      break;
+    case "console":
+      $("#console").textContent = ev.ligne;
+      break;
+    case "planche":
+      planche(ev);
+      $("#encours-texte").textContent = `Je peins : ${document.querySelectorAll(".fiche[data-n]").length} planches`;
+      break;
+    case "question":
+      attente = ev; plusTard(majQuestion);
+      break;
+    case "reponse":
+      if (attente && attente.id === ev.id) attente = null;
+      plusTard(majQuestion);
+      break;
+    case "carnet":
+      carnetPret = true;
+      etape("Ton carnet est prêt", `${ev.especes} espèces, « ${ev.titre} »`, "", secondes(ev.t - debut), "fin");
+      $("#table-titre").dataset.carnet = ev.titre;
+      $("#carnet").src = ev.url;
+      $("#ouvrir-carnet").href = ev.url;
+      $("#bascule").hidden = false;
+      $("#encours-texte").textContent = "J'imprime le PDF";
+      montrerTable("carnet");
+      break;
+    case "pdf":
+      if (ev.url) { $("#pdf").href = ev.url; $("#pdf").removeAttribute("aria-disabled"); $("#pdf").textContent = "Le PDF à imprimer"; }
+      else { $("#pdf").textContent = "Pas de PDF"; $("#pdf").title = ev.erreur; }
+      break;
+    case "erreur":
+      etape("Je m'arrête", ev.message, "", secondes(ev.t - debut), "erreur");
+      $("#arret-texte").textContent = ev.message;
+      $("#vue-arret").hidden = false; $("#vue-table").hidden = true; $("#vue-carnet").hidden = true;
+      break;
+    case "fin":
+      actif = false; attente = null; plusTard(majQuestion);
+      $("#encours").hidden = true; $("#nouvelle").hidden = false;
+      $("#total").textContent = `, ${secondes(Math.max(0, ev.t - debut))} de travail`;
+      break;
+  }
+}
+
+setInterval(() => {
+  if (!actif || vue === "accueil") return;
+  const now = Date.now() / 1000;
+  $("#chrono").textContent = `depuis ${secondes(Math.max(0, now - derniere))}`;
+  $("#total").textContent = `, ${secondes(Math.max(0, now - debut))} de travail`;
+}, 1000);
+
+$("#nouvelle").addEventListener("click", () => montrer("accueil"));
+$("#arret-retour").addEventListener("click", () => montrer("accueil"));
+$("#ouvrir-dossier").addEventListener("click", () => post("/api/ouvrir"));
+
+/* ---------- les questions de l'agent ---------- */
+const dlg = $("#question");
+let attente = null, posee = null, envoyee = false;
+let tache = 0;
+const plusTard = (f) => { clearTimeout(tache); tache = setTimeout(f, 30); };
+
+function repondre(reponse) {
+  if (!posee || envoyee) return;
+  envoyee = true;
+  post("/api/reponse", {id: posee.id, reponse});
+  dlg.close();
+}
+dlg.addEventListener("close", () => { if (posee && !envoyee && attente && attente.id === posee.id) repondre(""); lecteur.pause(); });
+dlg.addEventListener("click", (e) => { const b = e.target.closest("[data-reponse]"); if (b) repondre(b.dataset.reponse); });
+$("#q-seul").addEventListener("click", () => { envoyee = true; post("/api/seul"); dlg.close(); });
+
+function candidat(fr, sci, marque, valeur) {
+  return h("button", {type: "button", "data-reponse": valeur},
+    h("span", {class: "fr"}, fr ? fr[0].toUpperCase() + fr.slice(1) : sci),
+    fr ? h("span", {class: "latin"}, sci) : null,
+    marque ? h("span", {class: "marque"}, marque) : null);
+}
+
+function majQuestion() {
+  if (!attente) { if (dlg.open) { envoyee = true; dlg.close(); } posee = null; return; }
+  if (posee && posee.id === attente.id && dlg.open) return;
+  const q = (posee = attente);
+  envoyee = false;
+  const vueEl = $("#q-vue"), choix = $("#q-choix");
+  $("#q-nom").value = ""; $("#q-suggestions").replaceChildren(); $("#q-rien").hidden = true;
+  if (q.genre === "photo") {
+    $("#q-titre").textContent = `Qu'as-tu vu à ${q.heure} ?`;
+    $("#q-pourquoi").textContent = `BioCLIP 2 hésite sur cette photo (« ${q.confiance} »). Ta réponse passe avant la sienne, et je la retiens pour tes prochaines balades.`;
+    vueEl.className = "vue";
+    vueEl.replaceChildren(h("img", {src: q.fichier, alt: "La photo en question"}));
+    choix.replaceChildren(...q.candidats.map((c) => candidat(c.fr, c.sci + (c.rang && c.rang !== "espèce" ? ` (${c.rang})` : ""),
+      c.correction ? `ta correction du ${c.correction}` : c.choix ? "mon choix" : "", c.sci)));
+    $("#q-autre").hidden = false;
+  } else {
+    const nom = q.fr ? `${q.fr} (${q.sci})` : q.sci;
+    $("#q-titre").textContent = `Est-ce bien lui, à ${q.heure} ?`;
+    $("#q-pourquoi").textContent = `BirdNET croit entendre ${nom}, mais n'en est sûr qu'à ${q.pourcent} %. Écoute, puis dis-moi.`;
+    vueEl.className = "vue son";
+    vueEl.innerHTML = ONDE;
+    vueEl.append(h("audio", {controls: true, preload: "auto", src: `${q.fichier}#t=${q.debut}`}));
+    choix.replaceChildren(candidat("Oui, c'est lui", "", "", "oui"), candidat("Non, ce n'est pas lui", "", "", "non"));
+    $("#q-autre").hidden = true;
+  }
+  if (!dlg.open) dlg.showModal();
+}
+
+let recherche = 0;
+$("#q-nom").addEventListener("input", (e) => {
+  clearTimeout(recherche);
+  const texte = e.target.value.trim();
+  recherche = setTimeout(async () => {
+    if (texte.length < 2) { $("#q-suggestions").replaceChildren(); $("#q-rien").hidden = true; return; }
+    const r = await (await fetch(`/api/especes?q=${encodeURIComponent(texte)}`)).json();
+    $("#q-suggestions").replaceChildren(...r.slice(0, 5).map((s) => candidat(s.fr, s.sci, "", s.sci)));
+    $("#q-rien").textContent = `Je ne trouve pas « ${texte} » parmi les espèces de France.`;
+    $("#q-rien").hidden = r.length > 0;
+  }, 160);
+});
+$("#q-nom").addEventListener("keydown", (e) => {
+  if (e.key === "Enter") { e.preventDefault(); $("#q-suggestions button")?.click(); }
+});
+
+/* ---------- le fil des événements ---------- */
+const flux = new EventSource("/api/evenements");
+let premier = setTimeout(() => montrer("accueil"), 400);  // rien en cours : l'accueil
+flux.onmessage = (m) => {
+  const ev = JSON.parse(m.data);
+  if (ev.type === "debut") clearTimeout(premier);
+  evenement(ev);
+};
+</script>
+</body>
+</html>

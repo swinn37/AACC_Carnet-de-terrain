@@ -9,7 +9,7 @@ import pathlib
 import re
 import time
 
-from . import birds, checklist, ingest, mapping, paint, sonogram
+from . import birds, checklist, evenements, ingest, mapping, paint, sonogram
 from .fiches import Encyclopedia
 from .llm import LLM
 from .refs import Portraits
@@ -86,6 +86,7 @@ class Journal:
         self.steps.append({"title": title, "detail": detail, "tool": tool, "seconds": round(now - self._t, 1)})
         self._t = now
         print(f"[{self.steps[-1]['seconds']:>6.1f} s] {title} — {detail}" + (f" [{tool}]" if tool else ""), flush=True)
+        evenements.emettre("etape", **self.steps[-1])
 
 
 def run(folder: str, out_dir: str, llm_spec: str = "none", lieu: str | None = None, cache_dir: str | None = None,
@@ -214,6 +215,8 @@ def run(folder: str, out_dir: str, llm_spec: str = "none", lieu: str | None = No
             clip = birds.extract_clip(src.path, s, t, work / f"chant_{e['n']:02d}.mp3")
             e["audio"] = clip
             e["sonogram"] = sonogram.sonogram(clip, str(work / f"sonogramme_{e['n']:02d}.png"))
+        if e.get("image") or e.get("audio"):
+            evenements.planche(e)
     portraits = Portraits(cache, online)
     n_port = 0
     for e in ordered:
@@ -223,6 +226,7 @@ def run(folder: str, out_dir: str, llm_spec: str = "none", lieu: str | None = No
                 e["image"] = painter.paint(ref["photo"], str(work / f"portrait_{e['n']:02d}.webp"), seed=100 + e["n"],
                                            check=recognisable(e))
                 e["image_credit"] = "Portrait peint d'après une photo de référence : " + ref["credit"]
+                evenements.planche(e)
                 n_port += 1
     painter.close()
     J.log("Je peins les planches", f"{sum(1 for e in ordered if 'photo' in e['kind'])} aquarelles d'après tes photos, "

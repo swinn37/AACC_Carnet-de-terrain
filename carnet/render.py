@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import base64
+import html
 import io
 import mimetypes
 import os
@@ -65,6 +66,15 @@ def render(c: dict, out_html: str, credits_html: str = "", pdf: bool = False, ur
                                                      carte_img=carte_img, carte_seule=carte_seule)
     pathlib.Path(out_html).write_text(html, encoding="utf-8")
     return out_html
+
+
+def credits(balade) -> str:
+    """Les auteurs des photos et des sons d'une balade de démonstration (son CREDITS.md), pour le pied du carnet."""
+    f = pathlib.Path(balade) / "CREDITS.md"
+    if not f.exists():
+        return ""
+    rows = [r for r in f.read_text(encoding="utf-8").splitlines() if r.startswith("| ") and "---" not in r and "Fichier" not in r]
+    return "Balade de démonstration : " + " ; ".join(html.escape(re.sub(r"\s*\|\s*", " · ", r.strip("| "))) for r in rows)
 
 
 def chromium() -> str | None:
