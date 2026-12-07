@@ -363,7 +363,8 @@ def run(folder: str, out_dir: str, llm_spec: str = "none", lieu: str | None = No
     result = {"titre": titre, "recit": recit, "mot": mot, "lieu": lieu, "date": date_fr(walk.start),
               "debut": hhmm(walk.start), "fin": hhmm(walk.end), "duree": dh, "km": carte["km"],
               "n_photo": n_photo, "n_son": n_son, "entries": ordered, "carte": carte, "journal": J.steps,
-              "modeles": {"oiseaux": "BirdNET 2.4", "photos": "BioCLIP 2", "texte": llm.name}}
+              "modeles": {"oiseaux": "BirdNET 2.4", "photos": "BioCLIP 2", "texte": llm.name,
+                          "peinture": "FLUX.2 [klein] 4B" if painter.name.startswith("FLUX") else ""}}
     # 9. remember: the walk joins the collection of every walk, which tells what is seen for the first time
     from . import collection
     J.log("Je range la balade dans ta collection",

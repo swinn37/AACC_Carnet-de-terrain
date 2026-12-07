@@ -160,22 +160,29 @@ def main():
         "song": "Les oiseaux entendus ont leur sonogramme, à l'encre. Écoute.",
         "mot": "À la fin, un mot pour la prochaine sortie, avec un petit défi.",
         "journal2": "Et le journal de l'agent garde chaque étape et chaque outil. Tout a tourné en local.",
-        "fin": "Carnet de terrain. Trois modèles d'intelligence artificielle, Bird Net, Bio Clip 2, et Ministral 3, de Mistral, "
-               "tous sur ton ordinateur.",
+        "fin": "Carnet de terrain. Six modèles d'intelligence artificielle, tous sur ton ordinateur.",
     }
     if a.partie == "presentation":
         NARR = {"titre": NARR["titre"] + " L'agent écoute les chants avec Bird Net, reconnaît chaque espèce sur les photos avec Bio Clip 2, "
-                         "dessine la carte de ta balade, peint les planches, et Ministral écrit le carnet. "
+                         "et Ministral enquête sur ses doutes. Puis il dessine la carte de ta balade, peint les planches à l'aquarelle, "
+                         "écrit le carnet, et te le lit à voix haute. "
                          "Dans les vidéos suivantes, deux vraies balades : la forêt de Fontainebleau, et la Camargue.",
                 "fin": NARR["fin"]}
     elif a.partie == "exemple":  # le carnet seul, comme le reçoit l'utilisateur : rien sur le projet ni la machine
         NARR = {k: v for k, v in NARR.items() if k in ("cover", "map", "plates", "song", "mot")}
-        NARR["cover"] = f"Voici le carnet de la balade : {titre}, en {sous_titre.split('·')[-1].strip()}. Il s'ouvre sur le récit de la journée, et les chiffres de la balade."
+        lieu = sous_titre.split("·")[-1].strip()  # ne pas redire « balade » ni le lieu s'ils sont déjà dans le titre
+        NARR["cover"] = (("Voici le carnet" if titre.lower().startswith("balade") else "Voici le carnet de la balade") + f" : {titre}"
+                         + ("" if lieu.lower() in titre.lower() else f", en {lieu}")
+                         + ". Il s'ouvre sur le récit de la journée, et les chiffres de la balade.")
     voice = {}
     if a.voix:
         (work / "narr.json").write_text(json.dumps(NARR, ensure_ascii=False), encoding="utf-8")
-        subprocess.run(["uv", "run", "--python", "3.12", "--with", "pocket-tts", "--with", "faster-whisper", "python", "-m", "carnet.voix",
-                        str(work / "narr.json"), str(work / "voix")], check=True, cwd=ROOT)
+        try:  # l'environnement du carnet a déjà la voix, et Whisper y trouve la carte graphique
+            import faster_whisper, pocket_tts  # noqa: F401
+            py = [sys.executable]
+        except ImportError:
+            py = ["uv", "run", "--python", "3.12", "--with", "pocket-tts", "--with", "faster-whisper", "python"]
+        subprocess.run(py + ["-m", "carnet.voix", str(work / "narr.json"), str(work / "voix")], check=True, cwd=ROOT)
         for k in NARR:
             f = work / "voix" / f"{k}.wav"
             with __import__("wave").open(str(f)) as w:
@@ -239,8 +246,11 @@ def main():
             <div style="background:rgba(51,39,29,.86);color:#f6efdf;font-size:46px;padding:10px 34px 14px;border-radius:40px;
             box-shadow:0 4px 14px rgba(0,0,0,.25)">{H.escape(txt)}</div></div>""", transparent=True, w=W, h=110)
     modeles = [("BirdNET 2.4", "écoute les chants", "Cornell Lab · Chemnitz"),
-               ("BioCLIP 2", "reconnaît 950 000 espèces sur les photos", "Imageomics"),
-               ("Ministral 3", "relit les photos douteuses et écrit le carnet", "Mistral AI, via Ollama")]
+               ("BioCLIP 2", "reconnaît les espèces des photos", "Imageomics"),
+               ("Ministral 3", "enquête sur ses doutes et écrit", "Mistral AI, via Ollama"),
+               ("FLUX.2 [klein] 4B", "peint les aquarelles", "Black Forest Labs"),
+               ("Pocket TTS", "lit le carnet à voix haute", "Kyutai"),
+               ("Whisper", "réécoute chaque phrase lue", "OpenAI, via faster-whisper")]
     mods = "".join(f"<div class='m'><b>{n}</b><span>{r}</span><i>{o}</i></div>" for n, r, o in modeles)
     cred = []
     if auteurs_ph:
@@ -251,11 +261,11 @@ def main():
     c_end = card("fin", f"""
       <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center">
         <div style="font-size:120px;font-weight:700;line-height:1">Carnet de terrain</div>
-        <div style="font-size:54px;margin:14px 0 50px">Trois modèles d'IA, tous sur ton ordinateur. Tes photos ne le quittent jamais.</div>
-        <div style="display:flex;gap:40px">{mods}</div>
-        <div class="k" style="font-size:24px;margin-top:60px;max-width:1500px;line-height:1.5">{'<br>'.join(H.escape(c) for c in cred)}</div>
-      </div>""", """.m{width:470px;background:#fffaf0;padding:26px 20px;box-shadow:0 3px 10px rgba(60,40,20,.18);display:flex;flex-direction:column;gap:6px}
-      .m b{font-size:58px} .m span{font-size:36px} .m i{font-family:"Fell",serif;font-size:24px;color:#7a5c42}""")
+        <div style="font-size:54px;margin:14px 0 44px">Six modèles d'IA, tous sur ton ordinateur. Tes photos ne le quittent jamais.</div>
+        <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:28px 40px;max-width:1520px">{mods}</div>
+        <div class="k" style="font-size:24px;margin-top:50px;max-width:1500px;line-height:1.5">{'<br>'.join(H.escape(c) for c in cred)}</div>
+      </div>""", """.m{width:470px;background:#fffaf0;padding:20px 20px;box-shadow:0 3px 10px rgba(60,40,20,.18);display:flex;flex-direction:column;gap:4px}
+      .m b{font-size:52px} .m span{font-size:34px} .m i{font-family:"Fell",serif;font-size:24px;color:#7a5c42}""")
     (work / "jobs.json").write_text(json.dumps(jobs))
     run(["node", str(ROOT / "tools/video/html2png.js"), str(work / "jobs.json")])
     cap = {k: np.asarray(Image.open(v).convert("RGBA")) for k, v in caps.items()}

@@ -264,11 +264,11 @@ footer a{color:inherit}
     <li{% if s.niveau == 2 %} class="sous"{% endif %}><span class="s">{{ '%.1f'|format(s.seconds)|replace('.', ',') }} s</span><span class="t">{{ s.title }}</span><br>{{ s.detail }}{% if s.tool %} · <span class="tool">{{ s.tool }}</span>{% endif %}</li>
   {% endfor %}
   </ol>
-  <div class="local">Tes photos et tes enregistrements n'ont jamais quitté ton ordinateur : les trois modèles d'IA tournent en local. La carte, les fiches et les portraits viennent d'un cache local, rempli une fois.</div>
+  <div class="local">Tes photos et tes enregistrements n'ont jamais quitté ton ordinateur : tous les modèles d'IA tournent en local. La carte, les fiches et les portraits viennent d'un cache local, rempli une fois.</div>
 </section>
 
 <footer>
-  Modèles : {{ c.modeles.oiseaux }} (Cornell Lab / Chemnitz), {{ c.modeles.photos }} (Imageomics), {{ c.modeles.texte }} (Mistral AI).
+  Modèles : {{ c.modeles.oiseaux }} (Cornell Lab / Chemnitz), {{ c.modeles.photos }} (Imageomics), {{ c.modeles.texte }} (Mistral AI){% if c.modeles.peinture %}, {{ c.modeles.peinture }} (Black Forest Labs){% endif %}{% if c.modeles.voix %}, {{ c.modeles.voix }}{% endif %}.
   Carte : © contributeurs OpenStreetMap (ODbL), tuiles OpenFreeMap. Fiches : Wikipédia (CC BY-SA). Liste des espèces : iNaturalist.
   {% if c.credits %}<details class="credits"><summary>Crédits de la balade de démonstration</summary>{{ c.credits|safe }}</details>{% endif %}
 </footer>

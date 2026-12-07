@@ -1,10 +1,10 @@
 [   0.0 s] Je lis ta balade — 14 photos, 6 enregistrements, de 13 h 50 à 15 h 01, position GPS lue dans les photos [EXIF + horodatage]
 [   0.0 s] J'ouvre la liste des espèces de France — 30 121 espèces connues, hors-ligne [liste régionale (iNaturalist)]
 WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
-I0000 00:00:1796601168.885052   34712 port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+I0000 00:00:1796618422.214501    8880 port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
 WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
-I0000 00:00:1796601176.422043   34712 port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
-F:\git\AACC_Carnet-de-terrain-especes\.venv\Lib\site-packages\tensorflow\lite\python\interpreter.py:468: UserWarning:     Warning: tf.lite.Interpreter is deprecated and is scheduled for deletion in
+I0000 00:00:1796618428.554089    8880 port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+F:\git\AACC_Carnet-de-terrain\.worktrees\finale\.venv\Lib\site-packages\tensorflow\lite\python\interpreter.py:468: UserWarning:     Warning: tf.lite.Interpreter is deprecated and is scheduled for deletion in
     TF 2.20. Please use the LiteRT interpreter from the ai_edge_litert package.
     See the [migration guide](https://ai.google.dev/edge/litert/migration)
     for details.
@@ -17,47 +17,148 @@ Model loaded.
 Labels loaded.
 load_species_list_model
 Meta model loaded.
-[  16.1 s] J'écoute les enregistrements — 8 espèces d'oiseaux reconnues au chant : Motacilla flava, Acrocephalus arundinaceus, Luscinia megarhynchos, Cuculus canorus, Sylvia borin, Curruca melanocephala, Streptopelia turtur, Ichthyaetus melanocephalus [BirdNET 2.4 (TFLite, CPU)]
+[  13.2 s] J'écoute les enregistrements — 8 espèces d'oiseaux reconnues au chant : Motacilla flava, Acrocephalus arundinaceus, Luscinia megarhynchos, Cuculus canorus, Sylvia borin, Curruca melanocephala, Streptopelia turtur, Ichthyaetus melanocephalus [BirdNET 2.4 (TFLite, CPU)]
 Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
-W1207 00:53:16.556000 45616 .venv\Lib\site-packages\torch\utils\flop_counter.py:29] triton not found; flop counting will not work for triton kernels
-[  20.0 s] Je regarde les photos — 14 photos analysées parmi 950 000 espèces du vivant [BioCLIP 2 (ViT-L/14, GPU NVIDIA GeForce RTX 5080)]
+W1207 05:40:45.415000 9336 .venv\Lib\site-packages\torch\utils\flop_counter.py:29] triton not found; flop counting will not work for triton kernels
+[  17.7 s] Je regarde les photos — 14 photos analysées parmi 950 000 espèces du vivant [BioCLIP 2 (ViT-L/14, GPU NVIDIA GeForce RTX 5080)]
 [   0.0 s] Je vérifie que chaque espèce vit bien en France — 23 propositions écartées car absentes de France (ex. : Chroicocephalus brunnicephalus, Chroicocephalus cirrocephalus, Sternula antillarum) ; je favorise les espèces souvent vues dans la région en mai [liste régionale + fréquences par lieu et par mois]
-[   2.9 s] Je relis les photos douteuses avec mes propres yeux — IMG_20260524_141000.jpg : d'accord, c'est bien une plante [ministral-3:8b vision (Ollama)]
+[   0.0 s] Je n'affirme que ce que je mesure — 13 photo(s) nommée(s) à l'espèce ; pour les 1 autre(s), l'espèce n'atteint pas 70 % : je m'arrête au genre, à la famille ou plus haut, et je garde l'espèce comme piste [BioCLIP 2, probabilités regroupées par genre, famille, ordre]
+[   0.0 s] J'enquête sur mes doutes — 4 photo(s) et 2 chant(s) pas sûrs : pour chacun, ministral-3:8b choisit ses outils, 6 au plus, puis conclut ; mes mesures bornent ce qu'il peut affirmer [ministral-3:8b]
+[   3.2 s]     Cisticole des joncs ? (14 h 03) · je demande un deuxième avis — Le deuxième avis est d'accord : c'est un animal. [avis_visuel]
+[   0.3 s]     Cisticole des joncs ? (14 h 03) · je regarde de plus près — Zone centre, cadrage serré : la meilleure piste tient, Cisticole des joncs (Cisticola juncidis) à 94 % ; puis Fauvette à lunettes (Curruca conspicillata) à 4 %. [regarder_de_plus_pres]
+[   0.2 s]     Cisticole des joncs ? (14 h 03) · je compare — BioCLIP donne 94 % à Cisticole des joncs (Cisticola juncidis); BioCLIP donne 4 % à Fauvette à lunettes (Curruca conspicillata). Cisticole des joncs (Cisticola juncidis) : 2 095 observations en France, dont 819 dans un carré d'environ 300 km autour d'ici ; 33 % de ses observations d'avril à juin. Donc : bien présente ici à cette saison. Fauvette à lunettes (Curruca conspicillata) : 164 observations en France, dont 119 dans un carré d'environ 300 km autour d'ici ; 73 % de ses observations d'avril à juin. Donc : bien présente ici à cette saison. [comparer]
+[   0.4 s]     Cisticole des joncs ? (14 h 03) · je conclus — Refusé : aucun outil n'a donné de raison de remonter plus haut que espèce Cisticola juncidis (recadrage où BioCLIP change d'avis, meilleure piste rarement vue ici, deuxième avis qui voit un autre règne). Conclus au rang espèce, ou cherche une telle raison. [conclure]
+[   0.9 s]     Cisticole des joncs ? (14 h 03) · je conclus — Je m'arrête à l'espèce : Cisticole des joncs (Cisticola juncidis). Pourquoi : « Les outils confirment que la meilleure piste, Cisticola juncidis, est cohérente avec les observations locales et la saison, sans contradiction apparente. » [conclure]
+[   0.4 s]     Centaurée rude ? (14 h 10) · je regarde de plus près — Zone centre, cadrage serré : la meilleure piste tient, Centaurée rude (Centaurea aspera) à 38 % ; puis Hespérie du chiendent (Thymelicus acteon) à 19 %. [regarder_de_plus_pres]
+[   0.2 s]     Centaurée rude ? (14 h 10) · je demande un deuxième avis — Le deuxième avis est d'accord : c'est une plante. [avis_visuel]
+[   0.6 s]     Centaurée rude ? (14 h 10) · je compare — BioCLIP donne 38 % à Centaurée rude (Centaurea aspera); BioCLIP donne 19 % à Hespérie du chiendent (Thymelicus acteon). Centaurée rude (Centaurea aspera) : 1 715 observations en France, dont 991 dans un carré d'environ 300 km autour d'ici ; 37 % de ses observations d'avril à juin. Donc : bien présente ici à cette saison. Hespérie du chiendent (Thymelicus acteon) : 1 364 observations en France, dont 625 dans un carré d'environ 300 km autour d'ici ; 69 % de ses observations d'avril à juin. Donc : bien présente ici à cette saison. [comparer]
+[   0.9 s]     Centaurée rude ? (14 h 10) · je conclus — Je m'arrête au règne : Plantae. Pourquoi : « les outils ne confirment pas l'absence d'un autre règne (insecte) malgré une forte probabilité pour une plante. » [conclure]
+read_audio_data
+read_audio_data: complete, read  12 chunks.
+analyze_recording son.wav
+recording has lon/lat
+set_predicted_species_list_from_position
+[   0.6 s]     Coucou gris ? (14 h 14) · je réécoute — Réécoute (plus sensible) : BirdNET entend encore Coucou gris (Cuculus canorus) jusqu'à 35 % (au premier passage : 31 %) ; aussi : Rossignol philomèle (Luscinia megarhynchos) 92 %, Fauvette des jardins (Sylvia borin) 56 %, Fauvette à tête noire (Sylvia atricapilla) 26 %. [reecouter]
+read_audio_data
+read_audio_data: complete, read  24 chunks.
+analyze_recording son.wav
+recording has lon/lat
+set_predicted_species_list_from_position
+[   0.5 s]     Coucou gris ? (14 h 14) · je réécoute — Réécoute (fenêtres qui se chevauchent) : BirdNET entend encore Coucou gris (Cuculus canorus) jusqu'à 31 % (au premier passage : 31 %) ; aussi : Rossignol philomèle (Luscinia megarhynchos) 96 %, Fauvette des jardins (Sylvia borin) 58 %, Fauvette à tête noire (Sylvia atricapilla) 26 %. [reecouter]
+[   0.5 s]     Coucou gris ? (14 h 14) · je consulte la liste du lieu et de la saison — Coucou gris (Cuculus canorus) : 1 453 observations en France, dont 296 dans un carré d'environ 300 km autour d'ici ; 85 % de ses observations d'avril à juin. Donc : bien présente ici à cette saison. [lieu_et_saison]
+[   0.6 s]     Coucou gris ? (14 h 14) · je conclus — Je garde Coucou gris (Cuculus canorus), « à confirmer ». Pourquoi : « les réécoutes et les données de présence confirment un coucou gris à cette saison et ici » [conclure]
+read_audio_data
+read_audio_data: complete, read  12 chunks.
+analyze_recording son.wav
+recording has lon/lat
+set_predicted_species_list_from_position
+[   0.5 s]     Fauvette des jardins ? (14 h 14) · je réécoute — Réécoute (plus sensible) : BirdNET entend encore Fauvette des jardins (Sylvia borin) jusqu'à 56 % (au premier passage : 58 %) ; aussi : Rossignol philomèle (Luscinia megarhynchos) 92 %, Coucou gris (Cuculus canorus) 35 %, Fauvette à tête noire (Sylvia atricapilla) 26 %. [reecouter]
+read_audio_data
+read_audio_data: complete, read  24 chunks.
+analyze_recording son.wav
+recording has lon/lat
+set_predicted_species_list_from_position
+[   0.5 s]     Fauvette des jardins ? (14 h 14) · je réécoute — Réécoute (fenêtres qui se chevauchent) : BirdNET entend encore Fauvette des jardins (Sylvia borin) jusqu'à 58 % (au premier passage : 58 %) ; aussi : Rossignol philomèle (Luscinia megarhynchos) 96 %, Coucou gris (Cuculus canorus) 31 %, Fauvette à tête noire (Sylvia atricapilla) 26 %. [reecouter]
+[   0.7 s]     Fauvette des jardins ? (14 h 14) · je consulte la liste du lieu et de la saison — Rossignol philomèle (Luscinia megarhynchos) : 1 989 observations en France, dont 641 dans un carré d'environ 300 km autour d'ici ; 90 % de ses observations d'avril à juin. Donc : bien présente ici à cette saison. [lieu_et_saison]
+[   0.8 s]     Fauvette des jardins ? (14 h 14) · je conclus — Je garde Fauvette des jardins (Sylvia borin), « probable ». Pourquoi : « Rossignol philomèle bien plus probable ici et à cette saison » [conclure]
+[   0.4 s]     Arroche halime ? (14 h 21) · je regarde de plus près — Zone centre, cadrage serré : la meilleure piste tient, Arroche halime (Atriplex halimus) à 94 % ; puis Obione faux-pourpier (Atriplex portulacoides) à 5 %. [regarder_de_plus_pres]
+[   0.2 s]     Arroche halime ? (14 h 21) · je compare — BioCLIP donne 94 % à Arroche halime (Atriplex halimus); BioCLIP donne 5 % à Obione faux-pourpier (Atriplex portulacoides). Arroche halime (Atriplex halimus) : 794 observations en France, dont 347 dans un carré d'environ 300 km autour d'ici ; 35 % de ses observations d'avril à juin. Donc : bien présente ici à cette saison. Obione faux-pourpier (Atriplex portulacoides) : 1 392 observations en France, dont 228 dans un carré d'environ 300 km autour d'ici ; 30 % de ses observations d'avril à juin. Donc : bien présente ici à cette saison. [comparer]
+[   0.5 s]     Arroche halime ? (14 h 21) · je demande un deuxième avis — Le deuxième avis est d'accord : c'est une plante. [avis_visuel]
+[   0.5 s]     Arroche halime ? (14 h 21) · je conclus — Je m'arrête à l'espèce : Arroche halime (Atriplex halimus). Pourquoi : « les deux espèces candidates sont bien présentes ici à cette saison, et le deuxième avis confirme qu'il s'agit d'une plante. » [conclure]
+[   0.4 s]     Anthémis maritime ? (15 h 01) · je regarde de plus près — Zone centre, cadrage serré : la meilleure piste tient, Anthémis maritime (Anthemis maritima) à 92 % ; puis Pyrèthre à feuilles de cinéraire (Tanacetum cinerariifolium) à 2 %. [regarder_de_plus_pres]
+[   0.2 s]     Anthémis maritime ? (15 h 01) · je demande un deuxième avis — Le deuxième avis est d'accord : c'est une plante. [avis_visuel]
+[   0.2 s]     Anthémis maritime ? (15 h 01) · je consulte la liste du lieu et de la saison — Anthémide du Rouergue (Anthemis ruthenica) : 4 observations en France, dont 1 dans un carré d'environ 300 km autour d'ici ; 100 % de ses observations d'avril à juin. Donc : rarement vue près d'ici. [lieu_et_saison]
+[   0.7 s]     Anthémis maritime ? (15 h 01) · je compare — BioCLIP donne 92 % à Anthémis maritime (Anthemis maritima); BioCLIP donne 2 % à Pyrèthre à feuilles de cinéraire (Tanacetum cinerariifolium). Anthémis maritime (Anthemis maritima) : 888 observations en France, dont 488 dans un carré d'environ 300 km autour d'ici ; 58 % de ses observations d'avril à juin. Donc : bien présente ici à cette saison. Pyrèthre à feuilles de cinéraire (Tanacetum cinerariifolium) : 14 observations en France, dont 9 dans un carré d'environ 300 km autour d'ici ; 89 % de ses observations d'avril à juin. Donc : bien présente ici à cette saison. [comparer]
+[   0.3 s]     Anthémis maritime ? (15 h 01) · je m'en tiens à ma règle — pas de conclusion dans mon budget d'outils : espèce Anthemis maritima, comme le permettent les mesures [vision.trancher]
+[   0.0 s] Je tranche — 13 espèce(s) affirmée(s), 1 arrêt(s) au règne ; 1080 jetons, 25 outils appelés [vision.trancher + BirdNET]
 [   0.4 s] Je garde mes doutes pour le carnet — 6 doute(s) gardé(s) dans le carnet (mode sans questions) [toi + ma mémoire locale (memoire.json)]
 [   0.1 s] Je dessine la carte — itinéraire reconstitué sur les sentiers : 3,5 km [OpenStreetMap hors-ligne + aquarelle SVG]
-Fetching 6 files:   0%|          | 0/6 [00:00<?, ?it/s]Fetching 6 files: 100%|██████████| 6/6 [00:00<00:00, 3921.13it/s]
-F:\git\AACC_Carnet-de-terrain-especes\.venv\Lib\site-packages\diffusers\utils\deprecation_utils.py:23: FutureWarning: `torch_dtype` is deprecated and will be removed in version 1.0.0. Please use `dtype` instead.
+
+Fetching 6 files:   0%|          | 0/6 [00:00<?, ?it/s]
+Fetching 6 files: 100%|██████████| 6/6 [00:00<00:00, 2951.66it/s]
+F:\git\AACC_Carnet-de-terrain\.worktrees\finale\.venv\Lib\site-packages\diffusers\utils\deprecation_utils.py:23: FutureWarning: `torch_dtype` is deprecated and will be removed in version 1.0.0. Please use `dtype` instead.
   deprecate("torch_dtype", "1.0.0", _TORCH_DTYPE_DEPRECATION_MESSAGE)
-Loading pipeline components...:   0%|          | 0/3 [00:00<?, ?it/s]The config attributes {'force_upcast': True} were passed to AutoencoderKLFlux2, but are not expected and will be ignored. Please verify your config.json configuration file.
-Loading pipeline components...: 100%|██████████| 3/3 [00:00<00:00, 27.57it/s]Loading pipeline components...: 100%|██████████| 3/3 [00:00<00:00, 27.57it/s]
-  0%|          | 0/1 [00:00<?, ?images/s]100%|██████████| 1/1 [00:00<00:00, 13.91images/s]
-  0%|          | 0/1 [00:00<?, ?images/s]100%|██████████| 1/1 [00:00<00:00, 47.28images/s]
-  0%|          | 0/1 [00:00<?, ?images/s]100%|██████████| 1/1 [00:00<00:00, 47.66images/s]
-  0%|          | 0/1 [00:00<?, ?images/s]100%|██████████| 1/1 [00:00<00:00, 43.23images/s]
-  0%|          | 0/1 [00:00<?, ?images/s]100%|██████████| 1/1 [00:00<00:00, 44.86images/s]
-  0%|          | 0/1 [00:00<?, ?images/s]100%|██████████| 1/1 [00:00<00:00, 42.44images/s]
-  0%|          | 0/1 [00:00<?, ?images/s]100%|██████████| 1/1 [00:00<00:00, 44.70images/s]
-  0%|          | 0/1 [00:00<?, ?images/s]100%|██████████| 1/1 [00:00<00:00, 47.62images/s]
-  0%|          | 0/1 [00:00<?, ?images/s]100%|██████████| 1/1 [00:00<00:00, 48.06images/s]
-  0%|          | 0/1 [00:00<?, ?images/s]100%|██████████| 1/1 [00:00<00:00, 44.81images/s]
-  0%|          | 0/1 [00:00<?, ?images/s]100%|██████████| 1/1 [00:00<00:00, 44.10images/s]
-  0%|          | 0/1 [00:00<?, ?images/s]100%|██████████| 1/1 [00:00<00:00, 44.72images/s]
-  0%|          | 0/1 [00:00<?, ?images/s]100%|██████████| 1/1 [00:00<00:00, 46.53images/s]
-  0%|          | 0/1 [00:00<?, ?images/s]100%|██████████| 1/1 [00:00<00:00, 47.96images/s]
-  0%|          | 0/1 [00:00<?, ?images/s]100%|██████████| 1/1 [00:00<00:00, 45.56images/s]
-  0%|          | 0/1 [00:00<?, ?images/s]100%|██████████| 1/1 [00:00<00:00, 43.60images/s]
-  0%|          | 0/1 [00:00<?, ?images/s]100%|██████████| 1/1 [00:00<00:00, 48.08images/s]
-  0%|          | 0/1 [00:00<?, ?images/s]100%|██████████| 1/1 [00:00<00:00, 40.21images/s]
-  0%|          | 0/1 [00:00<?, ?images/s]100%|██████████| 1/1 [00:00<00:00, 48.06images/s]
-  0%|          | 0/1 [00:00<?, ?images/s]100%|██████████| 1/1 [00:00<00:00, 50.19images/s]
-  0%|          | 0/1 [00:00<?, ?images/s]100%|██████████| 1/1 [00:00<00:00, 52.90images/s]
-  0%|          | 0/1 [00:00<?, ?images/s]100%|██████████| 1/1 [00:00<00:00, 51.59images/s]
-  0%|          | 0/1 [00:00<?, ?images/s]100%|██████████| 1/1 [00:00<00:00, 50.82images/s]
-[ 106.3 s] Je peins les planches — 14 aquarelles d'après tes photos, 7 portraits d'oiseaux, 8 sonogrammes à l'encre [FLUX.2 [klein] 4B, NVIDIA GeForce RTX 5080 + librosa]
+
+Loading pipeline components...:   0%|          | 0/3 [00:00<?, ?it/s]The config attributes {'force_upcast': True} were passed to AutoencoderKLFlux2, but are not expected and will be ignored. Please verify your config.json configuration file.
+
+Loading pipeline components...: 100%|██████████| 3/3 [00:00<00:00, 30.01it/s]
+
+  0%|          | 0/1 [00:00<?, ?images/s]
+100%|██████████| 1/1 [00:00<00:00, 49.68images/s]
+
+  0%|          | 0/1 [00:00<?, ?images/s]
+100%|██████████| 1/1 [00:00<00:00, 50.13images/s]
+
+  0%|          | 0/1 [00:00<?, ?images/s]
+100%|██████████| 1/1 [00:00<00:00, 51.76images/s]
+
+  0%|          | 0/1 [00:00<?, ?images/s]
+100%|██████████| 1/1 [00:00<00:00, 51.59images/s]
+
+  0%|          | 0/1 [00:00<?, ?images/s]
+100%|██████████| 1/1 [00:00<00:00, 53.19images/s]
+
+  0%|          | 0/1 [00:00<?, ?images/s]
+100%|██████████| 1/1 [00:00<00:00, 50.61images/s]
+
+  0%|          | 0/1 [00:00<?, ?images/s]
+100%|██████████| 1/1 [00:00<00:00, 51.60images/s]
+
+  0%|          | 0/1 [00:00<?, ?images/s]
+100%|██████████| 1/1 [00:00<00:00, 48.09images/s]
+
+  0%|          | 0/1 [00:00<?, ?images/s]
+100%|██████████| 1/1 [00:00<00:00, 49.11images/s]
+
+  0%|          | 0/1 [00:00<?, ?images/s]
+100%|██████████| 1/1 [00:00<00:00, 54.85images/s]
+
+  0%|          | 0/1 [00:00<?, ?images/s]
+100%|██████████| 1/1 [00:00<00:00, 51.78images/s]
+
+  0%|          | 0/1 [00:00<?, ?images/s]
+100%|██████████| 1/1 [00:00<00:00, 53.55images/s]
+
+  0%|          | 0/1 [00:00<?, ?images/s]
+100%|██████████| 1/1 [00:00<00:00, 52.65images/s]
+
+  0%|          | 0/1 [00:00<?, ?images/s]
+100%|██████████| 1/1 [00:00<00:00, 49.15images/s]
+
+  0%|          | 0/1 [00:00<?, ?images/s]
+100%|██████████| 1/1 [00:00<00:00, 51.59images/s]
+
+  0%|          | 0/1 [00:00<?, ?images/s]
+100%|██████████| 1/1 [00:00<00:00, 45.22images/s]
+
+  0%|          | 0/1 [00:00<?, ?images/s]
+100%|██████████| 1/1 [00:00<00:00, 50.29images/s]
+
+  0%|          | 0/1 [00:00<?, ?images/s]
+100%|██████████| 1/1 [00:00<00:00, 47.75images/s]
+
+  0%|          | 0/1 [00:00<?, ?images/s]
+100%|██████████| 1/1 [00:00<00:00, 50.79images/s]
+
+  0%|          | 0/1 [00:00<?, ?images/s]
+100%|██████████| 1/1 [00:00<00:00, 48.81images/s]
+
+  0%|          | 0/1 [00:00<?, ?images/s]
+100%|██████████| 1/1 [00:00<00:00, 49.21images/s]
+
+  0%|          | 0/1 [00:00<?, ?images/s]
+100%|██████████| 1/1 [00:00<00:00, 51.50images/s]
+
+  0%|          | 0/1 [00:00<?, ?images/s]
+100%|██████████| 1/1 [00:00<00:00, 49.38images/s]
+[  96.8 s] Je peins les planches — 14 aquarelles d'après tes photos, 7 portraits d'oiseaux, 8 sonogrammes à l'encre [FLUX.2 [klein] 4B, NVIDIA GeForce RTX 5080 + librosa]
 [   0.0 s] Je vérifie mes aquarelles — BioCLIP relit chaque aquarelle : 19 sur 21 gardées ; l'espèce n'était plus reconnaissable sur Immortelle commune, Arroche halime : peinte au filtre classique [BioCLIP 2]
 [   0.0 s] Je consulte l'encyclopédie — 20 fiches trouvées sur 21 [Wikipédia FR (cache local)]
-[  12.5 s] J'écris le carnet — 23 textes rédigés à partir des seuls faits, 1025 jetons générés en 12 s (127 jetons/s en génération pure) [ministral-3:8b]
+[  10.9 s] J'écris le carnet — 23 textes rédigés à partir des seuls faits, 1010 jetons générés en 11 s (145 jetons/s en génération pure) [ministral-3:8b]
 [   0.0 s] Je me relis — 0 phrase(s) retirée(s) car elles citaient un chiffre absent des faits et des fiches [garde-fou anti-invention]
+[   1.4 s] Je range la balade dans ta collection — 18 espèces jamais rencontrées avant : Bergeronnette printanière, Goéland railleur, Sterne naine, Immortelle commune, Bellardie trixago… ; 1 retrouvaille : Rossignol philomèle (1 à confirmer, pas encore comptée) ; ta collection compte maintenant 30 espèces en 2 balades [ma collection locale (collection.json)]
+[ 154.8 s] Je lis le carnet à voix haute — 23 passages, 6 min d'écoute ; Whisper réécoute chaque phrase (fidélité 0,96), 5 relues pour mieux les dire ; encore incertains : Sterne naine, Lin raide, Cochevis huppé
 
-Carnet écrit : F:\git\especes-travail\regen-camargue\carnet.html  (4.1 Mo, 159 s au total)
-Carnet à imprimer : F:\git\especes-travail\regen-camargue\carnet.pdf
+Carnet écrit : F:\git\carnet-finale\camargue-8b\carnet.html  (6.5 Mo, 311 s au total)
+Ta collection : F:\git\carnet-finale\camargue-8b\ma-collection.html
+Carnet à imprimer : F:\git\carnet-finale\camargue-8b\carnet.pdf

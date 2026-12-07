@@ -327,6 +327,7 @@ def lire_carnet(c: dict, dossier: str | pathlib.Path) -> bool:
             c["voix"][k] = str(f)
     duree = sum(len(a) for a in audio.values()) / SR
     c["voix_min"] = max(1, round(duree / 60))
+    c.setdefault("modeles", {})["voix"] = "Pocket TTS (Kyutai), voix Estelle" + (f", {lecteur.asr_nom} (OpenAI)" if lecteur.asr_nom else "")
     n = len(lecteur.relus)
     detail = (f"{len(audio)} passages, {c['voix_min']} min d'écoute"
               + (f" ; Whisper réécoute chaque phrase (fidélité {lecteur.fidelite:.2f}), {n} relue{'s' * (n > 1)} pour mieux "
