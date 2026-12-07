@@ -26,7 +26,7 @@ import urllib.parse
 import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-from . import evenements, partage, render, telephone, voix
+from . import evenements, partage, render, sciences, telephone, voix
 from .ingest import PHOTO_EXT, SOUND_EXT
 
 HERE = pathlib.Path(__file__).parent
@@ -104,6 +104,8 @@ class Atelier:
         self.question = None
         self.seul = False
         self.carnet: pathlib.Path | None = None  # le carnet écrit, que le bouton « envoyer à un ami » recopie
+        self.balade: pathlib.Path | None = None  # ses photos et ses chants, pour « partager avec la science »
+        self.infos: dict = {}  # son lieu et sa date
         self.partage = threading.Lock()
         self._console = 0.0
 
@@ -152,6 +154,7 @@ class Atelier:
             return False
         with self.cond:
             self.events, self.tour, self.seul, self.carnet = [], self.tour + 1, False, None
+            self.balade, self.infos = balade, {}
             self.cond.notify_all()
         self.fil = threading.Thread(target=self._travail, args=(balade, lieu), daemon=True)
         self.fil.start()
@@ -174,7 +177,7 @@ class Atelier:
             credits = render.credits(balade)
             html = out / "carnet.html"
             render.render(c, str(html), credits)
-            self.carnet = html
+            self.carnet, self.infos = html, {"lieu": c.get("lieu") or "", "date": c.get("date") or ""}
             self.publier({"type": "carnet", "url": url(html) + f"?v={int(time.time())}", "titre": c["titre"],
                           "date": c["date"], "lieu": c["lieu"], "especes": len(c["entries"]),
                           "collection": url(out / "ma-collection.html") + f"?v={int(time.time())}"})
@@ -418,10 +421,23 @@ def handler(atelier: Atelier, port: int):
                     traceback.print_exc()
                     return self._json({"ok": False, "raison": str(ex) or ex.__class__.__name__}, 500)
                 return self._json({"ok": True, "url": url(r["chemin"]), "nom": r["nom"], "taille": partage.mo(r["octets"])})
-            if chemin == "/api/ouvrir":  # le dossier du carnet, dans l'explorateur de fichiers
+            if chemin == "/api/sciences":  # les observations sûres, prêtes à importer : rien ne part d'ici
+                json_ = atelier.carnet and atelier.carnet.with_name("carnet.json")
+                if not (json_ and json_.is_file()):
+                    return self._json({"ok": False, "raison": "Le carnet n'est pas encore écrit."}, 409)
+                try:
+                    with atelier.partage:
+                        r = sciences.exporter_carnet(json_, balade=atelier.balade, **atelier.infos)
+                except Exception as ex:
+                    traceback.print_exc()
+                    return self._json({"ok": False, "raison": str(ex) or ex.__class__.__name__}, 500)
+                return self._json({"ok": True, "lisez_moi": url(r["dossier"] / "LISEZ-MOI.txt"),
+                                   **{k: r[k] for k in ("pretes", "espece", "genre", "gardees", "faune_france", "medias", "demo")}})
+            if chemin == "/api/ouvrir":  # le dossier du carnet (ou celui des sciences participatives), dans l'explorateur
                 ev = next((e for e in reversed(atelier.events) if e["type"] == "debut"), None)
-                if ev and pathlib.Path(ev["sortie"]).is_dir():
-                    d = ev["sortie"]
+                d = ev and pathlib.Path(ev["sortie"]) / (sciences.DOSSIER if corps.get("quoi") == "sciences" else "")
+                if d and d.is_dir():
+                    d = str(d)
                     os.startfile(d) if hasattr(os, "startfile") else subprocess.Popen(
                         ["open" if sys.platform == "darwin" else "xdg-open", d])
                 return self._json({"ok": bool(ev)})
