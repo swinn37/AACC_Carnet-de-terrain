@@ -171,6 +171,17 @@ Ce qui a changé :
 
 Les données hors-ligne se refont avec `tools/build_frequences.py` (une heure et demie de requêtes à iNaturalist) et `tools/build_synonymes.py` ; `tests/test_especes.py` vérifie qu'elles tiennent debout.
 
+## L'appli : glisse ta balade, regarde l'agent travailler
+
+Double-clic sur **`lancer-appli.bat`** (même installation que la démo, ci-dessous) : l'appli s'ouvre dans ton navigateur. Tu y glisses le dossier de ta balade, ou tu choisis une des deux balades d'exemple, et tu vois l'agent travailler en direct :
+
+- **son journal s'écrit étape par étape** dans la marge, avec l'outil employé et le temps passé, et la dernière ligne de ce qu'il est en train de faire ;
+- **tes photos sont posées sur la table, puis chacune se change en aquarelle** dès qu'elle est peinte, avec son étiquette d'herbier (numéro, nom, nom latin, heure, certitude) ; les oiseaux seulement entendus arrivent avec leur portrait et leur sonogramme, qu'on clique pour écouter ;
+- **quand il doute, il te montre la photo en grand**, ou te fait écouter le bon passage de l'enregistrement, avec ses candidats : tu cliques, tu tapes un autre nom (français ou latin, sans accents, « branchipe stag » suffit, les noms se proposent pendant la frappe), ou « je ne sais pas » ; « finis sans moi » le laisse aller au bout ;
+- **le carnet s'affiche à la fin dans l'appli**, avec le PDF à imprimer et le dossier du carnet à un clic.
+
+C'est un petit serveur sur ton ordinateur (`python -m carnet.appli`, adresse `http://127.0.0.1:8765/`), écrit avec la seule bibliothèque standard de Python : il n'accepte que les requêtes de sa propre page, et les fichiers glissés sont recopiés dans `sortie/_envois/`, sur ta machine. Recharger la page en cours de route rejoue tout depuis le début ; une seule balade à la fois, car la carte graphique est partagée entre les modèles. Mêmes options que la ligne de commande pour `--llm`, `--peinture` et `--cache`.
+
 ## Lancer la démo
 
 Sous Windows, avec [Ollama](https://ollama.com) installé : double-clic sur **`lancer-demo.bat`**. Il télécharge Ministral 3 8B dans Ollama, crée un environnement Python 3.11 (avec [uv](https://docs.astral.sh/uv/) si Python 3.11 manque), installe PyTorch pour la carte NVIDIA s'il y en a une, puis fabrique le carnet de Fontainebleau (page HTML et PDF à imprimer) et l'ouvre, sans rien te demander (ses doutes restent marqués dans le carnet ; pour qu'il te pose ses questions, lance-le à la main, voir plus bas). Testé sur un Windows 11 où seul Python 3.13 était installé : environ 4 minutes d'installation (dont 2,75 Go pour PyTorch), puis le premier carnet.
@@ -241,7 +252,8 @@ Une centaine de tests vérifient la logique du carnet sans carte graphique, sans
 - la carte, sur des tuiles fabriquées pour l'occasion : itinéraire recalé sur les sentiers, détour absurde refusé, lieu-dit le plus proche ;
 - les planches et les chants : filtre aquarelle, recalage des couleurs de l'IA, sonogramme (une note de 2 kHz est dessinée à 2 kHz), extrait du chant ;
 - la mise en page : page HTML autonome, version à imprimer avec ses QR codes, PDF A4 imprimé par le navigateur ;
-- l'agent de bout en bout, sur une mini-balade de Fontainebleau, jusqu'au carnet.
+- l'agent de bout en bout, sur une mini-balade de Fontainebleau, jusqu'au carnet ;
+- l'appli locale : un dossier envoyé par la page, l'agent suivi en direct, une question posée et répondue, le carnet et le PDF ; et ses garde-fous (aucune requête d'un autre site, aucun fichier écrit ou lu hors de ses dossiers).
 
 ```
 pip install -r tests/requirements.txt

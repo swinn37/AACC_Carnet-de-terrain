@@ -44,10 +44,19 @@ def url(path) -> str:
     if not path:
         return ""
     p = pathlib.Path(path).resolve()
-    for base in (DEMO, SORTIE):
+    for route, base in (("/demo/", DEMO), ("/sortie/", SORTIE)):
         if p.is_relative_to(base.resolve()):
-            return "/" + urllib.parse.quote(p.relative_to(ROOT.resolve()).as_posix())
+            return route + urllib.parse.quote(p.relative_to(base.resolve()).as_posix())
     return ""
+
+
+def liberer_gpu():
+    """Entre deux balades, l'appli ne garde rien sur la carte graphique : d'autres programmes peuvent s'en servir."""
+    import gc
+    gc.collect()
+    torch = sys.modules.get("torch")
+    if torch is not None and torch.cuda.is_available():
+        torch.cuda.empty_cache()
 
 
 def nom_propre(s: str) -> str:
@@ -120,14 +129,13 @@ class Atelier:
 
     def _travail(self, balade: pathlib.Path, lieu: str):
         from . import agent
-        nom = balade.name
-        out = SORTIE / nom
-        fichiers = sorted(p for p in balade.rglob("*") if p.is_file())
-        self.publier({"type": "debut", "nom": nom, "lieu": lieu, "sortie": str(out)})
-        self.publier({"type": "balade",
-                      "photos": [{"nom": p.name, "url": url(p)} for p in fichiers if p.suffix.lower() in PHOTO_EXT],
-                      "sons": [{"nom": p.name, "url": url(p)} for p in fichiers if p.suffix.lower() in SOUND_EXT]})
+        out = SORTIE / balade.name
+        self.publier({"type": "debut", "nom": balade.name, "lieu": lieu, "sortie": str(out)})
         try:
+            fichiers = sorted(p for p in balade.rglob("*") if p.is_file())
+            self.publier({"type": "balade",
+                          "photos": [{"nom": p.name, "url": url(p)} for p in fichiers if p.suffix.lower() in PHOTO_EXT],
+                          "sons": [{"nom": p.name, "url": url(p)} for p in fichiers if p.suffix.lower() in SOUND_EXT]})
             o = self.o
             vision = o.llm if o.llm.startswith("ollama:") else None
             c = agent.run(str(balade), str(out), llm_spec=o.llm, lieu=lieu or None, cache_dir=o.cache, online=True,
@@ -143,6 +151,8 @@ class Atelier:
         except BaseException as ex:  # SystemExit compris : « aucune photo ni aucun son »
             traceback.print_exc()
             self.publier({"type": "erreur", "message": str(ex) or ex.__class__.__name__})
+        finally:
+            liberer_gpu()
         self.publier({"type": "fin"})
 
 

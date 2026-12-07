@@ -523,6 +523,7 @@ function evenement(ev) {
       break;
     case "planche":
       planche(ev);
+      $("#encours-texte").textContent = `Je peins : ${document.querySelectorAll(".fiche[data-n]").length} planches`;
       break;
     case "question":
       attente = ev; plusTard(majQuestion);
