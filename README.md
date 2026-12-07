@@ -60,10 +60,13 @@ Tu lui donnes un dossier : les photos (JPEG avec la position GPS, comme tous les
 | Relire les aquarelles | **BioCLIP 2** | vérifie que l'espèce reste reconnaissable sur chaque aquarelle ; sinon l'agent repeint, puis revient au filtre |
 | Se documenter | fiches Wikipédia FR en cache | les faits que l'écrivain a le droit d'utiliser |
 | Écrire | **Ministral 3 8B** (via Ollama, ou un fichier GGUF avec llama.cpp) | titre, récit de la journée, une note par espèce, un défi pour la prochaine balade |
+| Lire le carnet à voix haute | **Pocket TTS** (Kyutai), voix « Estelle », sur le processeur ; **Whisper** large-v3-turbo sur la carte graphique (small sur le processeur sinon) | le carnet lu dans la page, planche par planche, chaque oiseau suivi de son vrai chant ; Whisper réécoute chaque phrase, et l'agent la fait relire si un nom d'espèce ou de lieu est mal entendu |
 
 Les aquarelles sont peintes d'après tes photos par un modèle de diffusion qui tourne sur la carte graphique, avec la consigne d'en faire une copie fidèle (même cadrage, même sujet, mêmes couleurs, rien d'ajouté). L'agent recale ensuite les couleurs de chaque aquarelle sur celles de la photo, puis la fait relire par BioCLIP : si l'espèce n'y est plus reconnaissable, il la repeint, et au second échec il garde le filtre classique.
 
 ![Avant / après des aquarelles](exemple/captures/aquarelles-avant-apres.jpg)
+
+Le carnet se lit aussi à voix haute : un bouton « Écouter le carnet » sous les chiffres de la balade, puis une petite barre en bas de la page (pause, passage suivant, arrêt). La voix lit le titre, le récit, chaque planche dans l'ordre de la page, en entourant celle qu'elle lit, puis le mot de la fin ; après chaque oiseau, c'est son vrai chant enregistré qu'on entend. La voix tourne sur le processeur, en parallèle sur quatre cœurs (6 minutes d'écoute pour la Camargue, préparées en 3 minutes). Elle lit mal les chiffres tels quels : l'agent écrit d'abord les heures, les distances et les pourcentages en toutes lettres, et les noms latins comme ils se prononcent à la française (« Linum strictum », « Linomme strictomme »). Puis Whisper réécoute chaque phrase ; si un nom d'espèce ou de lieu n'y est pas, l'agent la fait relire, jusqu'à quatre fois, et garde la meilleure prise. Il compare à l'oreille, pas à la lettre : « saut de Salomon » vaut « sceau de Salomon », mais « huppé » lu « up » ne passe pas. Les noms encore douteux après quatre prises sont notés dans le journal. `--sans-voix` saute cette étape.
 
 Garde-fous : l'écrivain ne reçoit que des faits (observation + fiche) et a pour consigne de ne rien inventer. Chaque identification affiche sa certitude (« sûr », « probable », « à confirmer ») et le score du modèle qui l'a produite ; quand l'espèce n'est pas sûre, la planche dit jusqu'où l'agent s'arrête et quelle est sa piste.
 
@@ -227,9 +230,9 @@ Double-clic sur **`lancer-appli.bat`** (même installation que la démo, ci-dess
 - **son journal s'écrit étape par étape** dans la marge, avec l'outil employé et le temps passé, et la dernière ligne de ce qu'il est en train de faire ;
 - **tes photos sont posées sur la table, puis chacune se change en aquarelle** dès qu'elle est peinte, avec son étiquette d'herbier (numéro, nom, nom latin, heure, certitude) ; les oiseaux seulement entendus arrivent avec leur portrait et leur sonogramme, qu'on clique pour écouter ;
 - **quand il doute, il te montre la photo en grand**, ou te fait écouter le bon passage de l'enregistrement, avec ses candidats : tu cliques, tu tapes un autre nom (français ou latin, sans accents, « branchipe stag » suffit, les noms se proposent pendant la frappe), ou « je ne sais pas » ; « finis sans moi » le laisse aller au bout ;
-- **le carnet s'affiche à la fin dans l'appli**, avec le PDF à imprimer et le dossier du carnet à un clic.
+- **le carnet s'affiche à la fin dans l'appli**, avec le PDF à imprimer et le dossier du carnet à un clic ; quelques minutes plus tard, la page se recharge avec sa lecture à voix haute.
 
-C'est un petit serveur sur ton ordinateur (`python -m carnet.appli`, adresse `http://127.0.0.1:8765/`), écrit avec la seule bibliothèque standard de Python : il n'accepte que les requêtes de sa propre page, et les fichiers glissés sont recopiés dans `sortie/_envois/`, sur ta machine. Recharger la page en cours de route rejoue tout depuis le début ; une seule balade à la fois, car la carte graphique est partagée entre les modèles. Mêmes options que la ligne de commande pour `--llm`, `--peinture` et `--cache`.
+C'est un petit serveur sur ton ordinateur (`python -m carnet.appli`, adresse `http://127.0.0.1:8765/`), écrit avec la seule bibliothèque standard de Python : il n'accepte que les requêtes de sa propre page, et les fichiers glissés sont recopiés dans `sortie/_envois/`, sur ta machine. Recharger la page en cours de route rejoue tout depuis le début ; une seule balade à la fois, car la carte graphique est partagée entre les modèles. Mêmes options que la ligne de commande pour `--llm`, `--peinture`, `--cache` et `--sans-voix`.
 
 ## Lancer la démo
 
@@ -246,9 +249,9 @@ python -m carnet demo/balade-fontainebleau --sortie sortie --lieu "Forêt de Fon
 python -m carnet demo/balade-camargue --sortie sortie-camargue --lieu "Camargue"
 ```
 
-Ta propre balade : mets tes photos et tes enregistrements dans un dossier, puis `python -m carnet mon-dossier --sortie sortie` ; quand l'agent doute, il te pose ses questions dans la console. Options utiles : `--sans-questions` pour qu'il aille au bout sans rien demander, `--llm ollama:ministral-3:14b` pour écrire avec le 14B, `--llm gguf:modele.gguf` pour lire un fichier GGUF sans Ollama, `--vision none` pour enquêter sans deuxième avis visuel, `--llm none` pour sauter l'enquête et l'écriture (règle fixe, phrases types), `--peinture opencv` pour peindre avec le filtre classique (c'est automatique sans carte NVIDIA, ou si elle a moins de 10 Go libres), `--hors-ligne` pour n'utiliser que le cache, `--pdf` pour l'imprimer aussi en PDF A4 (`sortie/carnet.pdf`, mis en page par Edge ou Chrome, déjà sur l'ordinateur, sans connexion), `--url-sons <adresse>` pour ajouter dans ce PDF un QR code par chant si tes enregistrements sont en ligne à cette adresse.
+Ta propre balade : mets tes photos et tes enregistrements dans un dossier, puis `python -m carnet mon-dossier --sortie sortie` ; quand l'agent doute, il te pose ses questions dans la console. Options utiles : `--sans-questions` pour qu'il aille au bout sans rien demander, `--llm ollama:ministral-3:14b` pour écrire avec le 14B, `--llm gguf:modele.gguf` pour lire un fichier GGUF sans Ollama, `--vision none` pour enquêter sans deuxième avis visuel, `--llm none` pour sauter l'enquête et l'écriture (règle fixe, phrases types), `--peinture opencv` pour peindre avec le filtre classique (c'est automatique sans carte NVIDIA, ou si elle a moins de 10 Go libres), `--hors-ligne` pour n'utiliser que le cache, `--pdf` pour l'imprimer aussi en PDF A4 (`sortie/carnet.pdf`, mis en page par Edge ou Chrome, déjà sur l'ordinateur, sans connexion), `--url-sons <adresse>` pour ajouter dans ce PDF un QR code par chant si tes enregistrements sont en ligne à cette adresse, `--sans-voix` pour ne pas lire le carnet à voix haute (quelques minutes de moins).
 
-Au premier lancement, les modèles se téléchargent (BioCLIP 2 : 1,7 Go ; Ministral 3 8B : 6 Go ; FLUX.2 [klein] 4B : 7,8 Go, seulement avec une carte NVIDIA ; BirdNET est inclus), ainsi que les tuiles de carte, fiches et portraits de la région. Ensuite tout marche sans connexion.
+Au premier lancement, les modèles se téléchargent (BioCLIP 2 : 1,7 Go ; Ministral 3 8B : 6 Go ; FLUX.2 [klein] 4B : 7,8 Go, seulement avec une carte NVIDIA ; Pocket TTS : 0,8 Go ; Whisper : 1,5 Go avec une carte NVIDIA, 0,5 Go sinon ; BirdNET est inclus), ainsi que les tuiles de carte, fiches et portraits de la région. Ensuite tout marche sans connexion.
 
 ## Pourquoi en local
 
@@ -289,6 +292,7 @@ Le 8B reste le choix par défaut : il est plus rapide, et le 14B n'est pas plus 
 - Les anciens noms sont reconnus pour les oiseaux (33 synonymes vérifiés sur iNaturalist, `tools/build_synonymes.py`) et pour les genres dont BioCLIP connaît les deux noms. Ailleurs, un genre renommé récemment peut encore faire retomber l'agent sur le genre.
 - La vision de Ministral 3 8B donne un avis, elle ne tranche pas : sur le témoin, quand on la laissait remplacer BioCLIP, elle n'a corrigé aucune photo et en a cassé une à trois (des lichens vus comme « autre animal »). Elle invente aussi des noms d'espèces quand on lui en demande.
 - Les notes peuvent contenir une petite erreur de fait (voir plus haut) : le garde-fou ne contrôle que les chiffres.
+- La voix du carnet peut encore buter sur un nom rare ou latin : Whisper ne connaît pas tous les noms d'espèces, et deux prononciations proches lui échappent parfois. L'agent relit, garde la meilleure prise et note dans le journal les noms dont il n'est pas sûr.
 - Une aquarelle reste une interprétation : malgré la consigne, le recalage des couleurs et la relecture par BioCLIP, un détail fin (une tache, une nervure) peut différer de la photo, qui reste la référence. Les aquarelles IA demandent une carte NVIDIA avec 10 Go libres ; sinon, c'est le filtre classique.
 
 ## Tests automatiques
@@ -303,6 +307,7 @@ Une centaine de tests vérifient la logique du carnet sans carte graphique, sans
 - la carte, sur des tuiles fabriquées pour l'occasion : itinéraire recalé sur les sentiers, détour absurde refusé, lieu-dit le plus proche ;
 - les planches et les chants : filtre aquarelle, recalage des couleurs de l'IA, sonogramme (une note de 2 kHz est dessinée à 2 kHz), extrait du chant ;
 - la mise en page : page HTML autonome, version à imprimer avec ses QR codes, PDF A4 imprimé par le navigateur ;
+- la lecture à voix haute, sans charger la voix : nombres et heures en toutes lettres, noms latins à la française, ce que dit la voix planche par planche (y compris quand l'agent s'arrête au genre), comparaison à l'oreille de ce que Whisper a entendu, lecteur dans la page et rien dans la version à imprimer ;
 - l'agent de bout en bout, sur une mini-balade de Fontainebleau, jusqu'au carnet ;
 - l'appli locale : un dossier envoyé par la page, l'agent suivi en direct, une question posée et répondue, le carnet et le PDF ; et ses garde-fous (aucune requête d'un autre site, aucun fichier écrit ou lu hors de ses dossiers).
 
@@ -316,7 +321,7 @@ La justesse des modèles eux-mêmes se mesure à part, sur le témoin de 200 pho
 
 ## Crédits
 
-Photos et sons des démos : voir [`demo/balade-fontainebleau/CREDITS.md`](demo/balade-fontainebleau/CREDITS.md) et [`demo/balade-camargue/CREDITS.md`](demo/balade-camargue/CREDITS.md). Liste des espèces de France : iNaturalist. Carte : © contributeurs OpenStreetMap (ODbL), tuiles OpenFreeMap. Fiches : Wikipédia (CC BY-SA). Polices : Caveat et IM Fell English (SIL OFL). Modèles : BirdNET (CC BY-NC-SA 4.0), BioCLIP 2 (MIT), Ministral 3 (Apache 2.0), FLUX.2 [klein] 4B de Black Forest Labs (Apache 2.0). Voix off des vidéos : Pocket TTS de Kyutai (modèle français, CC BY 4.0), voix « Estelle » (CC0).
+Photos et sons des démos : voir [`demo/balade-fontainebleau/CREDITS.md`](demo/balade-fontainebleau/CREDITS.md) et [`demo/balade-camargue/CREDITS.md`](demo/balade-camargue/CREDITS.md). Liste des espèces de France : iNaturalist. Carte : © contributeurs OpenStreetMap (ODbL), tuiles OpenFreeMap. Fiches : Wikipédia (CC BY-SA). Polices : Caveat et IM Fell English (SIL OFL). Modèles : BirdNET (CC BY-NC-SA 4.0), BioCLIP 2 (MIT), Ministral 3 (Apache 2.0), FLUX.2 [klein] 4B de Black Forest Labs (Apache 2.0), Whisper d'OpenAI (MIT, via faster-whisper). Voix du carnet et des vidéos : Pocket TTS de Kyutai (modèle français, CC BY 4.0), voix « Estelle » (CC0).
 
 ## Refaire les captures, les PDF et les vidéos
 
