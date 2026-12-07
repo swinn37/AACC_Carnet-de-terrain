@@ -106,6 +106,11 @@ def trace_de(walk) -> list[tuple[float, float]] | None:
     return [(la, lo) for _, la, lo in suite]
 
 
+def _position(e: dict) -> dict:
+    m = next((m for m in e["media"] if m.lat is not None), None)
+    return {"lat": round(m.lat, 6), "lon": round(m.lon, 6)} if m else {"lat": None, "lon": None}
+
+
 def run(folder: str, out_dir: str, llm_spec: str = "none", lieu: str | None = None, cache_dir: str | None = None,
         online: bool = True, vision_check: str | None = None, poser: bool = False, peinture: str = "auto",
         collection_dir: str | None = None) -> dict:
@@ -406,6 +411,8 @@ def run(folder: str, out_dir: str, llm_spec: str = "none", lieu: str | None = No
     (out / "carnet.json").write_text(json.dumps(
         [{"n": e["n"], "sci": e["sci"], "fr": e["fr"], "rank": e["rank"], "kind": e["kind"], "confidence": e["confidence"],
           "how": e["how"], "time": e["time"], "near": e.get("near"), "files": [m.path.name for m in e["media"]], "note": e["note"],
-          "doute": e.get("doute", ""), "piste": e.get("piste") or ""}
+          "doute": e.get("doute", ""), "piste": e.get("piste") or "", "groupe": e["group"],
+          # l'heure et la position de la fiche : ce qu'il faut pour la partager (carnet/sciences.py)
+          "date": e["time_dt"].isoformat(timespec="seconds"), **_position(e)}
          for e in ordered], ensure_ascii=False, indent=1), encoding="utf-8")
     return result

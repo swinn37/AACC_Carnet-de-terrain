@@ -210,6 +210,21 @@ Si ta messagerie limite les pièces jointes, `--max 5` descend sous 5 Mo en abî
 
 Le carnet peut aussi écrire cette copie dans la foulée, avec `--partager` (sans dépasser 9 Mo ; `--partager 5` pour une autre limite). Dans l'appli, le bouton **« Envoyer à un ami »** la prépare et la propose à enregistrer.
 
+## Partager avec les sciences participatives
+
+Une balade bien relevée sert aussi la science : une espèce vue à telle heure, à tel endroit, c'est exactement ce que collectent iNaturalist, Faune-France et le GBIF. **`python -m carnet ma-balade --sciences`**, ou le bouton **« Partager avec la science »** de l'appli, prépare tes observations pour eux dans `sortie/sciences-participatives/`. Rien n'est envoyé : c'est toi qui choisis où, avec ton compte.
+
+**Seul part ce que le carnet affirme sans doute.** Une espèce « sûre » part à l'espèce. Quand l'agent s'est arrêté au genre avec assurance, le genre part seul, signalé comme tel dans chaque fichier, avec la piste de l'espèce donnée comme piste. Le reste (« probable », « à confirmer », famille et au-dessus) reste dans le carnet, et le mode d'emploi dit pourquoi : une espèce que tu confirmes en répondant aux questions de l'agent part avec les autres. Sur le carnet publié de Fontainebleau : 12 observations sur 19 (9 à l'espèce, 3 au genre), 7 gardées.
+
+| Fichier | Pour | Ce qu'il contient |
+|---|---|---|
+| `inaturalist/` | iNaturalist | les photos et les chants, nommés « Nom scientifique - date heure ». Une photo garde son heure et sa position (EXIF) et reçoit le nom en mot-clé (XMP) : glissée sur la page d'envoi d'iNaturalist, l'espèce, l'heure et le lieu se remplissent seuls. Pour un chant, l'heure et la position sont dans le mode d'emploi |
+| `faune-france.xlsx` | Faune-France, NaturaList | les animaux seulement : date, heure, nom scientifique et français, position (WGS84), lieu-dit, comment l'espèce a été reconnue. Le nombre d'individus est à remplir. L'import de fichier n'est ouvert qu'aux comptes qui en ont reçu le droit ; sinon, le tableau sert à saisir |
+| `darwin-core.zip` | GBIF, INPN, atlas, associations | une archive Darwin Core (`occurrence.txt` + `meta.xml`), le format d'échange des données de biodiversité : qui a identifié (BioCLIP 2, BirdNET, ou toi quand tu as confirmé ou corrigé), comment, et un identifiant qui reste le même d'un export à l'autre. L'observateur est laissé vide : c'est toi qui choisis sous quel nom tes données circulent |
+| `LISEZ-MOI.txt` | toi | le mode d'emploi pas à pas, la liste de ce qui part (heure, lieu-dit, position) et de ce qui reste, avec la raison |
+
+Pour un carnet déjà écrit : `python -m carnet.sciences sortie/`. Un carnet écrit avant cet export n'a pas encore l'heure et la position de chaque fiche dans son `carnet.json` : ajoute `--balade <dossier>`, l'agent les relit dans les fichiers. Les balades de démonstration sont faites des photos et des sons d'autres naturalistes, et leurs sons ont été recalés sur l'horaire de la balade : leur mode d'emploi le dit en tête, et il ne faut rien en envoyer en son nom.
+
 ## Résultats sur trois vraies balades
 
 ### Forêt de Fontainebleau
@@ -298,7 +313,7 @@ Double-clic sur **`lancer-appli.bat`** (même installation que la démo, ci-dess
 - **son enquête s'écrit sur la photo ou le chant qu'il examine** : chaque outil que Ministral choisit, son résultat, les refus des garde-fous, puis le verdict en tampon et la raison ; en haut de la table, un tableau de bord compte les doutes examinés, les vérifications choisies, les refus et les questions ;
 - **tes photos sont posées sur la table, puis chacune se change en aquarelle** dès qu'elle est peinte, avec son étiquette d'herbier (numéro, nom, nom latin, heure, certitude) ; les oiseaux seulement entendus arrivent avec leur portrait et leur sonogramme, qu'on clique pour écouter ;
 - **quand il doute, il te montre la photo en grand**, ou te fait écouter le bon passage de l'enregistrement, avec ses candidats : tu cliques, tu tapes un autre nom (français ou latin, sans accents, « branchipe stag » suffit, les noms se proposent pendant la frappe), ou « je ne sais pas » ; « finis sans moi » le laisse aller au bout ;
-- **le carnet s'affiche à la fin dans l'appli**, avec le PDF à imprimer, ta collection, le dossier du carnet et **« Envoyer à un ami »** à un clic ; quelques minutes plus tard, la page se recharge avec sa lecture à voix haute.
+- **le carnet s'affiche à la fin dans l'appli**, avec le PDF à imprimer, ta collection, le dossier du carnet, **« Envoyer à un ami »** et **« Partager avec la science »** à un clic ; quelques minutes plus tard, la page se recharge avec sa lecture à voix haute.
 
 ![L'appli pendant la peinture : le journal de l'agent à gauche, les photos de la Camargue qui deviennent des aquarelles une à une](exemple/captures/appli-peinture.jpg)
 
@@ -342,7 +357,7 @@ python -m carnet demo/balade-camargue --sortie sortie-camargue --lieu "Camargue"
 
 Ollama doit tourner pendant ce temps (sous Windows et macOS, son appli le lance au démarrage ; sous Linux, `ollama serve`). S'il ne répond pas, ou si le modèle n'est pas encore téléchargé, le carnet s'arrête dès le lancement et dit quoi faire. Pour essayer sans Ollama : `--llm none`, un carnet sans l'enquête ni l'écriture de Ministral (règle fixe, phrases types). Pour le PDF, il faut Edge, Chrome ou Chromium sur la machine.
 
-Ta propre balade : mets tes photos et tes enregistrements dans un dossier, puis `python -m carnet mon-dossier --sortie sortie` ; quand l'agent doute, il te pose ses questions dans la console. Options utiles : `--sans-questions` pour qu'il aille au bout sans rien demander, `--llm ollama:ministral-3:14b` pour écrire avec le 14B, `--llm gguf:modele.gguf` pour lire un fichier GGUF sans Ollama, `--vision none` pour enquêter sans deuxième avis visuel, `--llm none` pour sauter l'enquête et l'écriture (règle fixe, phrases types), `--peinture opencv` pour peindre avec le filtre classique (c'est automatique sans carte NVIDIA, ou si elle a moins de 10 Go libres), `--hors-ligne` pour n'utiliser que le cache, `--pdf` pour l'imprimer aussi en PDF A4 (`sortie/carnet.pdf`, mis en page par Edge ou Chrome, déjà sur l'ordinateur, sans connexion), `--url-sons <adresse>` pour ajouter dans ce PDF un QR code par chant si tes enregistrements sont en ligne à cette adresse, `--sans-voix` pour ne pas lire le carnet à voix haute (quelques minutes de moins), `--partager` pour écrire en plus la copie à envoyer à un ami (voir plus haut).
+Ta propre balade : mets tes photos et tes enregistrements dans un dossier, puis `python -m carnet mon-dossier --sortie sortie` ; quand l'agent doute, il te pose ses questions dans la console. Options utiles : `--sans-questions` pour qu'il aille au bout sans rien demander, `--llm ollama:ministral-3:14b` pour écrire avec le 14B, `--llm gguf:modele.gguf` pour lire un fichier GGUF sans Ollama, `--vision none` pour enquêter sans deuxième avis visuel, `--llm none` pour sauter l'enquête et l'écriture (règle fixe, phrases types), `--peinture opencv` pour peindre avec le filtre classique (c'est automatique sans carte NVIDIA, ou si elle a moins de 10 Go libres), `--hors-ligne` pour n'utiliser que le cache, `--pdf` pour l'imprimer aussi en PDF A4 (`sortie/carnet.pdf`, mis en page par Edge ou Chrome, déjà sur l'ordinateur, sans connexion), `--url-sons <adresse>` pour ajouter dans ce PDF un QR code par chant si tes enregistrements sont en ligne à cette adresse, `--sans-voix` pour ne pas lire le carnet à voix haute (quelques minutes de moins), `--partager` pour écrire en plus la copie à envoyer à un ami, `--sciences` pour préparer les observations sûres pour iNaturalist, Faune-France et le GBIF (voir plus haut).
 
 Au premier lancement, les modèles se téléchargent (BioCLIP 2 : 1,7 Go ; Ministral 3 8B : 6 Go ; FLUX.2 [klein] 4B : 7,8 Go, seulement avec une carte NVIDIA ; Pocket TTS : 0,8 Go ; Whisper : 1,5 Go avec une carte NVIDIA, 0,5 Go sinon ; BirdNET est inclus), ainsi que les tuiles de carte, fiches et portraits de la région. Ensuite tout marche sans connexion.
 
@@ -388,6 +403,7 @@ Le 8B reste le choix par défaut : il est plus rapide, et le 14B n'est pas plus 
 - La vision de Ministral 3 8B donne un avis, elle ne tranche pas : sur le témoin, quand on la laissait remplacer BioCLIP, elle n'a corrigé aucune photo et en a cassé une à trois (des lichens vus comme « autre animal »). Elle invente aussi des noms d'espèces quand on lui en demande.
 - Les notes peuvent contenir une petite erreur de fait (voir plus haut) : le garde-fou ne contrôle que les chiffres.
 - La voix du carnet peut encore buter sur un nom rare ou latin : Whisper ne connaît pas tous les noms d'espèces, et deux prononciations proches lui échappent parfois. L'agent relit, garde la meilleure prise et note dans le journal les noms dont il n'est pas sûr.
+- Les fichiers pour les sciences participatives suivent ce que disent iNaturalist (nom du taxon lu dans le nom du fichier et les mots-clés de la photo), Biolovision (import de Faune-France) et le Darwin Core, mais n'ont pas encore été importés depuis un vrai compte : vérifie chaque observation avant de l'envoyer.
 - Une aquarelle reste une interprétation : malgré la consigne, le recalage des couleurs et la relecture par BioCLIP, un détail fin (une tache, une nervure) peut différer de la photo, qui reste la référence. Les aquarelles IA demandent une carte NVIDIA avec 10 Go libres ; sinon, c'est le filtre classique.
 
 ## Tests automatiques
@@ -406,6 +422,7 @@ Plus de 160 tests vérifient la logique du carnet sans carte graphique, sans con
 - la mise en page : page HTML autonome, version à imprimer avec ses QR codes, PDF A4 imprimé par le navigateur ;
 - la lecture à voix haute, sans charger la voix : nombres et heures en toutes lettres, noms latins à la française, ce que dit la voix planche par planche (y compris quand l'agent s'arrête au genre), comparaison à l'oreille de ce que Whisper a entendu, lecteur dans la page et rien dans la version à imprimer ;
 - l'agent de bout en bout, sur une mini-balade de Fontainebleau, jusqu'au carnet ; et sans Ollama, un message clair dès le lancement, pas une erreur après trois minutes de travail ;
+- le partage avec les sciences participatives : seul part ce qui est sûr, le genre seul est signalé, une photo garde son EXIF et reçoit son nom en XMP sans être réencodée, le tableur et l'archive Darwin Core se relisent comme les lirait le site qui les reçoit, un vieux carnet se complète avec sa balade, la démo est signalée ;
 - la copie à envoyer : lien vers la collection enlevé, troisième personne, nom du fichier, tout ce qui était dans la page y est encore, et la descente sous une taille demandée sans jamais toucher aux chants ;
 - l'appli locale : un dossier envoyé par la page, l'agent suivi en direct, une question posée et répondue, le carnet, le PDF et la copie à envoyer ; et ses garde-fous (aucune requête d'un autre site, aucun fichier écrit ou lu hors de ses dossiers).
 

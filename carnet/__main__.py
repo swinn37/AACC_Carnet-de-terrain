@@ -9,7 +9,7 @@ import pathlib
 import sys
 import time
 
-from . import agent, partage, render, voix
+from . import agent, partage, render, sciences, voix
 from .llm import verifier_ollama
 
 
@@ -46,6 +46,9 @@ def main():
     ap.add_argument("--partager", nargs="?", type=float, const=9.0, default=None, metavar="MO",
                     help="écrire aussi une copie à envoyer à un ami : un seul fichier, nommé avec le lieu et la date, "
                          "sans dépasser MO mégaoctets (défaut : 9, la limite la plus courante des messageries)")
+    ap.add_argument("--sciences", action="store_true",
+                    help="écrire aussi, dans sciences-participatives/, les observations sûres prêtes à importer sur iNaturalist, "
+                         "Faune-France ou au format Darwin Core (GBIF, atlas) ; rien n'est envoyé")
     a = ap.parse_args()
 
     if a.vision == "auto":
@@ -74,6 +77,10 @@ def main():
     if a.partager is not None:
         r = partage.partager(out, max_mo=a.partager or None)
         print(f"Carnet à envoyer : {r['chemin']}  ({partage.mo(r['octets'])})")
+    if a.sciences:
+        r = sciences.exporter(sciences.depuis_entrees(c["entries"]), pathlib.Path(a.sortie) / sciences.DOSSIER,
+                              c.get("lieu") or "", c["date"], a.balade)
+        print("Sciences participatives :", sciences.resume(r))
 
 
 if __name__ == "__main__":
