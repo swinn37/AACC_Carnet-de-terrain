@@ -49,6 +49,8 @@ footer{margin-top:64px;font-size:15px;color:var(--brun)}
 <h2>Les carnets complets</h2>
 <p>Chaque carnet est une seule page HTML : ouvre-la et clique sur un sonogramme pour écouter le chant.</p>
 <p class="carnets"><a href="exemple/pc-rtx5080/fontainebleau-8b.html">Forêt de Fontainebleau</a><a href="exemple/pc-rtx5080/camargue-8b.html">Camargue</a></p>
+<p id="collection">D'une balade à l'autre, l'agent tient ta collection : dans chaque nouveau carnet, il tamponne les premières fois (première rencontre avec une espèce, premier chant, première photo), et la page « Ma collection » range toutes les espèces de toutes tes balades.</p>
+<p class="carnets"><a href="exemple/pc-rtx5080/ma-collection.html">Ma collection : les deux balades</a></p>
 <p>Versions écrites par Ministral 3 14B : <a href="exemple/pc-rtx5080/fontainebleau-14b.html">Fontainebleau</a> · <a href="exemple/pc-rtx5080/camargue-14b.html">Camargue</a>.</p>
 <p id="pdf">À imprimer, en PDF A4 : couverture illustrée, carte dépliée à l'italienne, relevé des observations, une planche par espèce, journal de l'agent. Chaque chant y est dessiné en sonogramme, avec un QR code qui le fait jouer sur ton téléphone.</p>
 <p class="carnets"><a href="exemple/pc-rtx5080/fontainebleau-8b.pdf">Fontainebleau (PDF)</a><a href="exemple/pc-rtx5080/camargue-8b.pdf">Camargue (PDF)</a></p>
@@ -76,6 +78,7 @@ footer{margin-top:64px;font-size:15px;color:var(--brun)}
 <tr><td>Dessiner la carte, peindre les planches et les sonogrammes</td><td>OpenStreetMap en cache, FLUX.2 [klein] 4B sur la carte graphique (sinon OpenCV), librosa</td></tr>
 <tr><td>Relire chaque aquarelle : l'espèce doit y rester reconnaissable</td><td>BioCLIP 2</td></tr>
 <tr><td>Écrire titre, récit et notes, à partir des seuls faits</td><td>Ministral 3 8B, via Ollama ou llama.cpp</td></tr>
+<tr><td>Se souvenir de toutes tes balades : premières fois tamponnées dans le carnet, page « Ma collection »</td><td>ta collection, dans un dossier local</td></tr>
 </table>
 <p>Sur deux vraies balades : <strong>9/12</strong> photos et <strong>6/6</strong> chants justes à Fontainebleau, <strong>14/14</strong> photos et <strong>5/6</strong> chants en Camargue. Sur 200 photos et 60 chants d'iNaturalist que les modèles n'avaient jamais vus : <strong>82 %</strong> des photos justes à l'espèce, la bonne espèce trouvée dans <strong>52</strong> chants sur 60. Chaque identification affiche sa certitude (« sûr », « probable », « à confirmer »).</p>
 
