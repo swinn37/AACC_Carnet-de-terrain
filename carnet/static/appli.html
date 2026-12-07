@@ -163,6 +163,31 @@ body.survol .depot{outline-color:var(--tampon);background:#efe6d1}
 .cassette button{width:30px;height:30px;border-radius:50%;border:1.5px solid var(--bleu);background:transparent;color:var(--bleu);cursor:pointer;font-size:11px}
 .cassette .trouves{font-family:"Caveat",cursive;font-weight:700;font-size:18px;color:var(--bleu)}
 
+/* le tableau de bord de l'enquête : ce que le modèle décide, en direct, et sur chaque photo ou chant */
+.tableau{position:sticky;top:0;z-index:3;display:flex;flex-wrap:wrap;gap:10px 14px;margin:-14px -10px 14px;padding:8px 10px 10px;
+  background:linear-gradient(var(--buvard) 75%,rgba(198,205,187,0))}
+.compteur{--c:var(--bleu);display:flex;align-items:baseline;gap:8px;padding:6px 14px 7px;background:var(--etiquette);box-shadow:var(--ombre);
+  border-radius:3px;border-top:3px solid var(--c);font-size:14px;color:var(--encre-douce);line-height:1.2}
+.compteur b{font-family:"Caveat",cursive;font-size:30px;line-height:.9;color:var(--c)}
+.compteur.rouge{--c:var(--rouge)} .compteur.ocre{--c:var(--ocre)} .compteur.vert{--c:var(--vert)}
+.enquete{margin:8px 0 0;padding:6px 8px 7px;border:1.5px dashed rgba(47,93,138,.45);border-radius:3px;font-size:12.5px;line-height:1.3;
+  color:var(--encre-douce);background:rgba(251,246,234,.6)}
+.enquete .qui{font-family:"Caveat",cursive;font-weight:700;font-size:17px;color:var(--bleu);line-height:1.1}
+.enquete ol{list-style:none;counter-reset:pas;margin:3px 0 0;padding:0}
+.enquete li{counter-increment:pas;position:relative;padding:1px 0 2px 19px}
+.enquete li::before{content:counter(pas);position:absolute;left:0;top:2px;width:14px;height:14px;border:1.2px solid var(--bleu);border-radius:50%;
+  font-size:10px;line-height:12px;text-align:center;color:var(--bleu)}
+.enquete li b{font-weight:400;color:var(--encre);font-style:italic}
+.enquete li.refuse b{text-decoration:line-through;text-decoration-color:var(--rouge)}
+.enquete li.refuse,.enquete li.refuse::before{color:var(--rouge);border-color:var(--rouge)}
+.enquete .tampon{display:inline-block;margin-top:5px;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--c,var(--ocre));
+  border:1.6px solid currentColor;border-radius:3px 6px 4px 5px;padding:1px 7px 0;transform:rotate(-2deg)}
+.enquete .tampon.espece,.enquete .tampon.garde{--c:var(--vert)} .enquete .tampon.ecarte{--c:var(--rouge)} .enquete .tampon.regle{--c:var(--sepia)}
+.enquete .pourquoi{margin-top:3px;font-family:"Caveat",cursive;font-size:16px;line-height:1.1;color:var(--encre)}
+.en-enquete{outline:2px dashed var(--bleu);outline-offset:4px}
+.en-enquete .enquete .qui::after{content:" …";animation:goutte 1.4s ease-in-out infinite}
+.cassettes{align-items:flex-start}
+.cassette{flex-wrap:wrap;max-width:420px} .cassette .enquete{flex-basis:100%;margin-left:40px}
 .carnet-vue{display:grid;gap:14px}
 .carnet-vue iframe{width:100%;height:calc(100vh - 110px);border:0;background:var(--papier);box-shadow:var(--ombre)}
 .outils{display:flex;flex-wrap:wrap;gap:10px}
@@ -289,6 +314,13 @@ dialog::backdrop{background:rgba(48,56,40,.55);overflow:hidden;overscroll-behavi
         <button type="button" data-vue="carnet" aria-pressed="true">Le carnet</button>
         <button type="button" data-vue="table" aria-pressed="false">La table de travail</button>
       </div>
+    </div>
+
+    <div class="tableau" id="tableau" aria-label="Les décisions de l'agent" hidden>
+      <div class="compteur"><b id="tb-doutes">0</b><span>doutes examinés<span id="tb-sur"></span></span></div>
+      <div class="compteur"><b id="tb-verifs">0</b><span>vérifications choisies par <span id="tb-modele">le modèle</span></span></div>
+      <div class="compteur rouge"><b id="tb-refus">0</b><span>refus des garde-fous</span></div>
+      <div class="compteur ocre"><b id="tb-questions">0</b><span>questions pour toi</span></div>
     </div>
 
     <div id="vue-table">
@@ -581,6 +613,43 @@ function planche(p) {
   }
 }
 
+/* ---------- l'enquête en direct : chaque outil choisi par le modèle s'inscrit sur la photo ou le chant ---------- */
+const OUTILS = {regarder_de_plus_pres: "regarde de plus près", avis_visuel: "deuxième avis", lieu_et_saison: "lieu et saison",
+  comparer: "compare", reecouter: "réécoute", demander_au_promeneur: "te demandera", conclure: "conclut"};
+const nomModele = (n) => (/^ministral-3:(\d+)b/.exec(n || "") ? `Ministral 3 ${/^ministral-3:(\d+)b/.exec(n)[1]}B` : n || "le modèle");
+const tb = {doutes: 0, verifs: 0, refus: 0, questions: 0, modele: "le modèle"};
+function compteurs() {
+  for (const k of ["doutes", "verifs", "refus", "questions"]) $(`#tb-${k}`).textContent = tb[k];
+}
+function enquete(ev) {
+  const o = ev.obs;
+  const cible = o.genre === "photo" ? document.querySelector(`#photos .fiche[data-fichier="${CSS.escape(o.fichier)}"]`)
+    : document.querySelector(`#sons .cassette[data-fichier="${CSS.escape(o.fichier)}"]`);
+  if (ev.tool in OUTILS && ev.tool !== "conclure") tb.verifs++;
+  if (ev.refuse) tb.refus++;
+  const fini = ev.verdict && !ev.refuse;
+  if (fini) tb.doutes++;
+  compteurs();
+  $("#encours-texte").textContent = fini ? `${tb.modele} a conclu : ${o.nom} ?` : `${tb.modele} enquête : ${o.nom} ?`;
+  if (!cible) return;
+  let boite = cible.querySelector(".enquete");
+  if (!boite) {
+    boite = h("div", {class: "enquete"}, h("div", {class: "qui"}, `${tb.modele} enquête`), h("ol"));
+    if (o.genre === "photo") cible.querySelector("figcaption").before(boite); else cible.append(boite);
+  }
+  document.querySelectorAll(".en-enquete").forEach((x) => x !== cible && x.classList.remove("en-enquete"));
+  cible.classList.toggle("en-enquete", !fini);
+  if (!fini || ev.tool !== "conclure")
+    boite.querySelector("ol").append(h("li", {class: ev.refuse ? "refuse" : "", title: ev.detail},
+      h("b", {}, OUTILS[ev.tool] || "ma règle"), ` : ${ev.bref || ev.detail}`));
+  if (fini) {
+    boite.querySelector(".qui").textContent = `L'enquête de ${tb.modele}`;
+    boite.append(h("span", {class: `tampon ${ev.verdict}`}, ev.issue), ` ${ev.taxon || ""}`);
+    if (ev.raison) boite.append(h("div", {class: "pourquoi"}, `« ${ev.raison} »`));
+  }
+  if (!$("#vue-table").hidden) cible.scrollIntoView({behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "nearest"});
+}
+
 function etape(titre, detail, outil, duree, classe) {
   const li = h("li", {class: "etape" + (classe ? " " + classe : "")},
     h("span", {class: "duree"}, duree),
@@ -596,6 +665,8 @@ function evenement(ev) {
     case "debut":
       debut = derniere = ev.t; actif = true; carnetPret = false;
       $("#etapes").replaceChildren(); $("#photos").replaceChildren(); $("#sons").replaceChildren(); $("#oiseaux").replaceChildren();
+      Object.assign(tb, {doutes: 0, verifs: 0, refus: 0, questions: 0, modele: "le modèle"}); compteurs();
+      $("#tableau").hidden = true; $("#tb-sur").textContent = "";
       $("#balade-nom").textContent = ev.lieu || ev.nom;
       $("#encours").hidden = false; $("#nouvelle").hidden = true; $("#bascule").hidden = true;
       $("#vue-arret").hidden = true; $("#carnet").removeAttribute("src");
@@ -617,6 +688,13 @@ function evenement(ev) {
       break;
     case "etape":
       etape(ev.title, ev.detail, ev.tool, secondes(ev.seconds), ev.niveau === 2 ? "sous" : "");
+      if (ev.doutes) {  // « J'enquête sur mes doutes » : le tableau de bord s'ouvre
+        tb.modele = nomModele(ev.tool);
+        $("#tb-modele").textContent = tb.modele;
+        $("#tb-sur").textContent = ` sur ${ev.doutes}`;
+        $("#tableau").hidden = false;
+      }
+      if (ev.niveau === 2 && ev.obs) { enquete(ev); derniere = ev.t; break; }
       derniere = ev.t;
       $("#encours-texte").textContent = "Je travaille";
       break;
@@ -628,6 +706,7 @@ function evenement(ev) {
       $("#encours-texte").textContent = `Je peins : ${document.querySelectorAll(".fiche[data-n]").length} planches`;
       break;
     case "question":
+      tb.questions++; compteurs(); $("#tableau").hidden = false;
       attente = ev; plusTard(majQuestion);
       break;
     case "reponse":

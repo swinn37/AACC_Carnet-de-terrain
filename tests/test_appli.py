@@ -21,6 +21,12 @@ def faux_run(folder, out_dir, **kw):
     pathlib.Path(out_dir).mkdir(parents=True, exist_ok=True)
     J = agent.Journal()
     J.log("Je lis ta balade", "1 photo", "EXIF")
+    # une décision de l'enquête : l'appli l'inscrit sur la photo et dans son tableau de bord
+    J.log("J'enquête sur mes doutes", "1 photo(s) pas sûre(s)", "ministral-3:8b", doutes=1)
+    J.log("Genévrier commun ? (16 h 30) · je conclus", "Je m'arrête à l'espèce : Genévrier commun (Juniperus communis).", "conclure",
+          niveau=2, obs={"fichier": PHOTO.name, "genre": "photo", "heure": "16 h 30", "nom": "Genévrier commun",
+                         "sci": "Juniperus communis", "depart": "BioCLIP : 80 % pour cette espèce, jugée « probable »"},
+          refuse=False, bref="à l'espèce : Genévrier commun", verdict="espece", issue="espèce affirmée", taxon="Genévrier commun")
     r = evenements.repondre({"type": "photo", "fichier": str(PHOTO), "heure": "16 h 30", "confiance": "probable",
                              "candidats": [{"sci": "Juniperus communis", "fr": "genévrier commun", "rang": "",
                                             "choix": True, "correction": ""}]})
@@ -59,6 +65,7 @@ def req(url, data=None, method=None, headers=None):
 def test_page_exemples_et_noms(base):
     code, page = req(base + "/")
     assert code == 200 and "Journal de l'agent".encode() in page
+    assert b'id="tableau"' in page and b"function enquete(ev)" in page  # le tableau de bord de l'enquête, en direct
     assert {d["id"] for d in json.loads(req(base + "/api/demos")[1])} >= {"balade-fontainebleau", "balade-camargue"}
     assert json.loads(req(base + "/api/especes?q=genevrier")[1])[0]["sci"] == "Juniperus communis"  # sans accent
     assert json.loads(req(base + "/api/especes?q=branchipe%20stag")[1])[0]["sci"] == "Tanymastix stagnalis"  # deux débuts de mots
@@ -96,10 +103,13 @@ def test_une_balade_de_bout_en_bout(base, tmp_path):
                 if ev["type"] == "fin":
                     break
     assert [e["type"] for e in evs if e["type"] != "console"] == \
-        ["debut", "balade", "etape", "question", "reponse", "planche", "carnet", "pdf", "fin"]
+        ["debut", "balade", "etape", "etape", "etape", "question", "reponse", "planche", "carnet", "pdf", "fin"]
     d = {e["type"]: e for e in evs}
     assert d["balade"]["photos"] == [{"nom": "IMG.jpg", "url": "/sortie/_envois/Ma-balade-1/photos/IMG.jpg"}]
-    assert d["etape"]["title"] == "Je lis ta balade"
+    lu, enquete, decision = [e for e in evs if e["type"] == "etape"]
+    assert lu["title"] == "Je lis ta balade" and enquete["doutes"] == 1
+    assert (decision["niveau"], decision["obs"]["fichier"], decision["verdict"], decision["issue"]) == \
+        (2, PHOTO.name, "espece", "espèce affirmée")  # tel quel jusqu'à la page
     assert d["planche"]["sci"] == "Juniperus communis" and d["planche"]["image"].startswith("/demo/")
     assert d["pdf"]["url"] == "" and d["pdf"]["erreur"]
     assert req(base + d["carnet"]["url"].split("?")[0])[1] == b"<p>carnet</p>"

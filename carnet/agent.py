@@ -164,14 +164,20 @@ def run(folder: str, out_dir: str, llm_spec: str = "none", lieu: str | None = No
     from .vlm import VisionChecker
     vc = VisionChecker(vision_check, cache) if vision_check else None
     enquete = False
+    # ce que l'agent a décidé, en chiffres : le tableau de bord du carnet (carnet/decisions.py) ; le détail de
+    # chaque enquête est dans le journal, une étape par outil choisi
+    decisions = {"doutes": sum(d["confidence"] != "sûr" for d in seen) + sum(h["confidence"] != "sûr" for h in heard),
+                 "enquete": "règle", "hors_france": len(removed), "renommes": len(dict.fromkeys(renamed))}
     if llm_spec.startswith("ollama:"):
         from .enquete import Repli, enqueter
         try:
             J.log(*enqueter(seen, heard, cl, pid, listener, LLM(llm_spec, cache), J, poser, vc,
                             (lat, lon, walk.start.replace(tzinfo=None))), "vision.trancher + BirdNET")
             enquete = True
+            decisions["enquete"] = "modèle"
         except Repli as err:
             J.log("Je reviens à mon ordre fixe", f"{llm_spec} ne sait pas appeler d'outils ({err})", "repli")
+            decisions["enquete"] = "repli"
     if vc and not enquete:
         fixed = vc.check_all(seen, cl, pid)
         J.log("Je relis les photos douteuses avec mes propres yeux", fixed, vc.name)
@@ -180,7 +186,8 @@ def run(folder: str, out_dir: str, llm_spec: str = "none", lieu: str | None = No
 
     # 3 ter. when in doubt, ask the walker; remember the answers for the next walks
     from . import questions
-    titre_q, detail_q = questions.relire(seen, heard, cl, cache, poser)
+    decisions["questions"] = {}
+    titre_q, detail_q = questions.relire(seen, heard, cl, cache, poser, decisions["questions"])
     J.log(titre_q, detail_q, "toi + ma mémoire locale (memoire.json)")
 
     # 4. build the entries (one per species)
@@ -379,10 +386,11 @@ def run(folder: str, out_dir: str, llm_spec: str = "none", lieu: str | None = No
     J.log("J'écris le carnet", f"{len(ordered) + 2} textes rédigés à partir des seuls faits" + (f", {llm.tokens} jetons générés en {llm.seconds:.0f} s" if llm.tokens else "") + (f" ({llm.tokens / llm.gen_seconds:.0f} jetons/s en génération pure)" if llm.gen_seconds else "") + (f" ({llm.hits} textes repris du cache d'une exécution précédente)" if llm.hits else ""), llm.name)
     J.log("Je me relis", f"{removed_sentences} phrase(s) retirée(s) car elles citaient un chiffre absent des faits et des fiches",
           "garde-fou anti-invention")
+    decisions.update(phrases_retirees=removed_sentences, textes=len(ordered) + 2 if llm.kind != "none" else 0)
 
     result = {"titre": titre, "recit": recit, "mot": mot, "lieu": lieu, "date": date_fr(walk.start),
               "debut": hhmm(walk.start), "fin": hhmm(walk.end), "duree": dh, "km": carte["km"],
-              "n_photo": n_photo, "n_son": n_son, "entries": ordered, "carte": carte, "journal": J.steps,
+              "n_photo": n_photo, "n_son": n_son, "entries": ordered, "carte": carte, "journal": J.steps, "decisions": decisions,
               "modeles": {"oiseaux": "BirdNET 2.4", "photos": "BioCLIP 2", "texte": llm.name,
                           "peinture": "FLUX.2 [klein] 4B" if painter.name.startswith("FLUX") else ""}}
     # 9. remember: the walk joins the collection of every walk, which tells what is seen for the first time

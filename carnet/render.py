@@ -15,7 +15,7 @@ import urllib.parse
 
 from jinja2 import Environment, FileSystemLoader, select_autoescape
 
-from . import birds
+from . import birds, decisions
 
 HERE = pathlib.Path(__file__).parent
 MIME = {".mp3": "audio/mpeg", ".webp": "image/webp", ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg",
@@ -65,7 +65,7 @@ def render(c: dict, out_html: str, credits_html: str = "", pdf: bool = False, ur
              (("caveat", "caveat.woff2"), ("fell", "fell.woff2"), ("fell_italic", "fell-italic.woff2"))}
     env = Environment(loader=FileSystemLoader(HERE / "templates"), autoescape=select_autoescape(["html", "j2"]))
     html = env.get_template("carnet.html.j2").render(c=dict(c, credits=credits_html), fonts=fonts, pdf=pdf, voix=voix,
-                                                     carte_img=carte_img, carte_seule=carte_seule)
+                                                     carte_img=carte_img, carte_seule=carte_seule, tb=decisions.tableau(c))
     pathlib.Path(out_html).write_text(html, encoding="utf-8")
     return out_html
 

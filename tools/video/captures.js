@@ -44,6 +44,9 @@ const fs = require('fs');
   await shot('05-chants.jpg', { fullPage: true, clip: { x: 0, y: son.y - 90, width: 1280, height: Math.min(1100, son.height + 140) } });
   await p.evaluate(() => { const s = document.querySelector('.song.playing'); if (s) { s.classList.remove('playing'); s.querySelector('.play').textContent = '▶'; } });
   await p.locator('section.journal').screenshot({ path: name('06-journal.jpg'), type: 'jpeg', quality: 86 });
+  // les décisions de l'agent : les quatre comportements, les outils choisis et la première rangée de dossiers
+  const dec = await pageBox('section.decisions');
+  if (dec) await shot('06-decisions.jpg', { fullPage: true, clip: { x: 0, y: dec.y - 10, width: 1280, height: Math.min(dec.height + 20, 1500) } });
   await ctx.close();
 
   // téléphone

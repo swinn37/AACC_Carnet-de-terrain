@@ -334,6 +334,8 @@ def lire_carnet(c: dict, dossier: str | pathlib.Path) -> bool:
               + (f" ; Whisper réécoute chaque phrase (fidélité {lecteur.fidelite:.2f}), {n} relue{'s' * (n > 1)} pour mieux "
                  "les dire".replace(".", ",") if lecteur.asr_nom else "")
               + (f" ; encore incertain{'s' * (len(lecteur.douteux) > 1)} : {', '.join(dict.fromkeys(lecteur.douteux))}" if lecteur.douteux else ""))
+    if lecteur.asr_nom:  # pour le tableau de bord : Whisper a réécouté chaque phrase
+        c.setdefault("decisions", {}).update(voix_relues=n, voix_douteux=len(dict.fromkeys(lecteur.douteux)))
     c["journal"].append({"title": "Je lis le carnet à voix haute", "detail": detail, "seconds": round(time.time() - t, 1),
                          "tool": "Pocket TTS (Kyutai), voix Estelle, sur le processeur" + (f" + {lecteur.asr_nom}" if lecteur.asr_nom else "")})
     from . import evenements

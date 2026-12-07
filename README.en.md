@@ -80,6 +80,8 @@ Guard rails (`carnet/enquete.py`): the model chooses the approach, the facts com
 | Species claimed: right / wrong | 164 / 21 | 145 / 4 | **145 / 3** |
 | Wrong claims, at any rank | 28 | 9 | 9 |
 
+**The agent's decisions, in the notebook.** Just before the log, each notebook has a part called « Les décisions de l'agent » (what the AI chose on its own, and why), reached from a stamp on the cover. Four behaviours in figures (it investigates its doubts, it only claims what it measures, it asks you or keeps its doubts, it rereads itself), the tools Ministral chose to check, then one file per investigation, linked both ways to its plate: where the agent started from, each tool chosen with its result in a few words, the guard rails' refusals struck through in red, the verdict as a stamp and Ministral's reason, kept only if it quotes no invented figure. In the app, the same investigation is written live on each photo and recording, with a small dashboard on top of the table.
+
 ## When in doubt, it asks you
 
 After investigating, the agent asks you, in the console or in the app with the photo in front of you: pick a candidate, type another name (French or Latin, accents optional, the beginning is enough), or say you don't know. Your answer wins over the models, and it is kept in `memoire.json` in the local cache, never sent anywhere: the same photo is never asked twice, and on later walks a correction is applied again where BioCLIP still hesitates, kept "probable". With `--sans-questions` (or no console), it asks nothing and keeps its doubts marked in the notebook.
@@ -109,7 +111,7 @@ The notebook is already a single file: watercolours, map, sonograms, bird songs,
 
 ## The app: drop your walk, watch the agent work
 
-Double-click **`lancer-appli.bat`** (same setup as the demo below): the app opens in your browser. Drop your walk's folder, or pick one of the three example walks, and watch the agent live: its log written step by step, your photos laid on the table and turned one by one into watercolours, its questions with the photo shown large or the right passage of the recording, then the finished notebook with its PDF and a button that prepares a copy to send to a friend.
+Double-click **`lancer-appli.bat`** (same setup as the demo below): the app opens in your browser. Drop your walk's folder, or pick one of the three example walks, and watch the agent live: its log written step by step, each tool Ministral picks written on the photo or recording it is investigating, your photos laid on the table and turned one by one into watercolours, its questions with the photo shown large or the right passage of the recording, then the finished notebook with its PDF and a button that prepares a copy to send to a friend.
 
 ![The app while painting: the agent's log on the left, the Camargue photos turning into watercolours one by one](exemple/captures/appli-peinture.jpg)
 
