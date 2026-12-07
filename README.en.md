@@ -130,6 +130,7 @@ On Windows, with [Ollama](https://ollama.com) installed: double-click **`lancer-
 By hand (Windows, macOS or Linux, Python 3.11):
 
 ```
+git clone --depth 1 https://github.com/swinn37/AACC_Carnet-de-terrain && cd AACC_Carnet-de-terrain   (--depth 1: no history, about 110 MB instead of 310)
 python -m venv .venv && .venv\Scripts\activate      (or: source .venv/bin/activate)
 pip install torch torchvision --index-url https://download.pytorch.org/whl/cu128   (NVIDIA card only)
 pip install -r requirements.txt
