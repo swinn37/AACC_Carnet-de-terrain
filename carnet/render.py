@@ -15,7 +15,7 @@ import urllib.parse
 
 from jinja2 import Environment, FileSystemLoader, select_autoescape
 
-from . import birds, decisions
+from . import anglais, birds, decisions
 
 HERE = pathlib.Path(__file__).parent
 MIME = {".mp3": "audio/mpeg", ".webp": "image/webp", ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg",
@@ -46,26 +46,37 @@ def qr_svg(url: str) -> str:
 
 
 def render(c: dict, out_html: str, credits_html: str = "", pdf: bool = False, url_sons: str | None = None,
-           carte_img: str = "", carte_seule: bool = False) -> str:
+           carte_img: str = "", carte_seule: bool = False, langue: str | None = None) -> str:
     """pdf=True : version à imprimer (couverture illustrée, relevé, images JPEG, QR code des chants si url_sons).
-    carte_img : la carte déjà peinte en image ; carte_seule : une page avec la carte seule, pour la photographier."""
-    voix = {} if pdf else {k: datauri(v) for k, v in c.get("voix", {}).items()}  # le carnet lu à voix haute (voix.py)
-    for e in c["entries"]:
-        e["image_uri"] = datauri(e["image"], jpeg=pdf) if e.get("image") else ""
-        e["audio_uri"] = datauri(e["audio"]) if e.get("audio") else ""
-        e["voix_uri"] = datauri(e["voix"]) if e.get("voix") and not pdf else ""
-        e["sonogram_uri"] = datauri(e["sonogram"]) if e.get("sonogram") else ""
-        e["conf_class"] = {"sûr": "sur", "probable": "probable"}.get(e["confidence"], "aconfirmer")
-        e["qr"] = ""
-        if pdf and url_sons and e.get("bird"):
-            # l'enregistrement d'où vient le chant, lu à partir du bon moment (#t= : plusieurs oiseaux par fichier)
-            rec, s, _ = birds.best_window(e["bird"])
-            e["qr"] = qr_svg(f"{url_sons.rstrip('/')}/{urllib.parse.quote(rec.path.name)}#t={max(0, int(s) - 1)}")
+    carte_img : la carte déjà peinte en image ; carte_seule : une page avec la carte seule, pour la photographier.
+    Avec sa version anglaise (c["en"], carnet/anglais.py), la page porte les deux langues et un lien Français · English ;
+    langue : une seule des deux (le PDF n'en imprime qu'une, le français par défaut)."""
+    toutes = [("fr", c)] + ([("en", c["en"])] if c.get("en") else [])
+    if langue or pdf:
+        toutes = [x for x in toutes if x[0] == (langue or "fr")] or toutes[:1]
+    versions = []
+    for i, (L, cc) in enumerate(toutes):
+        meme = i > 0  # la 2e langue reprend les images et les chants de la 1re : le fichier ne double pas
+        for e in cc["entries"]:
+            e["image_uri"] = datauri(e["image"], jpeg=pdf) if e.get("image") and not meme else ""
+            e["audio_uri"] = datauri(e["audio"]) if e.get("audio") and not meme else ""
+            e["voix_uri"] = datauri(e["voix"]) if e.get("voix") and not pdf else ""
+            e["sonogram_uri"] = datauri(e["sonogram"]) if e.get("sonogram") and not meme else ""
+            e["conf_class"] = {"sûr": "sur", "probable": "probable"}.get(e["confidence"], "aconfirmer")
+            e["qr"] = ""
+            if pdf and url_sons and e.get("bird"):
+                # l'enregistrement d'où vient le chant, lu à partir du bon moment (#t= : plusieurs oiseaux par fichier)
+                rec, s, _ = birds.best_window(e["bird"])
+                e["qr"] = qr_svg(f"{url_sons.rstrip('/')}/{urllib.parse.quote(rec.path.name)}#t={max(0, int(s) - 1)}")
+        voix = {} if pdf else {k: datauri(v) for k, v in cc.get("voix", {}).items()}  # le carnet lu à voix haute (voix.py)
+        versions.append({"langue": L, "c": dict(cc, credits=credits_html), "tb": decisions.tableau(cc, L), "voix": voix,
+                         "t": anglais.traducteur(L), "pre": f"{L}-" if i else "", "meme": meme})
     fonts = {k: datauri(HERE / "static" / "fonts" / f) for k, f in
              (("caveat", "caveat.woff2"), ("fell", "fell.woff2"), ("fell_italic", "fell-italic.woff2"))}
     env = Environment(loader=FileSystemLoader(HERE / "templates"), autoescape=select_autoescape(["html", "j2"]))
-    html = env.get_template("carnet.html.j2").render(c=dict(c, credits=credits_html), fonts=fonts, pdf=pdf, voix=voix,
-                                                     carte_img=carte_img, carte_seule=carte_seule, tb=decisions.tableau(c))
+    v0 = versions[0]
+    html = env.get_template("carnet.html.j2").render(versions=versions, c=v0["c"], fonts=fonts, pdf=pdf, voix=v0["voix"],
+                                                     carte_img=carte_img, carte_seule=carte_seule, tb=v0["tb"])
     pathlib.Path(out_html).write_text(html, encoding="utf-8")
     return out_html
 
@@ -121,8 +132,9 @@ def _carte_jpeg(exe: str, c: dict, tmp: pathlib.Path, width: int = 2400) -> str:
     return "data:image/jpeg;base64," + base64.b64encode(buf.getvalue()).decode()
 
 
-def to_pdf(c: dict, pdf_path: str, credits_html: str = "", url_sons: str | None = None) -> str | None:
-    """Print the notebook to an A4 PDF with the browser already on this computer, offline. None if there is none."""
+def to_pdf(c: dict, pdf_path: str, credits_html: str = "", url_sons: str | None = None, langue: str = "fr") -> str | None:
+    """Print the notebook to an A4 PDF with the browser already on this computer, offline. None if there is none.
+    langue="en" : sa version anglaise (c["en"])."""
     exe = chromium()
     if not exe:
         return None
@@ -131,6 +143,7 @@ def to_pdf(c: dict, pdf_path: str, credits_html: str = "", url_sons: str | None 
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as d:  # Edge peut tenir son profil un instant
         tmp = pathlib.Path(d)
         page = tmp / "carnet-a-imprimer.html"
-        render(c, str(page), credits_html, pdf=True, url_sons=url_sons, carte_img=_carte_jpeg(exe, c, tmp))
+        carte = _carte_jpeg(exe, c["en"] if langue == "en" and c.get("en") else c, tmp)
+        render(c, str(page), credits_html, pdf=True, url_sons=url_sons, carte_img=carte, langue=langue)
         _headless(exe, tmp, "--no-pdf-header-footer", f"--print-to-pdf={pdf}", page.as_uri())
     return str(pdf) if pdf.exists() and pdf.stat().st_size else None

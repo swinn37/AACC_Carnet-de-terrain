@@ -144,3 +144,21 @@ def test_carnet_a_envoyer(base, tmp_path, monkeypatch):
     page = req(base + r["url"])[1].decode()
     assert 'href="ma-collection.html"' not in page and "espèce dans sa collection" in page
     assert (tmp_path / "balade-fontainebleau" / r["nom"]).is_file()
+
+
+def test_aussi_en_anglais(base, monkeypatch):
+    """La case « Aussi en anglais » de la page : le carnet est traduit avant d'être écrit (carnet/anglais.py)."""
+    from carnet import anglais
+    traduits = []
+    monkeypatch.setattr(anglais, "traduire", lambda c, llm, cache: traduits.append((c["titre"], llm)) or {"titre": "A juniper"})
+    vus = []
+    monkeypatch.setattr(render, "render", lambda c, out, credits="": vus.append(c.get("en"))
+                        or pathlib.Path(out).write_text("<p>carnet</p>", encoding="utf-8"))
+    for anglais_aussi in (False, True):
+        assert req(base + "/api/lancer", {"demo": "balade-fontainebleau", "anglais": anglais_aussi})[0] == 200
+        assert req(base + "/api/seul", {})[0] == 200
+        with urllib.request.urlopen(base + "/api/evenements", timeout=20) as flux:
+            for ligne in flux:
+                if ligne.startswith(b"data: ") and json.loads(ligne[6:])["type"] == "fin":
+                    break
+    assert traduits == [("Un genévrier", "none")] and vus == [None, {"titre": "A juniper"}]

@@ -1,9 +1,10 @@
 <!doctype html>
-<html lang="fr">
+{% set v0 = versions[0] %}
+<html lang="{{ v0.langue }}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Carnet de terrain · {{ c.date }}</title>
+<title>{{ v0.t('Carnet de terrain') }} · {{ v0.c.date }}</title>
 <style>
 @font-face{font-family:"Caveat";src:url({{ fonts.caveat }}) format("woff2");font-weight:400 700}
 @font-face{font-family:"Fell";src:url({{ fonts.fell }}) format("woff2")}
@@ -179,6 +180,12 @@ a.vers-enquete:hover,a.vers-enquete:focus-visible{text-decoration:underline}
 .questions{list-style:none;padding:0;margin:10px 0 0;font-size:21px}
 .questions li{padding:3px 0}
 .local{margin:14px 0 0;padding:10px 16px;border:1.5px dashed var(--green);border-radius:10px;color:var(--green);font-family:"Caveat",cursive;font-size:22px}
+/* les deux langues du carnet : un lien discret en haut à droite, la version choisie seule à l'écran */
+main{position:relative}
+.langues{position:absolute;top:14px;right:max(20px,env(safe-area-inset-right,0px));z-index:3;font-family:"Fell",Georgia,serif;font-size:15px;color:var(--sepia)}
+.langues a{color:var(--sepia);text-decoration:none;padding:2px 4px}
+.langues a[aria-current]{color:var(--ink);font-weight:700;border-bottom:1.5px solid var(--red)}
+.langues a:hover,.langues a:focus-visible{color:var(--blue)}
 footer{margin-top:40px;font-family:"Fell",Georgia,serif;font-size:12px;color:#8a7763;line-height:1.5}
 footer a{color:inherit}
 /* le carnet lu à voix haute : un bouton sous les chiffres, une barre en bas pendant la lecture, la planche lue entourée */
@@ -255,7 +262,7 @@ footer a{color:inherit}
   .journal li:before{top:1.6mm} .journal .t{font-size:13pt}
   .journal li.sous{padding:0 0 1mm 9mm;font-size:8.5pt} .journal li.sous .t{font-size:11pt}
   .local{font-size:14pt;margin-top:3mm;break-inside:avoid}
-  .ecouter,.lecteur,.revivre,.direct{display:none}
+  .ecouter,.lecteur,.revivre,.direct,.langues{display:none}
   .calque{display:none} .carte.sous-film .trajet,.carte.sous-film .obs,.carte.sous-film .arrivee{visibility:visible}
   footer{margin-top:8mm;font-size:7.5pt;break-inside:avoid}
   details.credits summary{list-style:none} details.credits::details-content{content-visibility:visible;display:block}
@@ -267,66 +274,69 @@ footer a{color:inherit}
 <style>html,body{margin:0;background:#faf5e7}.carte{display:block;width:100vw;height:100vh}</style>
 {{ c.carte.svg|safe }}
 {% else %}
-<main>
+{% macro src(v, uri, ref, attr='src') %}{% if v.meme %}data-meme="{{ ref }}"{% else %}{{ attr }}="{{ uri }}"{% endif %}{% endmacro %}
+{% for v in versions %}{% set c, tb, voix, _, pre = v.c, v.tb, v.voix, v.t, v.pre %}
+<main lang="{{ v.langue }}"{% if not loop.first %} hidden data-titre="{{ _('Carnet de terrain') }} · {{ c.date }}"{% endif %}>
+{% if versions|length > 1 %}<nav class="langues" aria-label="{{ _('Langue du carnet') }}">{% for w in versions %}<a href="?lang={{ w.langue }}" hreflang="{{ w.langue }}" lang="{{ w.langue }}" data-langue="{{ w.langue }}"{% if w.langue == v.langue %} aria-current="true"{% endif %}>{{ {'fr': 'Français', 'en': 'English'}[w.langue] }}</a>{% if not loop.last %} · {% endif %}{% endfor %}</nav>{% endif %}
 {% set vus = c.entries|selectattr('kind', 'ne', 'son')|list %}
 {% set entendus = c.entries|selectattr('kind', 'equalto', 'son')|list %}
-<header class="cover"{% if voix.couverture %} data-voix="{{ voix.couverture }}" data-quoi="Le récit de la balade"{% endif %}>
-  <div class="kicker">Carnet de terrain</div>
+<header class="cover"{% if voix.couverture %} data-voix="{{ voix.couverture }}" data-quoi="{{ _('Le récit de la balade') }}"{% endif %}>
+  <div class="kicker">{{ _('Carnet de terrain') }}</div>
   <h1>{{ c.titre }}</h1>
-  <div class="sub">{{ c.date|capitalize }}{% if c.lieu %} · {{ c.lieu }}{% endif %}</div>
+  <div class="sub">{{ c.date[:1]|upper }}{{ c.date[1:] }}{% if c.lieu %} · {{ c.lieu }}{% endif %}</div>
   {% if pdf %}{% set peintes = vus|selectattr('image_uri')|list %}{% set sures = peintes|selectattr('confidence', 'equalto', 'sûr')|list %}
   <div class="vignettes">{% for e in (sures if sures|length >= 3 else peintes)[:3] %}<img src="{{ e.image_uri }}" alt="">{% endfor %}</div>{% endif %}
   <div class="stats">
-    <span class="stat" style="--r:-2deg"><b>{{ c.duree }}</b> de balade</span>
-    <span class="stat" style="--r:1.5deg"><b>{{ '%.1f'|format(c.km)|replace('.', ',') }} km</b> de sentiers</span>
-    <span class="stat" style="--r:-1deg"><b>{{ c.n_photo }}</b> espèces vues</span>
-    <span class="stat" style="--r:2deg"><b>{{ c.n_son }}</b> entendues</span>
-    {% if c.collection %}{% set balise = 'span' if pdf else 'a' %}<{{ balise }} class="stat col" style="--r:-1.5deg"{% if not pdf %} href="{{ c.collection.page }}" title="Ouvrir ma collection"{% endif %}><b>{{ c.collection.chiffre }}</b> {{ c.collection.texte }}</{{ balise }}>{% endif %}
-    {% if c.saisons %}{% set balise = 'span' if pdf else 'a' %}<{{ balise }} class="stat saison" style="--r:-1deg"{% if not pdf %} href="{{ c.saisons.page }}" title="Le même sentier, à deux saisons"{% endif %}><b>{{ c.saisons.chiffre }}</b> {{ c.saisons.texte }}</{{ balise }}>{% endif %}
-    {% if tb and tb.dossiers %}{% set balise = 'span' if pdf else 'a' %}<{{ balise }} class="stat agent" style="--r:1deg"{% if not pdf %} href="#decisions" title="Voir les décisions de l'agent"{% endif %}><b>{{ tb.dossiers|length }}</b> {{ 'doute examiné' if tb.dossiers|length < 2 else 'doutes examinés' }}</{{ balise }}>{% endif %}
+    <span class="stat" style="--r:-2deg"><b>{{ c.duree }}</b> {{ _('de balade') }}</span>
+    <span class="stat" style="--r:1.5deg"><b>{{ ('%.1f'|format(c.km)) if v.langue == 'en' else ('%.1f'|format(c.km)|replace('.', ',')) }} km</b> {{ _('de sentiers') }}</span>
+    <span class="stat" style="--r:-1deg"><b>{{ c.n_photo }}</b> {{ _('espèces vues') }}</span>
+    <span class="stat" style="--r:2deg"><b>{{ c.n_son }}</b> {{ _('entendues') }}</span>
+    {% if c.collection %}{% set balise = 'span' if pdf else 'a' %}<{{ balise }} class="stat col" style="--r:-1.5deg"{% if not pdf %} href="{{ c.collection.page }}" title="{{ _('Ouvrir ma collection') }}"{% endif %}><b>{{ c.collection.chiffre }}</b> {{ c.collection.texte }}</{{ balise }}>{% endif %}
+    {% if c.saisons %}{% set balise = 'span' if pdf else 'a' %}<{{ balise }} class="stat saison" style="--r:-1deg"{% if not pdf %} href="{{ c.saisons.page }}" title="{{ _('Le même sentier, à deux saisons') }}"{% endif %}><b>{{ c.saisons.chiffre }}</b> {{ c.saisons.texte }}</{{ balise }}>{% endif %}
+    {% if tb and tb.dossiers %}{% set balise = 'span' if pdf else 'a' %}<{{ balise }} class="stat agent" style="--r:1deg"{% if not pdf %} href="#{{ pre }}decisions" title="{{ _("Voir les décisions de l'agent") }}"{% endif %}><b>{{ tb.dossiers|length }}</b> {{ _('doute examiné' if tb.dossiers|length < 2 else 'doutes examinés') }}</{{ balise }}>{% endif %}
   </div>
-  {% if voix %}<button type="button" class="ecouter">▶ Écouter le carnet <small>{{ c.voix_min }} min, lu sur cet ordinateur</small></button>{% endif %}
+  {% if voix %}<button type="button" class="ecouter">▶ {{ _('Écouter le carnet') }} <small>{{ c.voix_min }} min, {{ _('lu sur cet ordinateur') }}</small></button>{% endif %}
   {% if c.recit %}<p class="recit">{{ c.recit }}</p>{% endif %}
 </header>
 
 <section class="itineraire">
-  <h2>L'itinéraire <small>de {{ c.debut }} à {{ c.fin }}, reconstitué sur les sentiers</small></h2>
+  <h2>{{ _("L'itinéraire") }} <small>{{ _('de') }} {{ c.debut }} {{ _('à') }} {{ c.fin }}, {{ _('reconstitué sur les sentiers') }}</small></h2>
   {% set film = not pdf and not carte_img and 'data-film=' in c.carte.svg %}
-  <div class="map-frame"><span class="tape tl"></span><span class="tape tr"></span>{% if carte_img %}<img class="carte-img" src="{{ carte_img }}" alt="Carte aquarelle de la balade">{% else %}<div class="pile">{{ c.carte.svg|safe }}</div>{% endif %}
-    {% if film %}<div class="direct" aria-live="polite" hidden><span class="horloge"></span><span class="vu"></span></div>{% endif %}</div>
-  <div class="legend">{% if film %}<button type="button" class="revivre">▶ Revivre la balade</button>{% endif %}<span><i style="border-color:var(--green)"></i>photo</span><span><i style="border-color:var(--blue)"></i>enregistrement</span><span style="color:var(--red)">··· itinéraire</span></div>
+  <div class="map-frame"><span class="tape tl"></span><span class="tape tr"></span>{% if v.meme %}<span class="carte-ici"></span>{% elif carte_img %}<img class="carte-img" src="{{ carte_img }}" alt="{{ _('Carte aquarelle de la balade') }}">{% else %}<div class="pile">{{ c.carte.svg|safe }}</div>{% endif %}
+    {% if film and not v.meme %}<div class="direct" aria-live="polite" hidden><span class="horloge"></span><span class="vu"></span></div>{% endif %}</div>
+  <div class="legend">{% if film %}<button type="button" class="revivre">▶ {{ _('Revivre la balade') }}</button>{% endif %}<span><i style="border-color:var(--green)"></i>{{ _('photo') }}</span><span><i style="border-color:var(--blue)"></i>{{ _('enregistrement') }}</span><span style="color:var(--red)">··· {{ _('itinéraire') }}</span></div>
 </section>
 
-{% set mot %}{% if c.mot %}<div class="aside"{% if voix.mot %} data-voix="{{ voix.mot }}" data-quoi="Le mot de ton carnet"{% endif %}><h3>Le mot de ton carnet</h3><p>{{ c.mot }}</p></div>{% endif %}{% endset %}
+{% set mot %}{% if c.mot %}<div class="aside"{% if voix.mot %} data-voix="{{ voix.mot }}" data-quoi="{{ _('Le mot de ton carnet') }}"{% endif %}><h3>{{ _('Le mot de ton carnet') }}</h3><p>{{ c.mot }}</p></div>{% endif %}{% endset %}
 {% if pdf %}
 <section>
-  <h2>Relevé des observations <small>{{ c.entries|length }} espèces, dans l'ordre de la balade</small></h2>
+  <h2>{{ _('Relevé des observations') }} <small>{{ c.entries|length }} {{ _("espèces, dans l'ordre de la balade") }}</small></h2>
   <table class="releve">
-    <thead><tr><th>n°</th><th>heure</th><th>espèce</th><th></th><th>lieu-dit</th><th>certitude</th></tr></thead>
+    <thead><tr><th>{{ _('n°') }}</th><th>{{ _('heure') }}</th><th>{{ _('espèce') }}</th><th></th><th>{{ _('lieu-dit') }}</th><th>{{ _('certitude') }}</th></tr></thead>
     <tbody>{% for e in c.entries %}<tr><td class="n{% if e.kind == 'son' %} son{% endif %}">{{ e.n }}</td><td>{{ e.time }}</td><td><b>{{ e.fr }}</b> <i>{{ e.sci }}</i></td>
-      <td>{{ {'photo': 'vu', 'son': 'entendu'}.get(e.kind, 'vu et entendu') }}</td><td>{{ e.near or '' }}</td><td><span class="conf {{ e.conf_class }}">{{ e.confidence }}</span></td></tr>{% endfor %}</tbody>
+      <td>{{ _({'photo': 'vu', 'son': 'entendu'}.get(e.kind, 'vu et entendu')) }}</td><td>{{ e.near or '' }}</td><td><span class="conf {{ e.conf_class }}">{{ _(e.confidence) }}</span></td></tr>{% endfor %}</tbody>
   </table>
   {{ mot }}
 </section>
 {% endif %}
 
 <section class="vus">
-  <h2>Ce que j'ai vu <small>{{ vus|length }} planches peintes d'après tes photos</small></h2>
+  <h2>{{ _("Ce que j'ai vu") }} <small>{{ vus|length }} {{ _("planches peintes d'après tes photos") }}</small></h2>
   <div class="plates">
   {% for e in vus %}
-    <article class="plate" id="planche-{{ e.n }}"{% if e.voix_uri %} data-voix="{{ e.voix_uri }}" data-quoi="{{ e.n }} · {{ e.fr }}"{% endif %}>
+    <article class="plate" id="{{ pre }}planche-{{ e.n }}"{% if e.voix_uri %} data-voix="{{ e.voix_uri }}" data-quoi="{{ e.n }} · {{ e.fr }}"{% endif %}>
       <span class="num">{{ e.n }}</span>
       <span class="when">{{ e.time }}{% if e.near %}<br>{{ e.near }}{% endif %}</span>
-      <div class="art"><img src="{{ e.image_uri }}" alt="Aquarelle : {{ e.fr }}"></div>
+      <div class="art"><img {{ src(v, e.image_uri, '#planche-' ~ e.n ~ ' .art img') }} alt="{{ _('Aquarelle :') }} {{ e.fr }}"></div>
       <div class="name">{{ e.fr }}</div>
-      <div class="latin">{{ e.sci }}{% if e.rank != 'espèce' %} ({{ e.rank }}){% endif %}</div>
-      <div class="meta"><span class="tag">{{ e.group }}</span><span class="conf {{ e.conf_class }}">{{ e.confidence }}</span>{% if e.premiere %}<span class="premiere">{{ e.premiere }}</span>{% endif %}</div>
+      <div class="latin">{{ e.sci }}{% if e.rank != 'espèce' %} ({{ _(e.rank) }}){% endif %}</div>
+      <div class="meta"><span class="tag">{{ e.group }}</span><span class="conf {{ e.conf_class }}">{{ _(e.confidence) }}</span>{% if e.premiere %}<span class="premiere">{{ e.premiere }}</span>{% endif %}</div>
       <p class="note">{{ e.note }}</p>
       {% if e.doute %}<p class="doute">{{ e.doute }}</p>{% endif %}
-      {% for dos in (tb.par_planche.get(e.n, []) if tb else []) %}<{{ 'span' if pdf else 'a' }} class="vers-enquete"{% if not pdf %} href="#enquete-{{ dos.i }}"{% endif %}>Enquête de l'agent : {{ dos.verifications }} {{ 'vérification' if dos.verifications < 2 else 'vérifications' }}, {{ dos.issue }}{% if not pdf %} ↓{% endif %}</{{ 'span' if pdf else 'a' }}>{% endfor %}
+      {% for dos in (tb.par_planche.get(e.n, []) if tb else []) %}<{{ 'span' if pdf else 'a' }} class="vers-enquete"{% if not pdf %} href="#{{ pre }}enquete-{{ dos.i }}"{% endif %}>{{ _("Enquête de l'agent :") }} {{ dos.verifications }} {{ _('vérification' if dos.verifications < 2 else 'vérifications') }}, {{ dos.issue }}{% if not pdf %} ↓{% endif %}</{{ 'span' if pdf else 'a' }}>{% endfor %}
       {% if e.deja %}<p class="deja">{{ e.deja }}</p>{% endif %}
       {% if e.meme_endroit %}{% if pdf %}<p class="meme-endroit">{{ e.meme_endroit }}</p>{% else %}<a class="meme-endroit" href="{{ c.saisons.page }}#endroits">{{ e.meme_endroit }} →</a>{% endif %}{% endif %}
-      {% if e.audio_uri %}<div class="song" tabindex="0" role="button" aria-label="Écouter le chant" data-src="{{ e.audio_uri }}"><span class="play">▶</span><img src="{{ e.sonogram_uri }}" alt="Sonogramme"><span class="cursor"></span>{% if e.qr %}<span class="qr">{{ e.qr|safe }}écouter</span>{% endif %}</div>{% endif %}
+      {% if e.audio %}<div class="song" tabindex="0" role="button" aria-label="{{ _('Écouter le chant') }}" {{ src(v, e.audio_uri, '#planche-' ~ e.n ~ ' .song', 'data-src') }}><span class="play">▶</span><img {{ src(v, e.sonogram_uri, '#planche-' ~ e.n ~ ' .song img') }} alt="{{ _('Sonogramme') }}"><span class="cursor"></span>{% if e.qr %}<span class="qr">{{ e.qr|safe }}{{ _('écouter') }}</span>{% endif %}</div>{% endif %}
       <div class="how">{{ e.how }}</div>
     </article>
   {% endfor %}
@@ -335,20 +345,20 @@ footer a{color:inherit}
 
 {% if entendus %}
 <section>
-  <h2>Ce que j'ai entendu <small>{% if not pdf %}clique sur un chant pour l'écouter{% elif entendus|selectattr('qr')|list %}scanne un QR code pour écouter le chant{% else %}chaque chant dessiné en sonogramme{% endif %}</small></h2>
+  <h2>{{ _("Ce que j'ai entendu") }} <small>{% if not pdf %}{{ _("clique sur un chant pour l'écouter") }}{% elif entendus|selectattr('qr')|list %}{{ _('scanne un QR code pour écouter le chant') }}{% else %}{{ _('chaque chant dessiné en sonogramme') }}{% endif %}</small></h2>
   <div class="plates">
   {% for e in entendus %}
-    <article class="plate son{% if not e.image_uri %} noart{% endif %}" id="planche-{{ e.n }}"{% if e.voix_uri %} data-voix="{{ e.voix_uri }}" data-quoi="{{ e.n }} · {{ e.fr }}"{% endif %}>
+    <article class="plate son{% if not e.image %} noart{% endif %}" id="{{ pre }}planche-{{ e.n }}"{% if e.voix_uri %} data-voix="{{ e.voix_uri }}" data-quoi="{{ e.n }} · {{ e.fr }}"{% endif %}>
       <span class="num">{{ e.n }}</span>
       <span class="when">{{ e.time }}{% if e.near %}<br>{{ e.near }}{% endif %}</span>
-      {% if e.image_uri %}<div class="art"><img src="{{ e.image_uri }}" alt="Portrait aquarelle : {{ e.fr }}"></div>{% endif %}
+      {% if e.image %}<div class="art"><img {{ src(v, e.image_uri, '#planche-' ~ e.n ~ ' .art img') }} alt="{{ _('Portrait aquarelle :') }} {{ e.fr }}"></div>{% endif %}
       <div class="name">{{ e.fr }}</div>
       <div class="latin">{{ e.sci }}</div>
-      <div class="meta"><span class="tag">{{ e.group }}</span><span class="conf {{ e.conf_class }}">{{ e.confidence }}</span>{% if e.premiere %}<span class="premiere">{{ e.premiere }}</span>{% endif %}</div>
-      {% if e.audio_uri %}<div class="song" tabindex="0" role="button" aria-label="Écouter le chant de {{ e.fr }}" data-src="{{ e.audio_uri }}"><span class="play">▶</span><img src="{{ e.sonogram_uri }}" alt="Sonogramme du chant"><span class="cursor"></span>{% if e.qr %}<span class="qr">{{ e.qr|safe }}écouter</span>{% endif %}</div>{% endif %}
+      <div class="meta"><span class="tag">{{ e.group }}</span><span class="conf {{ e.conf_class }}">{{ _(e.confidence) }}</span>{% if e.premiere %}<span class="premiere">{{ e.premiere }}</span>{% endif %}</div>
+      {% if e.audio %}<div class="song" tabindex="0" role="button" aria-label="{{ _('Écouter le chant de') }} {{ e.fr }}" {{ src(v, e.audio_uri, '#planche-' ~ e.n ~ ' .song', 'data-src') }}><span class="play">▶</span><img {{ src(v, e.sonogram_uri, '#planche-' ~ e.n ~ ' .song img') }} alt="{{ _('Sonogramme du chant') }}"><span class="cursor"></span>{% if e.qr %}<span class="qr">{{ e.qr|safe }}{{ _('écouter') }}</span>{% endif %}</div>{% endif %}
       <p class="note">{{ e.note }}</p>
       {% if e.doute %}<p class="doute">{{ e.doute }}</p>{% endif %}
-      {% for dos in (tb.par_planche.get(e.n, []) if tb else []) %}<{{ 'span' if pdf else 'a' }} class="vers-enquete"{% if not pdf %} href="#enquete-{{ dos.i }}"{% endif %}>Enquête de l'agent : {{ dos.verifications }} {{ 'vérification' if dos.verifications < 2 else 'vérifications' }}, {{ dos.issue }}{% if not pdf %} ↓{% endif %}</{{ 'span' if pdf else 'a' }}>{% endfor %}
+      {% for dos in (tb.par_planche.get(e.n, []) if tb else []) %}<{{ 'span' if pdf else 'a' }} class="vers-enquete"{% if not pdf %} href="#{{ pre }}enquete-{{ dos.i }}"{% endif %}>{{ _("Enquête de l'agent :") }} {{ dos.verifications }} {{ _('vérification' if dos.verifications < 2 else 'vérifications') }}, {{ dos.issue }}{% if not pdf %} ↓{% endif %}</{{ 'span' if pdf else 'a' }}>{% endfor %}
       {% if e.deja %}<p class="deja">{{ e.deja }}</p>{% endif %}
       {% if e.meme_endroit %}{% if pdf %}<p class="meme-endroit">{{ e.meme_endroit }}</p>{% else %}<a class="meme-endroit" href="{{ c.saisons.page }}#endroits">{{ e.meme_endroit }} →</a>{% endif %}{% endif %}
       <div class="how">{{ e.how }}</div>
@@ -362,8 +372,8 @@ footer a{color:inherit}
 {% if not pdf %}{{ mot }}{% endif %}
 
 {% if tb %}
-<section class="decisions" id="decisions">
-  <h2>Les décisions de l'agent <small>ce que l'IA a choisi seule, et pourquoi</small></h2>
+<section class="decisions" id="{{ pre }}decisions">
+  <h2>{{ _("Les décisions de l'agent") }} <small>{{ _("ce que l'IA a choisi seule, et pourquoi") }}</small></h2>
   <div class="comportements">
   {% for t in tb.tuiles %}
     <div class="tuile {{ t.c }}" style="--r:{{ ['-.6deg', '.5deg', '-.3deg', '.7deg'][loop.index0 % 4] }}">
@@ -375,53 +385,106 @@ footer a{color:inherit}
   </div>
   {% if tb.outils %}
   <div class="choisis">
-    <h3>Ce que {{ tb.modele or 'le modèle' }} a choisi de vérifier <small>un outil à la fois, jusqu'à conclure</small></h3>
+    <h3>{{ _('Ce que') }} {{ tb.modele or _('le modèle') }} {{ _('a choisi de vérifier') }} <small>{{ _("un outil à la fois, jusqu'à conclure") }}</small></h3>
     <ul class="barres" style="--max:{{ tb.max }}">{% for nom, n in tb.outils %}<li><span class="o">{{ nom }}</span><span class="b"><i style="--n:{{ n }}"></i><b>{{ n }}</b></span></li>{% endfor %}</ul>
   </div>
   {% endif %}
   {% if tb.dossiers %}
-  <h3>Les dossiers d'enquête <small>un par doute, dans l'ordre de la balade</small></h3>
+  <h3>{{ _("Les dossiers d'enquête") }} <small>{{ _("un par doute, dans l'ordre de la balade") }}</small></h3>
   <div class="dossiers">
   {% for d in tb.dossiers %}
-    <article class="dossier {{ d.verdict }}" id="enquete-{{ d.i }}" style="--r:{{ ['.4deg', '-.5deg', '.25deg', '-.3deg'][loop.index0 % 4] }}">
-      <div class="haut"><span>{{ 'photo' if d.genre == 'photo' else 'chant' }} de {{ d.heure }}</span>{% if not d.n %}<span>pas dans le carnet</span>{% elif pdf %}<span>planche n° {{ d.n }}</span>{% else %}<a href="#planche-{{ d.n }}">planche n° {{ d.n }} ↑</a>{% endif %}</div>
+    <article class="dossier {{ d.verdict }}" id="{{ pre }}enquete-{{ d.i }}" style="--r:{{ ['.4deg', '-.5deg', '.25deg', '-.3deg'][loop.index0 % 4] }}">
+      <div class="haut"><span>{{ _('photo de' if d.genre == 'photo' else 'chant de') }} {{ d.heure }}</span>{% if not d.n %}<span>{{ _('pas dans le carnet') }}</span>{% elif pdf %}<span>{{ _('planche n°') }} {{ d.n }}</span>{% else %}<a href="#{{ pre }}planche-{{ d.n }}">{{ _('planche n°') }} {{ d.n }} ↑</a>{% endif %}</div>
       <div class="qui">{{ d.nom }} ?</div>
       <div class="depart">{{ d.depart }}</div>
       <ol>{% for p in d.etapes %}<li{% if p.refuse %} class="refuse"{% endif %} title="{{ p.detail }}"><span class="o">{{ p.nom }}</span><span class="r">{{ p.bref }}</span></li>{% endfor %}</ol>
-      <div class="verdict"><span class="tampon">{{ d.issue or 'sans conclusion' }}</span>{% if d.taxon %}<span class="taxon">{{ d.taxon }}</span>{% endif %}</div>
-      {% if d.raison %}<p class="raison"><span>Pourquoi :</span> « {{ d.raison }} »</p>{% endif %}
-      {% if d.reponse %}<p class="reponse"><span>Je t'ai demandé :</span> {{ d.reponse.reponse or 'tu ne savais pas' }} ({{ d.reponse.issue }})</p>{% endif %}
+      <div class="verdict"><span class="tampon">{{ d.issue or _('sans conclusion') }}</span>{% if d.taxon %}<span class="taxon">{{ d.taxon }}</span>{% endif %}</div>
+      {% if d.raison %}<p class="raison"><span>{{ _('Pourquoi :') }}</span> {{ _('« ') }}{{ d.raison }}{{ _(' »') }}</p>{% endif %}
+      {% if d.reponse %}<p class="reponse"><span>{{ _("Je t'ai demandé :") }}</span> {{ d.reponse.reponse or _('tu ne savais pas') }} ({{ d.reponse.issue }})</p>{% endif %}
     </article>
   {% endfor %}
   </div>
   {% endif %}
   {% if tb.questions %}
-  <h3>Mes questions <small>et tes réponses</small></h3>
-  <ul class="questions">{% for q in tb.questions %}<li>{{ q.heure }}, {{ 'photo' if q.genre == 'photo' else 'chant' }} : je proposais {{ q.propose }} ; tu as répondu {{ q.reponse or '« je ne sais pas »' }} <span class="tampon">{{ q.issue }}</span></li>{% endfor %}</ul>
+  <h3>{{ _('Mes questions') }} <small>{{ _('et tes réponses') }}</small></h3>
+  <ul class="questions">{% for q in tb.questions %}<li>{{ q.heure }}, {{ _('photo' if q.genre == 'photo' else 'chant') }}{{ _(' : ') }}{{ _('je proposais') }} {{ q.propose }}{{ _(' ; ') }}{{ _('tu as répondu') }} {{ q.reponse or _('« je ne sais pas »') }} <span class="tampon">{{ q.issue }}</span></li>{% endfor %}</ul>
   {% endif %}
 </section>
 {% endif %}
 
 <section class="journal">
-  <h2>Journal de l'agent <small>ce que l'IA a fait, étape par étape, sur cet ordinateur</small></h2>
+  <h2>{{ _("Journal de l'agent") }} <small>{{ _("ce que l'IA a fait, étape par étape, sur cet ordinateur") }}</small></h2>
   <ol>
   {% for s in c.journal %}
-    <li{% if s.niveau == 2 %} class="sous"{% endif %}><span class="s">{{ '%.1f'|format(s.seconds)|replace('.', ',') }} s</span><span class="t">{{ s.title }}</span><br>{{ s.detail }}{% if s.tool %} · <span class="tool">{{ s.tool }}</span>{% endif %}{% if s.doutes and tb and tb.dossiers %} · {% if pdf %}détail dans les dossiers d'enquête{% else %}<a href="#decisions">les dossiers d'enquête ↑</a>{% endif %}{% endif %}</li>
+    <li{% if s.niveau == 2 %} class="sous"{% endif %}><span class="s">{{ ('%.1f'|format(s.seconds)) if v.langue == 'en' else ('%.1f'|format(s.seconds)|replace('.', ',')) }} s</span><span class="t">{{ s.title }}</span><br>{{ s.detail }}{% if s.tool %} · <span class="tool">{{ s.tool }}</span>{% endif %}{% if s.doutes and tb and tb.dossiers %} · {% if pdf %}{{ _("détail dans les dossiers d'enquête") }}{% else %}<a href="#{{ pre }}decisions">{{ _("les dossiers d'enquête") }} ↑</a>{% endif %}{% endif %}</li>
   {% endfor %}
   </ol>
-  <div class="local">Tes photos et tes enregistrements n'ont jamais quitté ton ordinateur : tous les modèles d'IA tournent en local. La carte, les fiches et les portraits viennent d'un cache local, rempli une fois.</div>
+  <div class="local">{{ _("Tes photos et tes enregistrements n'ont jamais quitté ton ordinateur : tous les modèles d'IA tournent en local. La carte, les fiches et les portraits viennent d'un cache local, rempli une fois.") }}</div>
 </section>
 
 <footer>
-  Modèles : {{ c.modeles.oiseaux }} (Cornell Lab / Chemnitz), {{ c.modeles.photos }} (Imageomics), {{ c.modeles.texte }} (Mistral AI){% if c.modeles.peinture %}, {{ c.modeles.peinture }} (Black Forest Labs){% endif %}{% if c.modeles.voix %}, {{ c.modeles.voix }}{% endif %}.
-  Carte : © contributeurs OpenStreetMap (ODbL), tuiles OpenFreeMap. Fiches : Wikipédia (CC BY-SA). Liste des espèces : iNaturalist.
-  {% if c.credits %}<details class="credits"><summary>Crédits de la balade de démonstration</summary>{{ c.credits|safe }}</details>{% endif %}
+  {{ _('Modèles :') }} {{ c.modeles.oiseaux }} (Cornell Lab / Chemnitz), {{ c.modeles.photos }} (Imageomics), {{ c.modeles.texte }} (Mistral AI){% if c.modeles.peinture %}, {{ c.modeles.peinture }} (Black Forest Labs){% endif %}{% if c.modeles.voix %}, {{ c.modeles.voix }}{% endif %}.
+  {{ _('Carte : © contributeurs OpenStreetMap (ODbL), tuiles OpenFreeMap. Fiches : Wikipédia (CC BY-SA). Liste des espèces : iNaturalist.') }}
+  {% if c.credits %}<details class="credits"><summary>{{ _('Crédits de la balade de démonstration') }}</summary>{{ c.credits|safe }}</details>{% endif %}
 </footer>
 </main>
+{% endfor %}
 {% if voix %}<div class="lecteur" role="region" aria-label="Lecture du carnet" hidden>
   <button type="button" class="pp" aria-label="Pause">❚❚</button><button type="button" class="suiv" aria-label="Passage suivant">▶▶</button>
   <span class="quoi"></span><button type="button" class="stop" aria-label="Arrêter la lecture">■</button>
 </div>{% endif %}
+{% if versions|length > 1 %}<script>
+(function(){
+  // les deux langues du carnet, dans ce seul fichier : la version anglaise reprend les aquarelles, les chants et la carte
+  // de la version française (data-meme), et le lien Français · English montre l'une ou l'autre
+  document.querySelectorAll('[data-meme]').forEach(function(el){
+    var de=document.querySelector(el.dataset.meme);
+    if(!de) return;
+    if(el.tagName==='IMG') el.src=de.src; else el.dataset.src=de.dataset.src;
+  });
+  var mains={}, titres={};
+  document.querySelectorAll('main[lang]').forEach(function(m){ mains[m.lang]=m; titres[m.lang]=m.dataset.titre||document.title; });
+  // la carte (et l'heure du film « Revivre la balade ») passe d'une langue à l'autre : elle n'est qu'une fois dans le fichier
+  var carte=document.querySelector('main .map-frame .pile')||document.querySelector('main svg.carte'),
+      direct=document.querySelector('main .map-frame .direct'), chezFr=document.createComment('carte');
+  if(carte) carte.parentNode.insertBefore(chezFr, carte);
+  function montre(L, garder){
+    if(!mains[L]) return;
+    var stop=document.querySelector('.lecteur:not([hidden]) .stop');
+    if(stop) stop.click();  // la voix lit le carnet en français : elle s'arrête
+    document.querySelectorAll('.song.playing').forEach(function(s){ s.click(); });
+    for(var k in mains) mains[k].hidden=(k!==L);
+    if(carte){
+      var ici=L==='fr'?chezFr:mains[L].querySelector('.carte-ici');
+      if(ici){ ici.parentNode.insertBefore(carte, ici.nextSibling); if(direct) carte.parentNode.insertBefore(direct, carte.nextSibling); }
+      carte.querySelectorAll('text.depart').forEach(function(t){
+        if(!t.dataset.fr) t.dataset.fr=t.textContent;
+        t.textContent=L==='en'?t.dataset.fr.replace('départ','start').replace('arrivée','finish').replace('retour','back')
+          .replace(/(\d+) h (\d\d)/g,'$1:$2'):t.dataset.fr;
+      });
+      carte.querySelectorAll('text.credit-carte').forEach(function(t){
+        if(!t.dataset.fr) t.dataset.fr=t.textContent;
+        t.textContent=L==='en'?'© OpenStreetMap contributors · OpenFreeMap tiles':t.dataset.fr;
+      });
+    }
+    document.documentElement.lang=L;
+    document.title=titres[L];
+    document.dispatchEvent(new CustomEvent('carnet-langue', {detail: L}));
+    if(garder){ try{ localStorage.setItem('carnet-langue', L); }catch(e){} }
+  }
+  document.querySelectorAll('.langues a').forEach(function(a){
+    a.addEventListener('click', function(ev){
+      ev.preventDefault();
+      montre(a.dataset.langue, true);
+      try{ history.replaceState(null, '', '?lang='+a.dataset.langue+location.hash); }catch(e){}
+    });
+  });
+  // ?lang=en (ou #en) dans l'adresse, sinon la dernière langue choisie, sinon le français
+  var L=(location.search.match(/[?&]lang=(fr|en)\b/)||[])[1]||(/^#(fr|en)$/.exec(location.hash)||[])[1];
+  if(!L){ try{ L=localStorage.getItem('carnet-langue'); }catch(e){} }
+  if(L && L!==document.querySelector('main[lang]').lang) montre(L, false);
+})();
+</script>{% endif %}
 <script>
 (function(){
   var current=null, lecture={pause:function(){}};
@@ -477,11 +540,18 @@ footer a{color:inherit}
 // la balade rejouée sur la carte, hors ligne : le trait de l'itinéraire avance, l'heure tourne,
 // chaque observation apparaît quand le promeneur arrive à son heure (data-film, écrit par mapping.py)
 (function(){
-  var svg=document.querySelector('.map-frame svg.carte[data-film]'), btn=document.querySelector('.revivre'),
+  var svg=document.querySelector('.map-frame svg.carte[data-film]'), btns=[].slice.call(document.querySelectorAll('.revivre')),
       direct=document.querySelector('.direct');
-  if(!svg||!btn||!direct) return;
+  if(!svg||!btns.length||!direct) return;
   var K=JSON.parse(svg.dataset.film), trajet=svg.querySelector('.trajet'), ligne=trajet&&trajet.querySelector('path:last-of-type');
-  if(!ligne||K.length<2||!window.Blob||!window.URL){ btn.remove(); return; }
+  if(!ligne||K.length<2||!window.Blob||!window.URL){ btns.forEach(function(b){ b.remove(); }); return; }
+  var MOTS={fr:{revivre:'▶ Revivre la balade',revoir:'↻ Revoir la balade',pause:'❚❚ Pause',reprendre:'▶ Reprendre',
+                chant:'un chant',photo:'une photo',entendu:'entendu à ',vu:'vu à '},
+            en:{revivre:'▶ Relive the walk',revoir:'↻ Watch it again',pause:'❚❚ Pause',reprendre:'▶ Resume',
+                chant:'a song',photo:'a photo',entendu:'heard at ',vu:'seen at '}};
+  function en(){ return document.documentElement.lang==='en'; }
+  function mot(k){ return MOTS[en()?'en':'fr'][k]; }
+  function bouton(k){ btns.forEach(function(b){ var m=b.closest('main'); b.textContent=MOTS[m&&m.lang==='en'?'en':'fr'][k]; }); }
   var NS='http://www.w3.org/2000/svg', L=ligne.getTotalLength(), vb=svg.viewBox.baseVal,
       horloge=direct.querySelector('.horloge'), vu=direct.querySelector('.vu'), nobs=svg.querySelectorAll('.obs').length,
       DUREE=Math.min(26000,Math.max(14000,nobs*1100)), u=1, lance=0, depart=0, raf=0, dernier=0, minuteur=0,
@@ -507,19 +577,19 @@ footer a{color:inherit}
     image.src=url;
     pret=(image.decode?image.decode():Promise.resolve()).catch(function(){});
   }
-  function heure(t){ t=Math.floor(t/60)%1440; return Math.floor(t/60)+' h '+('0'+t%60).slice(-2); }
+  function heure(t){ t=Math.floor(t/60)%1440; return Math.floor(t/60)+(en()?':':' h ')+('0'+t%60).slice(-2); }
   function a(v){ var i=0; while(i<K.length-2&&K[i+1][0]<v) i++;  // [part du trajet, heure] au moment v du film
     var p=K[i], q=K[i+1], s=q[0]>p[0]?Math.min(1,Math.max(0,(v-p[0])/(q[0]-p[0]))):1;
     return [p[1]+(q[1]-p[1])*s, p[2]+(q[2]-p[2])*s]; }
-  function planche(n){ return document.getElementById('planche-'+n); }
+  function planche(n){ return (en()&&document.getElementById('en-planche-'+n))||document.getElementById('planche-'+n); }
   function legende(o){  // la dernière observation : son numéro, son nom, sa vignette peinte
     var ns=o.dataset.n.split('·'), p=planche(ns[0]), son=!!(p&&p.classList.contains('son')), img=p&&p.querySelector('.art img'),
         noms=ns.map(function(n){ var q=planche(n), nm=q&&q.querySelector('.name'); return nm?nm.textContent:''; }).filter(Boolean);
     vu.textContent=''; vu.className='vu'+(son?' son':'');
     if(img&&img.src){ var im=document.createElement('img'); im.src=img.src; im.alt=''; vu.appendChild(im); }
     var t=document.createElement('span'), b=document.createElement('b'), sm=document.createElement('small');
-    b.textContent=o.dataset.n; t.appendChild(b); t.appendChild(document.createTextNode(noms.join(' · ')||(son?'un chant':'une photo')));
-    sm.textContent=(son?'entendu':'vu')+' à '+o.dataset.h; t.appendChild(sm); vu.appendChild(t);
+    b.textContent=o.dataset.n; t.appendChild(b); t.appendChild(document.createTextNode(noms.join(' · ')||mot(son?'chant':'photo')));
+    sm.textContent=mot(son?'entendu':'vu')+(en()?o.dataset.h.replace(/(\d+) h (\d\d)/,'$1:$2'):o.dataset.h); t.appendChild(sm); vu.appendChild(t);
   }
   function onde(o){
     if(matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -543,25 +613,28 @@ footer a{color:inherit}
   function image(now){
     u=Math.min(1,(now-depart)/DUREE); montre(u);
     if(u<1){ raf=requestAnimationFrame(image); return; }
-    lance=0; btn.textContent='↻ Revoir la balade';
+    lance=0; bouton('revoir');
     minuteur=setTimeout(range,2600);  // puis la carte redevient la carte du carnet
   }
   function range(){ if(calque) calque.remove(); svg.classList.remove('sous-film'); direct.hidden=true; }
   function joue(){
     clearTimeout(minuteur);
     if(!calque) prepare();
-    btn.disabled=true;
+    btns.forEach(function(b){ b.disabled=true; });
     pret.then(function(){
-      btn.disabled=false;
+      btns.forEach(function(b){ b.disabled=false; });
       if(u>=1){ u=0; dernier=0; obs.forEach(function(o){ o.classList.remove('vu'); }); }
       if(!calque.parentNode){ svg.parentNode.appendChild(calque); svg.classList.add('sous-film'); direct.hidden=false; }
       montre(u); lance=1; depart=performance.now()-u*DUREE; raf=requestAnimationFrame(image);
-      btn.textContent='❚❚ Pause';
+      bouton('pause');
     });
   }
-  btn.addEventListener('click',function(){
-    if(lance){ lance=0; cancelAnimationFrame(raf); btn.textContent='▶ Reprendre'; }
+  btns.forEach(function(b){ b.addEventListener('click',function(){
+    if(lance){ lance=0; cancelAnimationFrame(raf); bouton('reprendre'); }
     else joue();
+  }); });
+  document.addEventListener('carnet-langue',function(){  // l'autre langue : le film repart de zéro, dans ses mots
+    lance=0; cancelAnimationFrame(raf); clearTimeout(minuteur); range(); calque=null; u=1; dernier=0; bouton('revivre');
   });
 })();
 </script>{% endif %}

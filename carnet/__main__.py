@@ -9,7 +9,7 @@ import pathlib
 import sys
 import time
 
-from . import agent, partage, render, sciences, voix
+from . import agent, anglais, partage, render, sciences, voix
 from .llm import verifier_ollama
 
 
@@ -43,6 +43,10 @@ def main():
                     help="ne rien demander : l'agent garde ses doutes dans le carnet (c'est aussi le cas hors d'une console)")
     ap.add_argument("--sans-voix", action="store_true",
                     help="ne pas lire le carnet à voix haute (sinon : Pocket TTS de Kyutai, en local, quelques minutes de plus)")
+    ap.add_argument("--anglais", action="store_true",
+                    help="ajouter la version anglaise du carnet, dans le même fichier (un lien Français · English en haut) : "
+                         "le modèle local traduit chaque texte, les noms des espèces viennent d'iNaturalist "
+                         "(environ une minute de plus sur carte graphique)")
     ap.add_argument("--partager", nargs="?", type=float, const=9.0, default=None, metavar="MO",
                     help="écrire aussi une copie à envoyer à un ami : un seul fichier, nommé avec le lieu et la date, "
                          "sans dépasser MO mégaoctets (défaut : 9, la limite la plus courante des messageries)")
@@ -67,6 +71,8 @@ def main():
     credits_html = render.credits(a.balade)
     if not a.sans_voix:
         voix.lire_carnet(c, pathlib.Path(a.sortie) / "_atelier")
+    if a.anglais:  # après la voix : son étape du journal est traduite aussi
+        c["en"] = anglais.traduire(c, a.llm, a.cache or pathlib.Path.home() / ".cache" / "carnet-de-terrain")
     out = pathlib.Path(a.sortie) / "carnet.html"
     render.render(c, str(out), credits_html)
     print(f"\nCarnet écrit : {out}  ({out.stat().st_size / 1e6:.1f} Mo, {time.time() - t:.0f} s au total)")
@@ -74,6 +80,8 @@ def main():
     if a.pdf:
         pdf = render.to_pdf(c, str(out.with_suffix(".pdf")), credits_html, a.url_sons)
         print("Carnet à imprimer :", pdf or "échec : il faut Edge, Chrome ou Chromium sur cet ordinateur")
+        if pdf and c.get("en"):
+            print("En anglais :", render.to_pdf(c, str(out.with_suffix(".en.pdf")), credits_html, a.url_sons, langue="en"))
     if a.partager is not None:
         r = partage.partager(out, max_mo=a.partager or None)
         print(f"Carnet à envoyer : {r['chemin']}  ({partage.mo(r['octets'])})")

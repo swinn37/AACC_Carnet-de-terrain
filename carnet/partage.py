@@ -41,6 +41,12 @@ LOCAL_AMI = ('<div class="local">Les photos et les enregistrements n\'ont jamais
 ENVOI = ('<div class="envoi" style="margin-bottom:10px">Tout ce carnet tient dans ce seul fichier : les aquarelles, '
          "la carte, les chants et la voix sont dedans. Il s'ouvre dans n'importe quel navigateur, même sans "
          "connexion, et ne demande rien à personne.</div>")
+# la version anglaise du carnet (carnet/anglais.py), quand elle est dans le fichier
+EN = re.compile(r'<main lang="en"')
+LOCAL_AMI_EN = ('<div class="local">The walker\'s photos and recordings never left their computer: every AI model runs '
+                "there, locally. The map, the species sheets and the portraits come from a local cache, filled once.</div>")
+ENVOI_EN = ('<div class="envoi" style="margin-bottom:10px">This whole notebook fits in this single file: the watercolours, '
+            "the map and the songs are inside. It opens in any browser, even offline, and asks nothing of anyone.</div>")
 
 # Pour tenir dans la taille demandée, du moins abîmant au plus : d'abord les aquarelles (affichées sur 320 à
 # 540 px, elles en font 880), puis la voix un peu plus sourde, puis la voix retirée.
@@ -67,7 +73,9 @@ def nom_fichier(info: dict) -> str:
 
 
 def pour_un_ami(page: str) -> tuple[str, list[str]]:
-    """La copie à envoyer : plus rien qui ne marche que chez l'auteur du carnet."""
+    """La copie à envoyer : plus rien qui ne marche que chez l'auteur du carnet (dans ses deux langues, s'il en a deux)."""
+    m = EN.search(page)
+    fr, en = (page[:m.start()], page[m.start():]) if m else (page, "")
     notes = []
 
     def _collection(m: re.Match) -> str:
@@ -75,26 +83,45 @@ def pour_un_ami(page: str) -> tuple[str, list[str]]:
         attrs = re.sub(r'\s(?:href|title)="[^"]*"', "", m[1])
         return f'<span class="stat col"{attrs}>{m[2].replace("ta collection", "sa collection")}</span>'
 
-    page, n = COLLECTION.subn(_collection, page)
+    fr, n = COLLECTION.subn(_collection, fr)
     if n:
         notes.append("lien vers « ma collection » enlevé : il ne mène à rien ailleurs")
     # la page des deux saisons est elle aussi à côté du carnet, chez son auteur : le tampon reste, sans lien
-    page, n = SAISONS.subn(lambda m: f'<span class="stat saison"{SANS_LIEN.sub("", m[1])}>{m[2]}</span>', page)
-    page, n2 = MEME_ENDROIT.subn(lambda m: f'<p class="meme-endroit">{m[1]}</p>', page)
+    fr, n = SAISONS.subn(lambda m: f'<span class="stat saison"{SANS_LIEN.sub("", m[1])}>{m[2]}</span>', fr)
+    fr, n2 = MEME_ENDROIT.subn(lambda m: f'<p class="meme-endroit">{m[1]}</p>', fr)
     if n or n2:
         notes.append("liens vers la page des deux saisons enlevés : elle reste chez l'auteur")
-    page, n = LOCAL.subn(lambda m: LOCAL_AMI, page)
-    page, n2 = re.subn("lu sur cet ordinateur", "lu sur l'ordinateur du promeneur", page)
+    fr, n = LOCAL.subn(lambda m: LOCAL_AMI, fr)
+    fr, n2 = re.subn("lu sur cet ordinateur", "lu sur l'ordinateur du promeneur", fr)
     if n or n2:
         notes.append("le carnet parle de son auteur à la troisième personne")
-    page, n = re.subn(r"<footer>", "<footer>\n  " + ENVOI, page, count=1)
+    fr, n = re.subn(r"<footer>", "<footer>\n  " + ENVOI, fr, count=1)
     if n:
         notes.append("mot pour celui qui le reçoit ajouté au pied du carnet")
-    info = infos(page)
+    info = infos(fr)
     if info["lieu"]:  # le lieu dans l'onglet et dans le nom du fichier joint
-        page = TITRE.sub(lambda m: f"<title>Carnet de terrain · {html_lib.escape(info['lieu'])} · "
-                                   f"{html_lib.escape(info['date'].lower())}</title>", page, count=1)
-    return page, notes
+        fr = TITRE.sub(lambda m: f"<title>Carnet de terrain · {html_lib.escape(info['lieu'])} · "
+                                 f"{html_lib.escape(info['date'].lower())}</title>", fr, count=1)
+    if en:
+        en = _pour_un_ami_en(en, info["lieu"])
+        notes.append("même chose dans la version anglaise")
+    return fr + en, notes
+
+
+def _pour_un_ami_en(page: str, lieu: str = "") -> str:
+    """La version anglaise (carnet/anglais.py) : le même ménage, en anglais."""
+    def _collection(m: re.Match) -> str:
+        attrs = re.sub(r'\s(?:href|title)="[^"]*"', "", m[1])
+        return f'<span class="stat col"{attrs}>{m[2].replace("your collection", "their collection")}</span>'
+    page = COLLECTION.sub(_collection, page)
+    page = SAISONS.sub(lambda m: f'<span class="stat saison"{SANS_LIEN.sub("", m[1])}>{m[2]}</span>', page)
+    page = MEME_ENDROIT.sub(lambda m: f'<p class="meme-endroit">{m[1]}</p>', page)
+    page = LOCAL.sub(lambda m: LOCAL_AMI_EN, page)
+    page = re.sub(r"<footer>", "<footer>\n  " + ENVOI_EN, page, count=1)
+    if lieu:  # l'onglet, quand on passe en anglais : « Field notebook · lieu · date »
+        page = re.sub(r'(<main lang="en"[^>]*data-titre="[^"·]*·)\s*', lambda m: f"{m[1]} {html_lib.escape(lieu)} · ", page,
+                      count=1)
+    return page
 
 
 def retirer_voix(page: str) -> tuple[str, int]:
