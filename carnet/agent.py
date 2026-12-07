@@ -199,6 +199,23 @@ def run(folder: str, out_dir: str, llm_spec: str = "none", lieu: str | None = No
         e["n"] = i
         e["time"] = hhmm(e["time_dt"])
         e["fr"] = (e["fr"] or e["sci"])[:1].upper() + (e["fr"] or e["sci"])[1:]
+        nom = lambda a: f"{cl.french(a)[:1].lower() + cl.french(a)[1:]} ({a})" if cl.french(a) else a  # noqa: E731
+        if e.get("piste"):  # arrêté au genre, à la famille... : on le dit, avec la piste
+            from .enquete import AU
+            alts = [nom(a) for a in e["alternatives"] if a != e["piste"]][:2]
+            e["doute"] = (f"Je m'arrête {AU[e['rank']]} : l'espèce n'est pas sûre. Sans doute {nom(e['piste'])}"
+                          + (f", peut-être {' ou '.join(alts)}" if alts else "") + "."
+                          + (f" Un deuxième avis y voit plutôt {e['autre_regne']}." if e.get("autre_regne") else ""))
+        elif e["confidence"] != "sûr":
+            alts = [(cl.french(a)[:1].lower() + cl.french(a)[1:]) if cl.french(a) else a
+                    for a in e["alternatives"][:2] if a != e["sci"]]
+            if alts:
+                why = f"ce pourrait aussi être {' ou '.join(alts)}."
+            elif "bird" in e:
+                why = f"BirdNET n'en est sûr qu'à {round(e['bird']['best'] * 100)} %."
+            else:
+                why = "la photo ne suffit pas à trancher."
+            e["doute"] = ("À confirmer : " if e["confidence"] == "à confirmer" else "Probable : ") + why
 
     # 5. map (also gives the nearest named place of each observation)
     media_n: dict[str, list[int]] = {}
@@ -291,23 +308,6 @@ def run(folder: str, out_dir: str, llm_spec: str = "none", lieu: str | None = No
         note, n_rm = guard(note, facts)
         removed_sentences += n_rm
         e["note"] = note or f"{how_seen.capitalize()} à {e['time']}."
-        nom = lambda a: f"{cl.french(a)[:1].lower() + cl.french(a)[1:]} ({a})" if cl.french(a) else a  # noqa: E731
-        if e.get("piste"):  # arrêté au genre, à la famille... : on le dit, avec la piste
-            from .enquete import AU
-            alts = [nom(a) for a in e["alternatives"] if a != e["piste"]][:2]
-            e["doute"] = (f"Je m'arrête {AU[e['rank']]} : l'espèce n'est pas sûre. Sans doute {nom(e['piste'])}"
-                          + (f", peut-être {' ou '.join(alts)}" if alts else "") + "."
-                          + (f" Un deuxième avis y voit plutôt {e['autre_regne']}." if e.get("autre_regne") else ""))
-        elif e["confidence"] != "sûr":
-            alts = [(cl.french(a)[:1].lower() + cl.french(a)[1:]) if cl.french(a) else a
-                    for a in e["alternatives"][:2] if a != e["sci"]]
-            if alts:
-                why = f"ce pourrait aussi être {' ou '.join(alts)}."
-            elif "bird" in e:
-                why = f"BirdNET n'en est sûr qu'à {round(e['bird']['best'] * 100)} %."
-            else:
-                why = "la photo ne suffit pas à trancher."
-            e["doute"] = ("À confirmer : " if e["confidence"] == "à confirmer" else "Probable : ") + why
     places = [p for p in dict.fromkeys(e.get("near") for e in ordered) if p]
     lieu = lieu or (places[0] if places else "")
     duree = walk.end - walk.start

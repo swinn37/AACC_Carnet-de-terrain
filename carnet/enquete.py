@@ -79,6 +79,10 @@ class Repli(Exception):
     """Le modèle ne sait pas appeler d'outils, ou Ollama ne répond plus : l'agent revient à sa règle fixe."""
 
 
+def milliers(n: int) -> str:
+    return f"{n:,}".replace(",", " ")  # 1 083
+
+
 def pct(p: float) -> str:
     return f"{round(p * 100)} %"
 
@@ -105,15 +109,17 @@ class Enquete:
             return f"« {nom} » n'est pas dans la liste des espèces de France."
         self.cl.prior(ref["sci"])  # charge la table des fréquences
         key = ref["sci"].lower()
-        txt, local, part = f"{self.nom(ref['sci'])} : {ref['obs']:,} observations en France".replace(",", " "), None, 1.0
+        txt, local, part = f"{self.nom(ref['sci'])} : {milliers(ref['obs'])} observations en France", None, 1.0
         if lat is not None and key in self.cl.cells:
             local = sum(self.cl.cells[key].get(k, 0) for k in around(lat, lon))
-            txt += f", dont {local:,} dans un carré d'environ 300 km autour d'ici".replace(",", " ")
+            txt += f", dont {milliers(local)} dans un carré d'environ 300 km autour d'ici"
         m = self.cl.months.get(key)
         if date and m and sum(m):
             mo = date.month
             part = (m[mo - 2] + m[mo - 1] + m[mo % 12]) / sum(m)
-            txt += f" ; {pct(part)} de ses observations de {MOIS[(mo - 2) % 12]} à {MOIS[mo % 12]}"
+            debut = MOIS[(mo - 2) % 12]
+            de = "d'" if debut[0] in "aeiou" else "de "  # d'avril, d'août, d'octobre
+            txt += f" ; {pct(part)} de ses observations {de}{debut} à {MOIS[mo % 12]}"
         rare = [x for x, oui in (("près d'ici", local is not None and local < RARE), ("à cette saison", date and m and part < 0.05)) if oui]
         return txt + (f". Donc : rarement vue {' et '.join(rare)}." if rare else ". Donc : bien présente ici à cette saison.")
 

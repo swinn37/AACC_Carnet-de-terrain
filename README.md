@@ -52,7 +52,8 @@ Tu lui donnes un dossier : les photos (JPEG avec la position GPS, comme tous les
 | Écouter | **BirdNET 2.4** (Cornell Lab), sur le processeur | les oiseaux de chaque enregistrement (tous formats de téléphone, convertis par ffmpeg), avec le meilleur passage |
 | Regarder | **BioCLIP 2** (Imageomics), 950 000 espèces du vivant, sur la carte graphique si elle est là | plantes, insectes, papillons, champignons... ; il regarde la photo entière et son centre, où un sujet lointain prend plus de place |
 | Vérifier | liste hors-ligne des 30 000 espèces observées en France, avec leurs observations par mois et par zone de la France | écarte les espèces d'autres continents, favorise celles qu'on voit autour du lieu de la balade à cette saison, reconnaît les anciens noms (*Sylvia* devenu *Curruca*) ; un oiseau que la carte de BirdNET n'attend pas est gardé s'il est vu dans la région à cette saison |
-| Relire les doutes | **Ministral 3 8B**, qui voit les images (Mistral AI, via Ollama) | dit si c'est une plante, un champignon ou un animal quand BioCLIP hésite ; en cas de désaccord, l'agent cherche dans l'autre règne et propose ce qu'il trouve comme autre piste |
+| N'affirmer que ce qu'il mesure | probabilités de BioCLIP additionnées par genre, famille, ordre, classe, règne | l'espèce n'est écrite que si elle atteint 70 % ; sinon le carnet s'arrête au genre, à la famille... et garde l'espèce la plus probable comme piste sur la planche ([détails](#quand-lagent-doute-il-enquête)) |
+| Enquêter sur ses doutes | **Ministral 3 8B** (Mistral AI, via Ollama), qui appelle lui-même les outils de l'agent | pour chaque photo ou chant pas sûr, il choisit quoi vérifier : recadrer la photo et relancer BioCLIP, comparer deux candidats, consulter le lieu et la saison, demander un deuxième avis visuel (Ministral voit les images), réécouter le chant avec d'autres réglages, te poser la question ; puis il décide jusqu'où affirmer |
 | Te demander | toi, dans la console, et sa mémoire locale | quand il doute encore, il te montre ses candidats et te laisse trancher ; il retient ta réponse pour les balades suivantes ([détails](#quand-lagent-doute-il-te-demande)) |
 | Dessiner la carte | tuiles OpenStreetMap en cache | itinéraire reconstitué sur les vrais sentiers, lavis aquarelle, lieux-dits |
 | Peindre | **FLUX.2 [klein] 4B** (Black Forest Labs), sur la carte graphique ; sans elle, un filtre OpenCV ; librosa | une aquarelle par photo, un portrait pour chaque oiseau entendu, un sonogramme à l'encre par chant |
@@ -64,11 +65,59 @@ Les aquarelles sont peintes d'après tes photos par un modèle de diffusion qui 
 
 ![Avant / après des aquarelles](exemple/captures/aquarelles-avant-apres.jpg)
 
-Garde-fous : l'écrivain ne reçoit que des faits (observation + fiche) et a pour consigne de ne rien inventer. Chaque identification affiche sa certitude (« sûr », « probable », « à confirmer ») et le score du modèle qui l'a produite.
+Garde-fous : l'écrivain ne reçoit que des faits (observation + fiche) et a pour consigne de ne rien inventer. Chaque identification affiche sa certitude (« sûr », « probable », « à confirmer ») et le score du modèle qui l'a produite ; quand l'espèce n'est pas sûre, la planche dit jusqu'où l'agent s'arrête et quelle est sa piste.
+
+## Quand l'agent doute, il enquête
+
+**Il n'affirme que ce qu'il mesure.** BioCLIP donne une probabilité à chaque espèce de France ; l'agent additionne celles des espèces d'un même genre, d'une même famille, et ainsi de suite jusqu'au règne. Il n'écrit le nom d'une espèce que si elle atteint 70 %. Sinon il s'arrête au premier rang qui les atteint et garde l'espèce la plus probable comme piste. La planche le dit : « Je m'arrête au genre : l'espèce n'est pas sûre. Sans doute violette des chiens (*Viola canina*)... ». Le seuil a été choisi sur le [témoin de 200 photos](#sur-200-photos-et-60-chants-jamais-vus) : à 70 %, 145 espèces affirmées justes pour 4 fausses (avant, l'agent nommait toujours une espèce : 164 justes, 21 fausses) ; à 65 %, 6 fausses passent ; à 75 %, on perd 4 bonnes.
+
+**Ministral enquête sur chaque doute.** Pour chaque photo ou chant qui n'est pas « sûr », Ministral 3 8B reçoit les faits (les candidats de BioCLIP ou de BirdNET avec leurs scores, et ce que les mesures permettent d'affirmer), puis choisit lui-même ses outils par appel de fonctions, un à la fois, jusqu'à conclure :
+
+| Outil | Ce qu'il fait |
+|---|---|
+| `regarder_de_plus_pres` | recadre la photo (zone et cadrage au choix de Ministral, qui voit la photo) et relance BioCLIP avec cette vue en plus : la meilleure espèce tient-elle ? |
+| `comparer` | met face à face la meilleure piste et un autre candidat déjà cité : avis de BioCLIP, observations près d'ici et à cette saison |
+| `lieu_et_saison` | combien de fois une espèce est observée dans un carré de 300 km autour du lieu, et à quelle saison |
+| `avis_visuel` | Ministral regarde la photo : plante, animal ou champignon ? En cas de désaccord, l'agent cherche la meilleure piste de BioCLIP dans l'autre règne |
+| `reecouter` | relance BirdNET sur l'enregistrement, plus sensible ou avec des fenêtres qui se chevauchent |
+| `demander_au_promeneur` | garde la question pour toi, à la fin de l'enquête (seulement si tu es là) |
+| `conclure` | jusqu'où affirmer la photo (espèce, genre, famille...), ou garder ou écarter le chant |
+
+Les garde-fous (`carnet/enquete.py`) :
+
+- **il décide de la démarche, les faits viennent des outils** : il ne tape aucun nom d'espèce, il choisit un rang ; sa raison n'est gardée dans le journal que si elle ne cite aucun chiffre absent des résultats des outils ;
+- **il ne peut pas affirmer plus que les mesures** (« Refusé : les mesures ne permettent pas d'affirmer l'espèce ; au mieux règne Plantae ») ; s'il veut s'arrêter plus haut qu'elles, il lui faut un fait donné par un outil : un recadrage où BioCLIP change d'avis, une meilleure piste rarement vue près d'ici ou à cette saison, un deuxième avis qui voit un autre règne ; un chant ne s'écarte qu'après une réécoute qui ne l'entend plus ;
+- **un budget** : 6 outils par observation, 80 par balade ; s'il n'a pas conclu, la règle décide ; un appel d'outil illisible lui est signalé une fois ;
+- **un repli** : si le modèle ne sait pas appeler d'outils (un fichier GGUF lu par llama.cpp, un modèle sans outils) ou si Ollama ne répond plus, l'agent revient à sa règle fixe et le note dans le journal.
+
+Chaque décision s'affiche en direct dans [l'appli](#lappli--glisse-ta-balade-regarde-lagent-travailler) et dans le journal du carnet. Extrait, sur la balade de Fontainebleau :
+
+```
+J'enquête sur mes doutes — 3 photo(s) et 2 chant(s) pas sûrs : pour chacun, ministral-3:8b choisit ses outils, 6 au plus, puis conclut ; mes mesures bornent ce qu'il peut affirmer
+    Sceau-de-Salomon odorant ? (10 h 24) · je regarde de plus près — Zone centre, cadrage serré : la meilleure piste tient, Sceau-de-Salomon odorant (Polygonatum odoratum) à 95 % ; puis Sceau-de-Salomon multiflore (Polygonatum multiflorum) à 5 %.
+    [...]
+    Sceau-de-Salomon odorant ? (10 h 24) · je conclus — Je m'arrête à l'espèce : Sceau-de-Salomon odorant (Polygonatum odoratum). Pourquoi : « les outils confirment une plante du genre Polygonatum et les mesures permettent d'affirmer l'espèce Polygonatum odoratum sans contradiction. »
+    Alouette lulu ? (12 h 14) · je réécoute — Réécoute (fenêtres qui se chevauchent) : BirdNET entend encore Alouette lulu (Lullula arborea) jusqu'à 53 % (au premier passage : 40 %).
+    [...]
+    Oligotrophus juniperinus ? (16 h 30) · je demande un deuxième avis — Désaccord : BioCLIP y voit un animal, le deuxième avis une plante. Meilleure piste de BioCLIP dans ce règne : Arceuthobe (Arceuthobium oxycedri) (1 %). L'identification restera « à confirmer ».
+    [...]
+Je tranche — 6 espèce(s) affirmée(s), 3 arrêt(s) au genre, 2 arrêt(s) à la famille, 1 arrêt(s) au règne ; 801 jetons, 20 outils appelés
+```
+
+Mesuré sur le même témoin (`python tools/eval_2026.py run --agent ollama:ministral-3:8b`) :
+
+| 200 photos et 60 chants de 2026 | Avant | Règle seule | Règle et enquête de Ministral |
+|---|---|---|---|
+| Meilleure piste juste à l'espèce | 164 | **168** | **168** |
+| Espèces affirmées : justes / fausses | 164 / 21 | 145 / 4 | **145 / 3** |
+| Affirmations fausses, à tous les rangs | 28 | 9 | 9 |
+| Chants : bonne espèce trouvée, espèces en plus | 52/60, 28 | 52/60, 28 | 52/60, 28 |
+
+L'enquête ne change jamais la meilleure piste : elle ne peut que s'arrêter plus haut, avec une raison, ou te demander. Sur le témoin, elle retire une espèce fausse de plus sans perdre de bonne. Sur les démos, elle prend 14 s (Fontainebleau) et 15 s (Camargue).
 
 ## Quand l'agent doute, il te demande
 
-Après l'écoute et la lecture des photos, l'agent passe en revue tout ce qui n'est pas « sûr ». Pour chaque doute, il s'arrête et te pose la question dans la console, avec ses candidats :
+Après son enquête, l'agent te pose la question quand Ministral a jugé que tu pouvais trancher (sans modèle d'enquête, il te demande pour tout ce qui n'est pas « sûr »). Il te la pose dans la console, ou dans [l'appli](#lappli--glisse-ta-balade-regarde-lagent-travailler) avec la photo sous les yeux, avec ses candidats :
 
 ```
 J'ai quelques doutes : réponds si tu sais, sinon appuie sur Entrée.
@@ -101,7 +150,7 @@ Tu réponds par un numéro, par un autre nom (français ou latin, sans accents s
 - **il s'en souvient** : les réponses vont dans `memoire.json`, dans le cache local (`~/.cache/carnet-de-terrain/`), et ne quittent pas la machine. La même photo ne te sera jamais redemandée. Sur une balade suivante, si BioCLIP hésite encore sur la même proposition, l'agent applique ta correction, mais la garde « probable » et rappelle ce que BioCLIP proposait ; si tu lui dis ensuite que BioCLIP avait raison, il oublie la règle. Pour tout oublier, efface `memoire.json` ;
 - **tout est dans le journal de l'agent**, à la fin du carnet : questions posées, réponses, corrections, réponses reprises de la mémoire, doutes laissés en l'état.
 
-Les questions sont écrites par l'agent lui-même, à partir des seuls faits (fichier, heure, candidats des modèles) : aucun modèle de langage n'intervient à cette étape, il n'y a donc rien à inventer. Sans console (lancement depuis un script) ou avec `--sans-questions`, l'agent ne demande rien : il applique ce qu'il a appris et garde ses doutes, marqués dans le carnet. C'est ce que fait `lancer-demo.bat`, pour que la démo aille au bout sans t'attendre.
+Ministral décide s'il faut te demander ; la question elle-même est écrite par l'agent, à partir des seuls faits (fichier, heure, candidats des modèles) : il n'y a rien à inventer. Sans console (lancement depuis un script) ou avec `--sans-questions`, l'agent ne demande rien : il applique ce qu'il a appris et garde ses doutes, marqués dans le carnet. C'est ce que fait `lancer-demo.bat`, pour que la démo aille au bout sans t'attendre.
 
 ## Résultats sur deux vraies balades
 
@@ -134,7 +183,7 @@ Photos : 9/12 justes (8 à l'espèce, 1 au genre, seul niveau connu pour le hann
 Sons : 6/6 justes à l'espèce.
 Espèces entendues en plus, non vérifiables : Pic épeiche (*Dendrocopos major*)
 
-Les trois erreurs photo sont marquées « à confirmer » ou « probable » dans le carnet : le branchipe est trouvé au niveau de la famille voisine ; pour l'alisier de Fontainebleau (un hybride rare), l'agent propose un autre alisier et cite le bon parmi ses deux autres pistes ; sur la photo du genévrier, prise de loin, BioCLIP voit la cécidomyie qui fait des galles sur les genévriers. Le pouillot de Bonelli, raté avant, est trouvé : la carte de répartition de BirdNET l'écartait, l'agent le garde parce qu'il est bien observé dans la région en mai. Le pic épeiche « en plus » a été détecté à 95 % au début de l'enregistrement du loriot ; personne ne l'a vérifié à l'oreille.
+Ce tableau compte la meilleure piste de l'agent. Depuis qu'il n'affirme que ce qu'il mesure, les trois photos ratées ne donnent plus d'espèce fausse : l'alisier de Fontainebleau (un hybride rare) s'arrête à la famille des Rosacées, avec l'alisier de Mougeot comme piste ; le branchipe s'arrête au règne animal (BioCLIP hésite même sur la classe) ; sur la photo du genévrier, prise de loin, BioCLIP voit la cécidomyie qui fait des galles sur les genévriers : l'agent n'affirme que sa famille, « à confirmer », et la planche dit qu'un deuxième avis y voit plutôt une plante. La contrepartie : l'ancolie, la violette et le chèvrefeuille, justes mais sous les 70 %, s'arrêtent au genre, avec leur espèce en piste. Le pouillot de Bonelli, raté avant, est trouvé : la carte de répartition de BirdNET l'écartait, l'agent le garde parce qu'il est bien observé dans la région en mai. Le pic épeiche « en plus » a été détecté à 95 % au début de l'enregistrement du loriot ; personne ne l'a vérifié à l'oreille.
 
 ### Camargue
 
@@ -142,7 +191,7 @@ La deuxième démo change tout : saison, milieu, et surtout des oiseaux photogra
 
 | | Justes à l'espèce | Ce qui rate |
 |---|---|---|
-| Photos | **14/14** | rien : la centaurée rude est trouvée (« à confirmer ») grâce au centre de la photo, la fauvette à lunettes malgré son ancien nom (*Sylvia* pour BioCLIP, *Curruca* pour la liste de France) |
+| Photos | **14/14** | rien : la fauvette à lunettes est trouvée malgré son ancien nom (*Sylvia* pour BioCLIP, *Curruca* pour la liste de France) ; la centaurée rude est la meilleure piste, mais à 38 % le carnet n'affirme que « plante », « à confirmer » |
 | Chants | **5/6** | le butor étoilé (un grondement très grave) : BirdNET entend à la place une bergeronnette printanière, peut-être vraiment présente. La mouette mélanocéphale, écartée avant par la carte de répartition de BirdNET, est trouvée |
 
 La fauvette mélanocéphale, photographiée et entendue, n'a qu'une planche : photo, sonogramme et deux scores. BirdNET entend aussi trois espèces de plus, qu'on ne peut pas vérifier (bergeronnette printanière, rossignol philomèle, fauvette des jardins).
@@ -153,7 +202,7 @@ Deux balades, c'est trop peu pour savoir si un réglage aide vraiment ou s'il to
 
 | | Avant | Après |
 |---|---|---|
-| Photos justes à l'espèce | 144/200 (72 %) | **164/200 (82 %)** |
+| Photos justes à l'espèce (meilleure piste) | 144/200 (72 %) | **164/200 (82 %)**, puis **168/200** (voir [l'enquête](#quand-lagent-doute-il-enquête)) |
 | Photos justes au moins au genre | 163/200 | **176/200** |
 | Photos « sûr » justes | 98/102 | **94/95** |
 | Chants où la bonne espèce est trouvée | 16/60 (les 38 autres faisaient planter l'écoute) ; 44/60 une fois cette panne corrigée | **52/60** |
@@ -163,11 +212,11 @@ Ce qui a changé :
 
 - **Les enregistrements de téléphone sont lus.** BirdNET a besoin de son 48 kHz : un wav à 44,1 kHz ou un m4a arrêtait l'écoute, faute d'un module de rééchantillonnage. ffmpeg convertit désormais chaque fichier avant l'écoute.
 - **BioCLIP regarde aussi le centre de la photo** et fait la moyenne des deux avis : +5 points sur les photos à lui seul.
-- **Quand BioCLIP hésite, l'agent nomme quand même l'espèce de France du genre qu'il préfère** (marquée « à confirmer » si besoin) au lieu de s'arrêter au genre : une huppe reste *Upupa epops*, la seule huppe de France.
+- **La meilleure piste est toujours l'espèce de France la plus probable** : une huppe reste *Upupa epops*, la seule huppe de France. Le carnet ne l'affirme que si elle atteint 70 % ; sinon il s'arrête au genre ou plus haut, la piste écrite sur la planche ([l'enquête](#quand-lagent-doute-il-enquête)).
 - **La carte de répartition de BirdNET ne décide plus seule.** Elle écartait des oiseaux rares mais bien présents : le pouillot de Bonelli à Fontainebleau, la mouette mélanocéphale en Camargue, le hibou moyen-duc, l'œdicnème criard du témoin. Un oiseau qu'elle n'attend pas est maintenant gardé s'il représente au moins une observation sur 100 000 autour du lieu, à cette saison ; les égarés (pouillot verdâtre, gobemouche nain) restent écartés.
 - **Les anciens noms d'oiseaux sont reconnus** : BirdNET et BioCLIP disent encore *Corvus monedula*, *Troglodytes troglodytes*, *Charadrius dubius*, *Sylvia conspicillata*, quand la liste de France dit *Coloeus*, *Nannus*, *Thinornis*, *Curruca*.
 - **Le lieu et la saison pèsent sur le choix des photos** : chaque espèce est pondérée par sa part des observations iNaturalist (jusqu'à fin 2025) autour du lieu de la balade (une zone d'environ 300 km) et par sa fréquence ce mois-là et les deux voisins, au lieu de sa seule fréquence en France. Le poids reste léger : il départage les cas serrés (deux papillons presque jumeaux, l'un du Nord, l'autre du Sud) sans contredire ce que montre la photo.
-- **La relecture par Ministral 3 8B ne remplace plus l'avis de BioCLIP** : mesurée sur le même témoin, elle ne corrigeait rien.
+- **La relecture par Ministral 3 8B ne remplace plus l'avis de BioCLIP** : mesurée sur le même témoin, elle ne corrigeait rien. Elle est devenue un outil de l'enquête : un désaccord laisse l'identification « à confirmer ».
 
 Les données hors-ligne se refont avec `tools/build_frequences.py` (une heure et demie de requêtes à iNaturalist) et `tools/build_synonymes.py` ; `tests/test_especes.py` vérifie qu'elles tiennent debout.
 
@@ -197,7 +246,7 @@ python -m carnet demo/balade-fontainebleau --sortie sortie --lieu "Forêt de Fon
 python -m carnet demo/balade-camargue --sortie sortie-camargue --lieu "Camargue"
 ```
 
-Ta propre balade : mets tes photos et tes enregistrements dans un dossier, puis `python -m carnet mon-dossier --sortie sortie` ; quand l'agent doute, il te pose ses questions dans la console. Options utiles : `--sans-questions` pour qu'il aille au bout sans rien demander, `--llm ollama:ministral-3:14b` pour écrire avec le 14B, `--llm gguf:modele.gguf` pour lire un fichier GGUF sans Ollama, `--vision none` pour sauter la relecture des photos douteuses, `--peinture opencv` pour peindre avec le filtre classique (c'est automatique sans carte NVIDIA, ou si elle a moins de 10 Go libres), `--hors-ligne` pour n'utiliser que le cache, `--pdf` pour l'imprimer aussi en PDF A4 (`sortie/carnet.pdf`, mis en page par Edge ou Chrome, déjà sur l'ordinateur, sans connexion), `--url-sons <adresse>` pour ajouter dans ce PDF un QR code par chant si tes enregistrements sont en ligne à cette adresse.
+Ta propre balade : mets tes photos et tes enregistrements dans un dossier, puis `python -m carnet mon-dossier --sortie sortie` ; quand l'agent doute, il te pose ses questions dans la console. Options utiles : `--sans-questions` pour qu'il aille au bout sans rien demander, `--llm ollama:ministral-3:14b` pour écrire avec le 14B, `--llm gguf:modele.gguf` pour lire un fichier GGUF sans Ollama, `--vision none` pour enquêter sans deuxième avis visuel, `--llm none` pour sauter l'enquête et l'écriture (règle fixe, phrases types), `--peinture opencv` pour peindre avec le filtre classique (c'est automatique sans carte NVIDIA, ou si elle a moins de 10 Go libres), `--hors-ligne` pour n'utiliser que le cache, `--pdf` pour l'imprimer aussi en PDF A4 (`sortie/carnet.pdf`, mis en page par Edge ou Chrome, déjà sur l'ordinateur, sans connexion), `--url-sons <adresse>` pour ajouter dans ce PDF un QR code par chant si tes enregistrements sont en ligne à cette adresse.
 
 Au premier lancement, les modèles se téléchargent (BioCLIP 2 : 1,7 Go ; Ministral 3 8B : 6 Go ; FLUX.2 [klein] 4B : 7,8 Go, seulement avec une carte NVIDIA ; BirdNET est inclus), ainsi que les tuiles de carte, fiches et portraits de la région. Ensuite tout marche sans connexion.
 
@@ -213,7 +262,7 @@ PC de test : Windows 11, **NVIDIA RTX 5080** (16 Go), Ryzen 7 9800X3D, 64 Go de 
 |---|---|---|
 | Écoute (BirdNET, processeur) | 15,7 s | 16,1 s |
 | Photos (BioCLIP 2 sur la RTX 5080, chargement compris) | 19,7 s | 20,0 s |
-| Relecture des photos douteuses (Ministral 3 8B vision) | 3,4 s (4 photos) | 2,9 s (1 photo) |
+| Enquête sur les doutes (Ministral 3 8B, appels d'outils ; mesurée à part, le 7 décembre) | 14 s (3 photos, 2 chants, 20 outils) | 15 s (4 photos, 2 chants, 26 outils) |
 | Carte | 0,6 s | 0,1 s |
 | Aquarelles (FLUX.2 [klein] 4B, chargement et relecture par BioCLIP compris), portraits, sonogrammes | 89,9 s | 106,3 s |
 | Écriture (Ministral 3 8B, 141 et 127 jetons/s) | 10,4 s | 12,5 s |
@@ -234,7 +283,8 @@ Le 8B reste le choix par défaut : il est plus rapide, et le 14B n'est pas plus 
 
 ## Limites connues
 
-- BioCLIP 2 se trompe sur les photos où le sujet est peu visible (genévrier pris de loin) ou sur les hybrides rares (alisier de Fontainebleau) ; l'agent affiche alors « à confirmer » et propose l'alternative.
+- BioCLIP 2 se trompe sur les photos où le sujet est peu visible (genévrier pris de loin) ou sur les hybrides rares (alisier de Fontainebleau) ; l'agent s'arrête alors au genre, à la famille ou plus haut, et donne sa piste. Le prix de cette prudence : des espèces justes mais sous les 70 % ne sont affirmées qu'au genre (23 sur les 200 photos du témoin).
+- L'enquête de Ministral reste prudente par construction : elle ne peut que s'arrêter plus haut que les mesures ou te demander, jamais affirmer davantage. Sans raison donnée par un outil, elle a tendance à vouloir remonter ; le garde-fou le lui refuse.
 - BirdNET rate les sons très graves (butor étoilé) et certains chants faibles : sur le témoin, 8 enregistrements sur 60 restent sans la bonne espèce. Il annonce aussi des oiseaux en plus, souvent vraiment présents au fond de l'enregistrement, mais invérifiables.
 - Les anciens noms sont reconnus pour les oiseaux (33 synonymes vérifiés sur iNaturalist, `tools/build_synonymes.py`) et pour les genres dont BioCLIP connaît les deux noms. Ailleurs, un genre renommé récemment peut encore faire retomber l'agent sur le genre.
 - La vision de Ministral 3 8B donne un avis, elle ne tranche pas : sur le témoin, quand on la laissait remplacer BioCLIP, elle n'a corrigé aucune photo et en a cassé une à trois (des lichens vus comme « autre animal »). Elle invente aussi des noms d'espèces quand on lui en demande.
@@ -246,7 +296,8 @@ Le 8B reste le choix par défaut : il est plus rapide, et le 14B n'est pas plus 
 Une centaine de tests vérifient la logique du carnet sans carte graphique, sans connexion et sans télécharger aucun modèle : BioCLIP, BirdNET et Ollama y sont remplacés par des doublures qui répondent ce qu'on leur dicte. Ils tournent à chaque modification, sur GitHub, sous Windows et sous Linux (badge en haut de cette page). Ils vérifient :
 
 - la lecture d'une balade : heure, fuseau et position GPS dans l'EXIF des photos, heure dans le nom des enregistrements, trace GPX, position des sons entre deux photos ;
-- la reconnaissance : une espèce absente de France n'est jamais proposée, le lieu et la saison départagent deux espèces jumelles, les anciens noms mènent au nom actuel, l'agent remonte au genre ou à la famille quand l'espèce reste floue ; pour les chants, un oiseau rare mais plausible reste, un égaré part ;
+- la reconnaissance : une espèce absente de France n'est jamais proposée, le lieu et la saison départagent deux espèces jumelles, les anciens noms mènent au nom actuel, l'agent n'affirme que le genre, l'ordre... quand l'espèce n'atteint pas 70 % ; pour les chants, un oiseau rare mais plausible reste, un égaré part ;
+- l'enquête, avec un faux Ministral qui appelle des outils écrits d'avance : rang plus fin que les mesures refusé, remontée sans raison refusée, nom jamais cité refusé, budget épuisé, appel illisible, repli quand le modèle ne sait pas appeler d'outils ;
 - les questions de l'agent quand il doute, et sa mémoire d'une balade à l'autre ;
 - le garde-fou anti-invention : une phrase qui cite un chiffre absent des faits est retirée ;
 - la carte, sur des tuiles fabriquées pour l'occasion : itinéraire recalé sur les sentiers, détour absurde refusé, lieu-dit le plus proche ;

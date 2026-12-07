@@ -27,9 +27,7 @@ def main(truth_path, carnet_path):
             lead = [e.get("piste") or e["sci"] for e in got]
             exact = any(s == t["sci"] or (len(t["sci"].split()) == 1 and s.split()[0] == tg) for s in lead)
             genus = exact or any(s.split()[0] == tg for s in lead)
-            for e in got:
-                if kind == "sons" and e["kind"] == "photo":
-                    continue
+            for e in (got if kind == "photos" else []):  # ce que le carnet affirme d'une photo (un chant reste à l'espèce)
                 if e["rank"] == "espèce":
                     affirme["espèce"][not (e["sci"] == t["sci"] or (len(t["sci"].split()) == 1 and e["sci"].split()[0] == tg))] += 1
                 elif e["rank"] == "genre":
@@ -49,7 +47,7 @@ def main(truth_path, carnet_path):
     p, s = score["photos"], score["sons"]
     print(f"\nPhotos : {p[0]}/{p[2]} justes à l'espèce, {p[1]}/{p[2]} au moins au genre (meilleure piste).")
     a = affirme
-    print(f"Affirmé par le carnet : {a['espèce'][0]} espèce(s) juste(s), {a['espèce'][1]} fausse(s) ; {a['genre'][0]} genre(s) juste(s), "
+    print(f"Photos affirmées par le carnet : {a['espèce'][0]} espèce(s) juste(s), {a['espèce'][1]} fausse(s) ; {a['genre'][0]} genre(s) juste(s), "
           f"{a['genre'][1]} faux ; {a['plus haut'][0]} arrêt(s) à la famille ou plus haut.")
     print(f"Sons : {s[0]}/{s[2]} justes à l'espèce.")
     if extra:
