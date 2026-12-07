@@ -68,19 +68,25 @@ def noter(c: dict, debut: dt.datetime, carnet, dossier=None) -> str:
     dossier = pathlib.Path(dossier or DEFAUT)
     carnet = pathlib.Path(carnet)
     bid = debut.strftime("%Y-%m-%dT%H:%M")  # ponytail: une balade = son heure de départ, deux balades ne partent pas à la même minute
-    ici = []  # (entrée du carnet, observation rangée)
+    ici, autres = [], []  # (entrée du carnet, observation rangée) ; les genres, familles... à part
     for e in c["entries"]:
-        if e["rank"] != "espèce":  # un genre ou une famille n'est pas une espèce de plus
-            continue
-        sci = (cl.get(e["sci"]) or {}).get("sci", e["sci"])  # ancien nom (Sylvia → Curruca) : une seule espèce
+        espece = e["rank"] == "espèce"  # un genre ou une famille n'est pas une espèce de plus : gardé à part
+        sci = (cl.get(e["sci"]) or {}).get("sci", e["sci"]) if espece else e["sci"]  # ancien nom (Sylvia → Curruca)
         art = e.get("image") or e.get("sonogram")
         v = _vignette(art, dossier / "vignettes" / f"{bid.replace(':', '')}_{sci.replace(' ', '_')}.webp") \
             if art and pathlib.Path(art).exists() else ""
-        ici.append((e, {"sci": sci, "fr": e["fr"], "group": e["group"], "kind": e["kind"], "confidence": e["confidence"],
-                        "time": e["time"], "near": e.get("near") or "", "vignette": v, "aquarelle": bool(e.get("image"))}))
+        o = {"sci": sci, "fr": e["fr"], "group": e["group"], "kind": e["kind"], "confidence": e["confidence"],
+             "time": e["time"], "near": e.get("near") or "", "vignette": v, "aquarelle": bool(e.get("image"))}
+        # où et dans quel ordre : de quoi reconnaître le même sentier à une autre saison (carnet/saisons.py)
+        o.update({k: e[k] for k in ("n", "lat", "lon") if e.get(k) is not None})
+        if espece:
+            ici.append((e, o))
+        else:
+            autres.append(dict(o, rank=e["rank"]))
     balades = [b for b in _charge(dossier) if b["id"] != bid] + [
         {"id": bid, "titre": c["titre"], "lieu": c["lieu"], "km": round(c["km"], 1), "duree": c["duree"],
-         "carnet": str(carnet.resolve()), "obs": [o for _, o in ici]}]
+         "carnet": str(carnet.resolve()), "obs": [o for _, o in ici], "autres": autres,
+         "chemin": [list(p) for p in (c.get("carte") or {}).get("chemin", [])]}]
     balades.sort(key=lambda b: b["id"])
     dossier.mkdir(parents=True, exist_ok=True)
     (dossier / "collection.json").write_text(json.dumps({"balades": balades}, ensure_ascii=False, indent=1),

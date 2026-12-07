@@ -1,0 +1,123 @@
+{
+ "photos": {
+  "IMG_20231007_134400.jpg": {
+   "sci": "Araneus diadematus",
+   "fr": "Épeire diadème",
+   "rank": "species",
+   "inat": "https://www.inaturalist.org/observations/320036034",
+   "photographed_on": "2025-10-09"
+  },
+  "IMG_20231007_135210.jpg": {
+   "sci": "Amanita citrina",
+   "fr": "Amanite citrine",
+   "rank": "species",
+   "inat": "https://www.inaturalist.org/observations/247076134",
+   "photographed_on": "2024-10-10"
+  },
+  "IMG_20231007_140130.jpg": {
+   "sci": "Laccaria amethystina",
+   "fr": "Laccaire améthyste",
+   "rank": "species",
+   "inat": "https://www.inaturalist.org/observations/247076137",
+   "photographed_on": "2024-10-10"
+  },
+  "IMG_20231007_140940.jpg": {
+   "sci": "Mycena rosea",
+   "fr": "Mycène rose",
+   "rank": "species",
+   "inat": "https://www.inaturalist.org/observations/414375720",
+   "photographed_on": "2026-11-12"
+  },
+  "IMG_20231007_141620.jpg": {
+   "sci": "Hypholoma fasciculare",
+   "fr": "Hypholome en touffe",
+   "rank": "species",
+   "inat": "https://www.inaturalist.org/observations/247076133",
+   "photographed_on": "2024-10-10"
+  },
+  "IMG_20231007_142450.jpg": {
+   "sci": "Calocera cornea",
+   "fr": "Calocère cornée",
+   "rank": "species",
+   "inat": "https://www.inaturalist.org/observations/414480885",
+   "photographed_on": "2026-11-12"
+  },
+  "IMG_20231007_145230.jpg": {
+   "sci": "Euroleon nostras",
+   "fr": "Fourmilion parisien",
+   "rank": "species",
+   "inat": "https://www.inaturalist.org/observations/319589232",
+   "photographed_on": "2025-10-02"
+  },
+  "IMG_20231007_150110.jpg": {
+   "sci": "Anoplotrupes stercorosus",
+   "fr": "Géotrupe des bois",
+   "rank": "species",
+   "inat": "https://www.inaturalist.org/observations/407231340",
+   "photographed_on": "2026-10-10"
+  },
+  "IMG_20231007_151511.jpg": {
+   "sci": "Scleroderma",
+   "fr": "Sclérodermes",
+   "rank": "genus",
+   "inat": "https://www.inaturalist.org/observations/186540587"
+  },
+  "IMG_20231007_165840.jpg": {
+   "sci": "Cynips quercusfolii",
+   "fr": "Cynips des galles-cerises du chêne",
+   "rank": "species",
+   "inat": "https://www.inaturalist.org/observations/378442655",
+   "photographed_on": "2025-11-16"
+  },
+  "IMG_20231007_174736.jpg": {
+   "sci": "Leccinum aurantiacum",
+   "fr": "Bolet orangé des chênes",
+   "rank": "species",
+   "inat": "https://www.inaturalist.org/observations/186571431"
+  },
+  "IMG_20231007_182419.jpg": {
+   "sci": "Russula",
+   "fr": "Russules",
+   "rank": "genus",
+   "inat": "https://www.inaturalist.org/observations/186571305"
+  }
+ },
+ "sons": {
+  "REC_20231007_140520.mp3": {
+   "sci": "Regulus ignicapilla",
+   "fr": "Roitelet triple-bandeau",
+   "inat": "https://www.inaturalist.org/observations/253392275",
+   "recorded_on": "2024-10-11"
+  },
+  "REC_20231007_144010.mp3": {
+   "sci": "Erithacus rubecula",
+   "fr": "Rougegorge familier",
+   "inat": "https://www.inaturalist.org/observations/334604118",
+   "recorded_on": "2025-10-02"
+  },
+  "REC_20231007_153040.mp3": {
+   "sci": "Dryocopus martius",
+   "fr": "Pic noir",
+   "inat": "https://www.inaturalist.org/observations/316758450",
+   "recorded_on": "2025-09-26"
+  },
+  "REC_20231007_161230.mp3": {
+   "sci": "Turdus merula",
+   "fr": "Merle noir",
+   "inat": "https://www.inaturalist.org/observations/334721488",
+   "recorded_on": "2025-10-01"
+  },
+  "REC_20231007_170550.mp3": {
+   "sci": "Periparus ater",
+   "fr": "Mésange noire",
+   "inat": "https://www.inaturalist.org/observations/409633026",
+   "recorded_on": "2026-10-20"
+  },
+  "REC_20231007_175820.mp3": {
+   "sci": "Nannus troglodytes",
+   "fr": "Troglodyte mignon",
+   "inat": "https://www.inaturalist.org/observations/326358264",
+   "recorded_on": "2025-11-12"
+  }
+ }
+}

@@ -24,6 +24,9 @@ AQUARELLE = re.compile(r"data:image/webp;base64,([A-Za-z0-9+/=]+)")
 VOIX = re.compile(r'data-voix="data:audio/mpeg;base64,([A-Za-z0-9+/=]+)"')
 ATTRIBUT_VOIX = re.compile(r'\sdata-voix="[^"]*"(?:\s+data-quoi="[^"]*")?')
 COLLECTION = re.compile(r'<a class="stat col"([^>]*)>(.*?)</a>', re.S)
+SAISONS = re.compile(r'<a class="stat saison"([^>]*)>(.*?)</a>', re.S)
+MEME_ENDROIT = re.compile(r'<a class="meme-endroit"[^>]*>(.*?) →</a>', re.S)
+SANS_LIEN = re.compile(r'\s(?:href|title)="[^"]*"')
 LOCAL = re.compile(r'<div class="local">.*?</div>', re.S)
 ECOUTER = re.compile(r'<button type="button" class="ecouter">.*?</button>\s*', re.S)
 LECTEUR = re.compile(r'<div class="lecteur"[^>]*>.*?</div>\s*', re.S)
@@ -75,6 +78,11 @@ def pour_un_ami(page: str) -> tuple[str, list[str]]:
     page, n = COLLECTION.subn(_collection, page)
     if n:
         notes.append("lien vers « ma collection » enlevé : il ne mène à rien ailleurs")
+    # la page des deux saisons est elle aussi à côté du carnet, chez son auteur : le tampon reste, sans lien
+    page, n = SAISONS.subn(lambda m: f'<span class="stat saison"{SANS_LIEN.sub("", m[1])}>{m[2]}</span>', page)
+    page, n2 = MEME_ENDROIT.subn(lambda m: f'<p class="meme-endroit">{m[1]}</p>', page)
+    if n or n2:
+        notes.append("liens vers la page des deux saisons enlevés : elle reste chez l'auteur")
     page, n = LOCAL.subn(lambda m: LOCAL_AMI, page)
     page, n2 = re.subn("lu sur cet ordinateur", "lu sur l'ordinateur du promeneur", page)
     if n or n2:

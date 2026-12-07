@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>{{ s.titre }} · Carnet de terrain</title>
+<style>
+/* ponytail: le papier, l'encre et les polices du carnet (carnet.html.j2), recopiés plutôt que partagés */
+@font-face{font-family:"Caveat";src:url({{ fonts.caveat }}) format("woff2");font-weight:400 700}
+@font-face{font-family:"Fell";src:url({{ fonts.fell }}) format("woff2")}
+@font-face{font-family:"Fell";font-style:italic;src:url({{ fonts.fell_italic }}) format("woff2")}
+:root{--paper:#f3ead6; --ink:#33271d; --ink-soft:#5b4a3a; --sepia:#7a5c42; --green:#2f6b4f; --blue:#2f5d8a; --red:#a3333d;
+  --a:{{ encres[0][1] }}; --a-lavis:{{ encres[0][0] }}; --b:{{ encres[1][1] }}; --b-lavis:{{ encres[1][0] }}; --tape:rgba(226,211,160,.72)}
+*{box-sizing:border-box}
+html{background:var(--paper)}
+body{margin:0;color:var(--ink);font-family:"Caveat",cursive;font-size:22px;line-height:1.28;
+  background-color:var(--paper);
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' seed='3'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .36 0 0 0 0 .22 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='400' height='400' filter='url(%23p)'/%3E%3C/svg%3E"),
+    radial-gradient(ellipse at 50% 0%,rgba(255,255,255,.5),transparent 60%),
+    radial-gradient(ellipse at 50% 120%,rgba(120,90,50,.16),transparent 60%);
+  background-attachment:fixed}
+main{max-width:1120px;margin:0 auto;padding-block:28px 60px;padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px))}
+.latin{font-family:"Fell",Georgia,serif;font-style:italic;color:var(--ink-soft);font-size:16px}
+header{text-align:center;padding:26px 0 8px}
+.kicker{font-family:"Fell",Georgia,serif;letter-spacing:.32em;text-transform:uppercase;font-size:14px;color:var(--sepia)}
+h1{font-weight:700;font-size:clamp(40px,6.4vw,70px);line-height:1;margin:.18em 0 .12em}
+h1 .a{color:var(--a)} h1 .b{color:var(--b)}
+.sub{font-family:"Fell",Georgia,serif;font-style:italic;font-size:21px;color:var(--ink-soft)}
+.stats{display:flex;flex-wrap:wrap;justify-content:center;gap:12px 26px;margin:22px 0 8px}
+.stat{border:2px solid rgba(122,92,66,.55);border-radius:46% 54% 50% 50%/55% 45% 55% 45%;padding:4px 18px;
+  transform:rotate(var(--r,-1deg));font-size:24px;color:var(--sepia);background:rgba(255,255,255,.18)}
+.stat b{font-size:30px;color:var(--ink)}
+.stat.a{border-color:var(--a)} .stat.b{border-color:var(--b)}
+.recit{max-width:760px;margin:22px auto 6px;font-size:26px;text-align:left}
+.recit:first-letter{font-family:"Fell",Georgia,serif;font-size:62px;float:left;line-height:.9;margin:6px 8px 0 0;color:var(--b)}
+h2{font-weight:700;font-size:44px;margin:46px 0 4px;display:flex;align-items:baseline;gap:14px}
+h2 small{font-family:"Fell",Georgia,serif;font-style:italic;font-size:18px;font-weight:400;color:var(--ink-soft)}
+h2:after{content:"";flex:1;border-bottom:1.5px dashed rgba(122,92,66,.45);transform:translateY(-8px)}
+.qui-a{color:var(--a)} .qui-b{color:var(--b)}
+.map-frame{position:relative;margin:18px auto 0;padding:14px;background:rgba(255,253,245,.55);
+  box-shadow:0 1px 0 rgba(0,0,0,.04),0 10px 30px -18px rgba(60,40,20,.5);transform:rotate(-.35deg)}
+.map-frame svg{display:block;width:100%;height:auto}
+.tape{position:absolute;width:120px;height:30px;background:var(--tape);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.tape.tl{top:-12px;left:28px;transform:rotate(-6deg)} .tape.tr{top:-10px;right:34px;transform:rotate(5deg)}
+.carte .lieu{font-family:"Fell",Georgia,serif;font-style:italic;font-size:15px;fill:#4a3a2c;paint-order:stroke;stroke:rgba(243,234,214,.7);stroke-width:3px}
+.carte .lieu-eau{font-family:"Fell",Georgia,serif;font-style:italic;font-size:14px;fill:#2f5d8a;paint-order:stroke;stroke:rgba(243,234,214,.7);stroke-width:3px}
+.carte .repere text{font-family:"Caveat",cursive;font-weight:700;font-size:18px}
+.carte .echelle text,.carte .nord text{font-family:"Caveat",cursive;font-size:19px;fill:#4a3a2c;font-weight:700}
+.carte .credit-carte{font-family:"Fell",Georgia,serif;font-size:10px;fill:#7a6a5a}
+.legend{display:flex;gap:26px;justify-content:center;flex-wrap:wrap;font-size:20px;color:var(--ink-soft);margin-top:10px;align-items:center}
+.legend svg{vertical-align:middle;margin-right:6px}
+.legend .rond{display:inline-block;width:22px;height:22px;border-radius:50%;border:2px solid #4a3a2c;text-align:center;line-height:18px;font-size:16px;font-weight:700;margin-right:6px}
+.paires{display:grid;grid-template-columns:repeat(auto-fill,minmax(480px,1fr));gap:30px 34px;margin-top:22px}
+.paire{position:relative;padding:18px 18px 14px;background:rgba(255,253,245,.55);transform:rotate(var(--r,0deg));
+  box-shadow:0 1px 0 rgba(0,0,0,.04),0 10px 26px -18px rgba(60,40,20,.55)}
+.paire:before{content:"";position:absolute;top:-11px;left:50%;width:84px;height:24px;margin-left:-42px;background:var(--tape);transform:rotate(-3deg)}
+.paire .ou{font-family:"Fell",Georgia,serif;font-size:16px;color:var(--sepia);display:flex;align-items:center;gap:10px}
+.paire .num{width:34px;height:34px;border-radius:50%;border:2.2px solid #4a3a2c;display:flex;align-items:center;justify-content:center;
+  font-family:"Caveat",cursive;font-weight:700;font-size:22px;color:#4a3a2c;flex:none}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:8px}
+.duo figure{margin:0}
+.duo .art{aspect-ratio:4/3;display:flex;align-items:center;justify-content:center}
+.duo .art img{width:100%;height:100%;object-fit:contain;mix-blend-mode:multiply}
+.duo .art.son img{height:62%}
+.quand{display:inline-block;font-size:19px;font-weight:700;padding:0 9px;border-radius:10px 13px 9px 12px;border:1.8px solid}
+.quand.a{color:var(--a);border-color:var(--a)} .quand.b{color:var(--b);border-color:var(--b)}
+.duo .nom{font-size:27px;font-weight:700;line-height:1.02;margin-top:4px}
+.tally{max-width:820px;margin:18px 0 0}
+.tally .cle{display:flex;gap:24px;font-size:20px;color:var(--ink-soft);margin-bottom:10px}
+.tally .cle i{display:inline-block;width:26px;height:12px;border-radius:2px 6px 6px 2px;vertical-align:1px;margin-right:6px}
+.rangs{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:max-content 1fr;gap:8px 18px;align-items:center}
+.rangs li{display:contents}
+.rangs .g{font-size:24px;text-align:right}
+.rangs .bb{display:grid;gap:3px}
+.barre{display:flex;align-items:center;gap:8px;font-family:"Fell",Georgia,serif;font-size:15px;color:var(--ink-soft)}
+.barre i{display:block;height:13px;width:calc(var(--n) / {{ maxi }} * 82%);border-radius:0 4px 4px 0}
+.barre.zero i{width:2px;border-radius:0}
+.cle i.a,.barre.a i{background:var(--a)}
+.cle i.b,.barre.b i{background:repeating-linear-gradient(-55deg,var(--b) 0 3px,color-mix(in srgb,var(--b) 70%,var(--paper)) 3px 5px)}
+.constat{max-width:820px;margin:16px 0 0;font-size:24px}
+.especes{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:22px 26px;margin-top:14px}
+.sp{position:relative;padding:4px 2px 8px}
+.sp .art{aspect-ratio:4/3;display:flex;align-items:center;justify-content:center}
+.sp .art img{width:100%;height:100%;object-fit:contain;mix-blend-mode:multiply}
+.sp .art.son img{height:62%}
+.sp .art .vide{font-size:56px;color:rgba(122,92,66,.35)}
+.sp .name{font-size:27px;font-weight:700;line-height:1;margin-top:4px}
+.sp .phrase{font-family:"Fell",Georgia,serif;font-size:14px;color:var(--ink-soft);margin-top:5px;line-height:1.3}
+.etiquette{display:inline-block;font-family:"Fell",Georgia,serif;font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;
+  border:1.8px solid;border-radius:4px 7px 5px 6px;padding:1px 7px 0;transform:rotate(-2deg);margin-top:5px}
+.etiquette.hors{color:var(--red);border-color:var(--red)} .etiquette.rare{color:#8a6a1e;border-color:#b0902e} .etiquette.la{color:var(--sepia);border-color:rgba(122,92,66,.6)}
+.communes .art{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.communes .art img{height:auto;aspect-ratio:1}
+footer{margin-top:44px;font-family:"Fell",Georgia,serif;font-size:14px;color:#8a7763;line-height:1.5}
+footer a{color:var(--green)}
+.carnets{display:flex;gap:18px;flex-wrap:wrap;margin:26px 0 0;font-size:24px}
+.carnets a{text-decoration:none;border-bottom:1.5px dashed}
+.carnets a.a{color:var(--a)} .carnets a.b{color:var(--b)}
+@media (max-width:640px){
+  main{padding-block:16px 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+  body{font-size:20px} h2{font-size:34px}
+  .paires{grid-template-columns:1fr} .paire{transform:none}
+  .especes{grid-template-columns:repeat(2,1fr);gap:16px 14px} .sp .name{font-size:23px} .duo .nom{font-size:23px}
+}
+</style>
+</head>
+<body>
+{% set a, b = s.a, s.b %}
+<main>
+<header>
+  <div class="kicker">Carnet de terrain · Le même sentier</div>
+  <h1>Le même sentier, en <span class="a">{{ a.mois }}</span> et en <span class="b">{{ b.mois }}</span></h1>
+  <div class="sub">{{ a.lieu or b.lieu }} · {{ a.date }} et {{ b.date }}</div>
+  <div class="stats">
+    <span class="stat" style="--r:-2deg"><b>{{ '%.1f'|format(s.commun_km)|replace('.', ',') }} km</b> de sentier en commun</span>
+    <span class="stat a" style="--r:1.5deg"><b>{{ s.seulement_a|length }}</b> seulement en {{ a.mois }}</span>
+    <span class="stat" style="--r:-1deg"><b>{{ s.communes|length }}</b> aux deux saisons</span>
+    <span class="stat b" style="--r:2deg"><b>{{ s.seulement_b|length }}</b> seulement en {{ b.mois }}</span>
+  </div>
+  {% if texte %}<p class="recit">{{ texte }}</p>{% endif %}
+</header>
+
+{% if carte %}
+<section>
+  <h2>Les deux chemins <small>{{ '%.1f'|format(a.km)|replace('.', ',') }} km en {{ a.mois }}, {{ '%.1f'|format(b.km)|replace('.', ',') }} km en {{ b.mois }}</small></h2>
+  <div class="map-frame"><span class="tape tl"></span><span class="tape tr"></span>{{ carte|safe }}</div>
+  <div class="legend">
+    <span><svg width="46" height="14" aria-hidden="true"><path d="M3,7 H43" stroke="var(--a-lavis)" stroke-width="12" opacity=".35" stroke-linecap="round"/><path d="M3,7 H43" stroke="var(--a)" stroke-width="3" stroke-dasharray="7 6"/></svg>{{ a.date }}</span>
+    <span><svg width="46" height="14" aria-hidden="true"><path d="M3,7 H43" stroke="var(--b-lavis)" stroke-width="12" opacity=".35" stroke-linecap="round"/><path d="M3,7 H43" stroke="var(--b)" stroke-width="3" stroke-dasharray="1 7" stroke-linecap="round"/></svg>{{ b.date }}</span>
+    {% if s.paires %}<span><span class="rond">1</span>un endroit revu, plus bas</span>{% endif %}
+  </div>
+</section>
+{% endif %}
+
+{% if s.paires %}
+<section id="endroits">
+  <h2>Au même endroit <small>les observations des deux balades faites à moins de 350 m l'une de l'autre</small></h2>
+  <div class="paires">
+  {% for p in s.paires %}
+    <article class="paire" style="--r:{{ '-0.5deg' if loop.index is odd else '0.4deg' }}">
+      <div class="ou"><span class="num">{{ p.i }}</span><span>{{ p.lieu or 'Sur le sentier' }}{% if p.m >= 50 %} · à {{ p.m }} m l'une de l'autre{% else %} · au même pas{% endif %}</span></div>
+      <div class="duo">
+        {% for cote, o, img in (('a', p.a, p.image_a), ('b', p.b, p.image_b)) %}
+        <figure>
+          <div class="art{% if not o.aquarelle %} son{% endif %}">{% if img %}<img src="{{ img }}" alt="{{ o.fr }}">{% endif %}</div>
+          <figcaption><span class="quand {{ cote }}">{{ (a if cote == 'a' else b).mois }}, {{ o.time }}</span>
+            <div class="nom">{{ o.fr }}</div><div class="latin">{{ o.sci }}{% if o.rang != 'espèce' %} ({{ o.rang }}){% endif %} · {{ 'vu' if 'photo' in o.kind else 'entendu' }}</div></figcaption>
+        </figure>
+        {% endfor %}
+      </div>
+    </article>
+  {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+<section>
+  <h2>Ce que la saison a changé <small>observations sûres ou probables, par groupe</small></h2>
+  <div class="tally">
+    <div class="cle"><span><i class="a"></i>{{ a.date }}</span><span><i class="b"></i>{{ b.date }}</span></div>
+    <ul class="rangs">
+    {% for g in s.groupes %}
+      <li><span class="g">{{ g.groupe }}</span>
+        <span class="bb">
+          <span class="barre a{% if not g.a %} zero{% endif %}" style="--n:{{ g.a }}" title="{{ g.groupe }}, {{ a.date }} : {{ g.a }}"><i></i>{{ g.a }} en {{ a.mois }}</span>
+          <span class="barre b{% if not g.b %} zero{% endif %}" style="--n:{{ g.b }}" title="{{ g.groupe }}, {{ b.date }} : {{ g.b }}"><i></i>{{ g.b }} en {{ b.mois }}</span>
+        </span></li>
+    {% endfor %}
+    </ul>
+  </div>
+  {% if s.seulement_a or s.seulement_b %}<p class="constat">
+    {% if s.seulement_a %}Sur les {{ s.seulement_a|length }} vues seulement en {{ a.mois }}, <b>{{ s.hors_a }}</b> {{ 'est' if s.hors_a < 2 else 'sont' }} hors saison en {{ b.mois }}{% if s.seulement_b %} ; {% else %}.{% endif %}{% endif %}
+    {% if s.seulement_b %}{{ 'sur' if s.seulement_a else 'Sur' }} les {{ s.seulement_b|length }} vues seulement en {{ b.mois }}, <b>{{ s.hors_b }}</b> {{ 'est' if s.hors_b < 2 else 'sont' }} hors saison en {{ a.mois }}.{% endif %}
+    Hors saison : moins de 2 % de ses observations en France sont faites ce mois-là, quatre fois moins au moins que le mois où elle a été vue.</p>{% endif %}
+</section>
+
+{% for cote, liste, ici, la in (('a', s.seulement_a, a, b), ('b', s.seulement_b, b, a)) if liste %}
+<section>
+  <h2><span class="qui-{{ cote }}">Seulement en {{ ici.mois }}</span> <small>{{ liste|length }}, et ce que dit la saison en {{ la.mois }}</small></h2>
+  <div class="especes">
+  {% for o in liste %}
+    <article class="sp">
+      <div class="art{% if not o.aquarelle %} son{% endif %}">{% if o.image_uri %}<img src="{{ o.image_uri }}" alt="{{ o.fr }}">{% else %}<span class="vide">?</span>{% endif %}</div>
+      <div class="name">{{ o.fr }}</div>
+      <div class="latin">{{ o.sci }}{% if o.rang != 'espèce' %} ({{ o.rang }}){% endif %} · {{ 'vu' if 'photo' in o.kind else 'entendu' }} à {{ o.time }}</div>
+      {% if o.saison %}<span class="etiquette {{ {'hors saison': 'hors', 'plus rare': 'rare'}.get(o.saison, 'la') }}">{{ o.saison }} en {{ la.mois }}</span>
+      <div class="phrase">{{ o.phrase }}</div>{% endif %}
+    </article>
+  {% endfor %}
+  </div>
+</section>
+{% endfor %}
+
+{% if s.communes %}
+<section class="communes">
+  <h2>Aux deux saisons <small>{{ s.communes|length }} espèce{{ 's' if s.communes|length > 1 }} retrouvée{{ 's' if s.communes|length > 1 }} sur le même sentier</small></h2>
+  <div class="especes">
+  {% for c in s.communes %}
+    <article class="sp">
+      <div class="art">{% if c.image_a %}<img src="{{ c.image_a }}" alt="{{ c.fr }}, {{ a.mois }}">{% endif %}{% if c.image_b %}<img src="{{ c.image_b }}" alt="{{ c.fr }}, {{ b.mois }}">{% endif %}</div>
+      <div class="name">{{ c.fr }}</div>
+      <div class="latin">{{ c.sci }}</div>
+      <div class="phrase"><span class="qui-a">{{ a.mois }}, {{ c.a.time }}</span> · <span class="qui-b">{{ b.mois }}, {{ c.b.time }}</span></div>
+    </article>
+  {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+<div class="carnets"><a class="a" href="{{ a.lien }}">Le carnet du {{ a.date }}</a><a class="b" href="{{ b.lien }}">Le carnet du {{ b.date }}</a></div>
+
+<footer>
+  Comparaison faite sur ton ordinateur, à partir de ta collection : le chemin de chaque balade et la position de chaque observation.
+  Deux chemins font le même sentier quand ils se suivent à moins de 150 m sur au moins un kilomètre.
+  « Hors saison », « plus rare » et « toujours là » viennent de la part des observations de l'espèce faites en France
+  chaque mois (iNaturalist, jusqu'à fin 2025), gardée hors-ligne avec la liste des espèces : seulement les observations sûres ou probables sont comparées.
+  Rien n'est envoyé nulle part.
+</footer>
+</main>
+</body>
+</html>
