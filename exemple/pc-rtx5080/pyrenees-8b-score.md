@@ -1,4 +1,4 @@
-| Fichier | Identification des naturalistes (iNaturalist) | Identification de l'agent | Certitude affichée | Résultat |
+| Fichier | Identification des naturalistes (iNaturalist) | Identification de l'agent | Certitude affichée | Meilleure piste |
 |---|---|---|---|---|
 | IMG_20260729_121200.jpg | Lézard des murailles (*Podarcis muralis*) | Lézard des murailles (*Podarcis muralis*) | probable | ✓ espèce |
 | IMG_20260729_121300.jpg | Œdipode à ailes rouges (*Oedipoda germanica*) | Insecte (*Acrididae*), famille, piste *Oedipoda germanica* | sûr | ✓ espèce |

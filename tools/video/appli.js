@@ -95,16 +95,18 @@ const moment = (nom, extra = {}) => { film.moments.push({ nom, t: now(), ...extr
 
   // l'agent travaille ; à chaque question, on regarde, puis on répond comme la balade le dit
   const fichier = (u) => decodeURIComponent(u.split('#')[0].split('?')[0].split('/').pop());
-  let deja = new Set(), peint = false;
+  let deja = new Set(), peint = false, enquete = false;
   for (;;) {
     const etat = await p.evaluate(() => ({
       q: document.querySelector('#question').open && typeof attente !== 'undefined' && attente ? attente : null,
       pret: typeof carnetPret !== 'undefined' && carnetPret,
       arret: !document.querySelector('#vue-arret').hidden,
       peint: document.querySelectorAll('.fiche.peinte').length,
+      enquete: !!document.querySelector('#tableau:not([hidden])'),
     }));
     if (etat.arret) { moment('arret'); break; }
     if (etat.pret) { moment('carnet'); break; }
+    if (etat.enquete && !enquete) { enquete = true; moment('enquete'); }  // le tableau de bord de l'enquête s'ouvre
     if (etat.peint && !peint) { peint = true; moment('peinture'); }
     if (etat.q && !deja.has(etat.q.id)) {
       const q = etat.q; deja.add(q.id);

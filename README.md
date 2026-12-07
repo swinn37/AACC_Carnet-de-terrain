@@ -6,7 +6,7 @@
 
 **Tu rentres de balade avec des photos et des chants d'oiseaux enregistrés au téléphone. Ton PC en fait un carnet naturaliste illustré : planches à l'aquarelle, chants dessinés à l'encre et écoutables, carte peinte de ton itinéraire, notes écrites comme par un naturaliste. Tout tourne sur ta machine : tes photos et tes sons ne la quittent jamais.**
 
-| Ce que tu rapportes de la balade | Ce que ton PC en fait, 2 min 55 s plus tard |
+| Ce que tu rapportes de la balade | Ce que ton PC en fait, 2 min 40 s plus tard |
 |---|---|
 | ![Le dossier de la balade, tel qu'il sort du téléphone](exemple/captures/00-dossier-balade.jpg) | ![Deux planches du carnet : goéland railleur et sterne naine, peints à l'aquarelle](exemple/captures/00-carnet-fini.jpg) |
 | 14 photos, 6 enregistrements. Aucun nom d'espèce, aucun classement. | Les deux premières photos, devenues des planches : espèce, heure, lieu, certitude, et l'aquarelle peinte d'après la photo. |
@@ -17,7 +17,7 @@
 
 Vidéos de démo, montées à partir des carnets produits sur un PC Windows avec une RTX 5080 : une présentation du projet, l'appli filmée pendant une vraie balade, puis une vidéo par balade, qui montre seulement le carnet obtenu. On y entend les vrais chants enregistrés, et une voix off faite elle aussi en local, sur le processeur, avec [Pocket TTS](https://github.com/kyutai-labs/pocket-tts) de Kyutai. Clique sur une image pour lancer la vidéo.
 
-| Présentation (39 s) | L'appli en direct (67 s) | Exemple 1 : forêt de Fontainebleau, 18 mai 2023 | Exemple 2 : Camargue, 24 mai 2026 | Exemple 3 : massif du Néouvielle, 29 juillet 2026 |
+| Présentation (37 s) | L'appli en direct (72 s) | Exemple 1 : forêt de Fontainebleau, 18 mai 2023 | Exemple 2 : Camargue, 24 mai 2026 | Exemple 3 : massif du Néouvielle, 29 juillet 2026 |
 |---|---|---|---|---|
 | [![Présentation](exemple/captures/fontainebleau-01-couverture.jpg)](https://swinn37.github.io/AACC_Carnet-de-terrain/#presentation) | [![L'appli](exemple/video/vignette-appli.jpg)](https://swinn37.github.io/AACC_Carnet-de-terrain/#appli) | [![Fontainebleau](exemple/video/vignette-fontainebleau.jpg)](https://swinn37.github.io/AACC_Carnet-de-terrain/#fontainebleau) | [![Camargue](exemple/video/vignette-camargue.jpg)](https://swinn37.github.io/AACC_Carnet-de-terrain/#camargue) | [![Néouvielle](exemple/video/vignette-pyrenees.jpg)](https://swinn37.github.io/AACC_Carnet-de-terrain/#pyrenees) |
 
@@ -45,6 +45,8 @@ Captures du rendu réel (carnets 8B) :
 | Une planche par espèce, avec sa certitude | Les oiseaux entendus : sonogramme à l'encre, clic pour écouter |
 | ![Vue et entendue](exemple/captures/camargue-04-planche.jpg) | ![Journal de l'agent](exemple/captures/camargue-06-journal.jpg) |
 | Une fauvette à la fois photographiée et entendue | Le journal de l'agent, étape par étape |
+| ![Les décisions de l'agent](exemple/captures/camargue-06-decisions.jpg) | ![Les décisions de l'agent dans le Néouvielle](exemple/captures/pyrenees-06-decisions.jpg) |
+| Les décisions de l'agent : ce que l'IA a choisi seule, et pourquoi, avec un dossier par enquête | Dans le Néouvielle : 10 doutes examinés, 38 vérifications choisies par Ministral |
 | ![Téléphone](exemple/captures/fontainebleau-07-telephone-couverture.jpg) | ![Téléphone, planche](exemple/captures/camargue-08-telephone-planche.jpg) |
 | Sur téléphone : la couverture | Sur téléphone : une planche |
 | ![Carte du Néouvielle](exemple/captures/pyrenees-02-carte.jpg) | ![Planches du Néouvielle](exemple/captures/pyrenees-03-planches.jpg) |
@@ -127,7 +129,7 @@ Mesuré sur le même témoin (`python tools/eval_2026.py run --agent ollama:mini
 | Affirmations fausses, à tous les rangs | 28 | 9 | 9 |
 | Chants : bonne espèce trouvée, espèces en plus | 52/60, 28 | 52/60, 28 | 52/60, 28 |
 
-L'enquête ne change jamais la meilleure piste : elle ne peut que s'arrêter plus haut, avec une raison, ou te demander. Sur le témoin, elle retire une espèce fausse de plus sans perdre de bonne. Sur les démos, elle prend 11 s (Fontainebleau), 16 s (Camargue) et 21 s (Néouvielle).
+L'enquête ne change jamais la meilleure piste : elle ne peut que s'arrêter plus haut, avec une raison, ou te demander. Sur le témoin, elle retire une espèce fausse de plus sans perdre de bonne. Sur les démos, elle prend 13 s (Fontainebleau), 15 s (Camargue) et 21 s (Néouvielle).
 
 ### Les décisions de l'agent, dans le carnet
 
@@ -300,7 +302,7 @@ Double-clic sur **`lancer-appli.bat`** (même installation que la démo, ci-dess
 
 ![L'appli pendant la peinture : le journal de l'agent à gauche, les photos de la Camargue qui deviennent des aquarelles une à une](exemple/captures/appli-peinture.jpg)
 
-En vidéo : [l'appli pendant une vraie balade](https://swinn37.github.io/AACC_Carnet-de-terrain/#appli) (67 s, [fichier](exemple/video/carnet-de-terrain-appli.mp4)). On glisse le dossier de la Camargue, l'agent travaille trois minutes sur la RTX 5080 (en accéléré à l'écran), il demande si le chant de 14 h 14 est bien celui du coucou gris (BirdNET n'en est sûr qu'à 31 %), on répond, et le carnet arrive dans l'appli.
+En vidéo : [l'appli pendant une vraie balade](https://swinn37.github.io/AACC_Carnet-de-terrain/#appli) (72 s, [fichier](exemple/video/carnet-de-terrain-appli.mp4)). On glisse le dossier de la Camargue, l'agent travaille trois minutes sur la RTX 5080 (en accéléré à l'écran), chaque vérification que choisit Ministral s'inscrit sur la photo examinée, il demande si le chant de 14 h 14 est bien celui du coucou gris (BirdNET n'en est sûr qu'à 31 %), on répond, et le carnet arrive dans l'appli.
 
 C'est un petit serveur sur ton ordinateur (`python -m carnet.appli`, adresse `http://127.0.0.1:8765/`), écrit avec la seule bibliothèque standard de Python : il n'accepte que les requêtes de sa propre page, et les fichiers glissés sont recopiés dans `sortie/_envois/`, sur ta machine. Recharger la page en cours de route rejoue tout depuis le début ; une seule balade à la fois, car la carte graphique est partagée entre les modèles. Mêmes options que la ligne de commande pour `--llm`, `--peinture`, `--cache` et `--sans-voix`.
 
@@ -350,21 +352,21 @@ Tes photos de balade disent où tu vas et quand, souvent près de chez toi. Ici,
 
 ## Temps mesurés sur un vrai PC
 
-PC de test : Windows 11, **NVIDIA RTX 5080** (16 Go), Ryzen 7 9800X3D, 64 Go de RAM, Ollama 0.40, Ministral 3 8B en Q4. Les modèles étaient déchargés avant chaque carnet (leur chargement est compté), aucun texte n'était en cache ; seules la carte, les fiches et les portraits de la région étaient déjà téléchargés. La carte graphique était libre, mais d'autres programmes restaient ouverts sur le PC : les mêmes carnets, mesurés plus tôt sur un PC au repos, prenaient 15 à 20 s de moins (144 et 156 s). Détail complet : [`exemple/pc-rtx5080/machine.txt`](exemple/pc-rtx5080/machine.txt) et les journaux `.log`.
+PC de test : Windows 11, **NVIDIA RTX 5080** (16 Go), Ryzen 7 9800X3D, 64 Go de RAM, Ollama 0.40, Ministral 3 8B en Q4. Les modèles étaient déchargés avant chaque carnet (leur chargement est compté), aucun texte n'était en cache ; seules la carte, les fiches et les portraits de la région étaient déjà téléchargés. La carte graphique était libre ; d'autres programmes restaient ouverts sur le PC. Détail complet : [`exemple/pc-rtx5080/machine.txt`](exemple/pc-rtx5080/machine.txt) et les journaux `.log`.
 
 | Étape | Fontainebleau (12 photos, 6 sons) | Camargue (14 photos, 6 sons) | Néouvielle (14 photos, 6 sons) |
 |---|---|---|---|
-| Écoute (BirdNET, processeur) | 16,0 s | 15,8 s | 15,8 s |
-| Photos (BioCLIP 2 sur la RTX 5080, chargement compris) | 21,6 s | 21,6 s | 21,3 s |
-| Enquête sur les doutes (Ministral 3 8B, appels d'outils, chargement compris) | 11,5 s (3 photos, 2 chants, 19 outils) | 16,2 s (4 photos, 2 chants, 25 outils) | 21,1 s (7 photos, 3 chants, 38 outils) |
+| Écoute (BirdNET, processeur) | 17,4 s | 15,4 s | 15,7 s |
+| Photos (BioCLIP 2 sur la RTX 5080, chargement compris) | 21,5 s | 20,9 s | 21,3 s |
+| Enquête sur les doutes (Ministral 3 8B, appels d'outils, chargement compris) | 12,8 s (3 photos, 2 chants, 19 outils) | 14,9 s (4 photos, 2 chants, 25 outils) | 21,1 s (7 photos, 3 chants, 38 outils) |
 | Carte | 0,6 s | 0,1 s | 0,2 s |
-| Aquarelles (FLUX.2 [klein] 4B, chargement et relecture par BioCLIP compris), portraits, sonogrammes | 98,7 s | 107,8 s | 106,9 s |
-| Écriture (Ministral 3 8B, 128, 128 et 146 jetons/s) | 10,9 s | 12,2 s | 9,9 s |
-| **Carnet complet, sans la voix** | **161 s** | **175 s** | **177 s** |
-| Lecture à voix haute (Pocket TTS sur le processeur, chaque phrase réécoutée par Whisper sur la carte) | 148 s (6 min d'écoute, 6 phrases relues) | 157 s (6 min d'écoute, 8 phrases relues) | 129 s (6 min d'écoute, 5 phrases relues) |
-| **Total, voix comprise** | **309 s** | **332 s** | **306 s** |
+| Aquarelles (FLUX.2 [klein] 4B, chargement et relecture par BioCLIP compris), portraits, sonogrammes | 88,2 s | 96,0 s | 98,8 s |
+| Écriture (Ministral 3 8B, 146, 146 et 128 jetons/s) | 10,2 s | 11,0 s | 11,1 s |
+| **Carnet complet, sans la voix** | **152 s** | **160 s** | **170 s** |
+| Lecture à voix haute (Pocket TTS sur le processeur, chaque phrase réécoutée par Whisper sur la carte) | 154 s (6 min d'écoute, 10 phrases relues) | 155 s (6 min d'écoute, 7 phrases relues) | 143 s (6 min d'écoute, 6 phrases relues) |
+| **Total, voix comprise** | **306 s** | **315 s** | **313 s** |
 
-Deux étapes pèsent le plus. La lecture à voix haute tourne sur le processeur, en parallèle sur quatre cœurs : Pocket TTS dit 6 minutes de texte, Whisper réécoute chaque phrase, et l'agent fait relire celles où un nom est mal entendu. La peinture vient ensuite : FLUX.2 [klein] 4B peint une planche en 4 s environ, et chaque aquarelle est relue par BioCLIP (repeinte si l'espèce n'y est plus reconnaissable). Avec `--sans-voix`, le carnet est prêt en trois minutes environ ; avec en plus le filtre classique (`--peinture opencv`), la peinture prend une vingtaine de secondes et le carnet un peu plus d'une minute.
+Deux étapes pèsent le plus. La lecture à voix haute tourne sur le processeur, en parallèle sur quatre cœurs : Pocket TTS dit 6 minutes de texte, Whisper réécoute chaque phrase, et l'agent fait relire celles où un nom est mal entendu. La peinture vient ensuite : FLUX.2 [klein] 4B peint une planche en 4 s environ, et chaque aquarelle est relue par BioCLIP (repeinte si l'espèce n'y est plus reconnaissable). Avec `--sans-voix`, le carnet est prêt en deux minutes et demie à trois minutes ; avec en plus le filtre classique (`--peinture opencv`), la peinture prend une vingtaine de secondes et le carnet un peu plus d'une minute.
 
 Sur la carte graphique, l'écriture n'est plus le goulot : ce sont la voix, la peinture, la reconnaissance des photos et l'écoute. Pour comparer, le même carnet prend environ 15 minutes sans carte graphique (conteneur cloud à 4 cœurs, Ministral 3 8B à 2,4 jetons/s). Le 14B tient aussi dans les 16 Go de la RTX 5080 ; ses carnets ont été faits pendant que d'autres programmes utilisaient la carte, leurs temps ne sont donc pas représentatifs (journaux dans le même dossier).
 

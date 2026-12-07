@@ -67,12 +67,14 @@ def main():
                  "Tu écris le lieu de ta balade.",
         "depot": f"Puis tu glisses le dossier : {photos} photos et {sons} enregistrements, tels qu'ils sortent du téléphone.",
         "travail": "L'agent se met au travail, et tu le vois faire, étape par étape. Bird Net écoute les chants, "
-                   "Bio Clip 2 regarde chaque photo, et l'agent enquête sur ses doutes.",
+                   "et Bio Clip 2 regarde chaque photo.",
+        "enquete": "Puis Ministral mène l'enquête sur ses doutes. Chaque vérification qu'il choisit s'inscrit sur la photo, "
+                   "et le tableau de bord les compte.",
         "question": "Quand il hésite, il te demande. " + (
             "Ici, Bio Clip 2 n'est pas sûr de cette photo." if not q1 or q1["genre"] == "photo" else
             f"Ici, Bird Net hésite sur ce chant : {q1['fr'] or q1['sci']}, à {lettres(q1['pourcent'])} pour cent seulement. Écoute."),
         "retient": "Tu réponds d'un clic, et il retient ta réponse pour tes prochaines balades.",
-        "peinture": "Ensuite, l'agent peint chaque planche à l'aquarelle, d'après tes photos. Puis Ministral écrit le carnet.",
+        "peinture": "Ensuite, l'agent peint chaque planche à l'aquarelle, d'après tes photos. Puis Ministral rédige le carnet.",
         "carnet": f"Et voilà ton carnet, {mins} minute{'s' * (mins > 1)} plus tard : le récit de la journée, la carte de la balade, "
                   "une planche par espèce. Tu peux l'imprimer, ou te le faire lire à voix haute.",
         "fin": "Carnet de terrain. Tes photos ne quittent jamais ton ordinateur.",
@@ -87,10 +89,14 @@ def main():
     voice = {}
     if a.voix:
         vd = pathlib.Path(a.voix_dossier).resolve() if a.voix_dossier else work / "voix"
-        manque = {k: v for k, v in NARR.items() if not (vd / f"{k}.wav").exists()}  # on garde les prises déjà réécoutées
+        # on garde les prises déjà réécoutées, si elles disent toujours le même texte
+        manque = {k: v for k, v in NARR.items()
+                  if not (vd / f"{k}.wav").exists() or not (vd / f"{k}.txt").exists() or (vd / f"{k}.txt").read_text(encoding="utf-8") != v}
         if manque:
             (work / "narr.json").write_text(json.dumps(manque, ensure_ascii=False), encoding="utf-8")
             subprocess.run([sys.executable, "-m", "carnet.voix", str(work / "narr.json"), str(vd)], check=True, cwd=ROOT)
+            for k, v in manque.items():
+                (vd / f"{k}.txt").write_text(v, encoding="utf-8")
         for k in NARR:
             f = vd / f"{k}.wav"
             with wave.open(str(f)) as w:
@@ -114,7 +120,11 @@ def main():
     morceau(m["glisse"][0], m["atelier"][0] + 1.5, "depot")
     if q1:
         tq = m["question"][0]
-        morceau(m["atelier"][0] + 1.5, tq + 0.6, "travail", "travail")
+        if "enquete" in m and m["enquete"][0] < tq:  # l'écoute et les photos, puis l'enquête, moins accélérée
+            morceau(m["atelier"][0] + 1.5, m["enquete"][0], "travail", "travail")
+            morceau(m["enquete"][0], tq + 0.6, "enquete", "enquete", maxi_vitesse=4)
+        else:
+            morceau(m["atelier"][0] + 1.5, tq + 0.6, "travail", "travail")
         # la question : on la lit le temps de la voix (et du chant), puis on répond en vrai
         segs.append((tq + 0.6, need("question") + (4.8 if chant else 0), 0, "question", "question"))
         morceau(m["reponse"][0] - 1.6, m["reponse"][0] + 1.0, "retient", "question")
@@ -146,6 +156,7 @@ def main():
         <div><div style="font-size:34px;font-weight:700;line-height:1">{H.escape(a.dossier)}</div>
         <div class="k" style="font-size:18px">{photos} photos, {sons} sons</div></div></div>""", transparent=True, w=270, h=110)
     legendes = {"travail": "L'agent travaille sous tes yeux : son journal, à gauche, garde chaque étape",
+                "enquete": "Chaque vérification choisie par le modèle s'inscrit sur la photo examinée",
                 "question": "Il doute ? Il te demande, et retient ta réponse",
                 "questions": "Ses autres questions",
                 "peinture": "Les planches se peignent, d'après tes photos",

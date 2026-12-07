@@ -12,13 +12,15 @@
 
 Demo videos (French voice-over, also generated locally, on the CPU, with Kyutai's [Pocket TTS](https://github.com/kyutai-labs/pocket-tts)), made from notebooks produced on a Windows PC with an RTX 5080. You hear the real recorded songs. Click an image to play.
 
-| Presentation (39 s) | The app, live (67 s) | Example 1: Fontainebleau forest, 18 May 2023 | Example 2: Camargue, 24 May 2026 | Example 3: Néouvielle massif, Pyrenees, 29 July 2026 |
+| Presentation (37 s) | The app, live (72 s) | Example 1: Fontainebleau forest, 18 May 2023 | Example 2: Camargue, 24 May 2026 | Example 3: Néouvielle massif, Pyrenees, 29 July 2026 |
 |---|---|---|---|---|
 | [![Presentation](exemple/captures/fontainebleau-01-couverture.jpg)](https://swinn37.github.io/AACC_Carnet-de-terrain/#presentation) | [![The app](exemple/video/vignette-appli.jpg)](https://swinn37.github.io/AACC_Carnet-de-terrain/#appli) | [![Fontainebleau](exemple/video/vignette-fontainebleau.jpg)](https://swinn37.github.io/AACC_Carnet-de-terrain/#fontainebleau) | [![Camargue](exemple/video/vignette-camargue.jpg)](https://swinn37.github.io/AACC_Carnet-de-terrain/#camargue) | [![Néouvielle](exemple/video/vignette-pyrenees.jpg)](https://swinn37.github.io/AACC_Carnet-de-terrain/#pyrenees) |
 
 Each notebook is a single self-contained HTML page, songs included, readable online: [Fontainebleau](https://swinn37.github.io/AACC_Carnet-de-terrain/exemple/pc-rtx5080/fontainebleau-8b.html) · [Camargue](https://swinn37.github.io/AACC_Carnet-de-terrain/exemple/pc-rtx5080/camargue-8b.html) · [Néouvielle](https://swinn37.github.io/AACC_Carnet-de-terrain/exemple/pc-rtx5080/pyrenees-8b.html). The same notebooks as printable A4 PDFs: [Fontainebleau](exemple/pc-rtx5080/fontainebleau-8b.pdf) · [Camargue](exemple/pc-rtx5080/camargue-8b.pdf) · [Néouvielle](exemple/pc-rtx5080/pyrenees-8b.pdf), with an illustrated cover, a fold-out map, a list of observations, one plate per species, the agent's decisions and its log; every song is drawn as a sonogram, with a QR code that plays the recording on a phone, from the right moment.
 
 ![The printed Camargue notebook: cover, map, list, plates, songs](exemple/captures/camargue-09-pdf.jpg)
+
+![The agent's decisions in the Camargue notebook: four behaviours in figures, the checks Ministral chose, one file per investigation](exemple/captures/camargue-06-decisions.jpg)
 
 | | |
 |---|---|
@@ -115,7 +117,7 @@ Double-click **`lancer-appli.bat`** (same setup as the demo below): the app open
 
 ![The app while painting: the agent's log on the left, the Camargue photos turning into watercolours one by one](exemple/captures/appli-peinture.jpg)
 
-On video: [the app during a real walk](https://swinn37.github.io/AACC_Carnet-de-terrain/#appli) (67 s, French voice-over, [file](exemple/video/carnet-de-terrain-appli.mp4)). The Camargue folder is dropped in, the agent works for three minutes on the RTX 5080 (sped up on screen), asks whether the 2:14 pm song really is a common cuckoo (BirdNET is only 31 % sure), gets its answer, and the notebook appears in the app.
+On video: [the app during a real walk](https://swinn37.github.io/AACC_Carnet-de-terrain/#appli) (72 s, French voice-over, [file](exemple/video/carnet-de-terrain-appli.mp4)). The Camargue folder is dropped in, the agent works for three minutes on the RTX 5080 (sped up on screen), every check Ministral chooses appears on the photo it examines, it asks whether the 2:14 pm song really is a common cuckoo (BirdNET is only 31 % sure), gets its answer, and the notebook appears in the app.
 
 It is a small server on your own computer (`python -m carnet.appli`, `http://127.0.0.1:8765/`), written with Python's standard library only, that only accepts requests from its own page.
 
@@ -151,21 +153,21 @@ Your walk photos tell where you go and when, often near home. Here, no photo and
 
 ## Timings on a real PC
 
-Test PC: Windows 11, **NVIDIA RTX 5080** (16 GB), Ryzen 7 9800X3D, 64 GB RAM, Ollama 0.40, Ministral 3 8B Q4; models unloaded before each notebook (loading included), no text cached; the GPU was free, but other programs were open on the PC (the same notebooks measured earlier on an idle PC took 144 and 156 s). Details: [`exemple/pc-rtx5080/machine.txt`](exemple/pc-rtx5080/machine.txt) and the `.log` files.
+Test PC: Windows 11, **NVIDIA RTX 5080** (16 GB), Ryzen 7 9800X3D, 64 GB RAM, Ollama 0.40, Ministral 3 8B Q4; models unloaded before each notebook (loading included), no text cached; the GPU was free, other programs were open on the PC. Details: [`exemple/pc-rtx5080/machine.txt`](exemple/pc-rtx5080/machine.txt) and the `.log` files.
 
 | Step | Fontainebleau (12 photos, 6 songs) | Camargue (14 photos, 6 songs) | Néouvielle (14 photos, 6 songs) |
 |---|---|---|---|
-| Listening (BirdNET, CPU) | 16.0 s | 15.8 s | 15.8 s |
-| Photos (BioCLIP 2 on the RTX 5080, loading included) | 21.6 s | 21.6 s | 21.3 s |
-| Investigating doubts (Ministral 3 8B, tool calls, loading included) | 11.5 s (19 tools) | 16.2 s (25 tools) | 21.1 s (38 tools) |
+| Listening (BirdNET, CPU) | 17.4 s | 15.4 s | 15.7 s |
+| Photos (BioCLIP 2 on the RTX 5080, loading included) | 21.5 s | 20.9 s | 21.3 s |
+| Investigating doubts (Ministral 3 8B, tool calls, loading included) | 12.8 s (19 tools) | 14.9 s (25 tools) | 21.1 s (38 tools) |
 | Map | 0.6 s | 0.1 s | 0.2 s |
-| Watercolours (FLUX.2 [klein] 4B, loading and BioCLIP check included), portraits, sonograms | 98.7 s | 107.8 s | 106.9 s |
-| Writing (Ministral 3 8B, 128, 128 and 146 tokens/s) | 10.9 s | 12.2 s | 9.9 s |
-| **Whole notebook, without the voice** | **161 s** | **175 s** | **177 s** |
-| Reading aloud (Pocket TTS on the CPU, every sentence checked by Whisper on the GPU) | 148 s (6 min of listening) | 157 s (6 min of listening) | 129 s (6 min of listening) |
-| **Total, voice included** | **309 s** | **332 s** | **306 s** |
+| Watercolours (FLUX.2 [klein] 4B, loading and BioCLIP check included), portraits, sonograms | 88.2 s | 96.0 s | 98.8 s |
+| Writing (Ministral 3 8B, 146, 146 and 128 tokens/s) | 10.2 s | 11.0 s | 11.1 s |
+| **Whole notebook, without the voice** | **152 s** | **160 s** | **170 s** |
+| Reading aloud (Pocket TTS on the CPU, every sentence checked by Whisper on the GPU) | 154 s (6 min of listening) | 155 s (6 min of listening) | 143 s (6 min of listening) |
+| **Total, voice included** | **306 s** | **315 s** | **313 s** |
 
-With `--sans-voix` the notebook is ready in about three minutes; with the classic filter too (`--peinture opencv`), in a little over a minute. Without a GPU (4-core cloud container, Ministral 3 8B at 2.4 tokens/s), about 15 minutes.
+With `--sans-voix` the notebook is ready in two and a half to three minutes; with the classic filter too (`--peinture opencv`), in a little over a minute. Without a GPU (4-core cloud container, Ministral 3 8B at 2.4 tokens/s), about 15 minutes.
 
 ## Known limitations
 
