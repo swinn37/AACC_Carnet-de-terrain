@@ -12,7 +12,7 @@
   "files": [
    "REC_20260524_135020.mp3"
   ],
-  "note": "À « Pertuis de la Comtesse », son chant a révélé la présence d’une Bergeronnette printanière, l’une des plus petites espèces de bergeronnettes nicheuses en Europe occidentale, parfois comptée parmi quatre selon les classifications.",
+  "note": "Son chant résonne près du Pertuis de la Comtesse, révélant la présence d’une des plus minuscules espèces de bergeronnettes nicheuses en Europe occidentale, distincte par sa taille réduite parmi les trois ou quatre formes reconnues.",
   "doute": ""
  },
  {
@@ -22,13 +22,13 @@
   "rank": "espèce",
   "kind": "photo",
   "confidence": "sûr",
-  "how": "BioCLIP 2, score 0,97",
+  "how": "BioCLIP 2, score 0,98",
   "time": "13 h 51",
   "near": "Pertuis de la Comtesse",
   "files": [
    "IMG_20260524_135100.jpg"
   ],
-  "note": "Le Goéland railleur se distingue comme espèce unique dans sa catégorie sans subdivision en sous-espèces selon la classification ornithologique internationale.",
+  "note": "Le Goéland railleur se distingue comme unique dans sa catégorie selon la classification ornithologique internationale de 2026, sans subdivision en sous-espèces.",
   "doute": ""
  },
  {
@@ -38,13 +38,13 @@
   "rank": "espèce",
   "kind": "photo",
   "confidence": "sûr",
-  "how": "BioCLIP 2, score 0,45",
+  "how": "BioCLIP 2, score 0,66",
   "time": "13 h 53",
   "near": "Pertuis de la Comtesse",
   "files": [
    "IMG_20260524_135300.jpg"
   ],
-  "note": "À 13 h 53 près du Pertuis de la Comtesse, une Sterne naine, membre des Charadriiformes et de la famille des Laridae, a été observée et photographiée.",
+  "note": "Cette Sterne naine appartient à la famille des Laridae, tout en étant classée parmi les Charadriiformes, deux groupes distincts d'oiseaux marins.",
   "doute": ""
  },
  {
@@ -54,13 +54,13 @@
   "rank": "espèce",
   "kind": "photo",
   "confidence": "sûr",
-  "how": "BioCLIP 2, score 0,78",
+  "how": "BioCLIP 2, score 0,66",
   "time": "13 h 59",
   "near": "Pertuis de la Comtesse",
   "files": [
    "IMG_20260524_135900.jpg"
   ],
-  "note": "Cette plante, appartenant à la famille des Astéracées, se présente comme un sous-arbrisseau plutôt qu’une herbe classique.",
+  "note": "Cette plante, sous-arbrisseau de la famille des Astéracées, se distingue par sa forme hybride entre arbuste et herbe, sans mention de taille ou de durée de floraison dans les données fournies.",
   "doute": ""
  },
  {
@@ -70,7 +70,7 @@
   "rank": "espèce",
   "kind": "photo",
   "confidence": "sûr",
-  "how": "BioCLIP 2, score 0,90",
+  "how": "BioCLIP 2, score 0,89",
   "time": "13 h 59",
   "near": "Pertuis de la Comtesse",
   "files": [
@@ -92,7 +92,7 @@
   "files": [
    "REC_20260524_140140.mp3"
   ],
-  "note": "Cette fauvette des marais, nommée Rossignol des rivières, appartient à une famille spécifique d’oiseaux des zones humides, les Acrocephalidae.",
+  "note": "Cette fauvette des marais, classée parmi les Acrocephalidae, se distingue comme un chantre des zones humides, bien que son nom évoque plutôt les paysages fluviaux.",
   "doute": ""
  },
  {
@@ -102,14 +102,14 @@
   "rank": "espèce",
   "kind": "photo",
   "confidence": "probable",
-  "how": "BioCLIP 2, score 0,18",
+  "how": "BioCLIP 2, score 0,19",
   "time": "14 h 03",
   "near": "Pertuis de la Comtesse",
   "files": [
    "IMG_20260524_140300.jpg"
   ],
-  "note": "Son chant perçant, émis en vol ondulant à intervalles précis de 0,7 seconde, révèle sa présence avant même que l’on aperçoive la cisticole des joncs.",
-  "doute": "Probable : ce pourrait aussi être phragmite des joncs ou rousserolle isabelle."
+  "note": "Son chant perçant, émis en vol ondulant à intervalles précis de 0,7 seconde, révèle souvent sa présence avant même qu’on ne l’aperçoive.",
+  "doute": "Probable : ce pourrait aussi être fauvette à lunettes ou phragmite des joncs."
  },
  {
   "n": 8,
@@ -118,30 +118,30 @@
   "rank": "espèce",
   "kind": "photo",
   "confidence": "sûr",
-  "how": "BioCLIP 2, score 0,60",
+  "how": "BioCLIP 2, score 0,54",
   "time": "14 h 05",
   "near": "Pertuis de la Comtesse",
   "files": [
    "IMG_20260524_140500.jpg"
   ],
-  "note": "Cette plante appartient au genre Linum et à la famille des Linaceae, comme le lin cultivé, mais reste discrète sous le nom scientifique Linum strictum.",
+  "note": "Cette plante, classée dans le genre Linum, appartient à la famille des Linaceae et se distingue par son appartenance spécifique au Lin dressé, nommé Linum strictum.",
   "doute": ""
  },
  {
   "n": 9,
-  "sci": "Centaurea",
-  "fr": "Centaurée",
-  "rank": "genre",
+  "sci": "Centaurea aspera",
+  "fr": "Centaurée rude",
+  "rank": "espèce",
   "kind": "photo",
-  "confidence": "probable",
-  "how": "BioCLIP 2, score 0,69",
+  "confidence": "à confirmer",
+  "how": "BioCLIP 2, score 0,10",
   "time": "14 h 10",
   "near": "phare de la Gacholle",
   "files": [
    "IMG_20260524_141000.jpg"
   ],
-  "note": "Les centaurées, proches des chardons et cirses, se distinguent par leurs feuilles dépourvues d’épines, malgré leur appartenance à la famille des Astéracées.",
-  "doute": "Probable : ce pourrait aussi être centaurée maculée ou centaurée rude."
+  "note": "Cette plante appartient à la famille des Asteraceae, regroupant les astéracées, dont les fleurs se regroupent en capitules distinctifs.",
+  "doute": "À confirmer : ce pourrait aussi être hespérie du dactyle ou centaurée maculée."
  },
  {
   "n": 10,
@@ -150,13 +150,13 @@
   "rank": "espèce",
   "kind": "photo",
   "confidence": "sûr",
-  "how": "BioCLIP 2, score 0,55",
+  "how": "BioCLIP 2, score 0,60",
   "time": "14 h 11",
   "near": null,
   "files": [
    "IMG_20260524_141100.jpg"
   ],
-  "note": "Son plumage aux tons neutres et sa silhouette compacte lui permettent de se fondre presque entièrement dans son environnement naturel.",
+  "note": "Son plumage aux tons neutres et sa silhouette massive lui permettent de se fondre parfaitement dans son environnement, réduisant sa visibilité parmi les éléments naturels.",
   "doute": ""
  },
  {
@@ -172,7 +172,7 @@
   "files": [
    "IMG_20260524_141200.jpg"
   ],
-  "note": "L’Échasse blanche, échassier limicole d’Eurasie et d’Afrique, est classée comme espèce monotypique selon la taxonomie du Congrès ornithologique international en 2026.",
+  "note": "L’Échasse blanche, échassier limicole eurasiatique et africain, est l’unique espèce de son genre dans la classification actuelle sans subdivision en sous-espèces selon le Congrès ornithologique international.",
   "doute": ""
  },
  {
@@ -188,7 +188,7 @@
   "files": [
    "REC_20260524_141430.mp3"
   ],
-  "note": "Un mâle Rossignol philomèle reproduit entre 120 et 260 séquences vocales distinctes, chacune de 2 à 4 secondes, pour marquer son territoire ou séduire.",
+  "note": "Le mâle du Rossignol philomèle alterne ses séquences vocales variées, jusqu’à 260, pour marquer son territoire ou séduire, mais cesse de chanter la nuit après s’être apparié.",
   "doute": ""
  },
  {
@@ -198,14 +198,14 @@
   "rank": "espèce",
   "kind": "son",
   "confidence": "à confirmer",
-  "how": "BirdNET, confiance 30 %",
+  "how": "BirdNET, confiance 31 %",
   "time": "14 h 14",
   "near": "phare de la Gacholle",
   "files": [
    "REC_20260524_141430.mp3"
   ],
-  "note": "À « phare de la Gacholle », le chant du Coucou gris révèle son parasitisme de couvée, où il dépose ses œufs dans les nids d’autres espèces, exploitant leur élevage.",
-  "doute": "À confirmer : BirdNET n'en est sûr qu'à 30 %."
+  "note": "À 14 h 14 près du phare de la Gacholle, le chant du Coucou gris a révélé son étrange stratégie : il dépose ses œufs dans les nids d’autres oiseaux, exploitant leur effort de reproduction.",
+  "doute": "À confirmer : BirdNET n'en est sûr qu'à 31 %."
  },
  {
   "n": 14,
@@ -214,14 +214,14 @@
   "rank": "espèce",
   "kind": "son",
   "confidence": "probable",
-  "how": "BirdNET, confiance 59 %",
+  "how": "BirdNET, confiance 58 %",
   "time": "14 h 14",
   "near": "phare de la Gacholle",
   "files": [
    "REC_20260524_141430.mp3"
   ],
-  "note": "Son plumage sans contraste ni trait distinctif rend la Fauvette des jardins difficile à identifier, malgré sa silhouette robuste aux ailes et queue allongées, typique du genre Sylvia.",
-  "doute": "Probable : BirdNET n'en est sûr qu'à 59 %."
+  "note": "Son plumage dépourvu de traits marquants, sans contraste ni particularité, rend la Fauvette des jardins indistincte, confondant son aspect avec celui d’autres passereaux du même genre.",
+  "doute": "Probable : BirdNET n'en est sûr qu'à 58 %."
  },
  {
   "n": 15,
@@ -229,16 +229,16 @@
   "fr": "Fauvette mélanocéphale",
   "rank": "espèce",
   "kind": "photo+son",
-  "confidence": "probable",
-  "how": "BioCLIP 2, score 0,40 ; BirdNET, confiance 84 %",
+  "confidence": "sûr",
+  "how": "BioCLIP 2, score 0,72 ; BirdNET, confiance 84 %",
   "time": "14 h 18",
   "near": "phare de la Gacholle",
   "files": [
    "IMG_20260524_141800.jpg",
    "REC_20260524_142510.mp3"
   ],
-  "note": "À « phare de la Gacholle », cette fauvette se distingue par sa présence fréquente dans le bassin méditerranéen, où elle figure parmi les espèces de Sylviidae les plus répandues.",
-  "doute": "Probable : ce pourrait aussi être fauvette passerinette ou fauvette de Moltoni."
+  "note": "La Fauvette mélanocéphale se distingue clairement de la fauvette à tête noire par son appartenance à la famille des Sylviidae et sa large répartition dans le bassin méditerranéen.",
+  "doute": ""
  },
  {
   "n": 16,
@@ -246,15 +246,15 @@
   "fr": "Arroche halime",
   "rank": "espèce",
   "kind": "photo",
-  "confidence": "sûr",
-  "how": "BioCLIP 2, score 0,53",
+  "confidence": "probable",
+  "how": "BioCLIP 2, score 0,33",
   "time": "14 h 21",
   "near": "phare de la Gacholle",
   "files": [
    "IMG_20260524_142100.jpg"
   ],
-  "note": "Cette arroche halime, classée tantôt dans les Chenopodiaceae, tantôt dans les Amaranthaceae selon les systèmes de classification, sert aussi d’élément décoratif près des côtes.",
-  "doute": ""
+  "note": "Cette arroche halime, classée tantôt parmi les Chenopodiaceae, tantôt dans les Amaranthaceae selon les systèmes de classification, sert aussi d’élément décoratif dans les espaces côtiers.",
+  "doute": "Probable : ce pourrait aussi être obione faux-pourpier ou corroyère à feuilles de myrte."
  },
  {
   "n": 17,
@@ -269,55 +269,71 @@
   "files": [
    "REC_20260524_143950.mp3"
   ],
-  "note": "Son chant près du phare de la Gacholle révèle une migratrice rare en Europe, la Tourterelle des bois, seule colombidé à parcourir de longues distances et en déclin accéléré.",
+  "note": "Son chant près du phare de la Gacholle révèle une espèce rare en Europe, la Tourterelle des bois, seule colombidé migrateur à longue distance, en déclin accéléré.",
   "doute": ""
  },
  {
   "n": 18,
+  "sci": "Ichthyaetus melanocephalus",
+  "fr": "Mouette mélanocéphale",
+  "rank": "espèce",
+  "kind": "son",
+  "confidence": "sûr",
+  "how": "BirdNET, confiance 100 %",
+  "time": "14 h 52",
+  "near": null,
+  "files": [
+   "REC_20260524_145205.mp3"
+  ],
+  "note": "À 14 h 52, le chant distinctif d’une Mouette mélanocéphale, unique en son genre parmi les Laridae, a été capté près des côtes françaises selon la classification ornithologique internationale.",
+  "doute": ""
+ },
+ {
+  "n": 19,
   "sci": "Pistacia lentiscus",
   "fr": "Lentisque",
   "rank": "espèce",
   "kind": "photo",
   "confidence": "sûr",
-  "how": "BioCLIP 2, score 0,89",
+  "how": "BioCLIP 2, score 0,88",
   "time": "14 h 56",
   "near": "Pertuis de la Comtesse",
   "files": [
    "IMG_20260524_145600.jpg"
   ],
-  "note": "La récolte et la transformation du mastic de l’île de Chios figure depuis 2014 parmi les traditions immatérielles protégées par l’UNESCO.",
+  "note": "Le savoir-faire traditionnel de récolte et transformation du mastic, résine du lentisque, a été reconnu comme patrimoine culturel immatériel par l’UNESCO en 2014.",
   "doute": ""
  },
  {
-  "n": 19,
-  "sci": "Sylvia",
-  "fr": "Fauvette",
-  "rank": "genre",
+  "n": 20,
+  "sci": "Curruca conspicillata",
+  "fr": "Fauvette à lunettes",
+  "rank": "espèce",
   "kind": "photo",
-  "confidence": "probable",
-  "how": "BioCLIP 2, score 0,98",
+  "confidence": "sûr",
+  "how": "BioCLIP 2, score 0,85",
   "time": "14 h 57",
   "near": "Pertuis de la Comtesse",
   "files": [
    "IMG_20260524_145700.jpg"
   ],
-  "note": "Le genre Sylvia a été réduit de plus de vingt espèces à sept après la création du genre Curruca en 2014.",
-  "doute": "Probable : ce pourrait aussi être fauvette de Moltoni ou fauvette passerinette."
+  "note": "Cette Fauvette à lunettes appartient à la famille des Sylviidae, regroupant des passereaux spécialisés dans les milieux forestiers et arbustifs.",
+  "doute": ""
  },
  {
-  "n": 20,
+  "n": 21,
   "sci": "Anthemis maritima",
   "fr": "Anthémis maritime",
   "rank": "espèce",
   "kind": "photo",
   "confidence": "probable",
-  "how": "BioCLIP 2, score 0,10",
+  "how": "BioCLIP 2, score 0,17",
   "time": "15 h 01",
   "near": "Pertuis de la Comtesse",
   "files": [
    "IMG_20260524_150100.jpg"
   ],
-  "note": "Cette plante herbacée à souche ligneuse, commune sur le littoral méditerranéen, peut fleurir presque toute l’année malgré sa floraison principale de mai à juillet.",
+  "note": "Cette plante herbacée à souche ligneuse, commune sur les côtes méditerranéennes, peut s’étaler en touffes denses de jusqu’à un mètre de diamètre tout en ne dépassant pas vingt centimètres de hauteur.",
   "doute": "Probable : ce pourrait aussi être pyrèthre à feuilles de cinéraire ou anthémide du Rouergue."
  }
 ]

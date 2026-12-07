@@ -110,29 +110,29 @@ La première démo rejoue une vraie balade : le 18 mai 2023 en forêt de Fontain
 | Fichier | Identification des naturalistes (iNaturalist) | Identification de l'agent | Certitude affichée | Résultat |
 |---|---|---|---|---|
 | IMG_20230518_102414.jpg | Sceau-de-Salomon odorant (*Polygonatum odoratum*) | Sceau-de-Salomon odorant (*Polygonatum odoratum*) | probable | ✓ espèce |
-| IMG_20230518_111051.jpg | un hanneton (*Melolontha*, genre seulement) | Hanneton forestier (*Melolontha hippocastani*) | sûr | ✓ genre |
-| IMG_20230518_122126.jpg | Ancolie commune (*Aquilegia vulgaris*) | Ancolie commune (*Aquilegia vulgaris*) | probable | ✓ espèce |
+| IMG_20230518_111051.jpg |  (*Melolontha*) | Hanneton forestier (*Melolontha hippocastani*) | sûr | ✓ genre |
+| IMG_20230518_122126.jpg | Ancolie commune (*Aquilegia vulgaris*) | Ancolie commune (*Aquilegia vulgaris*) | à confirmer | ✓ espèce |
 | IMG_20230518_122956.jpg | Aurore (*Anthocharis cardamines*) | Aurore (*Anthocharis cardamines*) | sûr | ✓ espèce |
-| IMG_20230518_125234.jpg | Géranium sanguin (*Geranium sanguineum*) | Géranium sanguin (*Geranium sanguineum*) | sûr | ✓ espèce |
+| IMG_20230518_125234.jpg | Géranium sanguin (*Geranium sanguineum*) | Géranium sanguin (*Geranium sanguineum*) | probable | ✓ espèce |
 | IMG_20230518_135201.jpg | Violette des chiens (*Viola canina*) | Violette des chiens (*Viola canina*) | à confirmer | ✓ espèce |
 | IMG_20230518_144057.jpg | Branchipe stagnal (*Tanymastix stagnalis*) | Branchipe (*Chirocephalidae*) | à confirmer | ✗ |
-| IMG_20230518_145228.jpg | Chèvrefeuille des bois (*Lonicera periclymenum*) | Chèvrefeuille des bois (*Lonicera periclymenum*) | sûr | ✓ espèce |
-| IMG_20230518_145936.jpg | Alisier de Fontainebleau (*Karpatiosorbus latifolia*) | Alisier (*Aria*) | à confirmer | ✗ |
-| IMG_20230518_163036.jpg | genévrier commun (*Juniperus communis*) | Arceuthobe (*Arceuthobium oxycedri*) | à confirmer | ✗ |
-| IMG_20230518_170255.jpg | Hespérie de l’Ormière (*Pyrgus malvae*) | Hespérie de l’Ormière (*Pyrgus malvae*) | probable | ✓ espèce |
+| IMG_20230518_145228.jpg | Chèvrefeuille des bois (*Lonicera periclymenum*) | Chèvrefeuille des bois (*Lonicera periclymenum*) | probable | ✓ espèce |
+| IMG_20230518_145936.jpg | Alisier de Fontainebleau (*Karpatiosorbus latifolia*) | Alisier de Mougeot (*Hedlundia mougeotii*) | à confirmer | ✗ |
+| IMG_20230518_163036.jpg | genévrier commun (*Juniperus communis*) | Oligotrophus juniperinus (*Oligotrophus juniperinus*) | probable | ✗ |
+| IMG_20230518_170255.jpg | Hespérie de l’Ormière (*Pyrgus malvae*) | Hespérie de l’Ormière (*Pyrgus malvae*) | sûr | ✓ espèce |
 | IMG_20230518_174554.jpg | Muscari à toupet (*Muscari comosum*) | Muscari à toupet (*Muscari comosum*) | sûr | ✓ espèce |
 | REC_20230518_103112.mp3 | Fauvette à tête noire (*Sylvia atricapilla*) | Fauvette à tête noire (*Sylvia atricapilla*) | sûr | ✓ espèce |
-| REC_20230518_110540.mp3 | Pouillot de Bonelli (*Phylloscopus bonelli*) | — |  | ✗ |
+| REC_20230518_110540.mp3 | Pouillot de Bonelli (*Phylloscopus bonelli*) | Pouillot de Bonelli (*Phylloscopus bonelli*) | probable | ✓ espèce |
 | REC_20230518_121405.mp3 | Alouette lulu (*Lullula arborea*) | Alouette lulu (*Lullula arborea*) | à confirmer | ✓ espèce |
 | REC_20230518_134430.mp3 | Pic noir (*Dryocopus martius*) | Pic noir (*Dryocopus martius*) | sûr | ✓ espèce |
 | REC_20230518_150650.mp3 | Loriot d'Europe (*Oriolus oriolus*) | Pic épeiche (*Dendrocopos major*), Loriot d'Europe (*Oriolus oriolus*) | sûr, sûr | ✓ espèce |
 | REC_20230518_164120.mp3 | Rossignol philomèle (*Luscinia megarhynchos*) | Rossignol philomèle (*Luscinia megarhynchos*) | sûr | ✓ espèce |
 
 Photos : 9/12 justes (8 à l'espèce, 1 au genre, seul niveau connu pour le hanneton).
-Sons : 5/6 justes à l'espèce.
+Sons : 6/6 justes à l'espèce.
 Espèces entendues en plus, non vérifiables : Pic épeiche (*Dendrocopos major*)
 
-Les trois erreurs photo sont toutes marquées « à confirmer » dans le carnet : le branchipe est trouvé au niveau de la famille voisine, l'alisier de Fontainebleau (un hybride rare) au niveau du genre, et le genévrier, photographié de loin, reste raté. Le pic épeiche « en plus » a été détecté à 95 % au début de l'enregistrement du loriot ; personne ne l'a vérifié à l'oreille.
+Les trois erreurs photo sont marquées « à confirmer » ou « probable » dans le carnet : le branchipe est trouvé au niveau de la famille voisine ; pour l'alisier de Fontainebleau (un hybride rare), l'agent propose un autre alisier et cite le bon parmi ses deux autres pistes ; sur la photo du genévrier, prise de loin, BioCLIP voit la cécidomyie qui fait des galles sur les genévriers. Le pouillot de Bonelli, raté avant, est trouvé : la carte de répartition de BirdNET l'écartait, l'agent le garde parce qu'il est bien observé dans la région en mai. Le pic épeiche « en plus » a été détecté à 95 % au début de l'enregistrement du loriot ; personne ne l'a vérifié à l'oreille.
 
 ### Camargue
 
@@ -140,8 +140,8 @@ La deuxième démo change tout : saison, milieu, et surtout des oiseaux photogra
 
 | | Justes à l'espèce | Ce qui rate |
 |---|---|---|
-| Photos | **12/14** (13/14 au moins au genre) | la centaurée rude reste au genre *Centaurea* ; la fauvette à lunettes sort en « *Sylvia* », son ancien genre : BioCLIP connaît l'ancien nom, la liste de France le nouveau (*Curruca*) |
-| Chants | **4/6** | le butor étoilé (un grondement très grave) : BirdNET entend à la place une bergeronnette printanière, peut-être vraiment présente ; la mouette mélanocéphale, pas reconnue |
+| Photos | **14/14** | rien : la centaurée rude est trouvée (« à confirmer ») grâce au centre de la photo, la fauvette à lunettes malgré son ancien nom (*Sylvia* pour BioCLIP, *Curruca* pour la liste de France) |
+| Chants | **5/6** | le butor étoilé (un grondement très grave) : BirdNET entend à la place une bergeronnette printanière, peut-être vraiment présente. La mouette mélanocéphale, écartée avant par la carte de répartition de BirdNET, est trouvée |
 
 La fauvette mélanocéphale, photographiée et entendue, n'a qu'une planche : photo, sonogramme et deux scores. BirdNET entend aussi trois espèces de plus, qu'on ne peut pas vérifier (bergeronnette printanière, rossignol philomèle, fauvette des jardins).
 
@@ -198,21 +198,21 @@ PC de test : Windows 11, **NVIDIA RTX 5080** (16 Go), Ryzen 7 9800X3D, 64 Go de 
 
 | Étape | Fontainebleau (12 photos, 6 sons) | Camargue (14 photos, 6 sons) |
 |---|---|---|
-| Écoute (BirdNET, processeur) | 16,9 s | 7,5 s |
-| Photos (BioCLIP 2 sur la RTX 5080, chargement compris) | 21,2 s | 11,0 s |
-| Relecture des photos douteuses (Ministral 3 8B vision) | 3,6 s (4 photos) | 0 s (aucune) |
-| Carte | 1,2 s | 0,5 s |
-| Aquarelles, portraits, sonogrammes | 18,9 s | 18,4 s |
-| Écriture (Ministral 3 8B, 144 jetons/s) | 8,2 s | 10,3 s |
-| **Carnet complet** | **73 s** | **49 s** |
+| Écoute (BirdNET, processeur) | 15,7 s | 16,1 s |
+| Photos (BioCLIP 2 sur la RTX 5080, chargement compris) | 19,7 s | 20,0 s |
+| Relecture des photos douteuses (Ministral 3 8B vision) | 3,4 s (4 photos) | 2,9 s (1 photo) |
+| Carte | 0,6 s | 0,1 s |
+| Aquarelles (FLUX.2 [klein] 4B, chargement et relecture par BioCLIP compris), portraits, sonogrammes | 89,9 s | 106,3 s |
+| Écriture (Ministral 3 8B, 141 et 127 jetons/s) | 10,4 s | 12,5 s |
+| **Carnet complet** | **140 s** | **159 s** |
 
-Ces temps sont ceux du filtre aquarelle classique. Avec les aquarelles peintes par FLUX.2 [klein] 4B, la peinture de Fontainebleau (12 planches et 6 portraits, chacun relu par BioCLIP, chargement du modèle compris) prend 142 s, et le carnet complet 189 s ; une planche seule se peint en 4 s environ.
+La peinture est l'étape la plus longue : FLUX.2 [klein] 4B peint une planche en 4 s environ, et chaque aquarelle est relue par BioCLIP (repeinte si l'espèce n'y est plus reconnaissable). Avec le filtre classique (`--peinture opencv`), la peinture prend une vingtaine de secondes et le carnet complet environ une minute.
 
 Sur la carte graphique, l'écriture n'est plus le goulot : ce sont la reconnaissance des photos, la peinture et l'écoute. Pour comparer, le même carnet prend environ 15 minutes sans carte graphique (conteneur cloud à 4 cœurs, Ministral 3 8B à 2,4 jetons/s). Le 14B tient aussi dans les 16 Go de la RTX 5080 ; ses carnets ont été faits pendant que d'autres programmes utilisaient la carte, leurs temps ne sont donc pas représentatifs (journaux dans le même dossier).
 
 ## Qualité des textes : 8B ou 14B ?
 
-Les notes des quatre carnets ont été relues une à une. L'agent ne donne aux modèles que des faits (l'observation et la fiche Wikipédia), écrit lui-même l'heure, le lieu et les doutes, et retire toute phrase qui cite un chiffre absent des faits. Il reste des petites erreurs que ce garde-fou ne voit pas :
+Les notes des quatre carnets du 3 décembre ont été relues une à une (les carnets 8B ont été refaits le 7 décembre avec les aquarelles par IA : leurs notes, réécrites par le même modèle, ont le même genre de défauts, comme une note qui parle des « données fournies »). L'agent ne donne aux modèles que des faits (l'observation et la fiche Wikipédia), écrit lui-même l'heure, le lieu et les doutes, et retire toute phrase qui cite un chiffre absent des faits. Il reste des petites erreurs que ce garde-fou ne voit pas :
 
 - **8B** : délaie davantage et glisse parfois l'heure et le lieu dans la note ; quelques glissements (« en Europe » quand la fiche dit « en France », « présence rare » pour une espèce commune) et un récit qui passe du « j'ai vu » au passif.
 - **14B** : écrit plus fluidement et colle mieux à la fiche sur plusieurs notes, mais fait les trois erreurs de fait les plus graves (une sterne « bien distincte des Laridés » alors qu'elle en fait partie, une échasse « d'Australie et d'Amérique ») et suit moins bien les consignes du récit (présent au lieu du passé, météo inventée).
