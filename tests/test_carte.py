@@ -1,5 +1,6 @@
 """La carte : projection, itinéraire recalé sur les sentiers, lieu-dit le plus proche, SVG aquarelle.
 Les tuiles OpenStreetMap sont fabriquées ici et posées dans le cache : aucun réseau."""
+import json
 import math
 import xml.etree.ElementTree as ET
 
@@ -122,3 +123,71 @@ def test_trace_d_une_geometrie_vide():
     fx = lambda x, y: (x, y)  # noqa: E731
     assert mapping._path_d(Polygon(), fx) == "" and mapping._path_d(LineString(), fx) == ""
     assert mapping._path_d(GeometryCollection([Polygon(), LineString([(0, 0), (1, 1)])]), fx) == "M0.0,0.0L1.0,1.0"
+
+
+def _film(carte):
+    """Les clés du film [moment, part du trajet, heure] et les repères (numéro, moment où ils apparaissent)."""
+    svg = ET.fromstring(carte["svg"])
+    ns = "{http://www.w3.org/2000/svg}"
+    obs = [(g.get("data-n"), float(g.get("data-u"))) for g in svg.iter(ns + "g") if g.get("class") == "obs"]
+    return json.loads(svg.get("data-film")), obs
+
+
+def _croissant(valeurs):
+    return all(a <= b for a, b in zip(valeurs, valeurs[1:]))
+
+
+def test_film_de_la_balade(tmp_path):
+    # trois observations sur une ligne droite, à 10 h, 11 h et 12 h : 1500 unités puis 200
+    pts = points((1200, 2000), (2700, 2000), (2900, 2000))
+    carte = mapping.build_map(pts, tmp_path, online=False)
+    cles, obs = _film(carte)
+    assert cles[0] == [0, 0, 10 * 3600] and cles[-1] == [1, 1, 12 * 3600]
+    # à 11 h, la moitié du temps mais 88 % du chemin : le film avance de la moyenne des deux
+    assert cles[1][1] == pytest.approx(1500 / 1700, abs=1e-3) and cles[1][0] == pytest.approx((0.5 + 1500 / 1700) / 2, abs=1e-3)
+    assert [n for n, _ in obs] == ["1", "2", "3"] and [u for _, u in obs] == pytest.approx([k[0] for k in cles], abs=1e-4)
+    # un repère par observation, l'itinéraire à part pour être dévoilé, l'arrivée montrée à la fin
+    assert carte["svg"].count('class="obs"') == 3 and carte["svg"].count('class="repere"') == 3
+    assert carte["svg"].count('class="trajet"') == 1 and 'class="depart arrivee"' in carte["svg"]
+
+
+def test_film_suit_les_heures_de_la_trace(tmp_path):
+    # la trace GPS avec ses heures : 30 min de marche, une halte de 30 min au milieu, 30 min de marche
+    pts = points((1200, 2000), (1950, 2000), (2700, 2000))
+    for p, t in zip(pts, (9 * 3600, 9 * 3600 + 45 * 60, 10 * 3600 + 30 * 60)):
+        p["t"] = t
+    trace = []
+    for i in range(101):
+        t = 9 * 3600 + i * 36 + (1800 if i > 50 else 0)
+        trace.append((*latlon(1200 + i * 15, 2000), t))
+    trace.insert(51, (*latlon(1950, 2000), 9 * 3600 + 50 * 36 + 1800))  # toujours au même endroit, une demi-heure après
+    carte = mapping.build_map(pts, tmp_path, online=False, trace=trace)
+    cles, obs = _film(carte)
+    for i in range(3):
+        assert _croissant([k[i] for k in cles])
+    assert (cles[0][2], cles[-1][2]) == (9 * 3600, 10 * 3600 + 30 * 60)
+    # pendant la halte, le trajet n'avance pas mais le film, lui, continue (l'heure tourne)
+    a, b = max(zip(cles, cles[1:]), key=lambda ab: ab[1][2] - ab[0][2])
+    assert b[2] - a[2] >= 1800 and b[1] - a[1] < 0.04 and b[0] - a[0] > 0.15  # un sixième du film, à moins de 4 % du chemin
+    # la photo de la halte apparaît pendant la halte, à son heure
+    u = dict(obs)
+    assert u["1"] == 0 and u["3"] == 1 and a[0] < u["2"] < b[0]
+
+
+def test_film_d_une_trace_sans_heures(tmp_path):
+    pts = points((1200, 2000), (2700, 2000))
+    trace = [latlon(1200 + i * 15, 2000) for i in range(101)]
+    cles, obs = _film(mapping.build_map(pts, tmp_path, online=False, trace=trace))
+    assert _croissant([k[0] for k in cles]) and _croissant([k[1] for k in cles])
+    assert (cles[0][2], cles[-1][2]) == (10 * 3600, 11 * 3600)  # au pas régulier, de la première observation à la dernière
+    assert [u for _, u in obs] == [0, 1]
+
+
+def test_film_d_une_longue_trace_allege():
+    cles, u = mapping._film([float(i) for i in range(3000)], [36000.0 + i for i in range(3000)], [36000.0])
+    assert len(u) == 3000 and len(cles) == 400 and cles[0] == [0, 0, 36000] and cles[-1] == [1, 1, 38999]
+    assert mapping._u_a(cles, 36000 + 1500) == pytest.approx(0.5, abs=0.01)
+    assert mapping._u_a(cles, 0) == 0 and mapping._u_a(cles, 10 ** 6) == 1 and mapping._u_a(cles, None) == 0
+    # une seule observation, à une seule heure : le film ne divise pas par zéro
+    assert mapping._film([0.0, 0.0], [36000.0, 36000.0], [36000.0]) == ([[0, 0, 36000], [1, 0, 36000]], [0.0, 1.0])
+    assert mapping._secondes({"time": "0 h 40"}) == 2400 and mapping._secondes({"time": "?"}) is None

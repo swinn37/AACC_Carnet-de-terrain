@@ -81,6 +81,7 @@ def test_page_html(carnet, tmp_path):
     assert len(songs) == 2 and all(s["data-src"].startswith("data:audio/mpeg;base64,") for s in songs)
     assert page.select_one(".plate img")["src"].startswith("data:image/webp;base64,")
     assert page.select_one(".map-frame svg.carte") is not None
+    assert page.select_one(".revivre") is None  # une carte d'avant le film : pas de bouton
     assert [li.select_one(".t").get_text() for li in page.select(".journal li")] == ["Je lis ta balade", "Je me relis"]
     assert page.select_one("#decisions") is None and page.select_one(".stat.agent") is None  # carnet d'avant le tableau de bord
     assert page.select_one(".credits a")["href"] == "https://www.inaturalist.org"
@@ -105,6 +106,26 @@ def test_version_a_imprimer(carnet, tmp_path):
     qrs = page.select(".qr svg")
     assert len(qrs) == 2  # un QR code par chant
     assert "QR code" in page.select_one(".plate.son").find_parent("section").h2.get_text()
+
+
+def test_balade_rejouee_sur_la_carte(carnet, tmp_path):
+    # une carte qui sait se rejouer (data-film, écrit par mapping.py) : un bouton sous la carte, l'heure et la
+    # dernière observation par-dessus pendant le film ; le script tient dans la page, rien à charger
+    carnet["carte"]["svg"] = carnet["carte"]["svg"].replace(
+        '<svg class="carte"', '<svg class="carte" data-film="[[0,0,37440],[1,1,44040]]"').replace(
+        '<path d="M100', '<g class="trajet"><path d="M100').replace("</svg>", "</g></svg>")
+    out = tmp_path / "carnet.html"
+    render.render(carnet, str(out))
+    page = _page(out)
+    assert page.select_one(".legend button.revivre").get_text() == "▶ Revivre la balade"
+    assert page.select_one(".map-frame .pile svg.carte[data-film]") is not None
+    assert page.select_one(".map-frame .direct")["aria-live"] == "polite" and page.select_one(".direct").has_attr("hidden")
+    assert any("svg.carte[data-film]" in (s.string or "") for s in page.select("script"))
+    # à l'impression, la carte reste la carte du carnet
+    imprime = tmp_path / "imprimer.html"
+    render.render(carnet, str(imprime), pdf=True, carte_img="data:image/jpeg;base64,AAAA")
+    html = imprime.read_text(encoding="utf-8")
+    assert "revivre" not in html.split("</style>")[-1] and 'class="direct"' not in html and "data-film" not in html
 
 
 def test_qr_code_vers_le_bon_passage(carnet, tmp_path, monkeypatch):

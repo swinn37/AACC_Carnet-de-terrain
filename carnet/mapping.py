@@ -6,9 +6,11 @@ places where photos and recordings were taken.
 """
 from __future__ import annotations
 
+import bisect
 import json
 import math
 import pathlib
+import re
 
 import requests
 
@@ -93,9 +95,10 @@ def _path_d(geom, fx, closed=True) -> str:
 
 def build_map(points: list[dict], cache_dir, width: int = 1100, online: bool = True,
               trace: list[tuple[float, float]] | None = None, heures: tuple[str, str] | None = None) -> dict:
-    """points: [{"lat", "lon", "n", "kind", "time"}] in walk order. Returns svg + route length.
-    trace: the phone's GPS track as (lat, lon) in walk order; the route then follows it, and only its gaps
-    (screen off, no signal) are rebuilt along the paths. heures: start and end times for the flags."""
+    """points: [{"lat", "lon", "n", "kind", "time", "t"}] in walk order ("t": seconds since midnight, optional).
+    Returns svg + route length. trace: the phone's GPS track as (lat, lon) or (lat, lon, t) in walk order; the route
+    then follows it, and only its gaps (screen off, no signal) are rebuilt along the paths. heures: start and end
+    times for the flags. The svg also carries the replay of the walk (data-film), played by the notebook."""
     from shapely.geometry import box, LineString, Point
     from shapely.ops import unary_union
     import networkx as nx
@@ -104,20 +107,23 @@ def build_map(points: list[dict], cache_dir, width: int = 1100, online: bool = T
     wpts = [lonlat_to_world(p["lat"], p["lon"]) for p in points]
     lat0 = sum(p["lat"] for p in points) / len(points)
     mpu = metres_per_unit(lat0)
-    chemin = wpts
+    temps_pts = [_secondes(p) for p in points]
+    chemin, chemin_t = wpts, temps_pts
     if trace:
-        chemin = []
-        for lat, lon in trace:  # one point every 12 m: GPS jitter neither draws loops nor adds distance
-            q = lonlat_to_world(lat, lon)
+        chemin, chemin_t = [], []
+        for pt in trace:  # one point every 12 m: GPS jitter neither draws loops nor adds distance
+            q = lonlat_to_world(pt[0], pt[1])
             if not chemin or math.dist(q, chemin[-1]) * mpu >= 12:
                 chemin.append(q)
-        q = lonlat_to_world(*trace[-1])
+                chemin_t.append(pt[2] if len(pt) > 2 else None)
+        q = lonlat_to_world(*trace[-1][:2])
         if len(chemin) > 1 and q != chemin[-1]:
             chemin.append(q)
+            chemin_t.append(trace[-1][2] if len(trace[-1]) > 2 else None)
         if len(chemin) < 2:  # le GPS n'a eu qu'un point : les observations font le chemin
-            chemin = wpts
+            chemin, chemin_t = wpts, temps_pts
     if len(chemin) < 2:  # une seule observation : un trait de longueur nulle plutôt qu'une erreur
-        chemin = chemin * 2
+        chemin, chemin_t = chemin * 2, chemin_t * 2
     xs, ys = [p[0] for p in wpts + chemin], [p[1] for p in wpts + chemin]
     pad = max(0.12 * max(max(xs) - min(xs), max(ys) - min(ys)), 350 / mpu)
     x0, x1, y0, y1 = min(xs) - pad, max(xs) + pad, min(ys) - pad, max(ys) + pad
@@ -166,7 +172,7 @@ def build_map(points: list[dict], cache_dir, width: int = 1100, online: bool = T
         return u.intersection(clip).simplify(2.0)
 
     # ---- route along the paths
-    route = [chemin[0]]
+    route, sommet = [chemin[0]], [0]  # sommet: where each point of the chemin lands in the route
     # following a GPS track, only a real gap is rebuilt, and without a long detour
     seuil, detour = (120, 1.6) if trace else (40, 2.5)
     graph_ok = bool(lines_for_graph)
@@ -195,8 +201,15 @@ def build_map(points: list[dict], cache_dir, width: int = 1100, online: bool = T
                 except nx.NetworkXNoPath:
                     pass
         route.extend(seg)
+        sommet.append(len(route) - 1)
     route_len_km = sum(math.dist(p, q) for p, q in zip(route, route[1:])) * mpu / 1000
     route_ls = LineString(route).simplify(1.5)
+    cumul = [0.0]
+    for p, q in zip(route, route[1:]):
+        cumul.append(cumul[-1] + math.dist(p, q))
+    cles, u_chemin = _film([cumul[k] for k in sommet], chemin_t, temps_pts)
+    # the moment each observation shows up: its own key when it makes the chemin, else its time along the track
+    u_pts = u_chemin if chemin is wpts else [_u_a(cles, t) for t in temps_pts]
 
     # ---- nearest named place for every point (used in the notes)
     for p, (wx, wy) in zip(points, wpts):
@@ -206,7 +219,7 @@ def build_map(points: list[dict], cache_dir, width: int = 1100, online: bool = T
 
     # ---- SVG
     parts = [f'<svg class="carte" viewBox="0 0 {width} {height}" xmlns="http://www.w3.org/2000/svg" role="img" '
-             f'aria-label="Carte aquarelle de la balade">',
+             f'aria-label="Carte aquarelle de la balade" data-film="{json.dumps(cles, separators=(",", ":"))}">',
              '<defs>'
              '<filter id="wash" x="-10%" y="-10%" width="120%" height="120%">'
              '<feTurbulence type="fractalNoise" baseFrequency="0.012" numOctaves="3" seed="4" result="n"/>'
@@ -250,8 +263,10 @@ def build_map(points: list[dict], cache_dir, width: int = 1100, online: bool = T
     parts.append("</g>")
     # route: a soft red wash under a dotted ink line
     rd = _path_d(route_ls, fx)
+    parts.append('<g class="trajet">')
     parts.append(f'<path d="{rd}" fill="none" stroke="#c8505a" stroke-width="12" opacity="0.28" stroke-linecap="round" stroke-linejoin="round" filter="url(#wash2)"/>')
     parts.append(f'<path d="{rd}" fill="none" stroke="#a3333d" stroke-width="3.2" stroke-dasharray="1 7" stroke-linecap="round" stroke-linejoin="round" filter="url(#ink)"/>')
+    parts.append('</g>')
     # labels, without collisions
     placed = []
     for L in sorted(labels, key=lambda L: {"mountain_peak": 0, "water_name": 1}.get(L["layer"], 2)):
@@ -267,7 +282,7 @@ def build_map(points: list[dict], cache_dir, width: int = 1100, online: bool = T
         parts.append(f'<text class="{style}" x="{lx:.0f}" y="{ly:.0f}" text-anchor="middle">{_esc(L["name"])}</text>')
     # observation markers, nudged apart when they overlap
     placed_m = []
-    for p, (wx, wy) in zip(points, wpts):
+    for p, (wx, wy), u in zip(points, wpts, u_pts):
         if p.get("n") is None:
             continue
         px, py = fx(wx, wy)
@@ -281,18 +296,21 @@ def build_map(points: list[dict], cache_dir, width: int = 1100, online: bool = T
         col = "#2f6b4f" if p["kind"] == "photo" else "#2f5d8a"
         label = str(p["n"])
         r = 13 if len(label) <= 2 else 9 + 4.2 * len(label) / 1.6
+        # one group per observation: the notebook's replay shows it when the walker gets there
+        parts.append(f'<g class="obs" data-u="{u:.4f}" data-n="{label}" data-h="{_esc(str(p.get("time") or ""))}" data-x="{px:.1f}" '
+                     f'data-y="{py:.1f}" style="transform-origin:{px:.1f}px {py:.1f}px">')
         if (px, py) != (ox, oy):
             parts.append(f'<path d="M{ox:.1f},{oy:.1f} L{px:.1f},{py:.1f}" stroke="{col}" stroke-width="1.2" opacity="0.7"/>')
             parts.append(f'<circle cx="{ox:.1f}" cy="{oy:.1f}" r="2.5" fill="{col}"/>')
         parts.append(f'<g class="repere" transform="translate({px:.1f},{py:.1f})">'
                      f'<ellipse rx="{r:.1f}" ry="13" fill="#fbf6ea" stroke="{col}" stroke-width="2.2" filter="url(#ink)"/>'
-                     f'<text y="5.5" text-anchor="middle" fill="{col}">{label}</text></g>')
+                     f'<text y="5.5" text-anchor="middle" fill="{col}">{label}</text></g></g>')
     # start / end flags
     h0, h1 = heures or (points[0]["time"], points[-1]["time"])
     sx, sy = fx(*chemin[0]); ex, ey = fx(*chemin[-1])
     if math.dist((sx, sy), (ex, ey)) > 160:
         parts.append(f'<text class="depart" x="{sx:.0f}" y="{sy - 20:.0f}" text-anchor="middle">départ {h0}</text>')
-        parts.append(f'<text class="depart" x="{ex:.0f}" y="{ey + 32:.0f}" text-anchor="middle">arrivée {h1}</text>')
+        parts.append(f'<text class="depart arrivee" x="{ex:.0f}" y="{ey + 32:.0f}" text-anchor="middle">arrivée {h1}</text>')
     else:  # a loop: one label, so that the two do not overlap
         parts.append(f'<text class="depart" x="{sx:.0f}" y="{min(sy, ey) - 22:.0f}" text-anchor="middle">'
                      f'départ {h0} · retour {h1}</text>')
@@ -313,3 +331,50 @@ def build_map(points: list[dict], cache_dir, width: int = 1100, online: bool = T
 
 def _esc(s: str) -> str:
     return s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+
+
+def _secondes(p: dict) -> float | None:
+    """Seconds since midnight of a point: its "t", else read from its time ("10 h 42")."""
+    if p.get("t") is not None:
+        return float(p["t"])
+    m = re.match(r"\s*(\d{1,2})\D+(\d{2})", str(p.get("time") or ""))
+    return int(m[1]) * 3600 + int(m[2]) * 60 if m else None
+
+
+def _film(dist: list[float], temps: list[float | None], obs: list[float | None], n_max: int = 400) -> tuple[list, list]:
+    """The walk replayed in a few seconds, for the notebook. dist: distance along the route at each point of the
+    chemin; temps: its time (seconds since midnight, or None). Returns the keys [u, share of the route, time], u going
+    from 0 to 1 during the replay, and the u of each point of the chemin. u mixes time and distance half and half: a
+    long stop does not freeze the replay, a fast stretch is not skipped."""
+    n, D = len(dist), dist[-1]
+    connus = [t for t in obs if t is not None]
+    if any(t is None for t in temps):  # a track without times: an even pace between the first and the last observation
+        a, b = (min(connus), max(connus)) if connus else (0.0, 0.0)
+        temps = [a + (b - a) * (d / D if D else (i / (n - 1) if n > 1 else 0)) for i, d in enumerate(dist)]
+    temps = list(temps)
+    for i in range(1, n):  # a clock that never goes back (walk across midnight: t keeps counting)
+        temps[i] = max(temps[i], temps[i - 1])
+    T = temps[-1] - temps[0]
+    u = []
+    for i, (d, t) in enumerate(zip(dist, temps)):
+        parts = ([(t - temps[0]) / T] if T > 0 else []) + ([d / D] if D > 0 else [])
+        u.append(sum(parts) / len(parts) if parts else (i / (n - 1) if n > 1 else 1.0))
+    cles = [[round(a, 4), round(d / D, 4) if D else 0, round(t)] for a, d, t in zip(u, dist, temps)]
+    if len(cles) > n_max:  # a long GPS track: enough keys for the eye, not 3000 in the page
+        pas = (len(cles) - 1) / (n_max - 1)
+        cles = [cles[round(i * pas)] for i in range(n_max)]
+    return cles, u
+
+
+def _u_a(cles: list, t: float | None) -> float:
+    """When the replay reaches time t (seconds since midnight)."""
+    if t is None or not cles:
+        return 0.0
+    temps = [k[2] for k in cles]
+    i = bisect.bisect_right(temps, t) - 1
+    if i < 0:
+        return cles[0][0]
+    if i >= len(cles) - 1:
+        return cles[-1][0]
+    (u0, _, t0), (u1, _, t1) = cles[i], cles[i + 1]
+    return u0 + (u1 - u0) * (t - t0) / (t1 - t0) if t1 > t0 else u0
