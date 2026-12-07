@@ -181,6 +181,20 @@ Les règles du jeu :
 
 La collection vit dans `~/.cache/carnet-de-terrain/collection/` (un fichier `collection.json` et une vignette par espèce et par balade) et ne quitte pas la machine ; `--collection <dossier>` en choisit un autre, et pour tout oublier, il suffit d'effacer ce dossier. `python -m carnet.collection --sortie ma-collection.html` refait la page à tout moment. Depuis un autre programme, `carnet.collection.resume()` renvoie toute la collection (prête pour JSON) et `carnet.collection.page()` écrit la page. `tests/test_collection.py` vérifie tout cela sans aucun modèle.
 
+## Envoyer un carnet à quelqu'un
+
+Le carnet est déjà un seul fichier : les aquarelles, la carte, les sonogrammes, les chants, la lecture à voix haute et les polices sont dedans, rien n'est chargé ailleurs. Il s'ouvre dans n'importe quel navigateur, sur un téléphone comme sur un PC, même sans connexion.
+
+Reste ce qui ne marche que chez toi. **`python -m carnet.partage sortie/carnet.html`** en écrit une copie prête à partir :
+
+- le lien vers **Ma collection** s'en va, puisque cette page n'existe que sur ta machine ; le compte d'espèces, lui, reste sur la couverture ;
+- le carnet parle de toi à la troisième personne (« les photos n'ont jamais quitté l'ordinateur du promeneur ») et dit à celui qui le reçoit que tout tient dans ce fichier ;
+- il est nommé pour une boîte aux lettres : `Carnet de terrain - Forêt de Fontainebleau - 18 mai 2023.html`.
+
+Si ta messagerie limite les pièces jointes, `--max 5` descend sous 5 Mo en abîmant le moins possible, dans cet ordre : aquarelles plus petites d'abord (elles font 880 px pour 320 à 540 px affichés), puis voix un peu plus sourde, puis voix retirée. **Les chants enregistrés et leurs sonogrammes ne sont jamais retouchés : ce sont les pièces du relevé.** `--sans-voix` enlève la lecture à voix haute d'un coup. Sur le carnet de Fontainebleau (7,2 Mo) : 5,8 Mo avec `--max 6`, 4,9 Mo avec `--max 5`, 2,7 Mo avec `--max 3`, et la copie dit à chaque fois ce qu'elle a dû faire.
+
+Le carnet peut aussi écrire cette copie dans la foulée, avec `--partager` (sans dépasser 9 Mo ; `--partager 5` pour une autre limite). Dans l'appli, le bouton **« Envoyer à un ami »** la prépare et la propose à enregistrer.
+
 ## Résultats sur deux vraies balades
 
 ### Forêt de Fontainebleau
@@ -257,7 +271,7 @@ Double-clic sur **`lancer-appli.bat`** (même installation que la démo, ci-dess
 - **son journal s'écrit étape par étape** dans la marge, avec l'outil employé et le temps passé, et la dernière ligne de ce qu'il est en train de faire ;
 - **tes photos sont posées sur la table, puis chacune se change en aquarelle** dès qu'elle est peinte, avec son étiquette d'herbier (numéro, nom, nom latin, heure, certitude) ; les oiseaux seulement entendus arrivent avec leur portrait et leur sonogramme, qu'on clique pour écouter ;
 - **quand il doute, il te montre la photo en grand**, ou te fait écouter le bon passage de l'enregistrement, avec ses candidats : tu cliques, tu tapes un autre nom (français ou latin, sans accents, « branchipe stag » suffit, les noms se proposent pendant la frappe), ou « je ne sais pas » ; « finis sans moi » le laisse aller au bout ;
-- **le carnet s'affiche à la fin dans l'appli**, avec le PDF à imprimer, ta collection et le dossier du carnet à un clic ; quelques minutes plus tard, la page se recharge avec sa lecture à voix haute.
+- **le carnet s'affiche à la fin dans l'appli**, avec le PDF à imprimer, ta collection, le dossier du carnet et **« Envoyer à un ami »** à un clic ; quelques minutes plus tard, la page se recharge avec sa lecture à voix haute.
 
 ![L'appli pendant la peinture : le journal de l'agent à gauche, les photos de la Camargue qui deviennent des aquarelles une à une](exemple/captures/appli-peinture.jpg)
 
@@ -278,7 +292,7 @@ python -m carnet demo/balade-fontainebleau --sortie sortie --lieu "Forêt de Fon
 python -m carnet demo/balade-camargue --sortie sortie-camargue --lieu "Camargue"
 ```
 
-Ta propre balade : mets tes photos et tes enregistrements dans un dossier, puis `python -m carnet mon-dossier --sortie sortie` ; quand l'agent doute, il te pose ses questions dans la console. Options utiles : `--sans-questions` pour qu'il aille au bout sans rien demander, `--llm ollama:ministral-3:14b` pour écrire avec le 14B, `--llm gguf:modele.gguf` pour lire un fichier GGUF sans Ollama, `--vision none` pour enquêter sans deuxième avis visuel, `--llm none` pour sauter l'enquête et l'écriture (règle fixe, phrases types), `--peinture opencv` pour peindre avec le filtre classique (c'est automatique sans carte NVIDIA, ou si elle a moins de 10 Go libres), `--hors-ligne` pour n'utiliser que le cache, `--pdf` pour l'imprimer aussi en PDF A4 (`sortie/carnet.pdf`, mis en page par Edge ou Chrome, déjà sur l'ordinateur, sans connexion), `--url-sons <adresse>` pour ajouter dans ce PDF un QR code par chant si tes enregistrements sont en ligne à cette adresse, `--sans-voix` pour ne pas lire le carnet à voix haute (quelques minutes de moins).
+Ta propre balade : mets tes photos et tes enregistrements dans un dossier, puis `python -m carnet mon-dossier --sortie sortie` ; quand l'agent doute, il te pose ses questions dans la console. Options utiles : `--sans-questions` pour qu'il aille au bout sans rien demander, `--llm ollama:ministral-3:14b` pour écrire avec le 14B, `--llm gguf:modele.gguf` pour lire un fichier GGUF sans Ollama, `--vision none` pour enquêter sans deuxième avis visuel, `--llm none` pour sauter l'enquête et l'écriture (règle fixe, phrases types), `--peinture opencv` pour peindre avec le filtre classique (c'est automatique sans carte NVIDIA, ou si elle a moins de 10 Go libres), `--hors-ligne` pour n'utiliser que le cache, `--pdf` pour l'imprimer aussi en PDF A4 (`sortie/carnet.pdf`, mis en page par Edge ou Chrome, déjà sur l'ordinateur, sans connexion), `--url-sons <adresse>` pour ajouter dans ce PDF un QR code par chant si tes enregistrements sont en ligne à cette adresse, `--sans-voix` pour ne pas lire le carnet à voix haute (quelques minutes de moins), `--partager` pour écrire en plus la copie à envoyer à un ami (voir plus haut).
 
 Au premier lancement, les modèles se téléchargent (BioCLIP 2 : 1,7 Go ; Ministral 3 8B : 6 Go ; FLUX.2 [klein] 4B : 7,8 Go, seulement avec une carte NVIDIA ; Pocket TTS : 0,8 Go ; Whisper : 1,5 Go avec une carte NVIDIA, 0,5 Go sinon ; BirdNET est inclus), ainsi que les tuiles de carte, fiches et portraits de la région. Ensuite tout marche sans connexion.
 
@@ -341,7 +355,8 @@ Une centaine de tests vérifient la logique du carnet sans carte graphique, sans
 - la mise en page : page HTML autonome, version à imprimer avec ses QR codes, PDF A4 imprimé par le navigateur ;
 - la lecture à voix haute, sans charger la voix : nombres et heures en toutes lettres, noms latins à la française, ce que dit la voix planche par planche (y compris quand l'agent s'arrête au genre), comparaison à l'oreille de ce que Whisper a entendu, lecteur dans la page et rien dans la version à imprimer ;
 - l'agent de bout en bout, sur une mini-balade de Fontainebleau, jusqu'au carnet ;
-- l'appli locale : un dossier envoyé par la page, l'agent suivi en direct, une question posée et répondue, le carnet et le PDF ; et ses garde-fous (aucune requête d'un autre site, aucun fichier écrit ou lu hors de ses dossiers).
+- la copie à envoyer : lien vers la collection enlevé, troisième personne, nom du fichier, tout ce qui était dans la page y est encore, et la descente sous une taille demandée sans jamais toucher aux chants ;
+- l'appli locale : un dossier envoyé par la page, l'agent suivi en direct, une question posée et répondue, le carnet, le PDF et la copie à envoyer ; et ses garde-fous (aucune requête d'un autre site, aucun fichier écrit ou lu hors de ses dossiers).
 
 ```
 pip install -r tests/requirements.txt

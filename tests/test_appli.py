@@ -109,3 +109,28 @@ def test_une_balade_de_bout_en_bout(base, tmp_path):
     with urllib.request.urlopen(base + "/api/evenements", timeout=20) as flux:
         premier = next(json.loads(x[6:]) for x in flux if x.startswith(b"data: "))
     assert premier["type"] == "debut"
+
+
+CARNET_ECRIT = ('<html><head><title>Carnet de terrain · jeudi 18 mai 2023</title></head><body>'
+                '<h1>Un genévrier</h1><div class="sub">Jeudi 18 mai 2023 · Fontainebleau</div>'
+                '<a class="stat col" href="ma-collection.html" title="Ouvrir ma collection"><b>1</b> espèce dans ta collection</a>'
+                '<footer>Modèles : BirdNET 2.4</footer></body></html>')
+
+
+def test_carnet_a_envoyer(base, tmp_path, monkeypatch):
+    assert req(base + "/api/partager", {})[0] == 409  # rien à envoyer tant que le carnet n'est pas écrit
+    monkeypatch.setattr(render, "render", lambda c, out, credits="": pathlib.Path(out).write_text(CARNET_ECRIT, encoding="utf-8"))
+    assert req(base + "/api/lancer", {"demo": "balade-fontainebleau"})[0] == 200
+    assert req(base + "/api/seul", {})[0] == 200  # l'agent travaille seul : personne ne répond à sa question
+    with urllib.request.urlopen(base + "/api/evenements", timeout=20) as flux:
+        for ligne in flux:
+            if ligne.startswith(b"data: ") and json.loads(ligne[6:])["type"] == "fin":
+                break
+
+    code, corps = req(base + "/api/partager", {})
+    r = json.loads(corps)
+    assert code == 200 and r["ok"] and r["nom"] == "Carnet de terrain - Fontainebleau - 18 mai 2023.html"
+    assert r["taille"].endswith(" ko")  # le carnet d'un vrai agent se compte en Mo
+    page = req(base + r["url"])[1].decode()
+    assert 'href="ma-collection.html"' not in page and "espèce dans sa collection" in page
+    assert (tmp_path / "balade-fontainebleau" / r["nom"]).is_file()

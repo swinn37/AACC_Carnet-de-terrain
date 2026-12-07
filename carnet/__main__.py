@@ -9,7 +9,7 @@ import pathlib
 import sys
 import time
 
-from . import agent, render, voix
+from . import agent, partage, render, voix
 
 
 def main():
@@ -42,6 +42,9 @@ def main():
                     help="ne rien demander : l'agent garde ses doutes dans le carnet (c'est aussi le cas hors d'une console)")
     ap.add_argument("--sans-voix", action="store_true",
                     help="ne pas lire le carnet à voix haute (sinon : Pocket TTS de Kyutai, en local, quelques minutes de plus)")
+    ap.add_argument("--partager", nargs="?", type=float, const=9.0, default=None, metavar="MO",
+                    help="écrire aussi une copie à envoyer à un ami : un seul fichier, nommé avec le lieu et la date, "
+                         "sans dépasser MO mégaoctets (défaut : 9, la limite la plus courante des messageries)")
     a = ap.parse_args()
 
     if a.vision == "auto":
@@ -62,6 +65,9 @@ def main():
     if a.pdf:
         pdf = render.to_pdf(c, str(out.with_suffix(".pdf")), credits_html, a.url_sons)
         print("Carnet à imprimer :", pdf or "échec : il faut Edge, Chrome ou Chromium sur cet ordinateur")
+    if a.partager is not None:
+        r = partage.partager(out, max_mo=a.partager or None)
+        print(f"Carnet à envoyer : {r['chemin']}  ({partage.mo(r['octets'])})")
 
 
 if __name__ == "__main__":
