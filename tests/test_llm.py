@@ -1,6 +1,7 @@
 """Le modèle d'écriture local : appel à Ollama (simulé ici, sans réseau), cache des textes, mode sans modèle."""
 import io
 import json
+import urllib.error
 
 import pytest
 
@@ -73,3 +74,34 @@ def test_cache_des_textes(ollama, tmp_path):
     # un autre modèle ne reprend pas les textes du premier
     LLM("ollama:ministral-3:14b", tmp_path).chat("s", "u", max_tokens=70, temperature=0.2)
     assert len(ollama) == 3
+
+
+def test_ollama_verifie_avant_de_commencer(monkeypatch):
+    from carnet.llm import verifier_ollama
+    monkeypatch.delenv("OLLAMA_HOST", raising=False)
+    modeles = {"models": [{"name": "ministral-3:8b"}, {"name": "llava:latest"}]}
+    monkeypatch.setattr("urllib.request.urlopen", lambda req, timeout=None: FausseReponse(json.dumps(modeles).encode()))
+    assert verifier_ollama("ollama:ministral-3:8b") is None
+    assert verifier_ollama("ollama:llava") is None  # sans étiquette, Ollama dit « latest »
+    manque = verifier_ollama("ollama:ministral-3:14b")
+    assert "pas encore dans Ollama" in manque and "ollama pull ministral-3:14b" in manque and "--llm none" in manque
+
+    def eteint(req, timeout=None):
+        raise urllib.error.URLError(ConnectionRefusedError(111, "Connection refused"))
+    monkeypatch.setattr("urllib.request.urlopen", eteint)
+    arret = verifier_ollama("ollama:ministral-3:8b")
+    assert "Ollama ne répond pas à http://127.0.0.1:11434" in arret and "https://ollama.com" in arret
+    assert "ollama pull ministral-3:8b" in arret and "--llm none" in arret
+
+
+def test_ollama_qui_s_arrete_en_route_ne_fait_pas_tout_tomber(monkeypatch):
+    appels = []
+
+    def eteint(req, timeout=None):
+        appels.append(req)
+        raise urllib.error.URLError(ConnectionRefusedError(111, "Connection refused"))
+    monkeypatch.setattr("urllib.request.urlopen", eteint)
+    llm = LLM("ollama:ministral-3:8b")
+    assert llm.chat("s", "u") == ""  # l'agent écrira ses phrases types
+    assert llm.kind == "none" and "Connection refused" in llm.panne
+    assert llm.chat("s", "u2") == "" and len(appels) == 1  # on ne réessaie pas à chaque texte

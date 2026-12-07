@@ -467,6 +467,11 @@ def main():
     sys.stdout, sys.stderr = Sortie(sys.stdout, atelier), Sortie(sys.stderr, atelier)
     adresse = f"http://127.0.0.1:{srv.server_address[1]}/"
     print(f"Carnet de terrain est ouvert dans ton navigateur : {adresse}\n(ferme cette fenêtre pour arrêter)", flush=True)
+    if o.llm.startswith("ollama:"):
+        from .llm import verifier_ollama
+        probleme = verifier_ollama(o.llm)
+        if probleme:  # l'appli s'ouvre quand même : l'agent ira au bout avec sa règle fixe et des phrases types
+            print("Attention : " + probleme.replace("relance avec", "relance l'appli avec"), flush=True)
     if not o.sans_navigateur:
         webbrowser.open(adresse)
     try:

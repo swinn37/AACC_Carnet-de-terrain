@@ -176,7 +176,11 @@ def run(folder: str, out_dir: str, llm_spec: str = "none", lieu: str | None = No
             enquete = True
             decisions["enquete"] = "modèle"
         except Repli as err:
-            J.log("Je reviens à mon ordre fixe", f"{llm_spec} ne sait pas appeler d'outils ({err})", "repli")
+            modele = llm_spec.partition(":")[2]
+            pourquoi = (f"{modele} n'est pas dans Ollama ({err}) : ollama pull {modele}" if str(err).startswith("HTTP 404") else
+                        f"{llm_spec} ne sait pas appeler d'outils ({err})" if str(err).startswith("HTTP") else
+                        f"Ollama ne répond pas ({err})")
+            J.log("Je reviens à mon ordre fixe", pourquoi, "repli")
             decisions["enquete"] = "repli"
     if vc and not enquete:
         fixed = vc.check_all(seen, cl, pid)
@@ -383,7 +387,8 @@ def run(folder: str, out_dir: str, llm_spec: str = "none", lieu: str | None = No
         defi, n_rm = guard(defi, defi_facts)
         removed_sentences += n_rm
         mot = (mot + " " + defi).strip()
-    J.log("J'écris le carnet", f"{len(ordered) + 2} textes rédigés à partir des seuls faits" + (f", {llm.tokens} jetons générés en {llm.seconds:.0f} s" if llm.tokens else "") + (f" ({llm.tokens / llm.gen_seconds:.0f} jetons/s en génération pure)" if llm.gen_seconds else "") + (f" ({llm.hits} textes repris du cache d'une exécution précédente)" if llm.hits else ""), llm.name)
+    J.log("J'écris le carnet", f"{len(ordered) + 2} textes rédigés à partir des seuls faits" + (f", {llm.tokens} jetons générés en {llm.seconds:.0f} s" if llm.tokens else "") + (f" ({llm.tokens / llm.gen_seconds:.0f} jetons/s en génération pure)" if llm.gen_seconds else "") + (f" ({llm.hits} textes repris du cache d'une exécution précédente)" if llm.hits else "")
+          + (f" ; Ollama ne répond plus ({llm.panne}) : phrases types pour le reste" if llm.panne else ""), llm.name)
     J.log("Je me relis", f"{removed_sentences} phrase(s) retirée(s) car elles citaient un chiffre absent des faits et des fiches",
           "garde-fou anti-invention")
     decisions.update(phrases_retirees=removed_sentences, textes=len(ordered) + 2 if llm.kind != "none" else 0)

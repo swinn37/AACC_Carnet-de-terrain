@@ -11,7 +11,25 @@ import json
 import os
 import pathlib
 import time
+import urllib.error
 import urllib.request
+
+
+def verifier_ollama(spec: str, timeout: float = 3) -> str | None:
+    """Avant de lancer l'agent : Ollama répond-il, et a-t-il le modèle ? None si oui, sinon ce qu'il faut faire."""
+    modele = spec.partition(":")[2]
+    host = os.environ.get("OLLAMA_HOST", "http://127.0.0.1:11434")
+    try:
+        with urllib.request.urlopen(host + "/api/tags", timeout=timeout) as r:
+            noms = {m.get("name", "") for m in json.loads(r.read()).get("models", [])}
+    except Exception:
+        return (f"Ollama ne répond pas à {host}.\n"
+                f"  Installe-le et lance-le (https://ollama.com), puis : ollama pull {modele}\n"
+                "  Ou relance avec --llm none : un carnet sans l'enquête ni l'écriture du modèle (règle fixe, phrases types).")
+    if modele not in noms and f"{modele}:latest" not in noms:
+        return (f"Le modèle {modele} n'est pas encore dans Ollama : ollama pull {modele}, puis relance.\n"
+                "  Ou relance avec --llm none : un carnet sans l'enquête ni l'écriture du modèle (règle fixe, phrases types).")
+    return None
 
 
 class LLM:
@@ -26,6 +44,7 @@ class LLM:
         self.gen_seconds = 0.0
         self.hits = 0
         self.model = None
+        self.panne = ""  # Ollama a cessé de répondre en cours de route : la suite en phrases types
         if self.kind == "gguf":
             self.name = os.path.basename(self.target).replace(".gguf", "")
         elif self.kind == "ollama":
@@ -86,8 +105,14 @@ class LLM:
                                "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}],
                                "options": {"num_predict": max_tokens, "temperature": temperature}}).encode()
             req = urllib.request.Request(self.host + "/api/chat", body, {"Content-Type": "application/json"})
-            with urllib.request.urlopen(req, timeout=600) as r:
-                j = json.loads(r.read())
+            try:
+                with urllib.request.urlopen(req, timeout=600) as r:
+                    j = json.loads(r.read())
+            except (urllib.error.URLError, OSError) as err:  # Ollama arrêté, modèle absent : le carnet va au bout sans lui
+                self.panne = f"{type(err).__name__} : {getattr(err, 'reason', err)}"
+                self.kind = "none"
+                self.seconds += time.time() - t
+                return ""
             text = j["message"]["content"]
             self.tokens += j.get("eval_count", 0)
             self.gen_seconds += j.get("eval_duration", 0) / 1e9  # sans chargement du modèle ni file d'attente

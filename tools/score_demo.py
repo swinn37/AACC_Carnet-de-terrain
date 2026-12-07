@@ -39,9 +39,9 @@ def main(truth_path, carnet_path):
             score[kind][2] += 1
             mark = ("✓ genre" if len(t["sci"].split()) == 1 else "✓ espèce") if exact else "≈ genre" if genus else "✗"
             shown = ", ".join(e["fr"] + " (*" + e["sci"] + "*)" + (f", {e['rank']}, piste *{e['piste']}*" if e.get("piste") else "") for e in got)
-            rows.append(f"| {f} | {t['fr'] or ''} (*{t['sci']}*) | {shown or '—'} | {', '.join(e['confidence'] for e in got)} | {mark} |")
+            rows.append(f"| {f} | {(t['fr'] + ' ') if t['fr'] else ''}(*{t['sci']}*) | {shown or '—'} | {', '.join(e['confidence'] for e in got)} | {mark} |")
     extra = [e for e in entries if e["kind"] == "son" and not any(t["sci"] == e["sci"] for t in truth["sons"].values())]
-    print("| Fichier | Identification des naturalistes (iNaturalist) | Identification de l'agent | Certitude affichée | Résultat |")
+    print("| Fichier | Identification des naturalistes (iNaturalist) | Identification de l'agent | Certitude affichée | Meilleure piste |")
     print("|---|---|---|---|---|")
     print("\n".join(rows))
     p, s = score["photos"], score["sons"]

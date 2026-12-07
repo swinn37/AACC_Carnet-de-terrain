@@ -81,7 +81,7 @@ footer{margin-top:64px;font-size:15px;color:var(--brun)}
 <body>
 <main>
 <h1>Carnet de terrain</h1>
-<p class="accroche">Tu rentres de balade avec un dossier de photos et de sons enregistrés au téléphone. Ton PC en fait un carnet naturaliste illustré : chaque espèce identifiée et peinte à l'aquarelle, les chants dessinés à l'encre et écoutables d'un clic, ton itinéraire sur une carte peinte, le récit de la journée écrit à la main. <strong>Deux minutes et demie</strong>, et pas une photo ne quitte ta machine.</p>
+<p class="accroche">Tu rentres de balade avec un dossier de photos et de sons enregistrés au téléphone. Ton PC en fait un carnet naturaliste illustré : chaque espèce identifiée et peinte à l'aquarelle, les chants dessinés à l'encre et écoutables d'un clic, ton itinéraire sur une carte peinte, le récit de la journée écrit à la main. <strong>Moins de trois minutes</strong>, et pas une photo ne quitte ta machine.</p>
 
 <div class="bascule">
   <figure>
@@ -133,7 +133,7 @@ footer{margin-top:64px;font-size:15px;color:var(--brun)}
 <p id="collection">D'une balade à l'autre, l'agent tient ta collection : dans chaque nouveau carnet, il tamponne les premières fois (première rencontre avec une espèce, premier chant, première photo), et la page « Ma collection » range toutes les espèces de toutes tes balades.</p>
 <p class="carnets"><a href="exemple/pc-rtx5080/ma-collection.html">Ma collection : les trois balades, 44 espèces</a></p>
 <p>Versions écrites par Ministral 3 14B : <a href="exemple/pc-rtx5080/fontainebleau-14b.html">Fontainebleau</a> · <a href="exemple/pc-rtx5080/camargue-14b.html">Camargue</a>.</p>
-<p id="pdf">À imprimer, en PDF A4 : couverture illustrée, carte dépliée à l'italienne, relevé des observations, une planche par espèce, journal de l'agent. Chaque chant y est dessiné en sonogramme, avec un QR code qui le fait jouer sur ton téléphone.</p>
+<p id="pdf">À imprimer, en PDF A4 : couverture illustrée, carte dépliée à l'italienne, relevé des observations, une planche par espèce, les décisions de l'agent et son journal. Chaque chant y est dessiné en sonogramme, avec un QR code qui le fait jouer sur ton téléphone.</p>
 <p class="carnets"><a href="exemple/pc-rtx5080/fontainebleau-8b.pdf">Fontainebleau (PDF)</a><a href="exemple/pc-rtx5080/camargue-8b.pdf">Camargue (PDF)</a><a href="exemple/pc-rtx5080/pyrenees-8b.pdf">Néouvielle (PDF)</a></p>
 <figure><a href="exemple/pc-rtx5080/camargue-8b.pdf"><img class="apercu" loading="lazy" src="exemple/captures/camargue-09-pdf.jpg" alt="Le carnet de Camargue imprimé : couverture, carte, relevé, planches, chants"></a><figcaption>Le carnet de Camargue imprimé, page par page</figcaption></figure>
 
@@ -167,7 +167,7 @@ footer{margin-top:64px;font-size:15px;color:var(--brun)}
 
 <h2>L'installer</h2>
 <p>Sous Windows, avec <a href="https://ollama.com">Ollama</a> installé : télécharge le dépôt, puis double-clic sur <strong>lancer-demo.bat</strong>. Il installe tout (Python 3.11, PyTorch pour la carte NVIDIA, Ministral 3 8B), fabrique le carnet de Fontainebleau (page HTML et PDF à imprimer) et l'ouvre. Environ 4 minutes d'installation, puis le premier carnet.</p>
-<pre>git clone https://github.com/swinn37/AACC_Carnet-de-terrain
+<pre>git clone --depth 1 https://github.com/swinn37/AACC_Carnet-de-terrain
 cd AACC_Carnet-de-terrain
 lancer-demo.bat</pre>
 <p>À la main (Windows, macOS ou Linux, Python 3.11) :</p>

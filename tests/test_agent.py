@@ -140,3 +140,13 @@ def test_aide_de_la_ligne_de_commande():
     assert r.returncode == 0
     for opt in ("--sortie", "--llm", "--pdf", "--sans-questions", "--hors-ligne", "--collection"):
         assert opt in r.stdout
+
+
+def test_sans_ollama_le_dit_tout_de_suite(tmp_path):
+    """Ollama pas lancé : un message clair en quelques secondes, pas une erreur Python après trois minutes de travail."""
+    env = dict(__import__("os").environ, OLLAMA_HOST="http://127.0.0.1:9")  # personne n'écoute sur ce port
+    r = subprocess.run([sys.executable, "-m", "carnet", str(ROOT / "demo" / "balade-fontainebleau"), "--sortie", str(tmp_path / "sortie")],
+                       cwd=ROOT, capture_output=True, text=True, encoding="utf-8", timeout=60, env=env)
+    assert r.returncode != 0 and "Traceback" not in r.stderr
+    assert "Ollama ne répond pas" in r.stderr and "ollama pull ministral-3:8b" in r.stderr and "--llm none" in r.stderr
+    assert not (tmp_path / "sortie").exists()
