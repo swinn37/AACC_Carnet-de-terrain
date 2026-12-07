@@ -21,7 +21,7 @@ def test_texte_dit_comme_il_se_prononce():
     cas = {
         "Jeudi 18 mai 2023": "Jeudi dix-huit mai deux mille vingt-trois",
         "7 h 21 de balade, 18,8 km de sentiers": "sept heures vingt et un de balade, dix-huit virgule huit kilomètres de sentiers",
-        "Numéro 3, 11 h 05, Mont Ussy": "Numéro trois, onze heures cinq, Mont Ussy",
+        "Numéro 3, 11 h 05, Mont Ussy": "Numéro trois, onze heures cinq, Mont-Ussy",  # graphie retenue à l'écoute
         "1 h 10 de balade, 21 espèces": "une heure dix de balade, vingt et une espèces",
         "à 15 h 00 près du phare": "à quinze heures près du phare",
         "BirdNET n'en est sûr qu'à 50 %.": "Beurd-Nète n'en est sûr qu'à cinquante pour cent.",
