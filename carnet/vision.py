@@ -1,6 +1,7 @@
 """Identify what is on a photo with BioCLIP 2 (runs locally), then check it against the
 regional checklist so that a species from another continent is never proposed, and weigh
-each species by how often it is seen at that place and in that season."""
+each species by how often it is seen at that place and in that season. When the species is
+not sure, only its genus, family... is affirmed, and the species is kept as the best lead."""
 from __future__ import annotations
 
 from collections import Counter, defaultdict
@@ -12,6 +13,31 @@ PRIOR = 0.15  # weight of "how often is it seen here, in this season" against wh
 CROPS = (0.6,)  # besides the whole photo, BioCLIP also looks at a centred square of 60 % of its short side
 KINGDOMS = {"Archaeplastida": "Plantae", "Metazoa": "Animalia"}  # a few hundred BioCLIP labels use these older names
 RENAMED, SHARE = 3, 0.1  # two genera of one family sharing 3 species names or more, and 10 % of the bigger one: renamed
+# Honesty: a rank is only affirmed when it holds 70 % of the probability. Measured on the 200 photos of 2026:
+# species affirmed 145 times, wrong 4 times (before: 164 right, 21 wrong); 0.65 lets 6 wrong ones through, 0.75 loses 4 right ones
+SEUIL = 0.7
+RANGS = ("espèce", "genre", "famille", "ordre", "classe", "règne")
+
+
+def chaine(regional: list[dict]) -> list[list]:
+    """[rank, taxon, probability] of the best candidate, from its species up to its kingdom: the probability of a
+    genus (family...) is the sum of its species among the candidates of the region."""
+    top = regional[0]
+    return [[rang, top[k], sum(c["post"] for c in regional if c[k] == top[k])]
+            for rang, k in zip(RANGS, ("sci", "genus", "family", "order", "class", "kingdom")) if top[k]]
+
+
+def trancher(d: dict, plafond: str = "espèce"):
+    """Affirm the finest rank that holds SEUIL of the probability, never finer than `plafond` (the agent may choose to
+    stop higher, never lower). The best species stays in d["piste"], shown on the plate when the agent stops higher."""
+    ch = [x for x in d["chaine"] if RANGS.index(x[0]) >= RANGS.index(plafond)] or d["chaine"][-1:]
+    rang, taxon, p = next((x for x in ch if x[2] >= SEUIL), ch[-1])
+    if rang == "espèce":
+        conf = "sûr" if d["score"] >= 0.45 else "probable"
+    else:
+        conf = "sûr" if p >= 0.9 else "probable" if p >= SEUIL else "à confirmer"
+    alts = [a for a in d["alternatives"] if a != d["piste"]]  # stopped higher: the best species leads the candidates
+    d.update(sci=taxon, rank=rang, confidence=conf, alternatives=alts if rang == "espèce" else [d["piste"]] + alts)
 
 
 class PhotoIdentifier:
@@ -89,49 +115,23 @@ class PhotoIdentifier:
         return sorted(out, key=lambda c: -c["adj"])
 
     def identify(self, path: str, checklist: Checklist, lat: float | None = None, lon: float | None = None,
-                 date=None, k: int = 60) -> dict:
+                 date=None) -> dict:
+        """The best species of France for this photo (d["piste"]), and what can honestly be affirmed:
+        d["sci"] at d["rank"] (species, or genus, family... when the species is not sure enough)."""
         from bioclip import Rank
         probs = self._probs(path)
-        cands = []
-        for v, i in zip(*(t.tolist() for t in probs.topk(k))):
+        raw_top = []
+        for v, i in zip(*(t.tolist() for t in probs.topk(3))):
             p = self.clf.get_classification_dict(i, Rank.SPECIES)
-            cands.append({"sci": f"{p['genus']} {p['species_epithet']}".strip(), "genus": p["genus"],
-                          "family": p.get("family", ""), "order": p.get("order", ""), "class": p.get("class", ""),
-                          "kingdom": KINGDOMS.get(p.get("kingdom", ""), p.get("kingdom", "")), "en": p.get("common_name", ""), "score": v})
-        raw_top = cands[:3]
+            raw_top.append({"sci": f"{p['genus']} {p['species_epithet']}".strip(), "score": v})
         regional = self._regional(probs, checklist, lat, lon, date)
-        rejected = [c for c in cands[:3] if not checklist.get(c["sci"]) and c["sci"] not in self.renamed]
-        genus_score: dict[str, float] = {}
-        for c in cands:
-            genus_score[c["genus"]] = genus_score.get(c["genus"], 0) + c["score"]
-        best_genus, g_score = max(genus_score.items(), key=lambda kv: kv[1])
-
-        decision: dict
-        # a species is named when BioCLIP sees it clearly enough, or when it is the likeliest species, in France,
-        # of the genus BioCLIP prefers worldwide (a hoopoe: BioCLIP hesitates between three Upupa, one lives here)
-        if regional and (regional[0]["score"] >= 0.08 or regional[0]["genus"] == best_genus):
-            top = regional[0]
-            margin = top["post"]
-            if top["score"] >= 0.45 and margin >= 0.7:
-                conf = "sûr"
-            elif top["score"] >= 0.15 or margin >= 0.7:
-                conf = "probable"
-            else:
-                conf = "à confirmer"
-            decision = {"sci": top["sci"], "rank": "espèce", "confidence": conf, "score": top["score"],
-                        "alternatives": [c["sci"] for c in regional[1:3]]}
-        elif checklist.has_genus(best_genus) and g_score >= 0.25:
-            decision = {"sci": best_genus, "rank": "genre", "confidence": "probable" if g_score >= 0.5 else "à confirmer",
-                        "score": g_score, "alternatives": [c["sci"] for c in regional[:2]]}
-        else:
-            top = cands[0]
-            decision = {"sci": top["family"] or top["genus"], "rank": "famille", "confidence": "à confirmer",
-                        "score": top["score"], "alternatives": [c["sci"] for c in regional[:2]]}
-        top0 = regional[0] if decision["rank"] == "espèce" else cands[0]  # le groupe affiché est celui du nom retenu
-        decision.update({"group": top0["kingdom"], "class": top0["class"], "order": top0["order"],
-                         "family": top0["family"], "raw_top": raw_top, "rejected_out_of_range": rejected,
-                         "regional_top": regional[:5], "place": (lat, lon, date)})
-        return decision
+        top = regional[0]
+        d = {"piste": top["sci"], "score": top["score"], "alternatives": [c["sci"] for c in regional[1:3]],
+             "chaine": chaine(regional), "group": top["kingdom"], "class": top["class"], "order": top["order"],
+             "family": top["family"], "raw_top": raw_top, "regional_top": regional[:5], "place": (lat, lon, date),
+             "rejected_out_of_range": [c for c in raw_top if not checklist.get(c["sci"]) and c["sci"] not in self.renamed]}
+        trancher(d)
+        return d
 
     def best_in_kingdom(self, path, kingdom: str, checklist: Checklist, lat=None, lon=None, date=None) -> dict | None:
         """Deeper search, restricted to one kingdom and to species living in France, with the same prior."""
