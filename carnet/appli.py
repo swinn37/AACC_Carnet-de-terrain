@@ -144,7 +144,8 @@ class Atelier:
             html = out / "carnet.html"
             render.render(c, str(html), credits)
             self.publier({"type": "carnet", "url": url(html) + f"?v={int(time.time())}", "titre": c["titre"],
-                          "date": c["date"], "lieu": c["lieu"], "especes": len(c["entries"])})
+                          "date": c["date"], "lieu": c["lieu"], "especes": len(c["entries"]),
+                          "collection": url(out / "ma-collection.html") + f"?v={int(time.time())}"})
             pdf = render.to_pdf(c, str(html.with_suffix(".pdf")), credits)
             self.publier({"type": "pdf", "url": url(pdf) if pdf else "",
                           "erreur": "" if pdf else "Il faut Edge, Chrome ou Chromium sur cet ordinateur pour imprimer le PDF."})

@@ -47,6 +47,7 @@ You give it a folder: photos (JPEG with GPS position, like any phone takes) and 
 | Check the paintings | **BioCLIP 2** | the species must still be recognisable on each watercolour; otherwise the agent paints it again, then falls back to the filter |
 | Read up | cached French Wikipedia articles | the only facts the writer may use |
 | Write | **Ministral 3 8B** (Ollama, or a GGUF file with llama.cpp) | title, story of the day, one note per species, a challenge for the next walk |
+| Remember | your collection, in a local folder | files the walk with all the earlier ones, marks first times in the notebook, keeps the "Ma collection" page up to date |
 | Read the notebook aloud | **Pocket TTS** (Kyutai), on the CPU; **Whisper** large-v3-turbo on the GPU (small on the CPU otherwise) | the notebook read in the page, plate by plate, each bird followed by its real song; Whisper listens back to every sentence and the agent has it read again if a species or place name was misheard |
 
 The watercolours are painted from your photos by a diffusion model running on the GPU, told to make a faithful copy (same framing, same subject, same colours, nothing added). The agent then brings each painting's colours back to the photo's, and has BioCLIP check it.
@@ -82,6 +83,10 @@ Guard rails (`carnet/enquete.py`): the model chooses the approach, the facts com
 ## When in doubt, it asks you
 
 After investigating, the agent asks you, in the console or in the app with the photo in front of you: pick a candidate, type another name (French or Latin, accents optional, the beginning is enough), or say you don't know. Your answer wins over the models, and it is kept in `memoire.json` in the local cache, never sent anywhere: the same photo is never asked twice, and on later walks a correction is applied again where BioCLIP still hesitates, kept "probable". With `--sans-questions` (or no console), it asks nothing and keeps its doubts marked in the notebook.
+
+## Your collection, from one walk to the next
+
+Every notebook files its walk in a local collection (`collection.json` and thumbnails in the cache, or `--collection <folder>`): each new species gets a "Première fois !" stamp, a bird heard for the first time "Premier chant", a first photo "Première photo", and the others say since when and how many times you met them. The cover links to `ma-collection.html`, a page in the same style with every walk and every species (where, when, how many times). Only species-level identifications marked "sûr" or "probable" count; first times follow the dates of the walks, not the order they were run. Example: the two demo walks, Fontainebleau then Camargue, [`exemple/pc-rtx5080/ma-collection.html`](https://swinn37.github.io/AACC_Carnet-de-terrain/exemple/pc-rtx5080/ma-collection.html).
 
 ## Results on two real walks
 

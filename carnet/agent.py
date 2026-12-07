@@ -92,7 +92,8 @@ class Journal:
 
 
 def run(folder: str, out_dir: str, llm_spec: str = "none", lieu: str | None = None, cache_dir: str | None = None,
-        online: bool = True, vision_check: str | None = None, poser: bool = False, peinture: str = "auto") -> dict:
+        online: bool = True, vision_check: str | None = None, poser: bool = False, peinture: str = "auto",
+        collection_dir: str | None = None) -> dict:
     out = pathlib.Path(out_dir); out.mkdir(parents=True, exist_ok=True)
     work = out / "_atelier"; work.mkdir(exist_ok=True)
     cache = pathlib.Path(cache_dir or (pathlib.Path.home() / ".cache" / "carnet-de-terrain"))
@@ -363,6 +364,11 @@ def run(folder: str, out_dir: str, llm_spec: str = "none", lieu: str | None = No
               "debut": hhmm(walk.start), "fin": hhmm(walk.end), "duree": dh, "km": carte["km"],
               "n_photo": n_photo, "n_son": n_son, "entries": ordered, "carte": carte, "journal": J.steps,
               "modeles": {"oiseaux": "BirdNET 2.4", "photos": "BioCLIP 2", "texte": llm.name}}
+    # 9. remember: the walk joins the collection of every walk, which tells what is seen for the first time
+    from . import collection
+    J.log("Je range la balade dans ta collection",
+          collection.noter(result, walk.start, out / "carnet.html", collection_dir or cache / "collection"),
+          "ma collection locale (collection.json)")
     (out / "carnet.json").write_text(json.dumps(
         [{"n": e["n"], "sci": e["sci"], "fr": e["fr"], "rank": e["rank"], "kind": e["kind"], "confidence": e["confidence"],
           "how": e["how"], "time": e["time"], "near": e.get("near"), "files": [m.path.name for m in e["media"]], "note": e["note"],

@@ -64,6 +64,11 @@ h2:after{content:"";flex:1;border-bottom:1.5px dashed rgba(122,92,66,.45);transf
 .conf.aconfirmer{color:var(--red);border-color:var(--red)}
 .note{font-size:22px;margin:6px 0 0}
 .doute{font-size:19px;margin:4px 0 0;color:var(--red)}
+.premiere{font-family:"Fell",Georgia,serif;font-size:14px;letter-spacing:.06em;text-transform:uppercase;color:var(--red);
+  border:2px solid var(--red);border-radius:4px 7px 5px 6px;padding:1px 8px 0;transform:rotate(-3deg);background:rgba(255,253,245,.5)}
+.deja{font-family:"Fell",Georgia,serif;font-style:italic;font-size:15px;color:var(--sepia);margin:4px 0 0}
+a.stat{text-decoration:none} .stat.col{border-color:rgba(163,51,61,.6);color:var(--red)} .stat.col b{color:var(--red)}
+a.stat.col:hover,a.stat.col:focus-visible{background:rgba(163,51,61,.08)}
 .how{font-family:"Fell",Georgia,serif;font-style:italic;font-size:14px;color:#8a7763;margin-top:6px}
 .song{position:relative;margin-top:6px;cursor:pointer;border-radius:6px;padding:2px 0 2px 54px;min-height:92px}
 .song img{width:100%;height:92px;display:block;object-fit:fill}
@@ -146,7 +151,7 @@ footer a{color:inherit}
   .plate{padding:1mm 0 2mm} .plate .art{aspect-ratio:auto;height:56mm} .plate.son .art{aspect-ratio:auto;height:34mm} .plate.noart{padding-top:12mm}
   .num{width:9mm;height:9mm;font-size:14pt;border-width:1.4pt} .when{font-size:12pt;top:1mm}
   .name{font-size:20pt} .latin{font-size:10.5pt} .meta{font-size:11pt;margin:1mm 0} .note{font-size:13pt;line-height:1.2}
-  .doute{font-size:12pt} .how{font-size:8pt;margin-top:1mm} .credit{font-size:7pt}
+  .doute{font-size:12pt} .how{font-size:8pt;margin-top:1mm} .credit{font-size:7pt} .premiere{font-size:8pt} .deja{font-size:8.5pt;margin-top:1mm}
   .song{display:flex;align-items:center;gap:3mm;padding:0;min-height:0;margin-top:2mm;cursor:auto}
   .song img{flex:1;min-width:0;height:19mm} .song .play,.song .cursor{display:none}
   .qr{flex:none;width:20mm;text-align:center;font-size:10pt;line-height:1;color:var(--blue)} .qr svg{display:block;width:20mm;height:20mm;margin-bottom:.5mm} .qr path{fill:var(--ink)}
@@ -180,6 +185,7 @@ footer a{color:inherit}
     <span class="stat" style="--r:1.5deg"><b>{{ '%.1f'|format(c.km)|replace('.', ',') }} km</b> de sentiers</span>
     <span class="stat" style="--r:-1deg"><b>{{ c.n_photo }}</b> espèces vues</span>
     <span class="stat" style="--r:2deg"><b>{{ c.n_son }}</b> entendues</span>
+    {% if c.collection %}{% set balise = 'span' if pdf else 'a' %}<{{ balise }} class="stat col" style="--r:-1.5deg"{% if not pdf %} href="{{ c.collection.page }}" title="Ouvrir ma collection"{% endif %}><b>{{ c.collection.chiffre }}</b> {{ c.collection.texte }}</{{ balise }}>{% endif %}
   </div>
   {% if voix %}<button type="button" class="ecouter">▶ Écouter le carnet <small>{{ c.voix_min }} min, lu sur cet ordinateur</small></button>{% endif %}
   {% if c.recit %}<p class="recit">{{ c.recit }}</p>{% endif %}
@@ -214,9 +220,10 @@ footer a{color:inherit}
       <div class="art"><img src="{{ e.image_uri }}" alt="Aquarelle : {{ e.fr }}"></div>
       <div class="name">{{ e.fr }}</div>
       <div class="latin">{{ e.sci }}{% if e.rank != 'espèce' %} ({{ e.rank }}){% endif %}</div>
-      <div class="meta"><span class="tag">{{ e.group }}</span><span class="conf {{ e.conf_class }}">{{ e.confidence }}</span></div>
+      <div class="meta"><span class="tag">{{ e.group }}</span><span class="conf {{ e.conf_class }}">{{ e.confidence }}</span>{% if e.premiere %}<span class="premiere">{{ e.premiere }}</span>{% endif %}</div>
       <p class="note">{{ e.note }}</p>
       {% if e.doute %}<p class="doute">{{ e.doute }}</p>{% endif %}
+      {% if e.deja %}<p class="deja">{{ e.deja }}</p>{% endif %}
       {% if e.audio_uri %}<div class="song" tabindex="0" role="button" aria-label="Écouter le chant" data-src="{{ e.audio_uri }}"><span class="play">▶</span><img src="{{ e.sonogram_uri }}" alt="Sonogramme"><span class="cursor"></span>{% if e.qr %}<span class="qr">{{ e.qr|safe }}écouter</span>{% endif %}</div>{% endif %}
       <div class="how">{{ e.how }}</div>
     </article>
@@ -235,10 +242,11 @@ footer a{color:inherit}
       {% if e.image_uri %}<div class="art"><img src="{{ e.image_uri }}" alt="Portrait aquarelle : {{ e.fr }}"></div>{% endif %}
       <div class="name">{{ e.fr }}</div>
       <div class="latin">{{ e.sci }}</div>
-      <div class="meta"><span class="tag">{{ e.group }}</span><span class="conf {{ e.conf_class }}">{{ e.confidence }}</span></div>
+      <div class="meta"><span class="tag">{{ e.group }}</span><span class="conf {{ e.conf_class }}">{{ e.confidence }}</span>{% if e.premiere %}<span class="premiere">{{ e.premiere }}</span>{% endif %}</div>
       {% if e.audio_uri %}<div class="song" tabindex="0" role="button" aria-label="Écouter le chant de {{ e.fr }}" data-src="{{ e.audio_uri }}"><span class="play">▶</span><img src="{{ e.sonogram_uri }}" alt="Sonogramme du chant"><span class="cursor"></span>{% if e.qr %}<span class="qr">{{ e.qr|safe }}écouter</span>{% endif %}</div>{% endif %}
       <p class="note">{{ e.note }}</p>
       {% if e.doute %}<p class="doute">{{ e.doute }}</p>{% endif %}
+      {% if e.deja %}<p class="deja">{{ e.deja }}</p>{% endif %}
       <div class="how">{{ e.how }}</div>
       {% if e.image_credit %}<div class="credit">{{ e.image_credit }}</div>{% endif %}
     </article>

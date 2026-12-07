@@ -62,6 +62,7 @@ Tu lui donnes un dossier : les photos (JPEG avec la position GPS, comme tous les
 | Relire les aquarelles | **BioCLIP 2** | vérifie que l'espèce reste reconnaissable sur chaque aquarelle ; sinon l'agent repeint, puis revient au filtre |
 | Se documenter | fiches Wikipédia FR en cache | les faits que l'écrivain a le droit d'utiliser |
 | Écrire | **Ministral 3 8B** (via Ollama, ou un fichier GGUF avec llama.cpp) | titre, récit de la journée, une note par espèce, un défi pour la prochaine balade |
+| Se souvenir | ta collection, dans un dossier local | range la balade avec toutes les précédentes, signale dans le carnet les premières fois, tient à jour la page « Ma collection » ([détails](#ta-collection-dune-balade-à-lautre)) |
 | Lire le carnet à voix haute | **Pocket TTS** (Kyutai), voix « Estelle », sur le processeur ; **Whisper** large-v3-turbo sur la carte graphique (small sur le processeur sinon) | le carnet lu dans la page, planche par planche, chaque oiseau suivi de son vrai chant ; Whisper réécoute chaque phrase, et l'agent la fait relire si un nom d'espèce ou de lieu est mal entendu |
 
 Les aquarelles sont peintes d'après tes photos par un modèle de diffusion qui tourne sur la carte graphique, avec la consigne d'en faire une copie fidèle (même cadrage, même sujet, mêmes couleurs, rien d'ajouté). L'agent recale ensuite les couleurs de chaque aquarelle sur celles de la photo, puis la fait relire par BioCLIP : si l'espèce n'y est plus reconnaissable, il la repeint, et au second échec il garde le filtre classique.
@@ -157,6 +158,24 @@ Tu réponds par un numéro, par un autre nom (français ou latin, sans accents s
 
 Ministral décide s'il faut te demander ; la question elle-même est écrite par l'agent, à partir des seuls faits (fichier, heure, candidats des modèles) : il n'y a rien à inventer. Sans console (lancement depuis un script) ou avec `--sans-questions`, l'agent ne demande rien : il applique ce qu'il a appris et garde ses doutes, marqués dans le carnet. C'est ce que fait `lancer-demo.bat`, pour que la démo aille au bout sans t'attendre.
 
+## Ta collection, d'une balade à l'autre
+
+Après chaque carnet, l'agent range la balade dans ta collection et la compare à toutes celles d'avant, dans l'ordre des dates (pas des lancements). Dans le carnet :
+
+- une espèce rencontrée pour la première fois porte le tampon **« Première fois ! »** ; un oiseau déjà vu mais jamais enregistré, **« Premier chant »** ; déjà entendu mais jamais photographié, **« Première photo »** ;
+- les autres disent depuis quand elles sont là : « Dans ta collection depuis le 18 mai 2023 (Forêt de Fontainebleau) · 2e rencontre » ;
+- la couverture compte les premières fois, et ce chiffre ouvre la page **Ma collection** (`ma-collection.html`, à côté du carnet) : tes balades, puis toutes tes espèces par groupe, avec leur aquarelle, la date et le lieu de la première rencontre, et le nombre de balades où tu les as croisées.
+
+Avec les deux démos faites dans l'ordre, le carnet de Camargue compte 18 premières fois et une retrouvaille : le rossignol philomèle, déjà entendu à Fontainebleau. Voir [la collection des deux balades](https://swinn37.github.io/AACC_Carnet-de-terrain/exemple/pc-rtx5080/ma-collection.html).
+
+Les règles du jeu :
+
+- une espèce n'entre dans la collection que « sûre » ou « probable ». Une observation « à confirmer » attend sur le côté, et compte dès que tu la confirmes (relance le carnet de la balade : l'agent te pose la question). Un genre ou une famille ne compte pas comme une espèce ;
+- une balade relancée remplace la précédente, rien n'est compté deux fois ; un ancien nom (*Sylvia melanocephala* chez BirdNET) est ramené au nom actuel (*Curruca melanocephala*) ;
+- le premier carnet ne tamponne pas chaque planche : sa couverture dit seulement combien d'espèces ouvrent ta collection.
+
+La collection vit dans `~/.cache/carnet-de-terrain/collection/` (un fichier `collection.json` et une vignette par espèce et par balade) et ne quitte pas la machine ; `--collection <dossier>` en choisit un autre, et pour tout oublier, il suffit d'effacer ce dossier. `python -m carnet.collection --sortie ma-collection.html` refait la page à tout moment. Depuis un autre programme, `carnet.collection.resume()` renvoie toute la collection (prête pour JSON) et `carnet.collection.page()` écrit la page. `tests/test_collection.py` vérifie tout cela sans aucun modèle.
+
 ## Résultats sur deux vraies balades
 
 ### Forêt de Fontainebleau
@@ -232,7 +251,7 @@ Double-clic sur **`lancer-appli.bat`** (même installation que la démo, ci-dess
 - **son journal s'écrit étape par étape** dans la marge, avec l'outil employé et le temps passé, et la dernière ligne de ce qu'il est en train de faire ;
 - **tes photos sont posées sur la table, puis chacune se change en aquarelle** dès qu'elle est peinte, avec son étiquette d'herbier (numéro, nom, nom latin, heure, certitude) ; les oiseaux seulement entendus arrivent avec leur portrait et leur sonogramme, qu'on clique pour écouter ;
 - **quand il doute, il te montre la photo en grand**, ou te fait écouter le bon passage de l'enregistrement, avec ses candidats : tu cliques, tu tapes un autre nom (français ou latin, sans accents, « branchipe stag » suffit, les noms se proposent pendant la frappe), ou « je ne sais pas » ; « finis sans moi » le laisse aller au bout ;
-- **le carnet s'affiche à la fin dans l'appli**, avec le PDF à imprimer et le dossier du carnet à un clic ; quelques minutes plus tard, la page se recharge avec sa lecture à voix haute.
+- **le carnet s'affiche à la fin dans l'appli**, avec le PDF à imprimer, ta collection et le dossier du carnet à un clic ; quelques minutes plus tard, la page se recharge avec sa lecture à voix haute.
 
 C'est un petit serveur sur ton ordinateur (`python -m carnet.appli`, adresse `http://127.0.0.1:8765/`), écrit avec la seule bibliothèque standard de Python : il n'accepte que les requêtes de sa propre page, et les fichiers glissés sont recopiés dans `sortie/_envois/`, sur ta machine. Recharger la page en cours de route rejoue tout depuis le début ; une seule balade à la fois, car la carte graphique est partagée entre les modèles. Mêmes options que la ligne de commande pour `--llm`, `--peinture`, `--cache` et `--sans-voix`.
 
@@ -305,6 +324,7 @@ Une centaine de tests vérifient la logique du carnet sans carte graphique, sans
 - la reconnaissance : une espèce absente de France n'est jamais proposée, le lieu et la saison départagent deux espèces jumelles, les anciens noms mènent au nom actuel, l'agent n'affirme que le genre, l'ordre... quand l'espèce n'atteint pas 70 % ; pour les chants, un oiseau rare mais plausible reste, un égaré part ;
 - l'enquête, avec un faux Ministral qui appelle des outils écrits d'avance : rang plus fin que les mesures refusé, remontée sans raison refusée, nom jamais cité refusé, budget épuisé, appel illisible, repli quand le modèle ne sait pas appeler d'outils ;
 - les questions de l'agent quand il doute, et sa mémoire d'une balade à l'autre ;
+- la collection : premières fois, retrouvailles, balade relancée sans rien compter deux fois, ordre des dates, page « Ma collection » ;
 - le garde-fou anti-invention : une phrase qui cite un chiffre absent des faits est retirée ;
 - la carte, sur des tuiles fabriquées pour l'occasion : itinéraire recalé sur les sentiers, détour absurde refusé, lieu-dit le plus proche ;
 - les planches et les chants : filtre aquarelle, recalage des couleurs de l'IA, sonogramme (une note de 2 kHz est dessinée à 2 kHz), extrait du chant ;
@@ -328,5 +348,7 @@ Photos et sons des démos : voir [`demo/balade-fontainebleau/CREDITS.md`](demo/b
 ## Refaire les captures, les PDF et les vidéos
 
 Les PDF de démo viennent de `python -m carnet demo/balade-camargue --sortie sortie-camargue --lieu "Camargue" --sans-questions --pdf --url-sons https://swinn37.github.io/AACC_Carnet-de-terrain/demo/balade-camargue/sons/` (de même pour Fontainebleau). Le modèle écrit un peu différemment à chaque passage : pour que chaque PDF soit bien l'impression du carnet HTML publié, on y a remis les textes de ce carnet (titre, récit, notes, journal), après avoir vérifié que les deux passages donnent exactement les mêmes identifications.
+
+La collection d'exemple vient des deux démos faites dans l'ordre, Fontainebleau puis Camargue, avec `--collection <dossier neuf>`, puis de `python -m carnet.collection --collection <dossier> --sortie exemple/pc-rtx5080/ma-collection.html --lien 2023-05-18=fontainebleau-8b.html --lien 2026-05-24=camargue-8b.html` (pour que la page pointe vers les carnets publiés).
 
 `node tools/video/captures.js <carnet.html> <dossier> [prefixe]` refait les captures (Playwright). `uv run --with numpy --with pillow --with beautifulsoup4 --with jinja2 --with imageio-ffmpeg python tools/video/video.py --carnet <carnet.html> --balade demo/balade-camargue --voix --partie exemple --sortie demo.mp4` monte la vidéo (`--partie presentation` pour la présentation du projet, `tout` pour les deux à la suite) : tout vient du carnet lui-même (page, journal et temps de l'agent, extraits des chants) ; la voix off est générée en local, sur le processeur, par [Pocket TTS](https://github.com/kyutai-labs/pocket-tts), chaque phrase réécoutée par Whisper pour garder la prise la plus juste (`carnet/voix.py`, la même voix que celle qui lit le carnet).

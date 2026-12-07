@@ -264,6 +264,7 @@ dialog::backdrop{background:rgba(48,56,40,.55);overflow:hidden;overscroll-behavi
       <div class="outils">
         <a class="btn plein" id="ouvrir-carnet" target="_blank" rel="noopener">Ouvrir le carnet dans un onglet</a>
         <a class="btn" id="pdf" aria-disabled="true" download>Le PDF s'imprime…</a>
+        <a class="btn" id="ouvrir-collection" target="_blank" rel="noopener" hidden>Ma collection</a>
         <button class="btn" id="ouvrir-dossier" type="button">Ouvrir le dossier</button>
       </div>
       <iframe id="carnet" title="Le carnet de la balade"></iframe>
@@ -547,6 +548,7 @@ function evenement(ev) {
       $("#table-titre").dataset.carnet = ev.titre;
       $("#carnet").src = ev.url;
       $("#ouvrir-carnet").href = ev.url;
+      if (ev.collection) { $("#ouvrir-collection").href = ev.collection; $("#ouvrir-collection").hidden = false; }
       $("#bascule").hidden = false;
       $("#encours-texte").textContent = "J'imprime le PDF";
       montrerTable("carnet");

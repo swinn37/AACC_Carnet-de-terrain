@@ -36,6 +36,8 @@ def main():
     ap.add_argument("--pdf", action="store_true", help="imprimer aussi le carnet en PDF A4 (avec Edge, Chrome ou Chromium déjà installé)")
     ap.add_argument("--url-sons", default=None, metavar="URL",
                     help="adresse en ligne du dossier des enregistrements : dans le PDF, chaque chant reçoit un QR code pour l'écouter")
+    ap.add_argument("--collection", default=None, metavar="DOSSIER",
+                    help="dossier de ta collection d'espèces, qui retient toutes tes balades (défaut : collection/ dans le cache)")
     ap.add_argument("--sans-questions", action="store_true",
                     help="ne rien demander : l'agent garde ses doutes dans le carnet (c'est aussi le cas hors d'une console)")
     ap.add_argument("--sans-voix", action="store_true",
@@ -48,13 +50,15 @@ def main():
         a.vision = None
     t = time.time()
     c = agent.run(a.balade, a.sortie, llm_spec=a.llm, lieu=a.lieu, cache_dir=a.cache, online=not a.hors_ligne,
-                  vision_check=a.vision, poser=not a.sans_questions and sys.stdin.isatty(), peinture=a.peinture)
+                  vision_check=a.vision, poser=not a.sans_questions and sys.stdin.isatty(), peinture=a.peinture,
+                  collection_dir=a.collection)
     credits_html = render.credits(a.balade)
     if not a.sans_voix:
         voix.lire_carnet(c, pathlib.Path(a.sortie) / "_atelier")
     out = pathlib.Path(a.sortie) / "carnet.html"
     render.render(c, str(out), credits_html)
     print(f"\nCarnet écrit : {out}  ({out.stat().st_size / 1e6:.1f} Mo, {time.time() - t:.0f} s au total)")
+    print("Ta collection :", out.with_name("ma-collection.html"))
     if a.pdf:
         pdf = render.to_pdf(c, str(out.with_suffix(".pdf")), credits_html, a.url_sons)
         print("Carnet à imprimer :", pdf or "échec : il faut Edge, Chrome ou Chromium sur cet ordinateur")

@@ -91,7 +91,8 @@ def test_journal_de_l_agent(carnet):
     titres = [s["title"] for s in c["journal"]]
     for etape in ("Je lis ta balade", "J'écoute les enregistrements", "Je regarde les photos", "Je n'affirme que ce que je mesure",
                   "Je garde mes doutes pour le carnet",
-                  "Je dessine la carte", "Je peins les planches", "Je consulte l'encyclopédie", "J'écris le carnet", "Je me relis"):
+                  "Je dessine la carte", "Je peins les planches", "Je consulte l'encyclopédie", "J'écris le carnet", "Je me relis",
+                  "Je range la balade dans ta collection"):
         assert etape in titres
     assert "Je relis les photos douteuses avec mes propres yeux" not in titres  # pas de modèle de vision demandé
     lu = c["journal"][0]["detail"]
@@ -109,6 +110,9 @@ def test_carnet_json_et_page(carnet):
     render.render(c, str(page))
     html = page.read_text(encoding="utf-8")
     assert len(BeautifulSoup(html, "html.parser").select("article.plate")) == 4 and "Pinson des arbres" in html
+    # première balade de la collection (rangée dans le cache de l'essai) : la couverture le dit et mène à la page
+    assert c["collection"]["texte"] == "espèces ouvrent ta collection" and (out / "ma-collection.html").exists()
+    assert 'href="ma-collection.html"' in html
 
 
 def test_balade_vide(tmp_path):
@@ -119,5 +123,5 @@ def test_balade_vide(tmp_path):
 def test_aide_de_la_ligne_de_commande():
     r = subprocess.run([sys.executable, "-m", "carnet", "--help"], cwd=ROOT, capture_output=True, text=True, timeout=60)
     assert r.returncode == 0
-    for opt in ("--sortie", "--llm", "--pdf", "--sans-questions", "--hors-ligne"):
+    for opt in ("--sortie", "--llm", "--pdf", "--sans-questions", "--hors-ligne", "--collection"):
         assert opt in r.stdout

@@ -103,6 +103,7 @@ def test_une_balade_de_bout_en_bout(base, tmp_path):
     assert d["planche"]["sci"] == "Juniperus communis" and d["planche"]["image"].startswith("/demo/")
     assert d["pdf"]["url"] == "" and d["pdf"]["erreur"]
     assert req(base + d["carnet"]["url"].split("?")[0])[1] == b"<p>carnet</p>"
+    assert d["carnet"]["collection"].split("?")[0] == d["carnet"]["url"].split("?")[0].replace("carnet.html", "ma-collection.html")
 
     # la page rechargée en cours de route rejoue tout depuis le début
     with urllib.request.urlopen(base + "/api/evenements", timeout=20) as flux:
