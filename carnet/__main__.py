@@ -23,9 +23,9 @@ def main():
     ap.add_argument("balade", help="dossier contenant les photos (JPEG avec GPS) et les enregistrements (mp3, wav, m4a...)")
     ap.add_argument("--sortie", default="sortie", help="dossier de sortie (défaut : sortie/)")
     ap.add_argument("--llm", default="ollama:ministral-3:8b",
-                    help="modèle d'écriture : ollama:<modèle>, gguf:<fichier.gguf> ou none (défaut : ollama:ministral-3:8b)")
+                    help="modèle qui enquête sur les doutes et écrit : ollama:<modèle>, gguf:<fichier.gguf> (écriture seule) ou none (défaut : ollama:ministral-3:8b)")
     ap.add_argument("--vision", default="auto",
-                    help="relecture des photos douteuses : ollama:<modèle>, gguf:<modèle>.gguf,<mmproj>.gguf ou none "
+                    help="deuxième avis visuel pendant l'enquête sur les doutes : ollama:<modèle>, gguf:<modèle>.gguf,<mmproj>.gguf ou none "
                          "(défaut : le modèle d'écriture s'il tourne dans Ollama)")
     ap.add_argument("--lieu", default=None, help="nom du lieu affiché en titre (sinon : le premier lieu-dit traversé)")
     ap.add_argument("--cache", default=None, help="dossier du cache hors-ligne (tuiles, fiches, portraits)")

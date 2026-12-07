@@ -89,7 +89,7 @@ class VisionChecker:
     def check_all(self, seen: list[dict], checklist, identifier=None) -> str:
         notes = []
         for d in seen:
-            if d["confidence"] != "à confirmer":
+            if d["confidence"] == "sûr":  # tout ce que la règle n'affirme pas avec assurance
                 continue
             try:
                 s = self.subject(d["media"].path)

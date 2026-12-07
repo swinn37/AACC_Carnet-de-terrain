@@ -98,6 +98,7 @@ def _applique(d: dict, sci: str, rang: str, cl, toi: str, confiance: str = "sûr
     if sci != d["sci"]:
         d.update(_taxo(d, sci, cl))
         d.update({"sci": sci, "rank": rang, "alternatives": []})
+    d["piste"] = None  # c'est ta réponse qui compte désormais
     d["confidence"] = confiance
     d["toi"] = toi
 
@@ -180,16 +181,16 @@ def relire(seen: list[dict], heard: list[dict], cl, cache, poser: bool) -> tuple
             print("\nJ'ai quelques doutes : réponds si tu sais, sinon appuie sur Entrée.")
 
     for d in sorted(seen, key=lambda d: d["media"].time):
-        cle, old = _empreinte(d["media"].path), d["sci"]
+        cle, old = _empreinte(d["media"].path), d.get("piste") or d["sci"]  # old : l'espèce que BioCLIP propose
         r = mem.fichiers.get(cle)  # déjà répondu pour cette photo : ta réponse prime, même si BioCLIP se croit sûr
         if r:
             souvenus.append(d["media"].path.name)
-        elif d["confidence"] == "sûr":
+        elif d["confidence"] == "sûr" and d["rank"] == "espèce":
             continue
         else:
             regle = mem.corrections.get(old)
             choix = None
-            if poser:
+            if poser and d.get("demander", True):  # après une enquête, seulement si l'agent a jugé bon de te demander
                 n_q += 1; entete()
                 choix = _question_photo(d, cl, regle)
             if choix:
@@ -223,7 +224,7 @@ def relire(seen: list[dict], heard: list[dict], cl, cache, poser: bool) -> tuple
             souvenus.append(h["media"].path.name)
         elif h["confidence"] == "sûr":
             continue
-        elif poser:
+        elif poser and h.get("demander", True):
             n_q += 1; entete()
             oui = _question_son(h, cl)
             if oui is not None:
