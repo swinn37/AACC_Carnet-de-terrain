@@ -29,7 +29,8 @@ ESSAIS = int(os.environ.get("VOIX_ESSAIS", "4"))
 # (les noms d'espèces et de lieux : graphies retenues sur 6 essais réécoutés par Whisper, en fin et en milieu de phrase)
 LEXIQUE = {"BirdNET": "Beurd-Nète", "Bird Net": "Beurd-Nète", "BioCLIP": "Bio Clip", "Ollama": "O lama", "UNESCO": "Unesco",
            "Cochevis": "Cochevi", "cochevis": "cochevi", "huppé": "hupé", "Rousserol": "Roussrol", "rousserol": "roussrol",
-           "Branchipe": "Bran-chipe", "branchipe": "bran-chipe", "halime": "alime", "Mont Ussy": "Mont-Ussy"}
+           "Branchipe": "Bran-chipe", "branchipe": "bran-chipe", "halime": "alime", "Mont Ussy": "Mont-Ussy",
+           "Néouvielle": "Né-ou-vielle"}
 FEMININ = {"heure", "heures", "espèce", "espèces", "seconde", "secondes", "minute", "minutes", "fois"}
 UNITES = ("zéro un deux trois quatre cinq six sept huit neuf dix onze douze treize quatorze quinze seize "
           "dix-sept dix-huit dix-neuf").split()

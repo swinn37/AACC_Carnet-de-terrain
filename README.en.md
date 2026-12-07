@@ -12,11 +12,11 @@
 
 Demo videos (French voice-over, also generated locally, on the CPU, with Kyutai's [Pocket TTS](https://github.com/kyutai-labs/pocket-tts)), made from notebooks produced on a Windows PC with an RTX 5080. You hear the real recorded songs. Click an image to play.
 
-| Presentation (35 s) | The app, live (67 s) | Example 1: Fontainebleau forest, 18 May 2023 | Example 2: Camargue, 24 May 2026 |
-|---|---|---|---|
-| [![Presentation](exemple/captures/fontainebleau-01-couverture.jpg)](https://swinn37.github.io/AACC_Carnet-de-terrain/#presentation) | [![The app](exemple/video/vignette-appli.jpg)](https://swinn37.github.io/AACC_Carnet-de-terrain/#appli) | [![Fontainebleau](exemple/video/vignette-fontainebleau.jpg)](https://swinn37.github.io/AACC_Carnet-de-terrain/#fontainebleau) | [![Camargue](exemple/video/vignette-camargue.jpg)](https://swinn37.github.io/AACC_Carnet-de-terrain/#camargue) |
+| Presentation (39 s) | The app, live (67 s) | Example 1: Fontainebleau forest, 18 May 2023 | Example 2: Camargue, 24 May 2026 | Example 3: Néouvielle massif, Pyrenees, 29 July 2026 |
+|---|---|---|---|---|
+| [![Presentation](exemple/captures/fontainebleau-01-couverture.jpg)](https://swinn37.github.io/AACC_Carnet-de-terrain/#presentation) | [![The app](exemple/video/vignette-appli.jpg)](https://swinn37.github.io/AACC_Carnet-de-terrain/#appli) | [![Fontainebleau](exemple/video/vignette-fontainebleau.jpg)](https://swinn37.github.io/AACC_Carnet-de-terrain/#fontainebleau) | [![Camargue](exemple/video/vignette-camargue.jpg)](https://swinn37.github.io/AACC_Carnet-de-terrain/#camargue) | [![Néouvielle](exemple/video/vignette-pyrenees.jpg)](https://swinn37.github.io/AACC_Carnet-de-terrain/#pyrenees) |
 
-Each notebook is a single self-contained HTML page, songs included, readable online: [Fontainebleau](https://swinn37.github.io/AACC_Carnet-de-terrain/exemple/pc-rtx5080/fontainebleau-8b.html) · [Camargue](https://swinn37.github.io/AACC_Carnet-de-terrain/exemple/pc-rtx5080/camargue-8b.html). The same notebooks as printable A4 PDFs: [Fontainebleau](exemple/pc-rtx5080/fontainebleau-8b.pdf) · [Camargue](exemple/pc-rtx5080/camargue-8b.pdf), with an illustrated cover, a fold-out map, a list of observations, one plate per species and the agent's log; every song is drawn as a sonogram, with a QR code that plays the recording on a phone, from the right moment.
+Each notebook is a single self-contained HTML page, songs included, readable online: [Fontainebleau](https://swinn37.github.io/AACC_Carnet-de-terrain/exemple/pc-rtx5080/fontainebleau-8b.html) · [Camargue](https://swinn37.github.io/AACC_Carnet-de-terrain/exemple/pc-rtx5080/camargue-8b.html) · [Néouvielle](https://swinn37.github.io/AACC_Carnet-de-terrain/exemple/pc-rtx5080/pyrenees-8b.html). The same notebooks as printable A4 PDFs: [Fontainebleau](exemple/pc-rtx5080/fontainebleau-8b.pdf) · [Camargue](exemple/pc-rtx5080/camargue-8b.pdf) · [Néouvielle](exemple/pc-rtx5080/pyrenees-8b.pdf), with an illustrated cover, a fold-out map, a list of observations, one plate per species and the agent's log; every song is drawn as a sonogram, with a QR code that plays the recording on a phone, from the right moment.
 
 ![The printed Camargue notebook: cover, map, list, plates, songs](exemple/captures/camargue-09-pdf.jpg)
 
@@ -86,16 +86,17 @@ After investigating, the agent asks you, in the console or in the app with the p
 
 ## Your collection, from one walk to the next
 
-Every notebook files its walk in a local collection (`collection.json` and thumbnails in the cache, or `--collection <folder>`): each new species gets a "Première fois !" stamp, a bird heard for the first time "Premier chant", a first photo "Première photo", and the others say since when and how many times you met them. The cover links to `ma-collection.html`, a page in the same style with every walk and every species (where, when, how many times). Only species-level identifications marked "sûr" or "probable" count; first times follow the dates of the walks, not the order they were run. Example: the two demo walks, Fontainebleau then Camargue, [`exemple/pc-rtx5080/ma-collection.html`](https://swinn37.github.io/AACC_Carnet-de-terrain/exemple/pc-rtx5080/ma-collection.html).
+Every notebook files its walk in a local collection (`collection.json` and thumbnails in the cache, or `--collection <folder>`): each new species gets a "Première fois !" stamp, a bird heard for the first time "Premier chant", a first photo "Première photo", and the others say since when and how many times you met them. The cover links to `ma-collection.html`, a page in the same style with every walk and every species (where, when, how many times). Only species-level identifications marked "sûr" or "probable" count; first times follow the dates of the walks, not the order they were run. Example: the three demo walks, Fontainebleau, Camargue then Néouvielle (44 species), [`exemple/pc-rtx5080/ma-collection.html`](https://swinn37.github.io/AACC_Carnet-de-terrain/exemple/pc-rtx5080/ma-collection.html).
 
 ## Sending a notebook to someone
 
 The notebook is already a single file: watercolours, map, sonograms, bird songs, the reading aloud and the fonts are all inside, nothing is loaded from elsewhere. What is left is what only works on your own machine, and `python -m carnet.partage sortie/carnet.html` writes a copy ready to send: the link to *Ma collection* is dropped (that page lives on your machine only), the notebook speaks of its author in the third person, and the file is named for a mailbox — `Carnet de terrain - Forêt de Fontainebleau - 18 mai 2023.html`. If your mail service limits attachments, `--max 5` goes under 5 MB, least damage first: smaller watercolours, then a duller voice, then no voice at all — the recordings and their sonograms are never touched. `--sans-voix` drops the reading aloud in one go, `--partager` writes that copy right after the notebook, and in the app the **« Envoyer à un ami »** button prepares it.
 
-## Results on two real walks
+## Results on three real walks
 
 - **Fontainebleau forest** (a real iNaturalist walk, 12 CC-BY photos with position and time put back in the EXIF, and 6 bird recordings from the same forest): photos 9/12 right (best lead), songs 6/6; the notebook claims 6 species and 3 genera, all right. The agent never sees the species names; they are only used to score it afterwards (`tools/score_demo.py`). The three missed photos no longer produce a wrong species: the agent stops at the family or higher and gives its lead.
 - **Camargue** (another iNaturalist walk along the salt-marsh dyke, 14 photos, 6 recordings): photos 14/14 (one only claimed as "plant", under 70%), songs 5/6 (the bittern's very low boom is missed).
+- **Néouvielle massif, Pyrenees** (a third iNaturalist walk at 2,000 m between two mountain lakes, 14 photos, and 6 bird recordings made in the Pyrenees): photos 12/14, songs 6/6. BioCLIP mistakes Bourgat's eryngo, a blue Pyrenean thistle, for a mite gall, and the notebook only claims "animal", "à confirmer"; the Pyrenean lousewort, found nowhere else, is right.
 
 **Benchmark of 200 photos and 60 songs never seen**: random research-grade iNaturalist observations made in France in 2026, newer than BioCLIP 2's training and excluded from the place-and-season frequencies ([`tools/eval_2026.json`](tools/eval_2026.json); `python tools/eval_2026.py run` downloads the media and measures again).
 
@@ -108,7 +109,7 @@ The notebook is already a single file: watercolours, map, sonograms, bird songs,
 
 ## The app: drop your walk, watch the agent work
 
-Double-click **`lancer-appli.bat`** (same setup as the demo below): the app opens in your browser. Drop your walk's folder, or pick one of the two example walks, and watch the agent live: its log written step by step, your photos laid on the table and turned one by one into watercolours, its questions with the photo shown large or the right passage of the recording, then the finished notebook with its PDF and a button that prepares a copy to send to a friend.
+Double-click **`lancer-appli.bat`** (same setup as the demo below): the app opens in your browser. Drop your walk's folder, or pick one of the three example walks, and watch the agent live: its log written step by step, your photos laid on the table and turned one by one into watercolours, its questions with the photo shown large or the right passage of the recording, then the finished notebook with its PDF and a button that prepares a copy to send to a friend.
 
 ![The app while painting: the agent's log on the left, the Camargue photos turning into watercolours one by one](exemple/captures/appli-peinture.jpg)
 
@@ -145,21 +146,21 @@ Your walk photos tell where you go and when, often near home. Here, no photo and
 
 ## Timings on a real PC
 
-Test PC: Windows 11, **NVIDIA RTX 5080** (16 GB), Ryzen 7 9800X3D, 64 GB RAM, Ollama 0.40, Ministral 3 8B Q4; models unloaded before each notebook (loading included), no text cached. Details: [`exemple/pc-rtx5080/machine.txt`](exemple/pc-rtx5080/machine.txt) and the `.log` files.
+Test PC: Windows 11, **NVIDIA RTX 5080** (16 GB), Ryzen 7 9800X3D, 64 GB RAM, Ollama 0.40, Ministral 3 8B Q4; models unloaded before each notebook (loading included), no text cached; the GPU was free, but other programs were open on the PC (the same notebooks measured earlier on an idle PC took 144 and 156 s). Details: [`exemple/pc-rtx5080/machine.txt`](exemple/pc-rtx5080/machine.txt) and the `.log` files.
 
-| Step | Fontainebleau (12 photos, 6 songs) | Camargue (14 photos, 6 songs) |
-|---|---|---|
-| Listening (BirdNET, CPU) | 13.5 s | 13.2 s |
-| Photos (BioCLIP 2 on the RTX 5080, loading included) | 17.9 s | 17.7 s |
-| Investigating doubts (Ministral 3 8B, tool calls, loading included) | 10.6 s (19 tools) | 15.2 s (25 tools) |
-| Map | 0.6 s | 0.1 s |
-| Watercolours (FLUX.2 [klein] 4B, loading and BioCLIP check included), portraits, sonograms | 88.6 s | 96.8 s |
-| Writing (Ministral 3 8B, 146 and 145 tokens/s) | 10.5 s | 10.9 s |
-| **Whole notebook, without the voice** | **144 s** | **156 s** |
-| Reading aloud (Pocket TTS on the CPU, every sentence checked by Whisper on the GPU) | 154 s (6 min of listening) | 155 s (6 min of listening) |
-| **Total, voice included** | **298 s** | **311 s** |
+| Step | Fontainebleau (12 photos, 6 songs) | Camargue (14 photos, 6 songs) | Néouvielle (14 photos, 6 songs) |
+|---|---|---|---|
+| Listening (BirdNET, CPU) | 16.0 s | 15.8 s | 15.8 s |
+| Photos (BioCLIP 2 on the RTX 5080, loading included) | 21.6 s | 21.6 s | 21.3 s |
+| Investigating doubts (Ministral 3 8B, tool calls, loading included) | 11.5 s (19 tools) | 16.2 s (25 tools) | 21.1 s (38 tools) |
+| Map | 0.6 s | 0.1 s | 0.2 s |
+| Watercolours (FLUX.2 [klein] 4B, loading and BioCLIP check included), portraits, sonograms | 98.7 s | 107.8 s | 106.9 s |
+| Writing (Ministral 3 8B, 128, 128 and 146 tokens/s) | 10.9 s | 12.2 s | 9.9 s |
+| **Whole notebook, without the voice** | **161 s** | **175 s** | **177 s** |
+| Reading aloud (Pocket TTS on the CPU, every sentence checked by Whisper on the GPU) | 148 s (6 min of listening) | 157 s (6 min of listening) | 129 s (6 min of listening) |
+| **Total, voice included** | **309 s** | **332 s** | **306 s** |
 
-With `--sans-voix` the notebook is ready in two and a half minutes; with the classic filter too (`--peinture opencv`), in a little over a minute. Without a GPU (4-core cloud container, Ministral 3 8B at 2.4 tokens/s), about 15 minutes.
+With `--sans-voix` the notebook is ready in about three minutes; with the classic filter too (`--peinture opencv`), in a little over a minute. Without a GPU (4-core cloud container, Ministral 3 8B at 2.4 tokens/s), about 15 minutes.
 
 ## Known limitations
 

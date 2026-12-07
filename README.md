@@ -6,7 +6,7 @@
 
 **Tu rentres de balade avec des photos et des chants d'oiseaux enregistrés au téléphone. Ton PC en fait un carnet naturaliste illustré : planches à l'aquarelle, chants dessinés à l'encre et écoutables, carte peinte de ton itinéraire, notes écrites comme par un naturaliste. Tout tourne sur ta machine : tes photos et tes sons ne la quittent jamais.**
 
-| Ce que tu rapportes de la balade | Ce que ton PC en fait, 2 min 36 s plus tard |
+| Ce que tu rapportes de la balade | Ce que ton PC en fait, 2 min 55 s plus tard |
 |---|---|
 | ![Le dossier de la balade, tel qu'il sort du téléphone](exemple/captures/00-dossier-balade.jpg) | ![Deux planches du carnet : goéland railleur et sterne naine, peints à l'aquarelle](exemple/captures/00-carnet-fini.jpg) |
 | 14 photos, 6 enregistrements. Aucun nom d'espèce, aucun classement. | Les deux premières photos, devenues des planches : espèce, heure, lieu, certitude, et l'aquarelle peinte d'après la photo. |
@@ -17,20 +17,21 @@
 
 Vidéos de démo, montées à partir des carnets produits sur un PC Windows avec une RTX 5080 : une présentation du projet, l'appli filmée pendant une vraie balade, puis une vidéo par balade, qui montre seulement le carnet obtenu. On y entend les vrais chants enregistrés, et une voix off faite elle aussi en local, sur le processeur, avec [Pocket TTS](https://github.com/kyutai-labs/pocket-tts) de Kyutai. Clique sur une image pour lancer la vidéo.
 
-| Présentation (35 s) | L'appli en direct (67 s) | Exemple 1 : forêt de Fontainebleau, 18 mai 2023 | Exemple 2 : Camargue, 24 mai 2026 |
-|---|---|---|---|
-| [![Présentation](exemple/captures/fontainebleau-01-couverture.jpg)](https://swinn37.github.io/AACC_Carnet-de-terrain/#presentation) | [![L'appli](exemple/video/vignette-appli.jpg)](https://swinn37.github.io/AACC_Carnet-de-terrain/#appli) | [![Fontainebleau](exemple/video/vignette-fontainebleau.jpg)](https://swinn37.github.io/AACC_Carnet-de-terrain/#fontainebleau) | [![Camargue](exemple/video/vignette-camargue.jpg)](https://swinn37.github.io/AACC_Carnet-de-terrain/#camargue) |
+| Présentation (39 s) | L'appli en direct (67 s) | Exemple 1 : forêt de Fontainebleau, 18 mai 2023 | Exemple 2 : Camargue, 24 mai 2026 | Exemple 3 : massif du Néouvielle, 29 juillet 2026 |
+|---|---|---|---|---|
+| [![Présentation](exemple/captures/fontainebleau-01-couverture.jpg)](https://swinn37.github.io/AACC_Carnet-de-terrain/#presentation) | [![L'appli](exemple/video/vignette-appli.jpg)](https://swinn37.github.io/AACC_Carnet-de-terrain/#appli) | [![Fontainebleau](exemple/video/vignette-fontainebleau.jpg)](https://swinn37.github.io/AACC_Carnet-de-terrain/#fontainebleau) | [![Camargue](exemple/video/vignette-camargue.jpg)](https://swinn37.github.io/AACC_Carnet-de-terrain/#camargue) | [![Néouvielle](exemple/video/vignette-pyrenees.jpg)](https://swinn37.github.io/AACC_Carnet-de-terrain/#pyrenees) |
 
-Fichiers vidéo dans le dépôt : [présentation](exemple/video/carnet-de-terrain-presentation.mp4) · [l'appli](exemple/video/carnet-de-terrain-appli.mp4) · [Fontainebleau](exemple/video/carnet-de-terrain-fontainebleau.mp4) · [Camargue](exemple/video/carnet-de-terrain-camargue.mp4).
+Fichiers vidéo dans le dépôt : [présentation](exemple/video/carnet-de-terrain-presentation.mp4) · [l'appli](exemple/video/carnet-de-terrain-appli.mp4) · [Fontainebleau](exemple/video/carnet-de-terrain-fontainebleau.mp4) · [Camargue](exemple/video/carnet-de-terrain-camargue.mp4) · [Néouvielle](exemple/video/carnet-de-terrain-pyrenees.mp4).
 
-Carnets complets : chacun est une seule page HTML, lisible directement en ligne avec les chants : [Fontainebleau](https://swinn37.github.io/AACC_Carnet-de-terrain/exemple/pc-rtx5080/fontainebleau-8b.html) · [Camargue](https://swinn37.github.io/AACC_Carnet-de-terrain/exemple/pc-rtx5080/camargue-8b.html). Ils ont tous été produits sur le PC de test, avec les deux tailles de Ministral 3 :
+Carnets complets : chacun est une seule page HTML, lisible directement en ligne avec les chants : [Fontainebleau](https://swinn37.github.io/AACC_Carnet-de-terrain/exemple/pc-rtx5080/fontainebleau-8b.html) · [Camargue](https://swinn37.github.io/AACC_Carnet-de-terrain/exemple/pc-rtx5080/camargue-8b.html) · [Néouvielle](https://swinn37.github.io/AACC_Carnet-de-terrain/exemple/pc-rtx5080/pyrenees-8b.html). Ils ont tous été produits sur le PC de test, avec Ministral 3 8B, et les deux premiers aussi avec le 14B :
 
 | Balade | Ministral 3 8B (par défaut) | Ministral 3 14B |
 |---|---|---|
 | Forêt de Fontainebleau : 12 photos, 6 enregistrements, 7 h 21 de marche | [fontainebleau-8b.html](exemple/pc-rtx5080/fontainebleau-8b.html) | [fontainebleau-14b.html](exemple/pc-rtx5080/fontainebleau-14b.html) |
 | Camargue, digue des salins : 14 photos, 6 enregistrements, 1 h 10 de marche | [camargue-8b.html](exemple/pc-rtx5080/camargue-8b.html) | [camargue-14b.html](exemple/pc-rtx5080/camargue-14b.html) |
+| Massif du Néouvielle, du lac de Cap-de-Long au lac d'Orédon : 14 photos, 6 enregistrements, 3 h 31 de marche | [pyrenees-8b.html](exemple/pc-rtx5080/pyrenees-8b.html) | |
 
-Les mêmes carnets, à imprimer (PDF A4, 4 à 5 Mo) : [Fontainebleau](exemple/pc-rtx5080/fontainebleau-8b.pdf) · [Camargue](exemple/pc-rtx5080/camargue-8b.pdf). Couverture illustrée, carte dépliée à l'italienne, relevé des observations, une planche par espèce, journal de l'agent ; chaque chant est dessiné en sonogramme, avec un QR code qui fait jouer l'enregistrement sur le téléphone, à partir du bon passage.
+Les mêmes carnets, à imprimer (PDF A4, 4 à 5 Mo) : [Fontainebleau](exemple/pc-rtx5080/fontainebleau-8b.pdf) · [Camargue](exemple/pc-rtx5080/camargue-8b.pdf) · [Néouvielle](exemple/pc-rtx5080/pyrenees-8b.pdf). Couverture illustrée, carte dépliée à l'italienne, relevé des observations, une planche par espèce, journal de l'agent ; chaque chant est dessiné en sonogramme, avec un QR code qui fait jouer l'enregistrement sur le téléphone, à partir du bon passage.
 
 ![Le carnet de Camargue imprimé : couverture, carte, relevé, planches, chants](exemple/captures/camargue-09-pdf.jpg)
 
@@ -46,6 +47,8 @@ Captures du rendu réel (carnets 8B) :
 | Une fauvette à la fois photographiée et entendue | Le journal de l'agent, étape par étape |
 | ![Téléphone](exemple/captures/fontainebleau-07-telephone-couverture.jpg) | ![Téléphone, planche](exemple/captures/camargue-08-telephone-planche.jpg) |
 | Sur téléphone | |
+| ![Carte du Néouvielle](exemple/captures/pyrenees-02-carte.jpg) | ![Planches du Néouvielle](exemple/captures/pyrenees-03-planches.jpg) |
+| Dans les Pyrénées : d'un lac à l'autre, 7 km reconstitués sur les sentiers | Lézard, criquet, accenteur : ce qui n'est pas sûr s'arrête à la famille, avec sa piste |
 
 Toutes les captures sont dans [`exemple/captures/`](exemple/captures/).
 
@@ -171,7 +174,7 @@ Après chaque carnet, l'agent range la balade dans ta collection et la compare �
 - les autres disent depuis quand elles sont là : « Dans ta collection depuis le 18 mai 2023 (Forêt de Fontainebleau) · 2e rencontre » ;
 - la couverture compte les premières fois, et ce chiffre ouvre la page **Ma collection** (`ma-collection.html`, à côté du carnet) : tes balades, puis toutes tes espèces par groupe, avec leur aquarelle, la date et le lieu de la première rencontre, et le nombre de balades où tu les as croisées.
 
-Avec les deux démos faites dans l'ordre, le carnet de Camargue compte 18 premières fois et une retrouvaille : le rossignol philomèle, déjà entendu à Fontainebleau. Voir [la collection des deux balades](https://swinn37.github.io/AACC_Carnet-de-terrain/exemple/pc-rtx5080/ma-collection.html).
+Avec les trois démos faites dans l'ordre, le carnet de Camargue compte 18 premières fois et une retrouvaille : le rossignol philomèle, déjà entendu à Fontainebleau ; celui du Néouvielle en compte 14, et la collection atteint 44 espèces en trois balades. Voir [la collection des trois balades](https://swinn37.github.io/AACC_Carnet-de-terrain/exemple/pc-rtx5080/ma-collection.html).
 
 Les règles du jeu :
 
@@ -195,7 +198,7 @@ Si ta messagerie limite les pièces jointes, `--max 5` descend sous 5 Mo en abî
 
 Le carnet peut aussi écrire cette copie dans la foulée, avec `--partager` (sans dépasser 9 Mo ; `--partager 5` pour une autre limite). Dans l'appli, le bouton **« Envoyer à un ami »** la prépare et la propose à enregistrer.
 
-## Résultats sur deux vraies balades
+## Résultats sur trois vraies balades
 
 ### Forêt de Fontainebleau
 
@@ -240,9 +243,20 @@ La deuxième démo change tout : saison, milieu, et surtout des oiseaux photogra
 
 La fauvette mélanocéphale, photographiée et entendue, n'a qu'une planche : photo, sonogramme et deux scores. BirdNET entend aussi trois espèces de plus, qu'on ne peut pas vérifier (bergeronnette printanière, rossignol philomèle, fauvette des jardins).
 
+### Massif du Néouvielle (Pyrénées)
+
+La troisième démo monte à 2 000 m. Le 29 juillet 2026, un naturaliste d'iNaturalist a marché du lac de Cap-de-Long au lac d'Orédon, dans le massif du Néouvielle (Hautes-Pyrénées) ; on a pris 14 de ses photos (CC BY) : fleurs de montagne, papillons, un criquet, un lézard, trois oiseaux. Les 6 enregistrements ont été faits dans les Pyrénées par d'autres naturalistes (Hautes-Pyrénées, Ariège, Aude, Canigó). Carnet complet : [pyrenees-8b.html](exemple/pc-rtx5080/pyrenees-8b.html), tableau détaillé : [pyrenees-8b-score.md](exemple/pc-rtx5080/pyrenees-8b-score.md).
+
+| | Justes à l'espèce | Ce qui rate |
+|---|---|---|
+| Photos | **12/14** | le panicaut de Bourgat, un chardon bleu des Pyrénées : BioCLIP y voit une galle d'acarien (*Aceria*), le deuxième avis une plante, et le carnet n'affirme que « animal », « à confirmer » ; le grand nacré s'arrête à la famille des Nymphalidés, avec une mélitée pour piste. L'œdipode à ailes rouges reste la meilleure piste, mais un recadrage fait basculer BioCLIP : le carnet s'arrête à la famille des criquets |
+| Chants | **6/6** | rien : troglodyte, accenteur mouchet, chocard à bec jaune, rougequeue noir, mésange noire et bec-croisé des sapins sont trouvés ; la mésange et le bec-croisé, entendus faiblement, restent « à confirmer » |
+
+La pédiculaire des Pyrénées, une plante qu'on ne trouve que dans ces montagnes, est trouvée : l'agent écarte sa voisine, la pédiculaire arquée, parce qu'elle n'est jamais observée dans la région. L'accenteur mouchet et le rougequeue noir, photographiés et entendus, n'ont chacun qu'une planche. BirdNET entend aussi un pinson des arbres, qu'on ne peut pas vérifier.
+
 ### Sur 200 photos et 60 chants jamais vus
 
-Deux balades, c'est trop peu pour savoir si un réglage aide vraiment ou s'il tombe juste par hasard. Les choix de l'agent sont donc mesurés sur un témoin : 200 photos (70 plantes, 50 insectes, 30 oiseaux, des champignons, araignées, reptiles, amphibiens, mollusques, mammifères et poissons) et 60 enregistrements d'oiseaux, tirés au hasard parmi les observations validées par les naturalistes d'iNaturalist, faites en France en 2026. Aucun modèle ne les a vues : elles sont plus récentes que l'entraînement de BioCLIP 2, et l'année 2026 est exclue des fréquences par lieu et par mois. La liste est dans [`tools/eval_2026.json`](tools/eval_2026.json) ; `python tools/eval_2026.py run` télécharge les médias dans le cache et refait la mesure, `--code` la refait sur une autre version du projet.
+Trois balades, c'est trop peu pour savoir si un réglage aide vraiment ou s'il tombe juste par hasard. Les choix de l'agent sont donc mesurés sur un témoin : 200 photos (70 plantes, 50 insectes, 30 oiseaux, des champignons, araignées, reptiles, amphibiens, mollusques, mammifères et poissons) et 60 enregistrements d'oiseaux, tirés au hasard parmi les observations validées par les naturalistes d'iNaturalist, faites en France en 2026. Aucun modèle ne les a vues : elles sont plus récentes que l'entraînement de BioCLIP 2, et l'année 2026 est exclue des fréquences par lieu et par mois. La liste est dans [`tools/eval_2026.json`](tools/eval_2026.json) ; `python tools/eval_2026.py run` télécharge les médias dans le cache et refait la mesure, `--code` la refait sur une autre version du projet.
 
 | | Avant | Après |
 |---|---|---|
@@ -266,7 +280,7 @@ Les données hors-ligne se refont avec `tools/build_frequences.py` (une heure et
 
 ## L'appli : glisse ta balade, regarde l'agent travailler
 
-Double-clic sur **`lancer-appli.bat`** (même installation que la démo, ci-dessous) : l'appli s'ouvre dans ton navigateur. Tu y glisses le dossier de ta balade, ou tu choisis une des deux balades d'exemple, et tu vois l'agent travailler en direct :
+Double-clic sur **`lancer-appli.bat`** (même installation que la démo, ci-dessous) : l'appli s'ouvre dans ton navigateur. Tu y glisses le dossier de ta balade, ou tu choisis une des trois balades d'exemple, et tu vois l'agent travailler en direct :
 
 - **son journal s'écrit étape par étape** dans la marge, avec l'outil employé et le temps passé, et la dernière ligne de ce qu'il est en train de faire ;
 - **tes photos sont posées sur la table, puis chacune se change en aquarelle** dès qu'elle est peinte, avec son étiquette d'herbier (numéro, nom, nom latin, heure, certitude) ; les oiseaux seulement entendus arrivent avec leur portrait et leur sonogramme, qu'on clique pour écouter ;
@@ -322,27 +336,27 @@ Tes photos de balade disent où tu vas et quand, souvent près de chez toi. Ici,
 
 ## Temps mesurés sur un vrai PC
 
-PC de test : Windows 11, **NVIDIA RTX 5080** (16 Go), Ryzen 7 9800X3D, 64 Go de RAM, Ollama 0.40, Ministral 3 8B en Q4. Les modèles étaient déchargés avant chaque carnet (leur chargement est compté), aucun texte n'était en cache ; seules la carte, les fiches et les portraits de la région étaient déjà téléchargés. Détail complet : [`exemple/pc-rtx5080/machine.txt`](exemple/pc-rtx5080/machine.txt) et les journaux `.log`.
+PC de test : Windows 11, **NVIDIA RTX 5080** (16 Go), Ryzen 7 9800X3D, 64 Go de RAM, Ollama 0.40, Ministral 3 8B en Q4. Les modèles étaient déchargés avant chaque carnet (leur chargement est compté), aucun texte n'était en cache ; seules la carte, les fiches et les portraits de la région étaient déjà téléchargés. La carte graphique était libre, mais d'autres programmes restaient ouverts sur le PC : les mêmes carnets, mesurés plus tôt sur un PC au repos, prenaient 15 à 20 s de moins (144 et 156 s). Détail complet : [`exemple/pc-rtx5080/machine.txt`](exemple/pc-rtx5080/machine.txt) et les journaux `.log`.
 
-| Étape | Fontainebleau (12 photos, 6 sons) | Camargue (14 photos, 6 sons) |
-|---|---|---|
-| Écoute (BirdNET, processeur) | 13,5 s | 13,2 s |
-| Photos (BioCLIP 2 sur la RTX 5080, chargement compris) | 17,9 s | 17,7 s |
-| Enquête sur les doutes (Ministral 3 8B, appels d'outils, chargement compris) | 10,6 s (3 photos, 2 chants, 19 outils) | 15,2 s (4 photos, 2 chants, 25 outils) |
-| Carte | 0,6 s | 0,1 s |
-| Aquarelles (FLUX.2 [klein] 4B, chargement et relecture par BioCLIP compris), portraits, sonogrammes | 88,6 s | 96,8 s |
-| Écriture (Ministral 3 8B, 146 et 145 jetons/s) | 10,5 s | 10,9 s |
-| **Carnet complet, sans la voix** | **144 s** | **156 s** |
-| Lecture à voix haute (Pocket TTS sur le processeur, chaque phrase réécoutée par Whisper sur la carte) | 154 s (6 min d'écoute, 5 phrases relues) | 155 s (6 min d'écoute, 5 phrases relues) |
-| **Total, voix comprise** | **298 s** | **311 s** |
+| Étape | Fontainebleau (12 photos, 6 sons) | Camargue (14 photos, 6 sons) | Néouvielle (14 photos, 6 sons) |
+|---|---|---|---|
+| Écoute (BirdNET, processeur) | 16,0 s | 15,8 s | 15,8 s |
+| Photos (BioCLIP 2 sur la RTX 5080, chargement compris) | 21,6 s | 21,6 s | 21,3 s |
+| Enquête sur les doutes (Ministral 3 8B, appels d'outils, chargement compris) | 11,5 s (3 photos, 2 chants, 19 outils) | 16,2 s (4 photos, 2 chants, 25 outils) | 21,1 s (7 photos, 3 chants, 38 outils) |
+| Carte | 0,6 s | 0,1 s | 0,2 s |
+| Aquarelles (FLUX.2 [klein] 4B, chargement et relecture par BioCLIP compris), portraits, sonogrammes | 98,7 s | 107,8 s | 106,9 s |
+| Écriture (Ministral 3 8B, 128, 128 et 146 jetons/s) | 10,9 s | 12,2 s | 9,9 s |
+| **Carnet complet, sans la voix** | **161 s** | **175 s** | **177 s** |
+| Lecture à voix haute (Pocket TTS sur le processeur, chaque phrase réécoutée par Whisper sur la carte) | 148 s (6 min d'écoute, 6 phrases relues) | 157 s (6 min d'écoute, 8 phrases relues) | 129 s (6 min d'écoute, 5 phrases relues) |
+| **Total, voix comprise** | **309 s** | **332 s** | **306 s** |
 
-Deux étapes pèsent le plus. La lecture à voix haute tourne sur le processeur, en parallèle sur quatre cœurs : Pocket TTS dit 6 minutes de texte, Whisper réécoute chaque phrase, et l'agent fait relire celles où un nom est mal entendu. La peinture vient ensuite : FLUX.2 [klein] 4B peint une planche en 4 s environ, et chaque aquarelle est relue par BioCLIP (repeinte si l'espèce n'y est plus reconnaissable). Avec `--sans-voix`, le carnet est prêt en deux minutes et demie ; avec en plus le filtre classique (`--peinture opencv`), la peinture prend une vingtaine de secondes et le carnet un peu plus d'une minute.
+Deux étapes pèsent le plus. La lecture à voix haute tourne sur le processeur, en parallèle sur quatre cœurs : Pocket TTS dit 6 minutes de texte, Whisper réécoute chaque phrase, et l'agent fait relire celles où un nom est mal entendu. La peinture vient ensuite : FLUX.2 [klein] 4B peint une planche en 4 s environ, et chaque aquarelle est relue par BioCLIP (repeinte si l'espèce n'y est plus reconnaissable). Avec `--sans-voix`, le carnet est prêt en trois minutes environ ; avec en plus le filtre classique (`--peinture opencv`), la peinture prend une vingtaine de secondes et le carnet un peu plus d'une minute.
 
 Sur la carte graphique, l'écriture n'est plus le goulot : ce sont la voix, la peinture, la reconnaissance des photos et l'écoute. Pour comparer, le même carnet prend environ 15 minutes sans carte graphique (conteneur cloud à 4 cœurs, Ministral 3 8B à 2,4 jetons/s). Le 14B tient aussi dans les 16 Go de la RTX 5080 ; ses carnets ont été faits pendant que d'autres programmes utilisaient la carte, leurs temps ne sont donc pas représentatifs (journaux dans le même dossier).
 
 ## Qualité des textes : 8B ou 14B ?
 
-Les notes des quatre carnets du 3 décembre ont été relues une à une (les carnets 8B ont été refaits le 7 décembre avec la version finale : leurs notes, réécrites par le même modèle, ont le même genre de défauts, comme une bergeronnette printanière « présence rare » ou une phrase qui déraille, « confirme sa nicheuse »). L'agent ne donne aux modèles que des faits (l'observation et la fiche Wikipédia), écrit lui-même l'heure, le lieu et les doutes, et retire toute phrase qui cite un chiffre absent des faits. Il reste des petites erreurs que ce garde-fou ne voit pas :
+Les notes des quatre carnets du 3 décembre ont été relues une à une (les carnets 8B ont été refaits le 7 décembre avec la version finale : leurs notes, réécrites par le même modèle, ont le même genre de défauts, comme une bergeronnette printanière « présence rare en Europe occidentale »). L'agent ne donne aux modèles que des faits (l'observation et la fiche Wikipédia), écrit lui-même l'heure, le lieu et les doutes, et retire toute phrase qui cite un chiffre absent des faits. Il reste des petites erreurs que ce garde-fou ne voit pas :
 
 - **8B** : délaie davantage et glisse parfois l'heure et le lieu dans la note ; quelques glissements (« en Europe » quand la fiche dit « en France », « présence rare » pour une espèce commune) et un récit qui passe du « j'ai vu » au passif.
 - **14B** : écrit plus fluidement et colle mieux à la fiche sur plusieurs notes, mais fait les trois erreurs de fait les plus graves (une sterne « bien distincte des Laridés » alors qu'elle en fait partie, une échasse « d'Australie et d'Amérique ») et suit moins bien les consignes du récit (présent au lieu du passé, météo inventée).
@@ -351,7 +365,7 @@ Le 8B reste le choix par défaut : il est plus rapide, et le 14B n'est pas plus 
 
 ## Limites connues
 
-- BioCLIP 2 se trompe sur les photos où le sujet est peu visible (genévrier pris de loin) ou sur les hybrides rares (alisier de Fontainebleau) ; l'agent s'arrête alors au genre, à la famille ou plus haut, et donne sa piste. Le prix de cette prudence : des espèces justes mais sous les 70 % ne sont affirmées qu'au genre (23 sur les 200 photos du témoin).
+- BioCLIP 2 se trompe sur les photos où le sujet est peu visible (genévrier pris de loin) ou sur les hybrides rares (alisier de Fontainebleau), et prend parfois une plante pour la galle qu'un acarien y fait (panicaut de Bourgat) ; l'agent s'arrête alors au genre, à la famille ou plus haut, et donne sa piste. Le prix de cette prudence : des espèces justes mais sous les 70 % ne sont affirmées qu'au genre (23 sur les 200 photos du témoin).
 - L'enquête de Ministral reste prudente par construction : elle ne peut que s'arrêter plus haut que les mesures ou te demander, jamais affirmer davantage. Sans raison donnée par un outil, elle a tendance à vouloir remonter ; le garde-fou le lui refuse.
 - BirdNET rate les sons très graves (butor étoilé) et certains chants faibles : sur le témoin, 8 enregistrements sur 60 restent sans la bonne espèce. Il annonce aussi des oiseaux en plus, souvent vraiment présents au fond de l'enregistrement, mais invérifiables.
 - Les anciens noms sont reconnus pour les oiseaux (33 synonymes vérifiés sur iNaturalist, `tools/build_synonymes.py`) et pour les genres dont BioCLIP connaît les deux noms. Ailleurs, un genre renommé récemment peut encore faire retomber l'agent sur le genre.
@@ -388,13 +402,15 @@ La justesse des modèles eux-mêmes se mesure à part, sur le témoin de 200 pho
 
 ## Crédits
 
-Photos et sons des démos : voir [`demo/balade-fontainebleau/CREDITS.md`](demo/balade-fontainebleau/CREDITS.md) et [`demo/balade-camargue/CREDITS.md`](demo/balade-camargue/CREDITS.md). Liste des espèces de France : iNaturalist. Carte : © contributeurs OpenStreetMap (ODbL), tuiles OpenFreeMap. Fiches : Wikipédia (CC BY-SA). Polices : Caveat et IM Fell English (SIL OFL). Modèles : BirdNET (CC BY-NC-SA 4.0), BioCLIP 2 (MIT), Ministral 3 (Apache 2.0), FLUX.2 [klein] 4B de Black Forest Labs (Apache 2.0), Whisper d'OpenAI (MIT, via faster-whisper). Voix du carnet et des vidéos : Pocket TTS de Kyutai (modèle français, CC BY 4.0), voix « Estelle » (CC0).
+Photos et sons des démos : voir [`demo/balade-fontainebleau/CREDITS.md`](demo/balade-fontainebleau/CREDITS.md) et [`demo/balade-camargue/CREDITS.md`](demo/balade-camargue/CREDITS.md) et [`demo/balade-pyrenees/CREDITS.md`](demo/balade-pyrenees/CREDITS.md). Liste des espèces de France : iNaturalist. Carte : © contributeurs OpenStreetMap (ODbL), tuiles OpenFreeMap. Fiches : Wikipédia (CC BY-SA). Polices : Caveat et IM Fell English (SIL OFL). Modèles : BirdNET (CC BY-NC-SA 4.0), BioCLIP 2 (MIT), Ministral 3 (Apache 2.0), FLUX.2 [klein] 4B de Black Forest Labs (Apache 2.0), Whisper d'OpenAI (MIT, via faster-whisper). Voix du carnet et des vidéos : Pocket TTS de Kyutai (modèle français, CC BY 4.0), voix « Estelle » (CC0).
 
 ## Refaire les captures, les PDF et les vidéos
 
-Les PDF de démo viennent de `python -m carnet demo/balade-camargue --sortie sortie-camargue --lieu "Camargue" --sans-questions --pdf --url-sons https://swinn37.github.io/AACC_Carnet-de-terrain/demo/balade-camargue/sons/` (de même pour Fontainebleau) : chaque PDF publié sort du même passage que le carnet HTML publié (le modèle écrit un peu différemment à chaque passage).
+Les balades de démo se refont avec `python tools/fetch_demo_walk.py fontainebleau` (ou `camargue`, `pyrenees`) : photos et chants iNaturalist sous licence libre, heure et position remises dans l'EXIF, crédits et vérité dans le dossier.
 
-La collection d'exemple vient des deux démos faites dans l'ordre, Fontainebleau puis Camargue, avec `--collection <dossier neuf>`, puis de `python -m carnet.collection --collection <dossier> --sortie exemple/pc-rtx5080/ma-collection.html --lien 2023-05-18=fontainebleau-8b.html --lien 2026-05-24=camargue-8b.html` (pour que la page pointe vers les carnets publiés).
+Les PDF de démo viennent de `python -m carnet demo/balade-camargue --sortie sortie-camargue --lieu "Camargue" --sans-questions --pdf --url-sons https://swinn37.github.io/AACC_Carnet-de-terrain/demo/balade-camargue/sons/` (de même pour Fontainebleau et le Néouvielle, `--lieu "Massif du Néouvielle"`) : chaque PDF publié sort du même passage que le carnet HTML publié (le modèle écrit un peu différemment à chaque passage).
+
+La collection d'exemple vient des trois démos faites dans l'ordre, Fontainebleau, Camargue puis Néouvielle, avec `--collection <dossier neuf>`, puis de `python -m carnet.collection --collection <dossier> --sortie exemple/pc-rtx5080/ma-collection.html --lien 2023-05-18=fontainebleau-8b.html --lien 2026-05-24=camargue-8b.html --lien 2026-07-29=pyrenees-8b.html` (pour que la page pointe vers les carnets publiés).
 
 `node tools/video/captures.js <carnet.html> <dossier> [prefixe]` refait les captures (Playwright). Dans l'environnement du carnet, `python tools/video/video.py --carnet <carnet.html> --balade demo/balade-camargue --voix --partie exemple --sortie demo.mp4` monte la vidéo (`--partie presentation` pour la présentation du projet, `tout` pour les deux à la suite ; ailleurs, `uv run --with numpy --with pillow --with beautifulsoup4 --with jinja2 --with imageio-ffmpeg python tools/video/video.py ...` marche aussi) : tout vient du carnet lui-même (page, journal et temps de l'agent, extraits des chants) ; la voix off est générée en local, sur le processeur, par [Pocket TTS](https://github.com/kyutai-labs/pocket-tts), chaque phrase réécoutée par Whisper pour garder la prise la plus juste (`carnet/voix.py`, la même voix que celle qui lit le carnet).
 

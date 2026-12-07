@@ -92,6 +92,15 @@ def waveform_svg(mp3: pathlib.Path, w=240, h=56) -> str:
 
 
 MAX_MO = 9.5  # une vidéo jointe doit rester sous 10 Mo
+ARTICLES = {"massif": "le", "forêt": "la", "bois": "le", "parc": "le", "vallée": "la", "marais": "le", "plateau": "le", "réserve": "la"}
+
+
+def dans(lieu: str) -> str:
+    """« en Camargue », mais « dans la forêt de Fontainebleau », « dans le massif du Néouvielle »."""
+    mot, _, reste = lieu.partition(" ")
+    art = ARTICLES.get(mot.lower())
+    # ponytail: une poignée de noms communs ; un lieu qui n'y est pas garde « en »
+    return f"dans {art} {mot.lower()} {reste}".strip() if art else f"en {lieu}"
 
 
 def main():
@@ -172,7 +181,7 @@ def main():
         NARR = {k: v for k, v in NARR.items() if k in ("cover", "map", "plates", "song", "mot")}
         lieu = sous_titre.split("·")[-1].strip()  # ne pas redire « balade » ni le lieu s'ils sont déjà dans le titre
         NARR["cover"] = (("Voici le carnet" if titre.lower().startswith("balade") else "Voici le carnet de la balade") + f" : {titre}"
-                         + ("" if lieu.lower() in titre.lower() else f", en {lieu}")
+                         + ("" if lieu.lower() in titre.lower() else f", {dans(lieu)}")
                          + ". Il s'ouvre sur le récit de la journée, et les chiffres de la balade.")
     voice = {}
     if a.voix:
