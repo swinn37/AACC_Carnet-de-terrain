@@ -417,6 +417,10 @@ python -m pytest
 
 La justesse des modèles eux-mêmes se mesure à part, sur le témoin de 200 photos et 60 chants décrit plus haut.
 
+## Licence
+
+Le code de ce dépôt est sous licence MIT ([`LICENSE`](LICENSE)). Les modèles téléchargés au premier lancement, les photos, les sons et les données des démos gardent leurs propres licences, listées ci-dessous.
+
 ## Crédits
 
 Photos et sons des démos : voir [`demo/balade-fontainebleau/CREDITS.md`](demo/balade-fontainebleau/CREDITS.md) et [`demo/balade-camargue/CREDITS.md`](demo/balade-camargue/CREDITS.md) et [`demo/balade-pyrenees/CREDITS.md`](demo/balade-pyrenees/CREDITS.md). Liste des espèces de France : iNaturalist. Carte : © contributeurs OpenStreetMap (ODbL), tuiles OpenFreeMap. Fiches : Wikipédia (CC BY-SA). Polices : Caveat et IM Fell English (SIL OFL). Modèles : BirdNET (CC BY-NC-SA 4.0), BioCLIP 2 (MIT), Ministral 3 (Apache 2.0), FLUX.2 [klein] 4B de Black Forest Labs (Apache 2.0), Whisper d'OpenAI (MIT, via faster-whisper). Voix du carnet et des vidéos : Pocket TTS de Kyutai (modèle français, CC BY 4.0), voix « Estelle » (CC0).
