@@ -71,16 +71,21 @@ def _to_world(geom: dict, tx: int, ty: int):
 
 
 def _path_d(geom, fx, closed=True) -> str:
+    """Le tracé SVG d'une géométrie ; "" si elle est vide (un « MZ » seul, le navigateur le signale en erreur)."""
     out = []
     polys = getattr(geom, "geoms", [geom])
     for g in polys:
+        if g.is_empty:  # une couche tout entière hors du cadre de la carte
+            continue
         if g.geom_type == "Polygon":
             for ring in [g.exterior, *g.interiors]:
                 pts = [fx(x, y) for x, y in ring.coords]
-                out.append("M" + "L".join(f"{a:.1f},{b:.1f}" for a, b in pts) + "Z")
+                if len(pts) >= 3:
+                    out.append("M" + "L".join(f"{a:.1f},{b:.1f}" for a, b in pts) + "Z")
         elif g.geom_type == "LineString":
             pts = [fx(x, y) for x, y in g.coords]
-            out.append("M" + "L".join(f"{a:.1f},{b:.1f}" for a, b in pts))
+            if len(pts) >= 2:
+                out.append("M" + "L".join(f"{a:.1f},{b:.1f}" for a, b in pts))
         elif hasattr(g, "geoms"):
             out.append(_path_d(g, fx, closed))
     return "".join(out)
@@ -208,18 +213,21 @@ def build_map(points: list[dict], cache_dir, width: int = 1100, online: bool = T
         if cls in cover:
             col, op = WASH[cls]
             d = _path_d(merged(cover[cls]), fx)
-            parts.append(f'<g opacity="{op * 0.55:.2f}" filter="url(#wash2)"><path d="{d}" fill="{col}"/></g>')
-            parts.append(f'<g opacity="{op:.2f}" filter="url(#wash)"><path d="{d}" fill="{col}"/></g>')
+            if d:
+                parts.append(f'<g opacity="{op * 0.55:.2f}" filter="url(#wash2)"><path d="{d}" fill="{col}"/></g>')
+                parts.append(f'<g opacity="{op:.2f}" filter="url(#wash)"><path d="{d}" fill="{col}"/></g>')
     if water:
         d = _path_d(merged(water), fx)
-        parts.append(f'<g opacity="0.8" filter="url(#wash)"><path d="{d}" fill="#8fb8cf"/></g>')
+        if d:
+            parts.append(f'<g opacity="0.8" filter="url(#wash)"><path d="{d}" fill="#8fb8cf"/></g>')
     parts.append('<g filter="url(#ink)" fill="none" stroke-linecap="round" opacity="0.7">')
     for cls in ("path", "track", "service", "minor", "tertiary", "secondary"):
         if cls in roads:
             wdt, dash, col = ROADS[cls]
             d = _path_d(unary_union(roads[cls]).intersection(clip), fx)
             da = f' stroke-dasharray="{dash}"' if dash else ""
-            parts.append(f'<path d="{d}" stroke="{col}" stroke-width="{wdt}"{da} opacity="0.75"/>')
+            if d:
+                parts.append(f'<path d="{d}" stroke="{col}" stroke-width="{wdt}"{da} opacity="0.75"/>')
     parts.append("</g>")
     # route: a soft red wash under a dotted ink line
     rd = _path_d(route_ls, fx)
