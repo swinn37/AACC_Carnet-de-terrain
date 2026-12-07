@@ -6,6 +6,11 @@
 
 **Tu rentres de balade avec des photos et des chants d'oiseaux enregistrés au téléphone. Ton PC en fait un carnet naturaliste illustré : planches à l'aquarelle, chants dessinés à l'encre et écoutables, carte peinte de ton itinéraire, notes écrites comme par un naturaliste. Tout tourne sur ta machine : tes photos et tes sons ne la quittent jamais.**
 
+| Ce que tu rapportes de la balade | Ce que ton PC en fait, 2 min 36 s plus tard |
+|---|---|
+| ![Le dossier de la balade, tel qu'il sort du téléphone](exemple/captures/00-dossier-balade.jpg) | ![Deux planches du carnet : goéland railleur et sterne naine, peints à l'aquarelle](exemple/captures/00-carnet-fini.jpg) |
+| 14 photos, 6 enregistrements. Aucun nom d'espèce, aucun classement. | Les deux premières photos, devenues des planches : espèce, heure, lieu, certitude, et l'aquarelle peinte d'après la photo. |
+
 **[Page du projet : vidéos, carnets complets, installation](https://swinn37.github.io/AACC_Carnet-de-terrain/)**
 
 ## Voir le résultat

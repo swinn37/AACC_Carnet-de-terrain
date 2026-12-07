@@ -5,47 +5,125 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Carnet de terrain : ta balade devient un carnet naturaliste, sur ton PC</title>
 <meta name="description" content="Photos et chants d'oiseaux de ta balade transformés en carnet naturaliste illustré, entièrement en local.">
+<meta property="og:title" content="Carnet de terrain">
+<meta property="og:description" content="Un dossier de photos et de sons entre, un carnet naturaliste illustré sort. Tout se passe sur ta machine.">
+<meta property="og:image" content="https://swinn37.github.io/AACC_Carnet-de-terrain/exemple/captures/00-carnet-fini.jpg">
+<meta property="og:type" content="website">
 <style>
 @font-face{font-family:"Caveat";src:url(carnet/static/fonts/caveat.woff2) format("woff2")}
 @font-face{font-family:"Fell";src:url(carnet/static/fonts/fell.woff2) format("woff2")}
 @font-face{font-family:"Fell";font-style:italic;src:url(carnet/static/fonts/fell-italic.woff2) format("woff2")}
-:root{--papier:#f3ead8;--encre:#3b2f24;--brun:#7a5a3a;--vert:#2f5d46;--trait:#d8c7a6}
+:root{--papier:#f3ead8;--encre:#3b2f24;--brun:#7a5a3a;--vert:#2f5d46;--trait:#d8c7a6;--rouge:#8c2f39}
 *{box-sizing:border-box}
 body{margin:0;background:var(--papier);color:var(--encre);font:19px/1.6 "Fell",Georgia,serif}
-main{max-width:1080px;margin:0 auto;padding:48px 24px 80px}
-h1,h2{font-family:"Caveat",cursive;font-weight:700;line-height:1.1;margin:0}
+main{max-width:1080px;margin:0 auto;padding:40px 24px 80px}
+h1,h2,h3{font-family:"Caveat",cursive;font-weight:700;line-height:1.1;margin:0}
 h1{font-size:clamp(56px,9vw,96px)}
-h2{font-size:44px;margin:64px 0 16px;border-bottom:1px dashed var(--trait);padding-bottom:6px}
-.accroche{font-size:23px;max-width:46em;margin:12px 0 24px}
-.pastille{display:inline-block;font-family:"Caveat",cursive;font-size:24px;color:var(--vert);border:1px dashed var(--vert);border-radius:10px;padding:2px 14px;margin:0 8px 8px 0}
-.videos{display:grid;gap:28px}
+h2{font-size:44px;margin:72px 0 16px;border-bottom:1px dashed var(--trait);padding-bottom:6px}
+h3{font-size:28px}
+a{color:var(--vert)}
 figure{margin:0}
-video{width:100%;border-radius:8px;background:#000;box-shadow:0 6px 24px rgba(60,40,20,.18)}
 figcaption{font-style:italic;color:var(--brun);margin-top:6px}
+
+/* en-tête */
+.accroche{font-size:23px;max-width:44em;margin:14px 0 8px}
+.accroche strong{white-space:nowrap}
+.boutons{margin:22px 0 10px}
+.bouton,.carnets a{display:inline-block;font-family:"Caveat",cursive;font-size:27px;color:#fff;background:var(--vert);border-radius:10px;padding:6px 18px;margin:6px 10px 6px 0;text-decoration:none}
+.bouton.creux{background:transparent;color:var(--vert);border:2px solid var(--vert);padding:4px 16px}
+.pastille{display:inline-block;font-family:"Caveat",cursive;font-size:24px;color:var(--vert);border:1px dashed var(--vert);border-radius:10px;padding:2px 14px;margin:0 8px 8px 0}
+
+/* le bandeau avant / après */
+.bascule{display:grid;grid-template-columns:1fr auto 1fr;align-items:start;gap:18px;margin:34px 0 10px;width:min(1320px,100vw - 40px);position:relative;left:50%;transform:translateX(-50%)}
+.bascule figure{margin:0}
+.bascule img{width:100%;height:auto;display:block;border-radius:8px;border:1px solid var(--trait);box-shadow:0 8px 28px rgba(60,40,20,.2)}
+.etiquette{font-family:"Caveat",cursive;font-size:30px;line-height:1.1;margin:0 0 8px}
+.etiquette small{display:block;font-family:"Fell",Georgia,serif;font-size:16px;font-style:italic;color:var(--brun)}
+.fleche{text-align:center;font-family:"Caveat",cursive;color:var(--vert);line-height:1.15;align-self:center;max-width:150px}
+.fleche .trait{font-size:52px;display:block}
+.fleche .duree{font-size:30px;display:block;white-space:nowrap}
+.fleche small{display:block;font-family:"Fell",Georgia,serif;font-size:15px;font-style:italic;color:var(--brun);max-width:9em;margin:4px auto 0}
+
+/* les étapes */
+.etapes{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:18px;margin-top:22px}
+.etape{border:1px dashed var(--trait);border-radius:10px;padding:14px 16px 16px;background:rgba(255,250,240,.55);display:flex;flex-direction:column}
+.etape .num{font-family:"Caveat",cursive;font-size:26px;color:var(--vert);display:block}
+.etape p{margin:6px 0 10px;font-size:17px}
+.etape .outil{font-size:14px;font-style:italic;color:var(--brun);margin-top:auto;margin-bottom:0}
+
+/* chiffres */
+.chiffres{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px;margin:26px 0 0;padding:0;list-style:none}
+.chiffres li{border-left:3px solid var(--trait);padding-left:14px}
+.chiffres b{display:block;font-family:"Caveat",cursive;font-size:38px;color:var(--vert);line-height:1}
+.chiffres span{font-size:16px}
+
+/* médias */
+.videos{display:grid;gap:28px}
+.videos-exemples{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:24px;margin-top:28px}
+video{width:100%;border-radius:8px;background:#000;box-shadow:0 6px 24px rgba(60,40,20,.18)}
 .grille{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:22px}
 .grille img,.apercu{width:100%;border-radius:6px;box-shadow:0 4px 16px rgba(60,40,20,.15)}
 .grille img{max-height:420px;object-fit:cover;object-position:top}
-.carnets a,.bouton{display:inline-block;font-family:"Caveat",cursive;font-size:27px;color:#fff;background:var(--vert);border-radius:10px;padding:6px 18px;margin:6px 10px 6px 0;text-decoration:none}
 table{border-collapse:collapse;width:100%;font-size:17px}
 td,th{border-bottom:1px solid var(--trait);padding:6px 8px;text-align:left;vertical-align:top}
 pre{background:#fffaf0;border:1px solid var(--trait);border-radius:8px;padding:14px;overflow:auto;font-size:15px}
-a{color:var(--vert)}
 footer{margin-top:64px;font-size:15px;color:var(--brun)}
+
+@media (max-width:760px){
+  .bascule{grid-template-columns:1fr;gap:10px;width:auto;left:auto;transform:none}
+  .fleche{display:flex;align-items:center;justify-content:center;gap:12px;max-width:none;margin:10px 0}
+  .fleche .trait{transform:rotate(90deg);font-size:36px}
+  .fleche small{margin:0;text-align:left;max-width:12em}
+  h2{font-size:36px;margin-top:54px}
+}
 </style>
 </head>
 <body>
 <main>
 <h1>Carnet de terrain</h1>
-<p class="accroche">Tu rentres de balade avec des photos et des chants d'oiseaux enregistrés au téléphone. Ton PC en fait un carnet naturaliste illustré : planches à l'aquarelle, chants dessinés à l'encre et écoutables, carte peinte de ton itinéraire, notes écrites comme par un naturaliste. <strong>Tout tourne sur ta machine : tes photos et tes sons ne la quittent jamais.</strong></p>
-<span class="pastille">BirdNET : écoute</span><span class="pastille">BioCLIP 2 : regarde</span><span class="pastille">Ministral 3 : enquête et écrit</span><span class="pastille">FLUX.2 [klein] : peint</span><span class="pastille">Pocket TTS : lit</span><span class="pastille">100 % local</span>
-<p><a class="bouton" href="https://github.com/swinn37/AACC_Carnet-de-terrain">Le code sur GitHub</a></p>
+<p class="accroche">Tu rentres de balade avec un dossier de photos et de sons enregistrés au téléphone. Ton PC en fait un carnet naturaliste illustré : chaque espèce identifiée et peinte à l'aquarelle, les chants dessinés à l'encre et écoutables d'un clic, ton itinéraire sur une carte peinte, le récit de la journée écrit à la main. <strong>Deux minutes et demie</strong>, et pas une photo ne quitte ta machine.</p>
+
+<div class="bascule">
+  <figure>
+    <p class="etiquette">Ce que tu rapportes<small>Le dossier, tel qu'il sort du téléphone</small></p>
+    <img src="exemple/captures/00-dossier-balade.jpg" alt="Un dossier d'ordinateur : 14 photos aux noms de fichiers et 6 enregistrements" width="1690" height="1110">
+    <figcaption>14 photos, 6 enregistrements. Aucun nom d'espèce, aucun classement.</figcaption>
+  </figure>
+  <p class="fleche"><span class="duree">2 min 36 s</span><span class="trait">→</span><small>sur ton PC, sans connexion ni compte</small></p>
+  <figure>
+    <p class="etiquette">Ce que ton PC en fait<small>Les deux premières photos, devenues des planches</small></p>
+    <a href="exemple/pc-rtx5080/camargue-8b.html"><img src="exemple/captures/00-carnet-fini.jpg" alt="Deux planches du carnet : goéland railleur et sterne naine, peints à l'aquarelle, nommés, datés, situés" width="1690" height="1110"></a>
+    <figcaption>Espèce, heure, lieu, certitude — et l'aquarelle peinte d'après ta photo.</figcaption>
+  </figure>
+</div>
+
+<p class="boutons"><a class="bouton" href="exemple/pc-rtx5080/camargue-8b.html">Ouvrir le carnet de Camargue</a><a class="bouton creux" href="#presentation">La vidéo, 35 s</a><a class="bouton creux" href="https://github.com/swinn37/AACC_Carnet-de-terrain">Le code sur GitHub</a></p>
+<p><span class="pastille">BirdNET : écoute</span><span class="pastille">BioCLIP 2 : regarde</span><span class="pastille">Ministral 3 : enquête et écrit</span><span class="pastille">FLUX.2 [klein] : peint</span><span class="pastille">Pocket TTS : lit</span><span class="pastille">100 % local</span></p>
 
 <h2>En vidéo</h2>
 <div class="videos">
-<figure id="presentation"><video controls preload="metadata" poster="exemple/captures/fontainebleau-01-couverture.jpg" src="exemple/video/carnet-de-terrain-presentation.mp4"></video><figcaption>Présentation (35 s)</figcaption></figure>
+<figure id="presentation"><video controls preload="metadata" poster="exemple/captures/fontainebleau-01-couverture.jpg" src="exemple/video/carnet-de-terrain-presentation.mp4"></video><figcaption>Présentation du projet (35 s)</figcaption></figure>
+</div>
+<div class="videos-exemples">
 <figure id="fontainebleau"><video controls preload="metadata" poster="exemple/video/vignette-fontainebleau.jpg" src="exemple/video/carnet-de-terrain-fontainebleau.mp4"></video><figcaption>Exemple 1 : forêt de Fontainebleau, 18 mai 2023. 12 photos, 6 enregistrements, carnet complet en 144 s sur une RTX 5080, enquête de l'agent et aquarelles peintes par IA comprises, puis 154 s pour le lire à voix haute.</figcaption></figure>
 <figure id="camargue"><video controls preload="metadata" poster="exemple/video/vignette-camargue.jpg" src="exemple/video/carnet-de-terrain-camargue.mp4"></video><figcaption>Exemple 2 : Camargue, 24 mai 2026. 14 photos, 6 enregistrements, carnet complet en 156 s, puis 155 s pour le lire à voix haute.</figcaption></figure>
 </div>
+
+<h2>Ce qui se passe entre les deux</h2>
+<p>Un agent mène la balade de bout en bout. Il choisit ses outils, vérifie ce qu'il avance, et note tout dans un journal imprimé à la fin du carnet.</p>
+<div class="etapes">
+  <div class="etape"><span class="num">1</span><h3>Il écoute</h3><p>Chaque enregistrement est passé au crible : quels oiseaux chantent, à quel moment.</p><p class="outil">BirdNET 2.4, sur le processeur</p></div>
+  <div class="etape"><span class="num">2</span><h3>Il regarde</h3><p>Plantes, insectes, oiseaux, champignons : 950 000 espèces en mémoire.</p><p class="outil">BioCLIP 2, sur la carte graphique</p></div>
+  <div class="etape"><span class="num">3</span><h3>Il enquête</h3><p>Quand il doute : il recadre la photo, compare deux candidats, réécoute le chant. S'il hésite encore, il te demande.</p><p class="outil">Ministral 3 8B, qui appelle lui-même les outils</p></div>
+  <div class="etape"><span class="num">4</span><h3>Il peint</h3><p>Une aquarelle par photo, relue ensuite : l'espèce doit y rester reconnaissable.</p><p class="outil">FLUX.2 [klein] 4B, puis BioCLIP 2</p></div>
+  <div class="etape"><span class="num">5</span><h3>Il écrit, puis il lit</h3><p>Le récit de la journée à partir des seuls faits, puis le carnet lu à voix haute.</p><p class="outil">Ministral 3 8B, Pocket TTS, Whisper</p></div>
+</div>
+<ul class="chiffres">
+  <li><b>84 %</b><span>des photos identifiées à la bonne espèce, sur 200 photos d'iNaturalist que les modèles n'avaient jamais vues</span></li>
+  <li><b>52/60</b><span>chants où la bonne espèce est trouvée, sur 60 enregistrements jamais entendus</span></li>
+  <li><b>6 modèles</b><span>qui tournent tous sur ta machine : rien n'est envoyé, rien n'est facturé</span></li>
+</ul>
+<p>Sur deux vraies balades : <strong>9/12</strong> photos et <strong>6/6</strong> chants justes à Fontainebleau, <strong>14/14</strong> photos et <strong>5/6</strong> chants en Camargue. Chaque identification affiche sa certitude (« sûr », « probable », « à confirmer ») : l'agent n'affirme l'espèce qu'à partir de 70 %, sinon il s'arrête au genre, à la famille, et le dit.</p>
 
 <h2>Les carnets complets</h2>
 <p>Chaque carnet est une seule page HTML : ouvre-la et clique sur un sonogramme pour écouter le chant.</p>
@@ -68,7 +146,7 @@ footer{margin-top:64px;font-size:15px;color:var(--brun)}
 </div>
 <figure style="margin-top:22px"><img class="apercu" loading="lazy" src="exemple/captures/appli-peinture.jpg" alt="L'appli pendant la peinture"><figcaption>L'appli locale (lancer-appli.bat) pendant la peinture : le journal de l'agent à gauche, les photos de la Camargue qui deviennent des aquarelles une à une</figcaption></figure>
 
-<h2>Ce que fait l'agent</h2>
+<h2>Ce que fait l'agent, en détail</h2>
 <table>
 <tr><th>Étape</th><th>Outil local</th></tr>
 <tr><td>Lire la balade : heure et lieu de chaque photo, position des sons</td><td>EXIF, horodatage</td></tr>
@@ -84,7 +162,6 @@ footer{margin-top:64px;font-size:15px;color:var(--brun)}
 <tr><td>Se souvenir de toutes tes balades : premières fois tamponnées dans le carnet, page « Ma collection »</td><td>ta collection, dans un dossier local</td></tr>
 <tr><td>Lire le carnet à voix haute, chaque phrase réécoutée pour bien dire les noms</td><td>Pocket TTS (Kyutai) sur le processeur, Whisper sur la carte graphique</td></tr>
 </table>
-<p>Sur deux vraies balades : <strong>9/12</strong> photos et <strong>6/6</strong> chants justes à Fontainebleau, <strong>14/14</strong> photos et <strong>5/6</strong> chants en Camargue. Sur 200 photos et 60 chants d'iNaturalist que les modèles n'avaient jamais vus : <strong>84 %</strong> des photos justes à l'espèce (meilleure piste), la bonne espèce trouvée dans <strong>52</strong> chants sur 60. Chaque identification affiche sa certitude (« sûr », « probable », « à confirmer »).</p>
 
 <h2>L'installer</h2>
 <p>Sous Windows, avec <a href="https://ollama.com">Ollama</a> installé : télécharge le dépôt, puis double-clic sur <strong>lancer-demo.bat</strong>. Il installe tout (Python 3.11, PyTorch pour la carte NVIDIA, Ministral 3 8B), fabrique le carnet de Fontainebleau (page HTML et PDF à imprimer) et l'ouvre. Environ 4 minutes d'installation, puis le premier carnet.</p>
