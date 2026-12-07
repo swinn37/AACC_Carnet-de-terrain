@@ -266,6 +266,8 @@ dialog::backdrop{background:rgba(48,56,40,.55);overflow:hidden;overscroll-behavi
         <a class="btn plein" id="ouvrir-carnet" target="_blank" rel="noopener">Ouvrir le carnet dans un onglet</a>
         <a class="btn" id="pdf" aria-disabled="true" download>Le PDF s'imprime…</a>
         <a class="btn" id="ouvrir-collection" target="_blank" rel="noopener" hidden>Ma collection</a>
+        <button class="btn" id="partager" type="button" title="Une copie en un seul fichier, à envoyer à qui tu veux">Envoyer à un ami</button>
+        <a class="btn" id="envoi" download hidden></a>
         <button class="btn" id="ouvrir-dossier" type="button">Ouvrir le dossier</button>
       </div>
       <iframe id="carnet" title="Le carnet de la balade"></iframe>
@@ -510,6 +512,7 @@ function evenement(ev) {
       $("#encours").hidden = false; $("#nouvelle").hidden = true; $("#bascule").hidden = true;
       $("#vue-arret").hidden = true; $("#carnet").removeAttribute("src");
       $("#pdf").setAttribute("aria-disabled", "true"); $("#pdf").removeAttribute("href"); $("#pdf").textContent = "Le PDF s'imprime…";
+      pretAEnvoyer(null);
       $("#encours-texte").textContent = "Je me mets au travail"; $("#console").textContent = "";
       montrerTable("table"); montrer("atelier");
       break;
@@ -562,6 +565,7 @@ function evenement(ev) {
     case "voix":  // la même page, avec le bouton « Écouter le carnet »
       $("#carnet").src = ev.url;
       $("#ouvrir-carnet").href = ev.url;
+      pretAEnvoyer(null);  // le carnet a changé : la copie à envoyer est à refaire, avec la voix dedans
       break;
     case "erreur":
       etape("Je m'arrête", ev.message, "", secondes(ev.t - debut), "erreur");
@@ -586,6 +590,33 @@ setInterval(() => {
 $("#nouvelle").addEventListener("click", () => montrer("accueil"));
 $("#arret-retour").addEventListener("click", () => montrer("accueil"));
 $("#ouvrir-dossier").addEventListener("click", () => post("/api/ouvrir"));
+
+/* ---------- le carnet à envoyer : une copie en un seul fichier, qui s'ouvre chez n'importe qui ---------- */
+function pretAEnvoyer(fichier) {
+  const bouton = $("#partager"), lien = $("#envoi");
+  bouton.hidden = !!fichier;
+  bouton.removeAttribute("aria-disabled");
+  bouton.textContent = "Envoyer à un ami";
+  lien.hidden = !fichier;
+  if (fichier) {
+    lien.href = fichier.url; lien.download = fichier.nom;
+    lien.textContent = `Enregistrer le carnet à envoyer (${fichier.taille})`;
+    lien.title = fichier.nom;
+  }
+}
+$("#partager").addEventListener("click", async () => {
+  const bouton = $("#partager");
+  bouton.setAttribute("aria-disabled", "true");
+  bouton.textContent = "Je prépare le fichier…";
+  try {
+    const r = await (await post("/api/partager")).json();
+    if (r.ok) pretAEnvoyer(r);
+    else { pretAEnvoyer(null); bouton.textContent = r.raison || "Je n'y arrive pas"; }
+  } catch (e) {
+    pretAEnvoyer(null);
+    bouton.textContent = "Je n'y arrive pas";
+  }
+});
 
 /* ---------- les questions de l'agent ---------- */
 const dlg = $("#question");

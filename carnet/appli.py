@@ -26,7 +26,7 @@ import urllib.parse
 import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-from . import evenements, render, voix
+from . import evenements, partage, render, voix
 from .ingest import PHOTO_EXT, SOUND_EXT
 
 HERE = pathlib.Path(__file__).parent
@@ -75,6 +75,8 @@ class Atelier:
         self.reponses: queue.Queue = queue.Queue()
         self.question = None
         self.seul = False
+        self.carnet: pathlib.Path | None = None  # le carnet écrit, que le bouton « envoyer à un ami » recopie
+        self.partage = threading.Lock()
         self._console = 0.0
 
     # --- événements -------------------------------------------------------------------------------------
@@ -121,7 +123,7 @@ class Atelier:
         if self.fil and self.fil.is_alive():
             return False
         with self.cond:
-            self.events, self.tour, self.seul = [], self.tour + 1, False
+            self.events, self.tour, self.seul, self.carnet = [], self.tour + 1, False, None
             self.cond.notify_all()
         self.fil = threading.Thread(target=self._travail, args=(balade, lieu), daemon=True)
         self.fil.start()
@@ -143,6 +145,7 @@ class Atelier:
             credits = render.credits(balade)
             html = out / "carnet.html"
             render.render(c, str(html), credits)
+            self.carnet = html
             self.publier({"type": "carnet", "url": url(html) + f"?v={int(time.time())}", "titre": c["titre"],
                           "date": c["date"], "lieu": c["lieu"], "especes": len(c["entries"]),
                           "collection": url(out / "ma-collection.html") + f"?v={int(time.time())}"})
@@ -360,6 +363,16 @@ def handler(atelier: Atelier, port: int):
             if chemin == "/api/seul":
                 atelier.laisser_seul()
                 return self._json({"ok": True})
+            if chemin == "/api/partager":  # une copie à envoyer : un seul fichier, qui s'ouvre chez n'importe qui
+                if not (atelier.carnet and atelier.carnet.is_file()):
+                    return self._json({"ok": False, "raison": "Le carnet n'est pas encore écrit."}, 409)
+                try:
+                    with atelier.partage:  # deux clics de suite n'écrivent pas le même fichier en même temps
+                        r = partage.partager(atelier.carnet, max_mo=9.0)  # la limite la plus courante des messageries
+                except Exception as ex:
+                    traceback.print_exc()
+                    return self._json({"ok": False, "raison": str(ex) or ex.__class__.__name__}, 500)
+                return self._json({"ok": True, "url": url(r["chemin"]), "nom": r["nom"], "taille": partage.mo(r["octets"])})
             if chemin == "/api/ouvrir":  # le dossier du carnet, dans l'explorateur de fichiers
                 ev = next((e for e in reversed(atelier.events) if e["type"] == "debut"), None)
                 if ev and pathlib.Path(ev["sortie"]).is_dir():

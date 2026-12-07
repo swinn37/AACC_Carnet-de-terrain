@@ -88,6 +88,10 @@ After investigating, the agent asks you, in the console or in the app with the p
 
 Every notebook files its walk in a local collection (`collection.json` and thumbnails in the cache, or `--collection <folder>`): each new species gets a "Première fois !" stamp, a bird heard for the first time "Premier chant", a first photo "Première photo", and the others say since when and how many times you met them. The cover links to `ma-collection.html`, a page in the same style with every walk and every species (where, when, how many times). Only species-level identifications marked "sûr" or "probable" count; first times follow the dates of the walks, not the order they were run. Example: the two demo walks, Fontainebleau then Camargue, [`exemple/pc-rtx5080/ma-collection.html`](https://swinn37.github.io/AACC_Carnet-de-terrain/exemple/pc-rtx5080/ma-collection.html).
 
+## Sending a notebook to someone
+
+The notebook is already a single file: watercolours, map, sonograms, bird songs, the reading aloud and the fonts are all inside, nothing is loaded from elsewhere. What is left is what only works on your own machine, and `python -m carnet.partage sortie/carnet.html` writes a copy ready to send: the link to *Ma collection* is dropped (that page lives on your machine only), the notebook speaks of its author in the third person, and the file is named for a mailbox — `Carnet de terrain - Forêt de Fontainebleau - 18 mai 2023.html`. If your mail service limits attachments, `--max 5` goes under 5 MB, least damage first: smaller watercolours, then a duller voice, then no voice at all — the recordings and their sonograms are never touched. `--sans-voix` drops the reading aloud in one go, `--partager` writes that copy right after the notebook, and in the app the **« Envoyer à un ami »** button prepares it.
+
 ## Results on two real walks
 
 - **Fontainebleau forest** (a real iNaturalist walk, 12 CC-BY photos with position and time put back in the EXIF, and 6 bird recordings from the same forest): photos 9/12 right (best lead), songs 6/6; the notebook claims 6 species and 3 genera, all right. The agent never sees the species names; they are only used to score it afterwards (`tools/score_demo.py`). The three missed photos no longer produce a wrong species: the agent stops at the family or higher and gives its lead.
@@ -104,7 +108,7 @@ Every notebook files its walk in a local collection (`collection.json` and thumb
 
 ## The app: drop your walk, watch the agent work
 
-Double-click **`lancer-appli.bat`** (same setup as the demo below): the app opens in your browser. Drop your walk's folder, or pick one of the two example walks, and watch the agent live: its log written step by step, your photos laid on the table and turned one by one into watercolours, its questions with the photo shown large or the right passage of the recording, then the finished notebook with its PDF.
+Double-click **`lancer-appli.bat`** (same setup as the demo below): the app opens in your browser. Drop your walk's folder, or pick one of the two example walks, and watch the agent live: its log written step by step, your photos laid on the table and turned one by one into watercolours, its questions with the photo shown large or the right passage of the recording, then the finished notebook with its PDF and a button that prepares a copy to send to a friend.
 
 ![The app while painting: the agent's log on the left, the Camargue photos turning into watercolours one by one](exemple/captures/appli-peinture.jpg)
 
@@ -161,7 +165,7 @@ With `--sans-voix` the notebook is ready in two and a half minutes; with the cla
 
 ## Automated tests
 
-About 130 tests check the notebook's logic without a GPU, without a network and without downloading any model: BioCLIP, BirdNET and Ollama are replaced by stand-ins that answer what they are told. They run on every change, on GitHub, on Windows and Linux (badge at the top). They cover reading a walk (EXIF time zone and GPS, GPX), recognition decisions (no species from another continent, place and season, old names, stopping at the genus), the investigation's guard rails, the questions and memory, the number safeguard, the map on hand-made tiles, watercolour filter and sonograms, HTML and PDF layout, reading aloud, the agent end to end on a mini-walk, and the local app.
+About 135 tests check the notebook's logic without a GPU, without a network and without downloading any model: BioCLIP, BirdNET and Ollama are replaced by stand-ins that answer what they are told. They run on every change, on GitHub, on Windows and Linux (badge at the top). They cover reading a walk (EXIF time zone and GPS, GPX), recognition decisions (no species from another continent, place and season, old names, stopping at the genus), the investigation's guard rails, the questions and memory, the number safeguard, the map on hand-made tiles, watercolour filter and sonograms, HTML and PDF layout, reading aloud, the copy prepared to be sent, the agent end to end on a mini-walk, and the local app.
 
 ```
 pip install -r tests/requirements.txt
