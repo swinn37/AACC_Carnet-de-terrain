@@ -5,9 +5,7 @@
 from __future__ import annotations
 
 import argparse
-import html
 import pathlib
-import re
 import sys
 import time
 
@@ -49,12 +47,7 @@ def main():
     t = time.time()
     c = agent.run(a.balade, a.sortie, llm_spec=a.llm, lieu=a.lieu, cache_dir=a.cache, online=not a.hors_ligne,
                   vision_check=a.vision, poser=not a.sans_questions and sys.stdin.isatty(), peinture=a.peinture)
-    credits = pathlib.Path(a.balade) / "CREDITS.md"
-    credits_html = ""
-    if credits.exists():
-        rows = [r for r in credits.read_text(encoding="utf-8").splitlines() if r.startswith("| ") and "---" not in r and "Fichier" not in r]
-        credits_html = "Balade de démonstration : " + " ; ".join(
-            html.escape(re.sub(r"\s*\|\s*", " · ", r.strip("| "))) for r in rows)
+    credits_html = render.credits(a.balade)
     out = pathlib.Path(a.sortie) / "carnet.html"
     render.render(c, str(out), credits_html)
     print(f"\nCarnet écrit : {out}  ({out.stat().st_size / 1e6:.1f} Mo, {time.time() - t:.0f} s au total)")
