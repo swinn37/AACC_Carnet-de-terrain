@@ -15,6 +15,9 @@ import urllib.error
 import urllib.request
 
 
+PAUSE_AVANT_REESSAI = 5  # secondes
+
+
 def verifier_ollama(spec: str, timeout: float = 3) -> str | None:
     """Avant de lancer l'agent : Ollama répond-il, et a-t-il le modèle ? None si oui, sinon ce qu'il faut faire."""
     modele = spec.partition(":")[2]
@@ -105,14 +108,20 @@ class LLM:
                                "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}],
                                "options": {"num_predict": max_tokens, "temperature": temperature}}).encode()
             req = urllib.request.Request(self.host + "/api/chat", body, {"Content-Type": "application/json"})
-            try:
-                with urllib.request.urlopen(req, timeout=600) as r:
-                    j = json.loads(r.read())
-            except (urllib.error.URLError, OSError) as err:  # Ollama arrêté, modèle absent : le carnet va au bout sans lui
-                self.panne = f"{type(err).__name__} : {getattr(err, 'reason', err)}"
-                self.kind = "none"
-                self.seconds += time.time() - t
-                return ""
+            for essai in (1, 2):
+                try:
+                    with urllib.request.urlopen(req, timeout=600) as r:
+                        j = json.loads(r.read())
+                    break
+                except (urllib.error.URLError, OSError) as err:
+                    if essai == 1:  # Ollama relance de lui-même un modèle qui a planté (mémoire pleine...) : un essai de plus
+                        time.sleep(PAUSE_AVANT_REESSAI)
+                        continue
+                    # Ollama arrêté, modèle absent : le carnet va au bout sans lui
+                    self.panne = f"{type(err).__name__} : {getattr(err, 'reason', err)}"
+                    self.kind = "none"
+                    self.seconds += time.time() - t
+                    return ""
             text = j["message"]["content"]
             self.tokens += j.get("eval_count", 0)
             self.gen_seconds += j.get("eval_duration", 0) / 1e9  # sans chargement du modèle ni file d'attente

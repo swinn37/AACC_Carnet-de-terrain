@@ -108,3 +108,13 @@ def test_page_sans_voix(carnet, tmp_path):  # noqa: F811
     render.render(carnet, str(tmp_path / "carnet.html"))
     page = BeautifulSoup((tmp_path / "carnet.html").read_text(encoding="utf-8"), "html.parser")
     assert not page.select("[data-voix]") and not page.select(".ecouter, .lecteur")
+
+
+def test_la_voix_tourne_dans_des_processus_neufs():
+    """Sous Linux, un processus copié (fork) d'un parent qui a déjà fait tourner torch et Whisper peut rester bloqué
+    pour toujours en chargeant Pocket TTS : la voix part dans des processus neufs (spawn), comme sous Windows."""
+    lecteur = voix.Lecteur(essais=1)  # sans Whisper ; aucun processus n'est lancé avant la première phrase
+    try:
+        assert lecteur.pool._mp_context.get_start_method() == "spawn"
+    finally:
+        lecteur.pool.shutdown()
