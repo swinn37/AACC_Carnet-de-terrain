@@ -46,6 +46,31 @@ h2:after{content:"";flex:1;border-bottom:1.5px dashed rgba(122,92,66,.45);transf
 .carte .repere text{font-family:"Caveat",cursive;font-weight:700;font-size:18px}
 .carte .depart,.carte .echelle text,.carte .nord text{font-family:"Caveat",cursive;font-size:19px;fill:#a3333d;font-weight:700}
 .carte .credit-carte{font-family:"Fell",Georgia,serif;font-size:10px;fill:#7a6a5a}
+/* la balade rejouée sur la carte : le trait avance, chaque observation apparaît à son heure */
+.revivre{font:inherit;font-size:21px;font-weight:700;color:var(--red);background:rgba(251,246,234,.7);cursor:pointer;
+  border:2px solid var(--red);border-radius:46% 54% 50% 50%/55% 45% 55% 45%;padding:0 16px;transform:rotate(-1deg)}
+.revivre:hover{background:rgba(163,51,61,.08)} .revivre:focus-visible{outline:2px dashed var(--red);outline-offset:3px}
+.pile{position:relative}
+/* pendant le film, l'itinéraire et les repères passent sur un calque à part : la carte peinte n'est pas repeinte à chaque image */
+.map-frame svg.calque{position:absolute;inset:0;width:100%;height:100%;will-change:transform;pointer-events:none}
+.carte.sous-film .trajet,.carte.sous-film .obs,.carte.sous-film .arrivee{visibility:hidden}
+.carte .obs{transition:opacity .35s ease,transform .55s cubic-bezier(.3,1.7,.5,1)}
+.carte.film .obs:not(.vu){opacity:0;transform:scale(.15)}
+.carte .arrivee{transition:opacity .6s ease} .carte.film .arrivee:not(.vu){opacity:0}
+.carte .onde{fill:none;stroke-width:2.5;transform-box:fill-box;transform-origin:center;animation:onde 1.1s ease-out forwards;pointer-events:none}
+@keyframes onde{from{transform:scale(.5);opacity:.9}to{transform:scale(2.8);opacity:0}}
+.direct{position:absolute;left:28px;top:26px;z-index:3;display:flex;align-items:center;gap:12px;max-width:min(440px,calc(100% - 56px));
+  padding:6px 14px 6px 10px;background:rgba(251,246,234,.93);border:2px solid rgba(163,51,61,.55);
+  border-radius:18px 26px 20px 30px/26px 18px 30px 20px;box-shadow:0 8px 22px -14px rgba(60,40,20,.6);transform:rotate(.6deg)}
+.direct[hidden]{display:none}
+.direct .horloge{font-size:34px;font-weight:700;color:var(--red);line-height:1;white-space:nowrap;font-variant-numeric:tabular-nums}
+.direct .vu{display:flex;align-items:center;gap:8px;min-width:0;font-size:21px;line-height:1.05}
+.direct .vu img{flex:none;width:58px;height:46px;object-fit:contain;mix-blend-mode:multiply}
+.direct .vu img[hidden]{display:none}
+.direct .vu b{color:var(--green);margin-right:4px} .direct .vu.son b{color:var(--blue)}
+.direct .vu small{display:block;font-family:"Fell",Georgia,serif;font-style:italic;font-size:14px;color:var(--ink-soft)}
+.direct .vu:empty{display:none}
+@media (prefers-reduced-motion:reduce){.carte .obs{transition:none}.carte .onde{display:none}}
 .legend{display:flex;gap:22px;justify-content:center;flex-wrap:wrap;font-size:19px;color:var(--ink-soft);margin-top:10px}
 .legend i{display:inline-block;width:18px;height:18px;border-radius:50%;border:2px solid;vertical-align:-3px;margin-right:6px}
 .plates{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:26px 30px;margin-top:20px}
@@ -169,6 +194,7 @@ footer a{color:inherit}
 @media (max-width:640px){
   main{padding-block:16px 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))} body{font-size:20px} .recit{font-size:22px} h2{font-size:36px}
   .plates{grid-template-columns:1fr} .map-frame{padding:6px;transform:none} .tape{display:none}
+  .direct{position:static;max-width:none;margin-top:8px;transform:none} .direct .horloge{font-size:28px}
 }
 @media print{
   /* A4 façon carnet : couverture pleine page, puis une partie par page, numéro de page manuscrit */
@@ -225,7 +251,8 @@ footer a{color:inherit}
   .journal li:before{top:1.6mm} .journal .t{font-size:13pt}
   .journal li.sous{padding:0 0 1mm 9mm;font-size:8.5pt} .journal li.sous .t{font-size:11pt}
   .local{font-size:14pt;margin-top:3mm;break-inside:avoid}
-  .ecouter,.lecteur{display:none}
+  .ecouter,.lecteur,.revivre,.direct{display:none}
+  .calque{display:none} .carte.sous-film .trajet,.carte.sous-film .obs,.carte.sous-film .arrivee{visibility:visible}
   footer{margin-top:8mm;font-size:7.5pt;break-inside:avoid}
   details.credits summary{list-style:none} details.credits::details-content{content-visibility:visible;display:block}
 }
@@ -259,8 +286,10 @@ footer a{color:inherit}
 
 <section class="itineraire">
   <h2>L'itinéraire <small>de {{ c.debut }} à {{ c.fin }}, reconstitué sur les sentiers</small></h2>
-  <div class="map-frame"><span class="tape tl"></span><span class="tape tr"></span>{% if carte_img %}<img class="carte-img" src="{{ carte_img }}" alt="Carte aquarelle de la balade">{% else %}{{ c.carte.svg|safe }}{% endif %}</div>
-  <div class="legend"><span><i style="border-color:var(--green)"></i>photo</span><span><i style="border-color:var(--blue)"></i>enregistrement</span><span style="color:var(--red)">··· itinéraire</span></div>
+  {% set film = not pdf and not carte_img and 'data-film=' in c.carte.svg %}
+  <div class="map-frame"><span class="tape tl"></span><span class="tape tr"></span>{% if carte_img %}<img class="carte-img" src="{{ carte_img }}" alt="Carte aquarelle de la balade">{% else %}<div class="pile">{{ c.carte.svg|safe }}</div>{% endif %}
+    {% if film %}<div class="direct" aria-live="polite" hidden><span class="horloge"></span><span class="vu"></span></div>{% endif %}</div>
+  <div class="legend">{% if film %}<button type="button" class="revivre">▶ Revivre la balade</button>{% endif %}<span><i style="border-color:var(--green)"></i>photo</span><span><i style="border-color:var(--blue)"></i>enregistrement</span><span style="color:var(--red)">··· itinéraire</span></div>
 </section>
 
 {% set mot %}{% if c.mot %}<div class="aside"{% if voix.mot %} data-voix="{{ voix.mot }}" data-quoi="Le mot de ton carnet"{% endif %}><h3>Le mot de ton carnet</h3><p>{{ c.mot }}</p></div>{% endif %}{% endset %}
@@ -437,6 +466,98 @@ footer a{color:inherit}
   bar.querySelector('.stop').addEventListener('click',arrete);
 })();
 </script>
+{% if not pdf %}<script>
+// la balade rejouée sur la carte, hors ligne : le trait de l'itinéraire avance, l'heure tourne,
+// chaque observation apparaît quand le promeneur arrive à son heure (data-film, écrit par mapping.py)
+(function(){
+  var svg=document.querySelector('.map-frame svg.carte[data-film]'), btn=document.querySelector('.revivre'),
+      direct=document.querySelector('.direct');
+  if(!svg||!btn||!direct) return;
+  var K=JSON.parse(svg.dataset.film), trajet=svg.querySelector('.trajet'), ligne=trajet&&trajet.querySelector('path:last-of-type');
+  if(!ligne||K.length<2||!window.Blob||!window.URL){ btn.remove(); return; }
+  var NS='http://www.w3.org/2000/svg', L=ligne.getTotalLength(), vb=svg.viewBox.baseVal,
+      horloge=direct.querySelector('.horloge'), vu=direct.querySelector('.vu'), nobs=svg.querySelectorAll('.obs').length,
+      DUREE=Math.min(26000,Math.max(14000,nobs*1100)), u=1, lance=0, depart=0, raf=0, dernier=0, minuteur=0,
+      calque=null, trait, pas, obs, arrivee, pret;
+  function el(nom,attrs){ var e=document.createElementNS(NS,nom); for(var k in attrs) e.setAttribute(k,attrs[k]); return e; }
+  function prepare(){
+    // le calque : l'itinéraire peint une fois en image, découvert par un masque qui suit le trait ; les repères ; le promeneur
+    calque=el('svg',{'class':'carte film calque',viewBox:[vb.x,vb.y,vb.width,vb.height].join(' '),'aria-hidden':'true'});
+    var defs=el('defs',{}), masque=el('mask',{id:'film-masque',maskUnits:'userSpaceOnUse',x:vb.x,y:vb.y,width:vb.width,height:vb.height});
+    trait=el('path',{d:ligne.getAttribute('d'),fill:'none',stroke:'#fff','stroke-width':44,'stroke-linecap':'round','stroke-linejoin':'round'});
+    masque.appendChild(trait); defs.appendChild(masque); calque.appendChild(defs);
+    var xs=new XMLSerializer(), d=svg.querySelector('defs'),
+        src='<svg xmlns="'+NS+'" viewBox="'+[vb.x,vb.y,vb.width,vb.height].join(' ')+'" width="'+vb.width+'" height="'+vb.height+'">'
+            +(d?xs.serializeToString(d):'')+xs.serializeToString(trajet)+'</svg>',
+        url=URL.createObjectURL(new Blob([src],{type:'image/svg+xml'})), image=new Image();
+    calque.appendChild(el('image',{href:url,x:vb.x,y:vb.y,width:vb.width,height:vb.height,preserveAspectRatio:'none',mask:'url(#film-masque)'}));
+    obs=[].map.call(svg.querySelectorAll('.obs'),function(o){ return calque.appendChild(o.cloneNode(true)); });
+    arrivee=svg.querySelector('.arrivee'); if(arrivee) arrivee=calque.appendChild(arrivee.cloneNode(true));
+    pas=el('g',{'class':'marcheur'});
+    pas.appendChild(el('circle',{r:15,fill:'#a3333d',opacity:.18}));
+    pas.appendChild(el('circle',{r:6.5,fill:'#a3333d',stroke:'#fbf6ea','stroke-width':2}));
+    calque.insertBefore(pas,obs[0]||null);
+    image.src=url;
+    pret=(image.decode?image.decode():Promise.resolve()).catch(function(){});
+  }
+  function heure(t){ t=Math.floor(t/60)%1440; return Math.floor(t/60)+' h '+('0'+t%60).slice(-2); }
+  function a(v){ var i=0; while(i<K.length-2&&K[i+1][0]<v) i++;  // [part du trajet, heure] au moment v du film
+    var p=K[i], q=K[i+1], s=q[0]>p[0]?Math.min(1,Math.max(0,(v-p[0])/(q[0]-p[0]))):1;
+    return [p[1]+(q[1]-p[1])*s, p[2]+(q[2]-p[2])*s]; }
+  function planche(n){ return document.getElementById('planche-'+n); }
+  function legende(o){  // la dernière observation : son numéro, son nom, sa vignette peinte
+    var ns=o.dataset.n.split('·'), p=planche(ns[0]), son=!!(p&&p.classList.contains('son')), img=p&&p.querySelector('.art img'),
+        noms=ns.map(function(n){ var q=planche(n), nm=q&&q.querySelector('.name'); return nm?nm.textContent:''; }).filter(Boolean);
+    vu.textContent=''; vu.className='vu'+(son?' son':'');
+    if(img&&img.src){ var im=document.createElement('img'); im.src=img.src; im.alt=''; vu.appendChild(im); }
+    var t=document.createElement('span'), b=document.createElement('b'), sm=document.createElement('small');
+    b.textContent=o.dataset.n; t.appendChild(b); t.appendChild(document.createTextNode(noms.join(' · ')||(son?'un chant':'une photo')));
+    sm.textContent=(son?'entendu':'vu')+' à '+o.dataset.h; t.appendChild(sm); vu.appendChild(t);
+  }
+  function onde(o){
+    if(matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    var c=el('circle',{'class':'onde',cx:o.dataset.x,cy:o.dataset.y,r:16,stroke:o.querySelector('ellipse').getAttribute('stroke')});
+    c.addEventListener('animationend',function(){ c.remove(); }); calque.appendChild(c);
+  }
+  function montre(v){
+    var ft=a(v), l=L*ft[0], der=null;
+    trait.setAttribute('stroke-dasharray',l.toFixed(1)+' '+(L+50).toFixed(1));
+    var p=ligne.getPointAtLength(l); pas.setAttribute('transform','translate('+p.x.toFixed(1)+','+p.y.toFixed(1)+')');
+    horloge.textContent=heure(ft[1]);
+    obs.forEach(function(o){
+      var on=+o.dataset.u<=v+1e-4;
+      if(on&&!o.classList.contains('vu')){ o.classList.add('vu'); if(lance) onde(o); }
+      else if(!on) o.classList.remove('vu');
+      if(on) der=o;
+    });
+    if(der!==dernier){ dernier=der; if(der) legende(der); else vu.textContent=''; }
+    if(arrivee) arrivee.classList.toggle('vu',v>=1);
+  }
+  function image(now){
+    u=Math.min(1,(now-depart)/DUREE); montre(u);
+    if(u<1){ raf=requestAnimationFrame(image); return; }
+    lance=0; btn.textContent='↻ Revoir la balade';
+    minuteur=setTimeout(range,2600);  // puis la carte redevient la carte du carnet
+  }
+  function range(){ if(calque) calque.remove(); svg.classList.remove('sous-film'); direct.hidden=true; }
+  function joue(){
+    clearTimeout(minuteur);
+    if(!calque) prepare();
+    btn.disabled=true;
+    pret.then(function(){
+      btn.disabled=false;
+      if(u>=1){ u=0; dernier=0; obs.forEach(function(o){ o.classList.remove('vu'); }); }
+      if(!calque.parentNode){ svg.parentNode.appendChild(calque); svg.classList.add('sous-film'); direct.hidden=false; }
+      montre(u); lance=1; depart=performance.now()-u*DUREE; raf=requestAnimationFrame(image);
+      btn.textContent='❚❚ Pause';
+    });
+  }
+  btn.addEventListener('click',function(){
+    if(lance){ lance=0; cancelAnimationFrame(raf); btn.textContent='▶ Reprendre'; }
+    else joue();
+  });
+})();
+</script>{% endif %}
 {% endif %}
 </body>
 </html>

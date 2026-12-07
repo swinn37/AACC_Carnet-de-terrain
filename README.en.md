@@ -44,7 +44,7 @@ You give it a folder: photos (JPEG with GPS position, like any phone takes) and 
 | Only claim what it measures | BioCLIP's probabilities summed by genus, family, order, class, kingdom | a species is named only if it reaches 70%; otherwise the notebook stops at the genus, the family... and keeps the likeliest species as a lead |
 | Investigate its doubts | **Ministral 3 8B** (Mistral AI, through Ollama), calling the agent's tools itself | for each uncertain photo or song it chooses what to check: crop the photo and run BioCLIP again, compare two candidates, look up place and season, ask for a visual second opinion (Ministral sees images), listen again with other settings, ask you; then it decides how far to claim |
 | Ask you | you, in the console or the app, and its local memory | when still in doubt, it shows its candidates and lets you decide; it remembers your answer for later walks |
-| Draw the map | cached OpenStreetMap tiles | route rebuilt along the real paths, watercolour washes, place names |
+| Draw the map | cached OpenStreetMap tiles | route rebuilt along the real paths, watercolour washes, place names; the walk replayed on the map, one observation at a time |
 | Paint | **FLUX.2 [klein] 4B** (Black Forest Labs), on the GPU; an OpenCV filter without one; librosa | one watercolour per photo, a portrait of each bird heard, an ink sonogram per song |
 | Check the paintings | **BioCLIP 2** | the species must still be recognisable on each watercolour; otherwise the agent paints it again, then falls back to the filter |
 | Read up | cached French Wikipedia articles | the only facts the writer may use |
@@ -55,6 +55,8 @@ You give it a folder: photos (JPEG with GPS position, like any phone takes) and 
 The watercolours are painted from your photos by a diffusion model running on the GPU, told to make a faithful copy (same framing, same subject, same colours, nothing added). The agent then brings each painting's colours back to the photo's, and has BioCLIP check it.
 
 ![Watercolours: before / after](exemple/captures/aquarelles-avant-apres.jpg)
+
+Under the map, **« Revivre la balade »** (relive the walk) replays the day in about twenty seconds: the line moves along the paths, the clock turns in a corner of the map, and each observation appears where and when it was made, with its name and painted thumbnail. The replay weighs time and distance equally, so a long stop does not freeze it and a long stretch with nothing seen is not skipped; with the phone's GPS track, it follows the track's times. It is all inside the notebook file and plays offline; the printed map stays the whole map.
 
 Safeguards: the writer only gets facts (the observation and the encyclopedia sheet) and is told to invent nothing; the agent writes times, places and doubts itself, and removes any sentence quoting a number found nowhere in the facts. Every identification shows its certainty ("sûr", "probable", "à confirmer") and the score of the model behind it.
 
