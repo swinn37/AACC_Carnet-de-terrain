@@ -91,6 +91,21 @@ class Journal:
         evenements.emettre("etape", **self.steps[-1])
 
 
+def trace_de(walk) -> list[tuple[float, float]] | None:
+    """La trace GPS du téléphone, telle quelle ; une photo ou un son ne s'y ajoute que là où elle a un trou
+    (plus d'une minute sans point) : ailleurs, ils sont déjà sur le chemin."""
+    if not walk.track:
+        return None
+    import bisect
+    temps = [t for t, _, _ in walk.track]
+
+    def isole(m):
+        i = bisect.bisect_left(temps, m.time)
+        return all(abs((t - m.time).total_seconds()) > 60 for t in temps[max(0, i - 1):i + 1])
+    suite = sorted(walk.track + [(m.time, m.lat, m.lon) for m in walk.all if m.lat is not None and isole(m)], key=lambda x: x[0])
+    return [(la, lo) for _, la, lo in suite]
+
+
 def run(folder: str, out_dir: str, llm_spec: str = "none", lieu: str | None = None, cache_dir: str | None = None,
         online: bool = True, vision_check: str | None = None, poser: bool = False, peinture: str = "auto",
         collection_dir: str | None = None) -> dict:
@@ -105,7 +120,9 @@ def run(folder: str, out_dir: str, llm_spec: str = "none", lieu: str | None = No
         raise SystemExit("Aucune photo ni aucun son trouvé dans " + folder)
     lat, lon = walk.centre
     J.log("Je lis ta balade", f"{len(walk.photos)} photos, {len(walk.sounds)} enregistrements, "
-          f"de {hhmm(walk.start)} à {hhmm(walk.end)}, position GPS lue dans les photos", "EXIF + horodatage")
+          f"de {hhmm(walk.start)} à {hhmm(walk.end)}, "
+          + (f"trace GPS du téléphone ({len(walk.track)} points)" if walk.track else "position GPS lue dans les photos"),
+          "EXIF + horodatage" + (" + trace GPX" if walk.track else ""))
 
     cl = checklist.load()
     J.log("J'ouvre la liste des espèces de France", f"{len(cl.species):,} espèces connues".replace(",", "\u202f") + ", hors-ligne",
@@ -225,11 +242,14 @@ def run(folder: str, out_dir: str, llm_spec: str = "none", lieu: str | None = No
             media_n.setdefault(str(m.path), []).append(e["n"])
     pts = [{"lat": m.lat, "lon": m.lon, "kind": m.kind, "time": hhmm(m.time),
             "n": "·".join(map(str, media_n.get(str(m.path), []))) or None, "path": str(m.path)} for m in walk.all]
-    carte = mapping.build_map(pts, cache, online=online)
+    trace = trace_de(walk)
+    carte = mapping.build_map(pts, cache, online=online, trace=trace, heures=(hhmm(walk.start), hhmm(walk.end)))
     near = {p["path"]: p.get("near") for p in pts}
     for e in ordered:
         e["near"] = near.get(str(e["media"][0].path))
-    J.log("Je dessine la carte", f"itinéraire reconstitué sur les sentiers : {carte['km']:.1f} km".replace(".", ","), "OpenStreetMap hors-ligne + aquarelle SVG")
+    J.log("Je dessine la carte", (f"itinéraire suivi par le GPS du téléphone : {carte['km']:.1f} km" if trace else
+                                  f"itinéraire reconstitué sur les sentiers : {carte['km']:.1f} km").replace(".", ","),
+          "OpenStreetMap hors-ligne + aquarelle SVG")
 
     # 6. paint, then have BioCLIP reread each painting: the genus seen on the photo must still be recognisable
     def recognisable(e):
@@ -316,7 +336,7 @@ def run(folder: str, out_dir: str, llm_spec: str = "none", lieu: str | None = No
     n_photo = sum(1 for e in ordered if "photo" in e["kind"])
     n_son = sum(1 for e in ordered if "son" in e["kind"])
     facts = (f"- Date : {date_fr(walk.start)} ; lieu : {lieu}\n- Lieux-dits traversés, dans l'ordre : {', '.join(places[:8])}\n"
-             f"- Départ {hhmm(walk.start)}, arrivée {hhmm(walk.end)}, durée {dh}, distance estimée {str(round(carte['km'], 1)).replace('.', ',')} km\n"
+             f"- Départ {hhmm(walk.start)}, arrivée {hhmm(walk.end)}, durée {dh}, distance {'parcourue' if trace else 'estimée'} {str(round(carte['km'], 1)).replace('.', ',')} km\n"
              f"- {len(ordered)} espèces : {n_photo} vues, {n_son} seulement entendues\n"
              f"- Rencontres dans l'ordre : " + "; ".join(f"{e['time']} {e['fr']} ({e['group'].lower()}, {'vu' if 'photo' in e['kind'] else 'entendu'}"
                                                          + (f", près de {e['near']}" if e.get('near') else "") + ")" for e in ordered))

@@ -33,13 +33,18 @@ class Walk:
     def all(self) -> list[Media]:
         return sorted(self.photos + self.sounds, key=lambda m: m.time)
 
+    def _heures(self) -> list[dt.datetime]:
+        # la trace GPS du téléphone commence au départ, souvent avant la première photo ; dite à l'heure des photos
+        tz = self.all[0].time.tzinfo if self.all else None
+        return [m.time for m in self.all] + [t.astimezone(tz) for t, _, _ in self.track]
+
     @property
     def start(self) -> dt.datetime:
-        return min(m.time for m in self.all)
+        return min(self._heures())
 
     @property
     def end(self) -> dt.datetime:
-        return max(m.time for m in self.all)
+        return max(self._heures())
 
     @property
     def centre(self) -> tuple[float, float]:
@@ -88,7 +93,10 @@ def read_sound(path: pathlib.Path, tz) -> Media:
 def read_gpx(path: pathlib.Path):
     import gpxpy
     g = gpxpy.parse(path.read_text(encoding="utf-8"))
-    return [(p.time, p.latitude, p.longitude) for t in g.tracks for s in t.segments for p in s.points if p.time]
+    utc = dt.timezone.utc  # une heure GPX sans fuseau est en temps universel
+    pts = [(p.time if p.time.tzinfo else p.time.replace(tzinfo=utc), p.latitude, p.longitude)
+           for t in g.tracks for s in t.segments for p in s.points if p.time]
+    return sorted(pts, key=lambda p: p[0])
 
 
 def _interpolate(t: dt.datetime, pts: list[tuple[dt.datetime, float, float]]):
