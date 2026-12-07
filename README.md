@@ -279,6 +279,24 @@ En vidéo : [l'appli pendant une vraie balade](https://swinn37.github.io/AACC_Ca
 
 C'est un petit serveur sur ton ordinateur (`python -m carnet.appli`, adresse `http://127.0.0.1:8765/`), écrit avec la seule bibliothèque standard de Python : il n'accepte que les requêtes de sa propre page, et les fichiers glissés sont recopiés dans `sortie/_envois/`, sur ta machine. Recharger la page en cours de route rejoue tout depuis le début ; une seule balade à la fois, car la carte graphique est partagée entre les modèles. Mêmes options que la ligne de commande pour `--llm`, `--peinture`, `--cache` et `--sans-voix`.
 
+## Le téléphone, compagnon de balade
+
+Pour suivre une balade comme il faut, le téléphone fait mieux que l'appareil photo seul : **son appli enregistre la trace GPS**, garde chaque photo, vidéo et son **avec l'heure et la position du moment**, et marche **sans réseau**. De retour à la maison, elle **envoie tout au PC par le Wi-Fi**, et l'agent se met au travail tout seul.
+
+![L'appli du téléphone : l'écoute d'un chant, la balade en cours avec son chemin dessiné, puis la balade envoyée au PC](exemple/captures/telephone.jpg)
+
+- **Relier le téléphone, une fois pour toutes** : dans l'appli du PC, « Recevoir du téléphone » affiche un QR code. Scanné avec l'appareil photo du téléphone, il ouvre l'appli (une page web installable, dans `telephone/`, publiée avec ce dépôt), déjà reliée à ce PC. Installe-la sur l'écran d'accueil : elle se rouvre ensuite sans réseau.
+- **En balade** : « Commencer la balade », puis trois boutons. *Photo* et *Vidéo* ouvrent l'appareil photo du téléphone ; *Écouter* enregistre le micro tel quel, sans réduction de bruit, aussi longtemps qu'on veut, rangé par tranches de cinq minutes. Le chemin se dessine à l'écran. Les photos prises avec l'appareil photo habituel s'ajoutent après coup (« Ajouter de la galerie ») : la trace leur donne leur place.
+- **Au retour** : sur le même Wi-Fi, l'appli du PC ouverte sur « Recevoir du téléphone », touche « Envoyer au PC ». Le PC range la balade comme un dossier ordinaire : position et heure dans l'EXIF des photos, sons horodatés, trace dans `trace.gpx`, et pour chaque vidéo, son son (un oiseau chante peut-être derrière) et une image du milieu. Puis l'agent part, et **la carte suit la trace GPS** au lieu de reconstituer l'itinéraire : seuls ses trous sont refaits par les sentiers.
+- **Sans Wi-Fi commun, ou sur iPhone** : « Copie .zip » fait une archive de la balade, à glisser telle quelle dans l'appli du PC.
+
+Rien ne passe par internet : le téléphone parle directement au PC, sur le réseau de la maison. Le PC n'ouvre ce petit serveur (`carnet/telephone.py`, port 8766, `--port-telephone` pour un autre) que sur demande, n'accepte que le téléphone qui a scanné sa clé, et ne garde que des photos, des sons, des vidéos et la fiche de la balade.
+
+Ce qu'il faut savoir avant de partir :
+- une appli web ne suit le GPS qu'**écran allumé** : l'appli garde l'écran allumé pendant la balade (on peut l'éteindre, la trace s'interrompt et ses trous sont refaits par les sentiers) ; prévois la batterie ;
+- l'envoi direct au PC demande **Chrome à jour sur Android** (accès au réseau local, Chrome 142 et plus), car la page est en https, obligatoire pour le GPS et le micro, et le PC en http sur le réseau de la maison ; ailleurs, la copie .zip ;
+- la première fois, **Windows demande d'autoriser Python** sur le réseau privé, et **Chrome d'autoriser l'accès aux appareils du réseau local** : réponds oui aux deux.
+
 ## Lancer la démo
 
 Sous Windows, avec [Ollama](https://ollama.com) installé : double-clic sur **`lancer-demo.bat`**. Il télécharge Ministral 3 8B dans Ollama, crée un environnement Python 3.11 (avec [uv](https://docs.astral.sh/uv/) si Python 3.11 manque), installe PyTorch pour la carte NVIDIA s'il y en a une, puis fabrique le carnet de Fontainebleau (page HTML et PDF à imprimer) et l'ouvre, sans rien te demander (ses doutes restent marqués dans le carnet ; pour qu'il te pose ses questions, lance-le à la main, voir plus bas). Testé sur un Windows 11 où seul Python 3.13 était installé : environ 4 minutes d'installation (dont 2,75 Go pour PyTorch), puis le premier carnet.

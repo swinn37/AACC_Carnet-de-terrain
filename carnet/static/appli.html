@@ -61,6 +61,21 @@ body.survol .depot{outline-color:var(--tampon);background:#efe6d1}
 .depot progress{width:min(420px,100%);height:10px;accent-color:var(--tampon)}
 .depot .erreur{color:var(--rouge);margin-top:14px}
 
+.telephone{margin-top:34px;padding:32px 48px 30px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 40px;align-items:start}
+.telephone h2{font-family:"Caveat",cursive;font-weight:700;font-size:38px;line-height:1;margin:0 0 8px}
+.telephone p{margin:0 0 18px;color:var(--encre-douce);max-width:36em}
+.tel-etapes{margin:18px 0 10px;padding-left:1.3em;color:var(--encre-douce);font-size:16px;max-width:36em}
+.tel-etapes li{margin-bottom:4px}
+.tel-etat{font-family:"Caveat",cursive;font-size:25px;color:var(--encre)!important;margin:6px 0 8px!important}
+.telephone progress{width:min(420px,100%);height:10px;accent-color:var(--tampon)}
+.tel-qr{text-align:center}
+.tel-qr .qr{background:#fff;padding:10px;width:216px;height:216px;box-shadow:var(--ombre);margin:0 auto 10px}
+.tel-qr .qr svg{display:block;width:196px;height:196px}
+.tel-qr p{font-size:14px;margin:0;line-height:1.5}
+.tel-qr b{font-weight:400;color:var(--encre);letter-spacing:.04em}
+.tel-recues{display:grid;gap:6px;margin-top:12px;font-size:15px;color:var(--encre-douce)}
+.tel-recues .recue{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline}
+.telephone .erreur{grid-column:1/3;color:var(--rouge);margin:6px 0 0}
 .exemples{margin-top:46px}
 .exemples h2{font-weight:400;font-size:22px;margin:0 0 16px}
 .exemples .liste{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:22px}
@@ -187,6 +202,7 @@ dialog::backdrop{background:rgba(48,56,40,.55);overflow:hidden;overscroll-behavi
   .q{grid-template-columns:1fr}
   .q .vue img{max-height:40vh}
   .depot{padding:36px 24px 30px}
+  .telephone{grid-template-columns:1fr;padding:28px 24px}
 }
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important}
@@ -217,6 +233,28 @@ dialog::backdrop{background:rgba(48,56,40,.55);overflow:hidden;overscroll-behavi
       <progress id="envoi-barre" max="1" value="0"></progress>
     </div>
     <p class="erreur" id="depot-erreur" role="alert" hidden></p>
+  </section>
+
+  <section class="feuille telephone" aria-labelledby="tel-titre">
+    <div class="tel-texte">
+      <h2 id="tel-titre">Ou reçois la balade de ton téléphone</h2>
+      <p>Son appli suit ta trace GPS et garde, à leur place sur le chemin, tes photos, tes vidéos et tes sons, même sans réseau.
+        De retour à la maison, elle envoie tout ici par le Wi-Fi, et l'agent se met au travail.</p>
+      <button class="btn plein" id="tel-ouvrir" type="button">Recevoir du téléphone</button>
+      <ol class="tel-etapes" id="tel-etapes" hidden>
+        <li>Scanne ce code avec l'appareil photo du téléphone : l'appli s'ouvre, déjà reliée à ce PC. Installe-la sur l'écran d'accueil.</li>
+        <li>En balade, elle n'a pas besoin de réseau.</li>
+        <li>De retour sur le Wi-Fi de la maison, laisse cette page ouverte et touche « Envoyer au PC » sur le téléphone.</li>
+      </ol>
+      <p class="tel-etat" id="tel-etat" aria-live="polite" hidden></p>
+      <progress id="tel-barre" max="1" value="0" hidden></progress>
+      <div class="tel-recues" id="tel-recues"></div>
+    </div>
+    <div class="tel-qr" id="tel-panneau" hidden>
+      <div class="qr" id="tel-qr" role="img" aria-label="Code à scanner avec le téléphone pour le relier à ce PC"></div>
+      <p class="discret">PC <b id="tel-adresse"></b><br>clé <b id="tel-cle"></b></p>
+    </div>
+    <p class="erreur" id="tel-erreur" role="alert" hidden></p>
   </section>
 
   <section class="exemples" aria-labelledby="exemples-titre">
@@ -321,7 +359,7 @@ const CERT = {"sûr": "sur", "probable": "probable", "à confirmer": "aconfirmer
 const ONDE = `<svg viewBox="0 0 120 40" aria-hidden="true"><path d="M2 20h10l3-9 4 18 4-24 4 30 4-26 4 20 3-12 3 8h8l3-6 3 10 3-14 3 16 3-8h10l2-5 3 9 3-6h20" fill="none" stroke="#2f5d8a" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/></svg>`;
 
 /* ---------- accueil : dossier glissé ou choisi, balades d'exemple ---------- */
-const GARDES = /\.(jpe?g|png|heic|webp|wav|mp3|m4a|flac|ogg|aac|gpx)$/i;
+const GARDES = /\.(jpe?g|png|heic|webp|wav|mp3|m4a|flac|ogg|aac|gpx|mp4|mov|webm|3gp|mkv|zip|json)$/i;  // + la copie du téléphone
 
 async function lireEntree(entree, chemin) {
   if (entree.isFile) return [await new Promise((ok, ko) => entree.file((f) => ok({f, chemin: chemin + f.name}), ko))];
@@ -403,6 +441,56 @@ $("#dossier").addEventListener("change", (e) => {
   envoyer(fs[0].webkitRelativePath.split("/")[0] || "balade", fs.map((f) => ({f, chemin: f.webkitRelativePath || "balade/" + f.name})));
   e.target.value = "";
 });
+
+/* ---------- le téléphone : sa balade arrive par le Wi-Fi, l'agent part tout seul à la fin ---------- */
+let suiviTel = null, telConnues = null;  // les balades déjà reçues quand la page s'ouvre : on ne les relance pas
+const telLances = new Set();
+const dateTel = (ms) => (ms ? new Date(ms).toLocaleDateString("fr-FR", {weekday: "long", day: "numeric", month: "long"}) : "");
+function erreurTel(texte) {
+  $("#tel-erreur").textContent = texte || "";
+  $("#tel-erreur").hidden = !texte;
+}
+function majTelephone(e) {
+  $("#tel-recues").replaceChildren(...(e.recues || []).slice(0, 3).map((b) => h("div", {class: "recue"},
+    h("span", {}, `${b.nom || "Balade"} du ${dateTel(b.debut)} : ${b.photos} photos, ${b.sons} sons, ${b.points} points GPS`),
+    b.carnet ? h("a", {class: "lien", href: b.carnet, target: "_blank", rel: "noopener"}, "ouvrir le carnet")
+      : h("button", {class: "lien", type: "button", onclick: () => lancer({envoi: b.id})}, "en faire le carnet"))));
+  const finies = (e.balades || []).filter((x) => x.fini).map((x) => x.id);
+  telConnues ??= new Set(finies);
+  if (!e.actif) return;
+  if (!suiviTel) suiviTel = setInterval(suivreTelephone, 1200);
+  $("#tel-ouvrir").hidden = true;
+  $("#tel-etapes").hidden = $("#tel-panneau").hidden = $("#tel-etat").hidden = false;
+  if ($("#tel-qr").dataset.lien !== e.lien) { $("#tel-qr").innerHTML = e.qr; $("#tel-qr").dataset.lien = e.lien; }
+  $("#tel-adresse").textContent = e.adresse;
+  $("#tel-cle").textContent = e.cle.replace(/^(.{4})/, "$1-");
+  if (!e.adresse) erreurTel("Ce PC n'est relié à aucun réseau : branche-le au Wi-Fi ou à la box, puis recharge la page.");
+  const b = (e.balades || []).filter((x) => x.total).sort((x, y) => (y.debut || 0) - (x.debut || 0))[0];
+  const etat = $("#tel-etat"), barre = $("#tel-barre");
+  barre.hidden = !b || b.fini;
+  if (!b) etat.textContent = e.contact ? "Le téléphone est bien relié. J'attends sa balade…" : "J'attends le téléphone…";
+  else if (!b.fini) {
+    barre.max = b.total || 1; barre.value = b.recus;
+    etat.textContent = `Le téléphone envoie ${b.nom ? `« ${b.nom} »` : "sa balade"} : ${b.recus} fichier${b.recus > 1 ? "s" : ""} sur ${b.total}`;
+  } else {
+    etat.textContent = `Balade reçue : ${b.bilan.photos} photos, ${b.bilan.sons} sons, ${b.bilan.points} points GPS.`;
+    if (!telConnues.has(b.id) && !telLances.has(b.id) && vue === "accueil") {
+      telLances.add(b.id);
+      lancer({envoi: b.id, lieu: $("#lieu").value || b.nom});
+    }
+  }
+}
+async function suivreTelephone() {
+  try { majTelephone(await (await fetch("/api/telephone")).json()); } catch { /* le serveur redémarre */ }
+}
+$("#tel-ouvrir").addEventListener("click", async () => {
+  erreurTel("");
+  const r = await post("/api/telephone");
+  const e = await r.json();
+  if (!r.ok) return erreurTel(e.raison || "Je n'arrive pas à ouvrir la réception.");
+  majTelephone(e);
+});
+suivreTelephone();
 
 fetch("/api/demos").then((r) => r.json()).then((demos) => {
   $("#exemples").append(...demos.map((d) => h("button", {class: "exemple", type: "button", onclick: () => lancer({demo: d.id})},

@@ -1,0 +1,17 @@
+{
+  "name": "Carnet de terrain, en balade",
+  "short_name": "Carnet",
+  "description": "Trace GPS, photos, vidéos et sons de ta balade, sans réseau ; au retour, le PC en fait un carnet naturaliste.",
+  "lang": "fr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#c6cdbb",
+  "theme_color": "#c6cdbb",
+  "icons": [
+    {"src": "icone-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icone-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icone-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

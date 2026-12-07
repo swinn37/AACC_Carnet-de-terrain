@@ -116,6 +116,10 @@ On video: [the app during a real walk](https://swinn37.github.io/AACC_Carnet-de-
 
 It is a small server on your own computer (`python -m carnet.appli`, `http://127.0.0.1:8765/`), written with Python's standard library only, that only accepts requests from its own page.
 
+## The phone, a walking companion
+
+The phone app (`telephone/`, an installable web page published with this repository) records the **GPS track** and keeps every photo, video and sound **with the time and place it was taken**, with **no network**. Back home, it **sends everything to the PC over Wi-Fi**: in the PC app, "Recevoir du téléphone" shows a QR code that opens the phone app already paired with this PC. The PC turns the walk into an ordinary walk folder (position and time in the photos' EXIF, time-stamped sounds, `trace.gpx`, and for each video its sound and one frame), then the agent starts on its own, and **the map follows the GPS track** instead of rebuilding the route along the paths (only its gaps are rebuilt). Nothing goes through the internet: the phone talks to the PC on the home network only, with a key from the QR code (`carnet/telephone.py`, port 8766). Direct sending needs an up-to-date Chrome on Android (local network access); elsewhere, "Copie .zip" makes an archive to drop in the PC app. A web app only follows the GPS while the screen is on: the app keeps it on during the walk.
+
 ## Run the demo
 
 On Windows, with [Ollama](https://ollama.com) installed: double-click **`lancer-demo.bat`**. It pulls Ministral 3 8B into Ollama, creates a Python 3.11 environment (with [uv](https://docs.astral.sh/uv/) if Python 3.11 is missing), installs PyTorch for the NVIDIA card if there is one, then makes the Fontainebleau notebook (HTML page and printable PDF) and opens it. About 4 minutes of installation on a Windows 11 PC that only had Python 3.13.

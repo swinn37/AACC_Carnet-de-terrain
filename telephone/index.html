@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#c6cdbb">
+<meta name="description" content="Le compagnon de balade du Carnet de terrain : trace GPS, photos, vidéos et sons, sans réseau, puis envoi au PC par le Wi-Fi.">
+<title>Carnet de terrain, en balade</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icone-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icone-192.png">
+<style>
+@font-face{font-family:"Caveat";src:url(../carnet/static/fonts/caveat.woff2) format("woff2");font-weight:400 700;font-display:swap}
+@font-face{font-family:"Fell";src:url(../carnet/static/fonts/fell.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Fell";font-style:italic;src:url(../carnet/static/fonts/fell-italic.woff2) format("woff2");font-display:swap}
+:root{
+  --buvard:#c6cdbb; --papier:#f3ead6; --papier-2:#ebe0c6; --etiquette:#fbf6ea;
+  --encre:#33271d; --encre-douce:#5b4a3a; --sepia:#7a5c42; --tampon:#47478a; --tampon-2:#36366e;
+  --vert:#2f6b4f; --ocre:#9a6a17; --rouge:#a3333d; --bleu:#2f5d8a; --scotch:rgba(226,211,160,.75);
+  --ombre:0 1px 0 rgba(51,39,29,.08),0 10px 24px -14px rgba(40,48,30,.55);
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{background:var(--buvard);color:var(--encre);font:17px/1.45 "Fell",Georgia,serif;-webkit-tap-highlight-color:transparent;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 .2 0 0 0 0 .24 0 0 0 0 .16 0 0 0 .11 0'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23f)'/%3E%3C/svg%3E")}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--tampon);outline-offset:3px}
+[hidden]{display:none!important}
+.discret{color:var(--encre-douce)}
+.main{font-family:"Caveat",cursive}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.45em;min-height:44px;padding:.5em 1.05em;border:1.5px solid var(--tampon);border-radius:4px;
+  background:transparent;color:var(--tampon);cursor:pointer;text-decoration:none;font-size:16px;line-height:1.2}
+.btn.plein{background:var(--tampon);color:var(--etiquette)}
+.btn.grand{width:100%;font-size:19px;min-height:54px}
+.btn.danger{border-color:var(--rouge);color:var(--rouge)}
+.btn[disabled]{opacity:.5}
+.lien{background:none;border:0;padding:.3em 0;color:var(--tampon);text-decoration:underline;text-underline-offset:3px;cursor:pointer;font-size:15px}
+
+.feuille{position:relative;background:var(--papier);box-shadow:var(--ombre);border-radius:2px;padding:20px 18px 18px;margin:0 0 22px}
+.feuille.scotch::before{content:"";position:absolute;width:84px;height:24px;background:var(--scotch);top:-10px;left:28px;transform:rotate(-4deg)}
+
+main{max-width:560px;margin:0 auto;padding:22px 16px 40px}
+.tete h1{font-family:"Caveat",cursive;font-weight:700;font-size:44px;line-height:1;margin:6px 0 0}
+.tete p{margin:2px 0 22px;font-style:italic;color:var(--encre-douce)}
+body.en-balade .tete h1{font-size:26px}
+body.en-balade .tete p{display:none}
+body.en-balade main{padding-top:12px}
+h2{font-family:"Caveat",cursive;font-weight:700;font-size:32px;line-height:1;margin:0 0 10px}
+.feuille p{margin:0 0 12px}
+label.champ{display:grid;gap:2px;font-size:15px;color:var(--encre-douce);margin:0 0 16px}
+label.champ input{width:100%;padding:.35em .1em;border:0;border-bottom:1.5px solid var(--sepia);background:transparent;font-family:"Caveat",cursive;font-size:24px;border-radius:0}
+label.champ input:focus-visible{outline:0;border-bottom-color:var(--tampon)}
+.boutons{display:flex;flex-wrap:wrap;gap:10px}
+.message{font-size:15px;margin:10px 0 0}
+.message.ok{color:var(--vert)} .message.ko{color:var(--rouge)}
+details{margin-top:12px;font-size:15px}
+summary{cursor:pointer;color:var(--tampon)}
+details .ligne{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:end;margin-top:8px}
+
+/* la liste des balades */
+.section{font-size:30px;margin:28px 0 12px}
+.balade h3{font-family:"Caveat",cursive;font-weight:700;font-size:28px;line-height:1.05;margin:0 0 4px}
+.balade .quand{font-size:15px;color:var(--sepia);margin:0 0 4px}
+.balade .compte{font-size:15px;color:var(--encre-douce);margin:0 0 10px}
+.balade canvas{display:block;width:100%;height:120px;margin:0 0 12px;background:var(--etiquette);border-radius:2px}
+.balade progress{width:100%;height:10px;accent-color:var(--tampon);margin-top:10px}
+.tampon-envoye{display:inline-block;font-size:13px;padding:0 .55em;border:1.3px solid var(--vert);color:var(--vert);border-radius:3px;transform:rotate(-1.5deg);margin-left:6px;vertical-align:2px}
+.vide{font-style:italic;color:var(--encre-douce)}
+
+/* la balade en cours */
+#ecran-balade{display:grid;gap:14px}
+.bandeau{display:grid;grid-template-columns:1fr 1fr;gap:4px 14px;align-items:baseline}
+.bandeau .grand-chiffre{font-family:"Caveat",cursive;font-weight:700;font-size:40px;line-height:1}
+.bandeau .km{text-align:right}
+.bandeau .gps{grid-column:1/3;font-size:14.5px;color:var(--encre-douce)}
+.bandeau .gps.ko{color:var(--rouge)}
+.bandeau .nom{grid-column:1/3;font-family:"Caveat",cursive;font-size:24px;color:var(--sepia);line-height:1}
+#trace{display:block;width:100%;height:min(46vh,340px);background:var(--etiquette);box-shadow:var(--ombre);border-radius:2px}
+.actions-balade{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.action{display:grid;justify-items:center;gap:4px;padding:14px 6px 10px;border:1.5px solid var(--tampon);border-radius:6px;background:var(--etiquette);color:var(--tampon);
+  font-family:"Caveat",cursive;font-weight:700;font-size:24px;line-height:1;cursor:pointer;min-height:92px}
+.action svg{width:34px;height:34px}
+.action:active{background:#e9e3f0}
+.action.ecoute{background:var(--bleu);border-color:var(--bleu);color:var(--etiquette)}
+.magneto{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;padding:12px 14px;background:var(--etiquette);box-shadow:var(--ombre);border-radius:4px}
+.magneto .temps{font-family:"Caveat",cursive;font-weight:700;font-size:28px;color:var(--bleu);min-width:3.2em}
+.niveau{height:14px;background:var(--papier-2);border-radius:7px;overflow:hidden}
+.niveau span{display:block;height:100%;width:0;background:var(--bleu);transition:width .1s linear}
+.magneto .aide{grid-column:1/4;font-size:14px;color:var(--encre-douce);margin:0}
+.recolte{display:flex;gap:8px;overflow-x:auto;list-style:none;margin:0;padding:2px 0 6px;min-height:70px}
+.recolte li{flex:0 0 auto;width:64px;height:64px;border-radius:3px;background:var(--etiquette);box-shadow:var(--ombre);display:grid;place-items:center;
+  overflow:hidden;font-family:"Caveat",cursive;font-size:18px;line-height:1;text-align:center;position:relative}
+.recolte img,.recolte video{width:100%;height:100%;object-fit:cover}
+.recolte .son{color:var(--bleu)} .recolte .video{color:var(--ocre)}
+.recolte .sans-gps::after{content:"";position:absolute;right:4px;top:4px;width:8px;height:8px;border-radius:50%;background:var(--ocre)}
+.reglage{display:flex;gap:10px;align-items:flex-start;font-size:15px;color:var(--encre-douce)}
+.reglage input{width:22px;height:22px;margin:1px 0 0;accent-color:var(--tampon);flex:none}
+
+dialog{border:0;padding:0;background:var(--papier);color:var(--encre);box-shadow:0 30px 80px -20px rgba(20,24,14,.6);width:min(520px,94vw);border-radius:3px}
+dialog::backdrop{background:rgba(48,56,40,.6)}
+#scanner .corps{padding:16px;display:grid;gap:12px}
+#scanner video{width:100%;aspect-ratio:1;object-fit:cover;background:#2b2620;border-radius:2px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+  <header class="tete">
+    <h1>Carnet de terrain</h1>
+    <p>le compagnon de balade</p>
+  </header>
+
+  <!-- l'accueil : partir, relier le PC, retrouver ses balades -->
+  <section id="ecran-accueil" hidden>
+    <div class="feuille scotch">
+      <h2>Nouvelle balade</h2>
+      <label class="champ">Où vas-tu ? (facultatif)
+        <input type="text" id="nom" placeholder="Forêt de Fontainebleau" autocomplete="off" enterkeyhint="go">
+      </label>
+      <button class="btn plein grand" id="commencer" type="button">Commencer la balade</button>
+      <p class="message discret">Le téléphone suit ta trace GPS et garde chaque photo, vidéo ou son à sa place sur le chemin. Pas besoin de réseau.</p>
+      <p class="message ko" id="erreur-depart" role="alert" hidden></p>
+    </div>
+
+    <div class="feuille" id="carte-pc">
+      <h2>Ton PC</h2>
+      <p id="pc-texte"></p>
+      <div class="boutons">
+        <button class="btn" id="pc-tester" type="button" hidden>Tester la liaison</button>
+        <button class="btn" id="pc-scanner" type="button">Scanner le code du PC</button>
+      </div>
+      <details id="pc-main">
+        <summary>Entrer l'adresse à la main</summary>
+        <div class="ligne">
+          <label class="champ">Adresse du PC<input type="text" id="pc-adresse" placeholder="192.168.1.20:8766" inputmode="url" autocomplete="off"></label>
+          <span></span>
+          <label class="champ">Clé<input type="text" id="pc-cle" placeholder="ABCD-2345" autocomplete="off" autocapitalize="characters"></label>
+          <button class="btn" id="pc-garder" type="button">Garder</button>
+        </div>
+      </details>
+      <p class="message" id="pc-message" role="status" hidden></p>
+    </div>
+
+    <h2 class="section">Mes balades</h2>
+    <div id="liste"></div>
+    <p class="discret" id="installer-ios" hidden>Pour l'avoir sur l'écran d'accueil : bouton Partager, puis « Sur l'écran d'accueil ».</p>
+    <button class="btn" id="installer" type="button" hidden>Installer l'appli sur l'écran d'accueil</button>
+  </section>
+
+  <!-- la balade en cours -->
+  <section id="ecran-balade" hidden>
+    <div class="bandeau">
+      <div class="nom" id="b-nom"></div>
+      <div class="grand-chiffre" id="chrono">0 min</div>
+      <div class="grand-chiffre km" id="km">0 m</div>
+      <div class="gps" id="gps" role="status">J'attends le GPS…</div>
+    </div>
+    <canvas id="trace" aria-label="Le chemin parcouru"></canvas>
+    <div class="actions-balade">
+      <button class="action" id="b-photo" type="button">
+        <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 10h6l2-3h8l2 3h6v15H4z"/><circle cx="16" cy="17" r="5"/></svg>Photo</button>
+      <button class="action" id="b-video" type="button">
+        <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="9" width="18" height="14" rx="2"/><path d="M21 14l8-4v12l-8-4z"/></svg>Vidéo</button>
+      <button class="action" id="b-son" type="button">
+        <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="12" y="4" width="8" height="15" rx="4"/><path d="M7 15a9 9 0 0 0 18 0M16 24v4"/></svg>Écouter</button>
+    </div>
+    <div class="magneto" id="magneto" hidden>
+      <span class="temps" id="m-temps">0:00</span>
+      <div class="niveau" aria-hidden="true"><span id="niveau"></span></div>
+      <button class="btn plein" id="m-stop" type="button">Arrêter</button>
+      <p class="aide">Téléphone immobile, micro vers le chant. Tu peux écouter longtemps : je range le son par tranches de cinq minutes.</p>
+    </div>
+    <ul class="recolte" id="recolte" aria-label="Ce que tu as gardé"></ul>
+    <label class="reglage"><input type="checkbox" id="ecran" checked>
+      <span>Garder l'écran allumé. Écran éteint, le téléphone suspend la trace ; les photos et les sons gardent quand même leur place.</span></label>
+    <button class="btn grand" id="finir" type="button">Finir la balade</button>
+  </section>
+</main>
+
+<input type="file" id="in-photo" accept="image/*" capture="environment" hidden>
+<input type="file" id="in-video" accept="video/*" capture="environment" hidden>
+<input type="file" id="in-galerie" accept="image/*,video/*,audio/*" multiple hidden>
+
+<dialog id="scanner" aria-label="Scanner le code du PC">
+  <div class="corps">
+    <video playsinline muted></video>
+    <p>Vise le code affiché par le PC, dans Carnet de terrain, « Recevoir du téléphone ».</p>
+    <button class="btn" id="scanner-fermer" type="button">Annuler</button>
+  </div>
+</dialog>
+
+<script type="module" src="appli.js"></script>
+</body>
+</html>

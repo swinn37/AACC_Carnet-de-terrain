@@ -26,7 +26,7 @@ import urllib.parse
 import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-from . import evenements, partage, render, voix
+from . import evenements, partage, render, telephone, voix
 from .ingest import PHOTO_EXT, SOUND_EXT
 
 HERE = pathlib.Path(__file__).parent
@@ -35,7 +35,7 @@ DEMO = ROOT / "demo"
 SORTIE = ROOT / "sortie"
 ENVOIS = SORTIE / "_envois"  # les dossiers glissés dans la page, recopiés ici
 LIEUX = {"balade-fontainebleau": "Forêt de Fontainebleau", "balade-camargue": "Camargue"}
-GARDES = PHOTO_EXT | SOUND_EXT | {".gpx", ".md", ".json"}
+GARDES = PHOTO_EXT | SOUND_EXT | telephone.CATEGORIES["videos"] | {".gpx", ".md", ".json", ".zip"}
 JOURNAL = re.compile(r"\[\s*[\d.]+ s\] ")  # une ligne du journal de l'agent, telle que Journal.log l'écrit
 
 
@@ -63,11 +63,39 @@ def nom_propre(s: str) -> str:
     return re.sub(r"[^\w-]+", "-", s, flags=re.U).strip("-")[:60] or "balade"
 
 
+def dossier_cache(o) -> pathlib.Path:
+    return pathlib.Path(getattr(o, "cache", None) or (pathlib.Path.home() / ".cache" / "carnet-de-terrain"))
+
+
+def balades_du_telephone() -> list[dict]:
+    """Les balades reçues du téléphone, la plus récente d'abord, et si leur carnet est déjà fait."""
+    out = []
+    for d in sorted(ENVOIS.glob("telephone-*"), reverse=True) if ENVOIS.exists() else []:
+        try:
+            fiche = json.loads((d / telephone.FICHE).read_text(encoding="utf-8"))
+            bilan = json.loads((d / telephone.RANGEE).read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue  # envoi pas encore fini
+        out.append({"id": d.name, "nom": fiche.get("nom", ""), "debut": fiche.get("debut"), **bilan,
+                    "carnet": url(SORTIE / d.name / "carnet.html") if (SORTIE / d.name / "carnet.html").exists() else ""})
+    return out[:6]
+
+
+def preparer(src: pathlib.Path):
+    """Un dossier copié depuis le téléphone (sa copie .zip, décompressée ou non) est rangé comme un envoi par le Wi-Fi."""
+    for z in list(src.rglob("*.zip")):
+        telephone.deballer(z, z.parent)
+    for fiche in src.rglob(telephone.FICHE):
+        if not (fiche.parent / telephone.RANGEE).exists():
+            telephone.ranger(fiche.parent)
+
+
 class Atelier:
     """Une balade à la fois (une seule carte graphique) : les événements, la question en cours, le fil de l'agent."""
 
     def __init__(self, options):
         self.o = options
+        self.telephone: telephone.Reception | None = None
         self.cond = threading.Condition()
         self.events: list[dict] = []
         self.tour = 0
@@ -134,6 +162,7 @@ class Atelier:
         out = SORTIE / balade.name
         self.publier({"type": "debut", "nom": balade.name, "lieu": lieu, "sortie": str(out)})
         try:
+            preparer(balade)
             fichiers = sorted(p for p in balade.rglob("*") if p.is_file())
             self.publier({"type": "balade",
                           "photos": [{"nom": p.name, "url": url(p)} for p in fichiers if p.suffix.lower() in PHOTO_EXT],
@@ -316,6 +345,9 @@ def handler(atelier: Atelier, port: int):
                 return self._json(demos())
             if chemin == "/api/especes":
                 return self._json(especes(urllib.parse.parse_qs(qs).get("q", [""])[0]))
+            if chemin == "/api/telephone":
+                etat = atelier.telephone.etat() if atelier.telephone else {"actif": False}
+                return self._json(dict(etat, recues=balades_du_telephone()))
             for prefixe, base in (("/static/", HERE / "static"), ("/demo/", DEMO), ("/sortie/", SORTIE)):
                 if chemin.startswith(prefixe):
                     return self._fichier(base, chemin[len(prefixe):])
@@ -355,8 +387,21 @@ def handler(atelier: Atelier, port: int):
                 if not src or not src.is_dir():
                     return self._json({"ok": False, "raison": "Je ne trouve pas ce dossier."}, 404)
                 lieu = (corps.get("lieu") or "").strip()[:80] or (LIEUX.get(src.name, "") if corps.get("demo") else "")
+                if not lieu and (src / telephone.FICHE).is_file():  # le nom tapé sur le téléphone avant de partir
+                    try:
+                        lieu = str(json.loads((src / telephone.FICHE).read_text(encoding="utf-8")).get("nom") or "")[:80]
+                    except ValueError:
+                        pass
                 ok = atelier.lancer(src, lieu)
                 return self._json({"ok": ok, "raison": "" if ok else "Une balade est déjà en cours."}, 200 if ok else 409)
+            if chemin == "/api/telephone":  # « Recevoir du téléphone » : le serveur du réseau local s'ouvre
+                if atelier.telephone is None:
+                    port = getattr(atelier.o, "port_telephone", telephone.PORT)
+                    try:
+                        atelier.telephone = telephone.Reception(ENVOIS, telephone.cle(dossier_cache(atelier.o)), port).demarrer()
+                    except OSError:
+                        return self._json({"ok": False, "raison": f"Le port {port} est déjà pris : ferme l'autre appli qui s'en sert."}, 409)
+                return self._json(dict(atelier.telephone.etat(), ok=True, recues=balades_du_telephone()))
             if chemin == "/api/reponse":
                 atelier.repondre(corps.get("id"), corps.get("reponse"))
                 return self._json({"ok": True})
@@ -415,6 +460,8 @@ def main():
     ap.add_argument("--cache", default=None, help="dossier du cache hors-ligne et de la mémoire des réponses")
     ap.add_argument("--sans-navigateur", action="store_true", help="ne pas ouvrir le navigateur")
     ap.add_argument("--sans-voix", action="store_true", help="ne pas lire le carnet à voix haute, comme pour python -m carnet")
+    ap.add_argument("--port-telephone", type=int, default=telephone.PORT,
+                    help=f"port du réseau local où le téléphone envoie ses balades (défaut : {telephone.PORT})")
     o = ap.parse_args()
     srv, atelier = serveur(o)
     sys.stdout, sys.stderr = Sortie(sys.stdout, atelier), Sortie(sys.stderr, atelier)

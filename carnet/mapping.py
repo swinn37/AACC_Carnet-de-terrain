@@ -91,17 +91,34 @@ def _path_d(geom, fx, closed=True) -> str:
     return "".join(out)
 
 
-def build_map(points: list[dict], cache_dir, width: int = 1100, online: bool = True) -> dict:
-    """points: [{"lat", "lon", "n", "kind", "time"}] in walk order. Returns svg + route length."""
+def build_map(points: list[dict], cache_dir, width: int = 1100, online: bool = True,
+              trace: list[tuple[float, float]] | None = None, heures: tuple[str, str] | None = None) -> dict:
+    """points: [{"lat", "lon", "n", "kind", "time"}] in walk order. Returns svg + route length.
+    trace: the phone's GPS track as (lat, lon) in walk order; the route then follows it, and only its gaps
+    (screen off, no signal) are rebuilt along the paths. heures: start and end times for the flags."""
     from shapely.geometry import box, LineString, Point
     from shapely.ops import unary_union
     import networkx as nx
     from scipy.spatial import cKDTree
 
     wpts = [lonlat_to_world(p["lat"], p["lon"]) for p in points]
-    xs, ys = [p[0] for p in wpts], [p[1] for p in wpts]
     lat0 = sum(p["lat"] for p in points) / len(points)
     mpu = metres_per_unit(lat0)
+    chemin = wpts
+    if trace:
+        chemin = []
+        for lat, lon in trace:  # one point every 12 m: GPS jitter neither draws loops nor adds distance
+            q = lonlat_to_world(lat, lon)
+            if not chemin or math.dist(q, chemin[-1]) * mpu >= 12:
+                chemin.append(q)
+        q = lonlat_to_world(*trace[-1])
+        if len(chemin) > 1 and q != chemin[-1]:
+            chemin.append(q)
+        if len(chemin) < 2:  # le GPS n'a eu qu'un point : les observations font le chemin
+            chemin = wpts
+    if len(chemin) < 2:  # une seule observation : un trait de longueur nulle plutôt qu'une erreur
+        chemin = chemin * 2
+    xs, ys = [p[0] for p in wpts + chemin], [p[1] for p in wpts + chemin]
     pad = max(0.12 * max(max(xs) - min(xs), max(ys) - min(ys)), 350 / mpu)
     x0, x1, y0, y1 = min(xs) - pad, max(xs) + pad, min(ys) - pad, max(ys) + pad
     # landscape 3:2 page
@@ -149,7 +166,9 @@ def build_map(points: list[dict], cache_dir, width: int = 1100, online: bool = T
         return u.intersection(clip).simplify(2.0)
 
     # ---- route along the paths
-    route = [wpts[0]]
+    route = [chemin[0]]
+    # following a GPS track, only a real gap is rebuilt, and without a long detour
+    seuil, detour = (120, 1.6) if trace else (40, 2.5)
     graph_ok = bool(lines_for_graph)
     if graph_ok:
         net = unary_union([g for g in lines_for_graph])
@@ -161,17 +180,17 @@ def build_map(points: list[dict], cache_dir, width: int = 1100, online: bool = T
                     G.add_edge(a, b, w=math.dist(a, b))
         nodes = list(G.nodes)
         tree = cKDTree(nodes)
-    for a, b in zip(wpts, wpts[1:]):
+    for a, b in zip(chemin, chemin[1:]):
         straight = math.dist(a, b)
         seg = [b]
-        if graph_ok and straight * mpu > 40:
+        if graph_ok and straight * mpu > seuil:
             da, ia = tree.query(a)
             db, ib = tree.query(b)
             if da * mpu < 160 and db * mpu < 160:
                 try:
                     path = nx.shortest_path(G, nodes[ia], nodes[ib], weight="w")
                     plen = sum(math.dist(p, q) for p, q in zip(path, path[1:]))
-                    if plen < 2.5 * straight + 300 / mpu:
+                    if plen < detour * straight + (100 if trace else 300) / mpu:
                         seg = list(path) + [b]
                 except nx.NetworkXNoPath:
                     pass
@@ -269,13 +288,14 @@ def build_map(points: list[dict], cache_dir, width: int = 1100, online: bool = T
                      f'<ellipse rx="{r:.1f}" ry="13" fill="#fbf6ea" stroke="{col}" stroke-width="2.2" filter="url(#ink)"/>'
                      f'<text y="5.5" text-anchor="middle" fill="{col}">{label}</text></g>')
     # start / end flags
-    sx, sy = fx(*wpts[0]); ex, ey = fx(*wpts[-1])
+    h0, h1 = heures or (points[0]["time"], points[-1]["time"])
+    sx, sy = fx(*chemin[0]); ex, ey = fx(*chemin[-1])
     if math.dist((sx, sy), (ex, ey)) > 160:
-        parts.append(f'<text class="depart" x="{sx:.0f}" y="{sy - 20:.0f}" text-anchor="middle">départ {points[0]["time"]}</text>')
-        parts.append(f'<text class="depart" x="{ex:.0f}" y="{ey + 32:.0f}" text-anchor="middle">arrivée {points[-1]["time"]}</text>')
+        parts.append(f'<text class="depart" x="{sx:.0f}" y="{sy - 20:.0f}" text-anchor="middle">départ {h0}</text>')
+        parts.append(f'<text class="depart" x="{ex:.0f}" y="{ey + 32:.0f}" text-anchor="middle">arrivée {h1}</text>')
     else:  # a loop: one label, so that the two do not overlap
         parts.append(f'<text class="depart" x="{sx:.0f}" y="{min(sy, ey) - 22:.0f}" text-anchor="middle">'
-                     f'départ {points[0]["time"]} · retour {points[-1]["time"]}</text>')
+                     f'départ {h0} · retour {h1}</text>')
     # scale bar and north
     km = 1 if (x1 - x0) * mpu > 3000 else 0.5
     L = km * 1000 / mpu * scale
