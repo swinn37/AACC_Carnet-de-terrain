@@ -101,7 +101,24 @@ def test_ollama_qui_s_arrete_en_route_ne_fait_pas_tout_tomber(monkeypatch):
         appels.append(req)
         raise urllib.error.URLError(ConnectionRefusedError(111, "Connection refused"))
     monkeypatch.setattr("urllib.request.urlopen", eteint)
+    monkeypatch.setattr("carnet.llm.PAUSE_AVANT_REESSAI", 0)
     llm = LLM("ollama:ministral-3:8b")
     assert llm.chat("s", "u") == ""  # l'agent écrira ses phrases types
     assert llm.kind == "none" and "Connection refused" in llm.panne
-    assert llm.chat("s", "u2") == "" and len(appels) == 1  # on ne réessaie pas à chaque texte
+    assert len(appels) == 2  # un essai de plus, au cas où Ollama relance le modèle
+    assert llm.chat("s", "u2") == "" and len(appels) == 2  # puis on ne réessaie plus à chaque texte
+
+
+def test_ollama_qui_relance_son_modele_apres_un_plantage(monkeypatch):
+    reponses = [urllib.error.HTTPError("http://ollama", 500, "Internal Server Error", {}, None),
+                FausseReponse(json.dumps({"message": {"content": "La huppe dresse sa crête."}}).encode())]
+
+    def urlopen(req, timeout=None):
+        r = reponses.pop(0)
+        if isinstance(r, Exception):
+            raise r
+        return r
+    monkeypatch.setattr("urllib.request.urlopen", urlopen)
+    monkeypatch.setattr("carnet.llm.PAUSE_AVANT_REESSAI", 0)
+    llm = LLM("ollama:ministral-3:8b")
+    assert llm.chat("s", "u") == "La huppe dresse sa crête." and llm.kind == "ollama" and not llm.panne

@@ -11,6 +11,7 @@ from __future__ import annotations
 import concurrent.futures as cf
 import difflib
 import json
+import multiprocessing
 import os
 import pathlib
 import re
@@ -195,7 +196,10 @@ def _whisper():
 
 class Lecteur:
     def __init__(self, essais: int = ESSAIS):
-        self.pool = cf.ProcessPoolExecutor(max(1, min(4, (os.cpu_count() or 2) // 4)), initializer=_init)
+        # « spawn » partout, comme sous Windows : sous Linux, un processus copié (fork) d'un parent qui a déjà fait
+        # tourner torch et Whisper peut rester bloqué pour toujours en chargeant Pocket TTS
+        self.pool = cf.ProcessPoolExecutor(max(1, min(4, (os.cpu_count() or 2) // 4)), initializer=_init,
+                                           mp_context=multiprocessing.get_context("spawn"))
         self.asr, self.asr_nom = _whisper() if essais > 1 else (None, "")
         self.essais = essais if self.asr else 1
         self.relus = set()   # morceaux lus plus d'une fois
