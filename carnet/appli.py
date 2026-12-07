@@ -34,7 +34,7 @@ ROOT = HERE.parent
 DEMO = ROOT / "demo"
 SORTIE = ROOT / "sortie"
 ENVOIS = SORTIE / "_envois"  # les dossiers glissés dans la page, recopiés ici
-LIEUX = {"balade-fontainebleau": "Forêt de Fontainebleau", "balade-camargue": "Camargue"}
+LIEUX = {"balade-fontainebleau": "Forêt de Fontainebleau", "balade-camargue": "Camargue", "balade-pyrenees": "Massif du Néouvielle"}
 GARDES = PHOTO_EXT | SOUND_EXT | telephone.CATEGORIES["videos"] | {".gpx", ".md", ".json", ".zip"}
 JOURNAL = re.compile(r"\[\s*[\d.]+ s\] ")  # une ligne du journal de l'agent, telle que Journal.log l'écrit
 

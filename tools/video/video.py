@@ -166,7 +166,7 @@ def main():
         NARR = {"titre": NARR["titre"] + " L'agent écoute les chants avec Bird Net, reconnaît chaque espèce sur les photos avec Bio Clip 2, "
                          "et Ministral enquête sur ses doutes. Puis il dessine la carte de ta balade, peint les planches à l'aquarelle, "
                          "écrit le carnet, et te le lit à voix haute. "
-                         "Dans les vidéos suivantes, deux vraies balades : la forêt de Fontainebleau, et la Camargue.",
+                         "Dans les vidéos suivantes, trois vraies balades : la forêt de Fontainebleau, la Camargue, et le massif du Néouvielle, dans les Pyrénées.",
                 "fin": NARR["fin"]}
     elif a.partie == "exemple":  # le carnet seul, comme le reçoit l'utilisateur : rien sur le projet ni la machine
         NARR = {k: v for k, v in NARR.items() if k in ("cover", "map", "plates", "song", "mot")}
@@ -203,7 +203,7 @@ def main():
         <div class="k" style="font-size:40px;letter-spacing:.04em">un agent d'IA qui tourne sur ton ordinateur</div>
         <div style="font-size:190px;font-weight:700;line-height:1;margin:18px 0 10px">Carnet de terrain</div>
         <div style="font-size:62px">Ta balade devient un carnet naturaliste illustré.</div>
-        <div class="k" style="font-size:36px;margin-top:46px">{"Exemples réels : forêt de Fontainebleau et Camargue" if a.partie == "presentation" else f"Exemple réel : {H.escape(titre)} · {H.escape(sous_titre)}"}</div>
+        <div class="k" style="font-size:36px;margin-top:46px">{"Exemples réels : forêt de Fontainebleau, Camargue et massif du Néouvielle" if a.partie == "presentation" else f"Exemple réel : {H.escape(titre)} · {H.escape(sous_titre)}"}</div>
       </div>""")
     cols = min(7, math.ceil(len(photos) / 2))
     tiles = "".join(f"<figure><img src='{p.resolve().as_uri()}'><figcaption>{p.name}</figcaption></figure>" for p in photos)
