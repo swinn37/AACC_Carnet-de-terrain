@@ -100,7 +100,7 @@ def main():
     ap.add_argument("--balade", required=True)
     ap.add_argument("--machine", default="ce PC")
     ap.add_argument("--chants", default="", help="numéros des espèces dont on joue le chant, ex. 2,8")
-    ap.add_argument("--voix", action="store_true", help="voix off générée en local (Pocket TTS de Kyutai, voir tools/video/voix_off.py)")
+    ap.add_argument("--voix", action="store_true", help="voix off générée en local (Pocket TTS de Kyutai, voir carnet/voix.py)")
     ap.add_argument("--partie", choices=["tout", "presentation", "exemple"], default="tout",
                     help="presentation : le projet seul ; exemple : la balade seule, sans la présentation")
     ap.add_argument("--machine-dite", default=None, help="la machine, écrite comme elle se prononce (voix off)")
@@ -174,8 +174,8 @@ def main():
     voice = {}
     if a.voix:
         (work / "narr.json").write_text(json.dumps(NARR, ensure_ascii=False), encoding="utf-8")
-        subprocess.run(["uv", "run", "--python", "3.12", "--with", "pocket-tts", "--with", "faster-whisper", "python", str(pathlib.Path(__file__).with_name("voix_off.py")),
-                        str(work / "narr.json"), str(work / "voix")], check=True)
+        subprocess.run(["uv", "run", "--python", "3.12", "--with", "pocket-tts", "--with", "faster-whisper", "python", "-m", "carnet.voix",
+                        str(work / "narr.json"), str(work / "voix")], check=True, cwd=ROOT)
         for k in NARR:
             f = work / "voix" / f"{k}.wav"
             with __import__("wave").open(str(f)) as w:

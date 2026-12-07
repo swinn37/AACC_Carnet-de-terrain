@@ -20,6 +20,8 @@ pip install -r requirements.txt || goto echec
 echo ok> .venv\installation-ok
 :lancer
 call .venv\Scripts\activate
+REM installation faite avant la lecture à voix haute : il lui manque Pocket TTS et Whisper
+python -c "import pocket_tts, faster_whisper" 2>nul || pip install pocket-tts faster-whisper
 REM lancer-appli.bat passe par ici : même installation, puis l'appli dans le navigateur
 if /i "%~1"=="appli" goto appli
 python -m carnet demo\balade-fontainebleau --sortie sortie --lieu "Forêt de Fontainebleau" --llm ollama:ministral-3:8b --sans-questions --pdf || goto echec
