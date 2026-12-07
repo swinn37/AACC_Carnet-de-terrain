@@ -23,14 +23,13 @@ Les premiers runs (fichiers 14B et *-8b-contention.log) ont tourné pendant que 
 la même carte et le même Ollama : les temps « J'écris le carnet » mesurés à l'horloge y sont surtout de l'attente ;
 la vitesse « en génération pure » (eval_duration renvoyé par Ollama) est le chiffre qui reflète la carte.
 
-Runs 8B refaits depuis main (7 décembre 2026, 9 h 01 à 9 h 18)
+Runs 8B refaits depuis main (7 décembre 2026, 11 h 47 à 12 h 04)
 ---------------------------------------------------------------
 Les fichiers fontainebleau-8b.*, camargue-8b.*, pyrenees-8b.* et ma-collection.html viennent de ces trois runs, faits
-avec la version de main qui corrige la carte (plus de tracé SVG vide) : enquête de Ministral sur les doutes (appels
+avec la version de main qui ajoute « Les décisions de l'agent » au carnet : enquête de Ministral sur les doutes (appels
 d'outils), aquarelles par IA (FLUX.2 [klein] 4B), collection, lecture à voix haute (Pocket TTS sur le processeur,
-Whisper large-v3-turbo sur la carte). Le GPU n'avait aucune autre charge, mais d'autres programmes restaient ouverts
-sur le PC : 15 à 20 s de plus par carnet que les mêmes runs faits à 5 h 35 sur un PC au repos (144 et 156 s sans la
-voix). Avant chaque run, « ollama stop » sur les deux modèles, pour inclure leur chargement comme à une première
+Whisper large-v3-turbo sur la carte). Le GPU n'avait aucune autre charge ; d'autres programmes restaient ouverts
+sur le PC. Avant chaque run, « ollama stop » sur les deux modèles, pour inclure leur chargement comme à une première
 utilisation. Cache neuf : sans les textes ni les verdicts de vision (étapes d'IA mesurées à froid ; tuiles, fiches et
 portraits recopiés, FLUX.2 [klein] 4B, Pocket TTS et Whisper déjà dans le cache de Hugging Face), sans mémoire des
 réponses (memoire.json). ffmpeg retiré du PATH. Fontainebleau, Camargue puis Néouvielle, avec la même collection
@@ -43,138 +42,136 @@ Ministral 3 8B est chargé pour l'enquête ; pendant la peinture, l'agent demand
 recharge pour écrire : d'où les deux pics de mémoire. La lecture à voix haute vient en dernier.
 
 ÉTATS AVANT / APRÈS ET RELEVÉS
-=== 2026-12-07 09:01:54 : état du GPU avant le run fontainebleau-8b ===
-NVIDIA GeForce RTX 5080, 4 %, 1000 MiB, 16303 MiB
+=== 2026-12-07 11:47:33 : état du GPU avant le run fontainebleau-8b ===
+NVIDIA GeForce RTX 5080, 1 %, 946 MiB, 16303 MiB
 Modèles chargés dans Ollama :
 NAME    ID    SIZE    PROCESSOR    CONTEXT    RUNNER    UNTIL 
 
-=== 2026-12-07 09:07:12 : état du GPU après le run fontainebleau-8b ===
-NVIDIA GeForce RTX 5080, 4 %, 8861 MiB, 16303 MiB
+=== 2026-12-07 11:52:48 : état du GPU après le run fontainebleau-8b ===
+NVIDIA GeForce RTX 5080, 0 %, 8817 MiB, 16303 MiB
 Modèles chargés dans Ollama :
 NAME              ID              SIZE      PROCESSOR    CONTEXT    RUNNER      UNTIL              
 ministral-3:8b    1922accd5827    7.5 GB    100% GPU     16384      llamacpp    2 minutes from now    
 
 === Relevé toutes les 10 s pendant le run fontainebleau-8b ===
-09:01:55 | GPU 4 %, 1000 MiB | Ollama : 
-09:02:05 | GPU 4 %, 1014 MiB | Ollama : 
-09:02:15 | GPU 4 %, 1001 MiB | Ollama : 
-09:02:25 | GPU 17 %, 2916 MiB | Ollama : 
-09:02:35 | GPU 21 %, 13716 MiB | Ollama : 
-09:02:45 | GPU 4 %, 13852 MiB | Ollama : ministral-3:8b 1922accd5827 7.5 GB 100% GPU 16384 llamacpp 4 minutes from now 
-09:02:55 | GPU 98 %, 14487 MiB | Ollama : 
-09:03:05 | GPU 37 %, 14483 MiB | Ollama : 
-09:03:15 | GPU 98 %, 14496 MiB | Ollama : 
-09:03:25 | GPU 98 %, 15281 MiB | Ollama : 
-09:03:35 | GPU 98 %, 13151 MiB | Ollama : 
-09:03:45 | GPU 98 %, 14341 MiB | Ollama : 
-09:03:56 | GPU 98 %, 14366 MiB | Ollama : 
-09:04:06 | GPU 98 %, 15126 MiB | Ollama : 
-09:04:16 | GPU 98 %, 14360 MiB | Ollama : 
-09:04:26 | GPU 30 %, 10330 MiB | Ollama : 
-09:04:36 | GPU 4 %, 13684 MiB | Ollama : ministral-3:8b 1922accd5827 7.5 GB 100% GPU 16384 llamacpp 4 minutes from now 
-09:04:46 | GPU 4 %, 15550 MiB | Ollama : ministral-3:8b 1922accd5827 7.5 GB 100% GPU 16384 llamacpp 4 minutes from now 
-09:04:56 | GPU 4 %, 15455 MiB | Ollama : ministral-3:8b 1922accd5827 7.5 GB 100% GPU 16384 llamacpp 4 minutes from now 
-09:05:06 | GPU 3 %, 15452 MiB | Ollama : ministral-3:8b 1922accd5827 7.5 GB 100% GPU 16384 llamacpp 4 minutes from now 
-09:05:16 | GPU 4 %, 15452 MiB | Ollama : ministral-3:8b 1922accd5827 7.5 GB 100% GPU 16384 llamacpp 4 minutes from now 
-09:05:27 | GPU 4 %, 15397 MiB | Ollama : ministral-3:8b 1922accd5827 7.5 GB 100% GPU 16384 llamacpp 4 minutes from now 
-09:05:37 | GPU 18 %, 15455 MiB | Ollama : ministral-3:8b 1922accd5827 7.5 GB 100% GPU 16384 llamacpp 3 minutes from now 
-09:05:47 | GPU 4 %, 15462 MiB | Ollama : ministral-3:8b 1922accd5827 7.5 GB 100% GPU 16384 llamacpp 3 minutes from now 
-09:05:57 | GPU 4 %, 15403 MiB | Ollama : ministral-3:8b 1922accd5827 7.5 GB 100% GPU 16384 llamacpp 3 minutes from now 
-09:06:07 | GPU 3 %, 15461 MiB | Ollama : ministral-3:8b 1922accd5827 7.5 GB 100% GPU 16384 llamacpp 3 minutes from now 
-09:06:17 | GPU 4 %, 15531 MiB | Ollama : ministral-3:8b 1922accd5827 7.5 GB 100% GPU 16384 llamacpp 3 minutes from now 
-09:06:27 | GPU 16 %, 15438 MiB | Ollama : ministral-3:8b 1922accd5827 7.5 GB 100% GPU 16384 llamacpp 3 minutes from now 
-09:06:38 | GPU 98 %, 15572 MiB | Ollama : ministral-3:8b 1922accd5827 7.5 GB 100% GPU 16384 llamacpp 2 minutes from now 
-09:06:48 | GPU 52 %, 15466 MiB | Ollama : ministral-3:8b 1922accd5827 7.5 GB 100% GPU 16384 llamacpp 2 minutes from now 
-09:06:58 | GPU 4 %, 15431 MiB | Ollama : ministral-3:8b 1922accd5827 7.5 GB 100% GPU 16384 llamacpp 2 minutes from now 
-09:07:08 | GPU 4 %, 13254 MiB | Ollama : ministral-3:8b 1922accd5827 7.5 GB 100% GPU 16384 llamacpp 2 minutes from now 
+11:47:34 | GPU 1 %, 946 MiB | Ollama : 
+11:47:44 | GPU 1 %, 946 MiB | Ollama : 
+11:47:54 | GPU 1 %, 948 MiB | Ollama : 
+11:48:04 | GPU 1 %, 956 MiB | Ollama : 
+11:48:14 | GPU 4 %, 5518 MiB | Ollama : 
+11:48:24 | GPU 57 %, 13840 MiB | Ollama : ministral-3:8b 1922accd5827 7.5 GB 100% GPU 16384 llamacpp 4 minutes from now 
+11:48:34 | GPU 100 %, 14487 MiB | Ollama : 
+11:48:44 | GPU 100 %, 15262 MiB | Ollama : 
+11:48:54 | GPU 100 %, 14495 MiB | Ollama : 
+11:49:05 | GPU 0 %, 14497 MiB | Ollama : 
+11:49:15 | GPU 100 %, 14513 MiB | Ollama : 
+11:49:25 | GPU 100 %, 14517 MiB | Ollama : 
+11:49:35 | GPU 100 %, 15258 MiB | Ollama : 
+11:49:45 | GPU 99 %, 14519 MiB | Ollama : 
+11:49:55 | GPU 0 %, 13166 MiB | Ollama : 
+11:50:05 | GPU 93 %, 13849 MiB | Ollama : ministral-3:8b 1922accd5827 7.5 GB 100% GPU 16384 llamacpp 4 minutes from now 
+11:50:15 | GPU 0 %, 15670 MiB | Ollama : ministral-3:8b 1922accd5827 7.5 GB 100% GPU 16384 llamacpp 4 minutes from now 
+11:50:25 | GPU 0 %, 15576 MiB | Ollama : ministral-3:8b 1922accd5827 7.5 GB 100% GPU 16384 llamacpp 4 minutes from now 
+11:50:35 | GPU 0 %, 15581 MiB | Ollama : ministral-3:8b 1922accd5827 7.5 GB 100% GPU 16384 llamacpp 4 minutes from now 
+11:50:45 | GPU 3 %, 15575 MiB | Ollama : ministral-3:8b 1922accd5827 7.5 GB 100% GPU 16384 llamacpp 4 minutes from now 
+11:50:56 | GPU 0 %, 15584 MiB | Ollama : ministral-3:8b 1922accd5827 7.5 GB 100% GPU 16384 llamacpp 4 minutes from now 
+11:51:06 | GPU 0 %, 15584 MiB | Ollama : ministral-3:8b 1922accd5827 7.5 GB 100% GPU 16384 llamacpp 3 minutes from now 
+11:51:16 | GPU 0 %, 15584 MiB | Ollama : ministral-3:8b 1922accd5827 7.5 GB 100% GPU 16384 llamacpp 3 minutes from now 
+11:51:26 | GPU 0 %, 15514 MiB | Ollama : ministral-3:8b 1922accd5827 7.5 GB 100% GPU 16384 llamacpp 3 minutes from now 
+11:51:36 | GPU 0 %, 15514 MiB | Ollama : ministral-3:8b 1922accd5827 7.5 GB 100% GPU 16384 llamacpp 3 minutes from now 
+11:51:46 | GPU 0 %, 15514 MiB | Ollama : ministral-3:8b 1922accd5827 7.5 GB 100% GPU 16384 llamacpp 3 minutes from now 
+11:51:57 | GPU 0 %, 15513 MiB | Ollama : ministral-3:8b 1922accd5827 7.5 GB 100% GPU 16384 llamacpp 3 minutes from now 
+11:52:07 | GPU 0 %, 15516 MiB | Ollama : ministral-3:8b 1922accd5827 7.5 GB 100% GPU 16384 llamacpp 2 minutes from now 
+11:52:17 | GPU 0 %, 15520 MiB | Ollama : ministral-3:8b 1922accd5827 7.5 GB 100% GPU 16384 llamacpp 2 minutes from now 
+11:52:27 | GPU 0 %, 15523 MiB | Ollama : ministral-3:8b 1922accd5827 7.5 GB 100% GPU 16384 llamacpp 2 minutes from now 
+11:52:37 | GPU 0 %, 15528 MiB | Ollama : ministral-3:8b 1922accd5827 7.5 GB 100% GPU 16384 llamacpp 2 minutes from now 
 
-=== 2026-12-07 09:07:23 : état du GPU avant le run camargue-8b ===
-NVIDIA GeForce RTX 5080, 4 %, 855 MiB, 16303 MiB
+=== 2026-12-07 11:52:53 : état du GPU avant le run camargue-8b ===
+NVIDIA GeForce RTX 5080, 0 %, 806 MiB, 16303 MiB
 Modèles chargés dans Ollama :
 NAME    ID    SIZE    PROCESSOR    CONTEXT    RUNNER    UNTIL 
 
-=== 2026-12-07 09:13:03 : état du GPU après le run camargue-8b ===
-NVIDIA GeForce RTX 5080, 0 %, 8916 MiB, 16303 MiB
+=== 2026-12-07 11:58:16 : état du GPU après le run camargue-8b ===
+NVIDIA GeForce RTX 5080, 0 %, 8940 MiB, 16303 MiB
 Modèles chargés dans Ollama :
 NAME              ID              SIZE      PROCESSOR    CONTEXT    RUNNER      UNTIL              
 ministral-3:8b    1922accd5827    7.5 GB    100% GPU     16384      llamacpp    2 minutes from now    
 
 === Relevé toutes les 10 s pendant le run camargue-8b ===
-09:07:23 | GPU 4 %, 855 MiB | Ollama : 
-09:07:33 | GPU 4 %, 860 MiB | Ollama : 
-09:07:44 | GPU 4 %, 860 MiB | Ollama : 
-09:07:54 | GPU 12 %, 2775 MiB | Ollama : 
-09:08:04 | GPU 16 %, 13636 MiB | Ollama : 
-09:08:14 | GPU 92 %, 13716 MiB | Ollama : ministral-3:8b 1922accd5827 7.5 GB 100% GPU 16384 llamacpp 4 minutes from now 
-09:08:24 | GPU 3 %, 12809 MiB | Ollama : 
-09:08:34 | GPU 98 %, 14354 MiB | Ollama : 
-09:08:44 | GPU 98 %, 14354 MiB | Ollama : 
-09:08:54 | GPU 98 %, 14354 MiB | Ollama : 
-09:09:04 | GPU 19 %, 12993 MiB | Ollama : 
-09:09:14 | GPU 98 %, 14356 MiB | Ollama : 
-09:09:24 | GPU 98 %, 14361 MiB | Ollama : 
-09:09:34 | GPU 98 %, 15139 MiB | Ollama : 
-09:09:44 | GPU 98 %, 14372 MiB | Ollama : 
-09:09:54 | GPU 99 %, 14375 MiB | Ollama : 
-09:10:05 | GPU 98 %, 15139 MiB | Ollama : 
-09:10:15 | GPU 92 %, 13680 MiB | Ollama : ministral-3:8b 1922accd5827 7.5 GB 100% GPU 16384 llamacpp 4 minutes from now 
-09:10:25 | GPU 4 %, 15685 MiB | Ollama : ministral-3:8b 1922accd5827 7.5 GB 100% GPU 16384 llamacpp 4 minutes from now 
-09:10:35 | GPU 4 %, 15685 MiB | Ollama : ministral-3:8b 1922accd5827 7.5 GB 100% GPU 16384 llamacpp 4 minutes from now 
-09:10:45 | GPU 14 %, 15606 MiB | Ollama : ministral-3:8b 1922accd5827 7.5 GB 100% GPU 16384 llamacpp 4 minutes from now 
-09:10:55 | GPU 48 %, 15606 MiB | Ollama : ministral-3:8b 1922accd5827 7.5 GB 100% GPU 16384 llamacpp 4 minutes from now 
-09:11:05 | GPU 4 %, 15606 MiB | Ollama : ministral-3:8b 1922accd5827 7.5 GB 100% GPU 16384 llamacpp 4 minutes from now 
-09:11:15 | GPU 4 %, 15617 MiB | Ollama : ministral-3:8b 1922accd5827 7.5 GB 100% GPU 16384 llamacpp 4 minutes from now 
-09:11:26 | GPU 45 %, 15606 MiB | Ollama : ministral-3:8b 1922accd5827 7.5 GB 100% GPU 16384 llamacpp 3 minutes from now 
-09:11:36 | GPU 4 %, 15606 MiB | Ollama : ministral-3:8b 1922accd5827 7.5 GB 100% GPU 16384 llamacpp 3 minutes from now 
-09:11:46 | GPU 4 %, 15610 MiB | Ollama : ministral-3:8b 1922accd5827 7.5 GB 100% GPU 16384 llamacpp 3 minutes from now 
-09:11:56 | GPU 3 %, 15606 MiB | Ollama : ministral-3:8b 1922accd5827 7.5 GB 100% GPU 16384 llamacpp 3 minutes from now 
-09:12:06 | GPU 4 %, 15607 MiB | Ollama : ministral-3:8b 1922accd5827 7.5 GB 100% GPU 16384 llamacpp 3 minutes from now 
-09:12:16 | GPU 4 %, 15607 MiB | Ollama : ministral-3:8b 1922accd5827 7.5 GB 100% GPU 16384 llamacpp 3 minutes from now 
-09:12:27 | GPU 9 %, 15621 MiB | Ollama : ministral-3:8b 1922accd5827 7.5 GB 100% GPU 16384 llamacpp 2 minutes from now 
-09:12:37 | GPU 0 %, 15637 MiB | Ollama : ministral-3:8b 1922accd5827 7.5 GB 100% GPU 16384 llamacpp 2 minutes from now 
-09:12:47 | GPU 0 %, 15614 MiB | Ollama : ministral-3:8b 1922accd5827 7.5 GB 100% GPU 16384 llamacpp 2 minutes from now 
-09:12:57 | GPU 0 %, 13473 MiB | Ollama : ministral-3:8b 1922accd5827 7.5 GB 100% GPU 16384 llamacpp 2 minutes from now 
+11:52:54 | GPU 0 %, 806 MiB | Ollama : 
+11:53:04 | GPU 0 %, 808 MiB | Ollama : 
+11:53:14 | GPU 0 %, 890 MiB | Ollama : 
+11:53:24 | GPU 0 %, 2810 MiB | Ollama : 
+11:53:34 | GPU 78 %, 13740 MiB | Ollama : ministral-3:8b 1922accd5827 7.5 GB 100% GPU 16384 llamacpp 4 minutes from now 
+11:53:44 | GPU 79 %, 13759 MiB | Ollama : ministral-3:8b 1922accd5827 7.5 GB 100% GPU 16384 llamacpp 4 minutes from now 
+11:53:54 | GPU 100 %, 14386 MiB | Ollama : 
+11:54:04 | GPU 100 %, 14397 MiB | Ollama : 
+11:54:14 | GPU 100 %, 14402 MiB | Ollama : 
+11:54:24 | GPU 100 %, 14407 MiB | Ollama : 
+11:54:34 | GPU 100 %, 15177 MiB | Ollama : 
+11:54:44 | GPU 100 %, 14409 MiB | Ollama : 
+11:54:55 | GPU 0 %, 14417 MiB | Ollama : 
+11:55:05 | GPU 100 %, 14417 MiB | Ollama : 
+11:55:15 | GPU 99 %, 14427 MiB | Ollama : 
+11:55:25 | GPU 91 %, 13724 MiB | Ollama : ministral-3:8b 1922accd5827 7.5 GB 100% GPU 16384 llamacpp 4 minutes from now 
+11:55:35 | GPU 0 %, 13737 MiB | Ollama : ministral-3:8b 1922accd5827 7.5 GB 100% GPU 16384 llamacpp 4 minutes from now 
+11:55:45 | GPU 0 %, 15632 MiB | Ollama : ministral-3:8b 1922accd5827 7.5 GB 100% GPU 16384 llamacpp 4 minutes from now 
+11:55:55 | GPU 0 %, 15539 MiB | Ollama : ministral-3:8b 1922accd5827 7.5 GB 100% GPU 16384 llamacpp 4 minutes from now 
+11:56:05 | GPU 0 %, 15542 MiB | Ollama : ministral-3:8b 1922accd5827 7.5 GB 100% GPU 16384 llamacpp 4 minutes from now 
+11:56:15 | GPU 0 %, 15514 MiB | Ollama : ministral-3:8b 1922accd5827 7.5 GB 100% GPU 16384 llamacpp 4 minutes from now 
+11:56:26 | GPU 0 %, 15517 MiB | Ollama : ministral-3:8b 1922accd5827 7.5 GB 100% GPU 16384 llamacpp 4 minutes from now 
+11:56:36 | GPU 0 %, 15522 MiB | Ollama : ministral-3:8b 1922accd5827 7.5 GB 100% GPU 16384 llamacpp 3 minutes from now 
+11:56:46 | GPU 0 %, 15527 MiB | Ollama : ministral-3:8b 1922accd5827 7.5 GB 100% GPU 16384 llamacpp 3 minutes from now 
+11:56:56 | GPU 0 %, 15512 MiB | Ollama : ministral-3:8b 1922accd5827 7.5 GB 100% GPU 16384 llamacpp 3 minutes from now 
+11:57:06 | GPU 0 %, 15512 MiB | Ollama : ministral-3:8b 1922accd5827 7.5 GB 100% GPU 16384 llamacpp 3 minutes from now 
+11:57:16 | GPU 0 %, 15450 MiB | Ollama : ministral-3:8b 1922accd5827 7.5 GB 100% GPU 16384 llamacpp 3 minutes from now 
+11:57:26 | GPU 0 %, 15455 MiB | Ollama : ministral-3:8b 1922accd5827 7.5 GB 100% GPU 16384 llamacpp 3 minutes from now 
+11:57:37 | GPU 0 %, 15460 MiB | Ollama : ministral-3:8b 1922accd5827 7.5 GB 100% GPU 16384 llamacpp 2 minutes from now 
+11:57:47 | GPU 0 %, 15460 MiB | Ollama : ministral-3:8b 1922accd5827 7.5 GB 100% GPU 16384 llamacpp 2 minutes from now 
+11:57:57 | GPU 72 %, 15453 MiB | Ollama : ministral-3:8b 1922accd5827 7.5 GB 100% GPU 16384 llamacpp 2 minutes from now 
+11:58:07 | GPU 0 %, 15544 MiB | Ollama : ministral-3:8b 1922accd5827 7.5 GB 100% GPU 16384 llamacpp 2 minutes from now 
 
-=== 2026-12-07 09:13:12 : état du GPU avant le run pyrenees-8b ===
-NVIDIA GeForce RTX 5080, 0 %, 908 MiB, 16303 MiB
+=== 2026-12-07 11:58:22 : état du GPU avant le run pyrenees-8b ===
+NVIDIA GeForce RTX 5080, 0 %, 933 MiB, 16303 MiB
 Modèles chargés dans Ollama :
 NAME    ID    SIZE    PROCESSOR    CONTEXT    RUNNER    UNTIL 
 
-=== 2026-12-07 09:18:25 : état du GPU après le run pyrenees-8b ===
-NVIDIA GeForce RTX 5080, 0 %, 8797 MiB, 16303 MiB
+=== 2026-12-07 12:03:43 : état du GPU après le run pyrenees-8b ===
+NVIDIA GeForce RTX 5080, 4 %, 8876 MiB, 16303 MiB
 Modèles chargés dans Ollama :
 NAME              ID              SIZE      PROCESSOR    CONTEXT    RUNNER      UNTIL              
 ministral-3:8b    1922accd5827    7.5 GB    100% GPU     16384      llamacpp    2 minutes from now    
 
 === Relevé toutes les 10 s pendant le run pyrenees-8b ===
-09:13:12 | GPU 0 %, 908 MiB | Ollama : 
-09:13:23 | GPU 0 %, 909 MiB | Ollama : 
-09:13:33 | GPU 0 %, 912 MiB | Ollama : 
-09:13:43 | GPU 0 %, 2832 MiB | Ollama : 
-09:13:53 | GPU 21 %, 13763 MiB | Ollama : ministral-3:8b 1922accd5827 7.5 GB 100% GPU 16384 llamacpp 4 minutes from now 
-09:14:03 | GPU 0 %, 13783 MiB | Ollama : ministral-3:8b 1922accd5827 7.5 GB 100% GPU 16384 llamacpp 4 minutes from now 
-09:14:13 | GPU 0 %, 5498 MiB | Ollama : 
-09:14:23 | GPU 100 %, 14433 MiB | Ollama : 
-09:14:33 | GPU 98 %, 14439 MiB | Ollama : 
-09:14:43 | GPU 98 %, 15209 MiB | Ollama : 
-09:14:53 | GPU 95 %, 14439 MiB | Ollama : 
-09:15:03 | GPU 98 %, 14448 MiB | Ollama : 
-09:15:13 | GPU 98 %, 14438 MiB | Ollama : 
-09:15:23 | GPU 4 %, 13083 MiB | Ollama : 
-09:15:33 | GPU 98 %, 14449 MiB | Ollama : 
-09:15:44 | GPU 98 %, 14453 MiB | Ollama : 
-09:15:54 | GPU 98 %, 15202 MiB | Ollama : 
-09:16:04 | GPU 70 %, 13798 MiB | Ollama : ministral-3:8b 1922accd5827 7.5 GB 100% GPU 16384 llamacpp 4 minutes from now 
-09:16:14 | GPU 0 %, 15712 MiB | Ollama : ministral-3:8b 1922accd5827 7.5 GB 100% GPU 16384 llamacpp 4 minutes from now 
-09:16:24 | GPU 0 %, 15713 MiB | Ollama : ministral-3:8b 1922accd5827 7.5 GB 100% GPU 16384 llamacpp 4 minutes from now 
-09:16:34 | GPU 0 %, 15653 MiB | Ollama : ministral-3:8b 1922accd5827 7.5 GB 100% GPU 16384 llamacpp 4 minutes from now 
-09:16:44 | GPU 35 %, 15656 MiB | Ollama : ministral-3:8b 1922accd5827 7.5 GB 100% GPU 16384 llamacpp 4 minutes from now 
-09:16:54 | GPU 29 %, 15657 MiB | Ollama : ministral-3:8b 1922accd5827 7.5 GB 100% GPU 16384 llamacpp 4 minutes from now 
-09:17:05 | GPU 0 %, 15652 MiB | Ollama : ministral-3:8b 1922accd5827 7.5 GB 100% GPU 16384 llamacpp 4 minutes from now 
-09:17:15 | GPU 0 %, 15635 MiB | Ollama : ministral-3:8b 1922accd5827 7.5 GB 100% GPU 16384 llamacpp 3 minutes from now 
-09:17:25 | GPU 0 %, 15638 MiB | Ollama : ministral-3:8b 1922accd5827 7.5 GB 100% GPU 16384 llamacpp 3 minutes from now 
-09:17:35 | GPU 0 %, 15632 MiB | Ollama : ministral-3:8b 1922accd5827 7.5 GB 100% GPU 16384 llamacpp 3 minutes from now 
-09:17:45 | GPU 0 %, 15475 MiB | Ollama : ministral-3:8b 1922accd5827 7.5 GB 100% GPU 16384 llamacpp 3 minutes from now 
-09:17:55 | GPU 0 %, 15492 MiB | Ollama : ministral-3:8b 1922accd5827 7.5 GB 100% GPU 16384 llamacpp 3 minutes from now 
-09:18:05 | GPU 0 %, 15493 MiB | Ollama : ministral-3:8b 1922accd5827 7.5 GB 100% GPU 16384 llamacpp 3 minutes from now 
-09:18:15 | GPU 0 %, 15496 MiB | Ollama : ministral-3:8b 1922accd5827 7.5 GB 100% GPU 16384 llamacpp 2 minutes from now
+11:58:22 | GPU 0 %, 933 MiB | Ollama : 
+11:58:32 | GPU 0 %, 942 MiB | Ollama : 
+11:58:43 | GPU 0 %, 943 MiB | Ollama : 
+11:58:53 | GPU 0 %, 2864 MiB | Ollama : 
+11:59:03 | GPU 1 %, 13787 MiB | Ollama : ministral-3:8b 1922accd5827 7.5 GB 100% GPU 16384 llamacpp 4 minutes from now 
+11:59:13 | GPU 81 %, 13809 MiB | Ollama : ministral-3:8b 1922accd5827 7.5 GB 100% GPU 16384 llamacpp 4 minutes from now 
+11:59:23 | GPU 0 %, 5531 MiB | Ollama : 
+11:59:33 | GPU 99 %, 14473 MiB | Ollama : 
+11:59:43 | GPU 99 %, 15245 MiB | Ollama : 
+11:59:53 | GPU 100 %, 14465 MiB | Ollama : 
+12:00:03 | GPU 100 %, 13106 MiB | Ollama : 
+12:00:13 | GPU 100 %, 14475 MiB | Ollama : 
+12:00:23 | GPU 100 %, 14493 MiB | Ollama : 
+12:00:33 | GPU 100 %, 14492 MiB | Ollama : 
+12:00:43 | GPU 37 %, 14506 MiB | Ollama : 
+12:00:53 | GPU 98 %, 14302 MiB | Ollama : 
+12:01:04 | GPU 72 %, 13620 MiB | Ollama : ministral-3:8b 1922accd5827 7.5 GB 100% GPU 16384 llamacpp 4 minutes from now 
+12:01:14 | GPU 4 %, 13628 MiB | Ollama : ministral-3:8b 1922accd5827 7.5 GB 100% GPU 16384 llamacpp 4 minutes from now 
+12:01:24 | GPU 4 %, 15493 MiB | Ollama : ministral-3:8b 1922accd5827 7.5 GB 100% GPU 16384 llamacpp 4 minutes from now 
+12:01:34 | GPU 4 %, 15434 MiB | Ollama : ministral-3:8b 1922accd5827 7.5 GB 100% GPU 16384 llamacpp 4 minutes from now 
+12:01:44 | GPU 4 %, 15437 MiB | Ollama : ministral-3:8b 1922accd5827 7.5 GB 100% GPU 16384 llamacpp 4 minutes from now 
+12:01:54 | GPU 4 %, 15438 MiB | Ollama : ministral-3:8b 1922accd5827 7.5 GB 100% GPU 16384 llamacpp 4 minutes from now 
+12:02:04 | GPU 4 %, 15441 MiB | Ollama : ministral-3:8b 1922accd5827 7.5 GB 100% GPU 16384 llamacpp 4 minutes from now 
+12:02:14 | GPU 4 %, 15441 MiB | Ollama : ministral-3:8b 1922accd5827 7.5 GB 100% GPU 16384 llamacpp 3 minutes from now 
+12:02:25 | GPU 4 %, 15442 MiB | Ollama : ministral-3:8b 1922accd5827 7.5 GB 100% GPU 16384 llamacpp 3 minutes from now 
+12:02:35 | GPU 4 %, 15461 MiB | Ollama : ministral-3:8b 1922accd5827 7.5 GB 100% GPU 16384 llamacpp 3 minutes from now 
+12:02:45 | GPU 38 %, 15441 MiB | Ollama : ministral-3:8b 1922accd5827 7.5 GB 100% GPU 16384 llamacpp 3 minutes from now 
+12:02:55 | GPU 4 %, 15449 MiB | Ollama : ministral-3:8b 1922accd5827 7.5 GB 100% GPU 16384 llamacpp 3 minutes from now 
+12:03:05 | GPU 4 %, 15437 MiB | Ollama : ministral-3:8b 1922accd5827 7.5 GB 100% GPU 16384 llamacpp 3 minutes from now 
+12:03:15 | GPU 4 %, 15443 MiB | Ollama : ministral-3:8b 1922accd5827 7.5 GB 100% GPU 16384 llamacpp 2 minutes from now 
+12:03:25 | GPU 4 %, 15446 MiB | Ollama : ministral-3:8b 1922accd5827 7.5 GB 100% GPU 16384 llamacpp 2 minutes from now 
+12:03:36 | GPU 4 %, 13296 MiB | Ollama : ministral-3:8b 1922accd5827 7.5 GB 100% GPU 16384 llamacpp 2 minutes from now

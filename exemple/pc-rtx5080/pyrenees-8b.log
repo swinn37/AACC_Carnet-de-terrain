@@ -1,9 +1,9 @@
 [   0.0 s] Je lis ta balade — 14 photos, 6 enregistrements, de 12 h 12 à 15 h 43, position GPS lue dans les photos [EXIF + horodatage]
 [   0.0 s] J'ouvre la liste des espèces de France — 30 121 espèces connues, hors-ligne [liste régionale (iNaturalist)]
 WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
-I0000 00:00:1796631194.423349   37208 port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+I0000 00:00:1796641104.320774   42928 port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
 WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
-I0000 00:00:1796631201.873744   37208 port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+I0000 00:00:1796641111.736190   42928 port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
 Labels loaded.
 load model True
 F:\git\AACC_Carnet-de-terrain\.worktrees\finale\.venv\Lib\site-packages\tensorflow\lite\python\interpreter.py:468: UserWarning:     Warning: tf.lite.Interpreter is deprecated and is scheduled for deletion in
@@ -17,9 +17,9 @@ Model loaded.
 Labels loaded.
 load_species_list_model
 Meta model loaded.
-[  15.8 s] J'écoute les enregistrements — 7 espèces d'oiseaux reconnues au chant : Nannus troglodytes, Prunella modularis, Fringilla coelebs, Pyrrhocorax graculus, Phoenicurus ochruros, Periparus ater, Loxia curvirostra [BirdNET 2.4 (TFLite, CPU)]
+[  15.7 s] J'écoute les enregistrements — 7 espèces d'oiseaux reconnues au chant : Nannus troglodytes, Prunella modularis, Fringilla coelebs, Pyrrhocorax graculus, Phoenicurus ochruros, Periparus ater, Loxia curvirostra [BirdNET 2.4 (TFLite, CPU)]
 Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
-W1207 09:13:43.185000 33248 Lib\site-packages\torch\utils\flop_counter.py:29] triton not found; flop counting will not work for triton kernels
+W1207 11:58:53.001000 9424 Lib\site-packages\torch\utils\flop_counter.py:29] triton not found; flop counting will not work for triton kernels
 [  21.3 s] Je regarde les photos — 14 photos analysées parmi 950 000 espèces du vivant [BioCLIP 2 (ViT-L/14, GPU NVIDIA GeForce RTX 5080)]
 [   0.0 s] Je vérifie que chaque espèce vit bien en France — 28 propositions écartées car absentes de France (ex. : Podarcis erhardii, Phoenicolacerta kulzeri, Podarcis galerai) ; je favorise les espèces souvent vues dans la région en juillet [liste régionale + fréquences par lieu et par mois]
 [   0.0 s] Je n'affirme que ce que je mesure — 11 photo(s) nommée(s) à l'espèce ; pour les 3 autre(s), l'espèce n'atteint pas 70 % : je m'arrête au genre, à la famille ou plus haut, et je garde l'espèce comme piste [BioCLIP 2, probabilités regroupées par genre, famille, ordre]
@@ -38,7 +38,7 @@ read_audio_data: complete, read  6 chunks.
 analyze_recording son.wav
 recording has lon/lat
 set_predicted_species_list_from_position
-[   0.5 s]     Pinson des arbres ? (12 h 41) · je réécoute — Réécoute (plus sensible) : BirdNET entend encore Pinson des arbres (Fringilla coelebs) jusqu'à 44 % (au premier passage : 42 %) ; aussi : Accenteur mouchet (Prunella modularis) 92 %, Roitelet triple-bandeau (Regulus ignicapilla) 14 %, Gobemouche gris (Muscicapa striata) 11 %. [reecouter]
+[   0.4 s]     Pinson des arbres ? (12 h 41) · je réécoute — Réécoute (plus sensible) : BirdNET entend encore Pinson des arbres (Fringilla coelebs) jusqu'à 44 % (au premier passage : 42 %) ; aussi : Accenteur mouchet (Prunella modularis) 92 %, Roitelet triple-bandeau (Regulus ignicapilla) 14 %, Gobemouche gris (Muscicapa striata) 11 %. [reecouter]
 read_audio_data
 read_audio_data: complete, read  12 chunks.
 analyze_recording son.wav
@@ -49,7 +49,7 @@ set_predicted_species_list_from_position
 [   0.6 s]     Pinson des arbres ? (12 h 41) · je conclus — Je garde Pinson des arbres (Fringilla coelebs), « probable ». Pourquoi : « Accenteur mouchet bien plus probable (jusqu’à 97 %) et présent ici en juillet. » [conclure]
 [   0.4 s]     Pédiculaire des Pyrénées ? (12 h 50) · je regarde de plus près — Zone centre, cadrage serré : la meilleure piste tient, Pédiculaire des Pyrénées (Pedicularis pyrenaica) à 80 % ; puis Pédiculaire arquée (Pedicularis gyroflexa) à 17 %. [regarder_de_plus_pres]
 [   0.2 s]     Pédiculaire des Pyrénées ? (12 h 50) · je demande un deuxième avis — Le deuxième avis est d'accord : c'est une plante. [avis_visuel]
-[   0.9 s]     Pédiculaire des Pyrénées ? (12 h 50) · je consulte la liste du lieu et de la saison — Pédiculaire arquée (Pedicularis gyroflexa) : 250 observations en France, dont 0 dans un carré d'environ 300 km autour d'ici ; 96 % de ses observations de juin à août. Donc : rarement vue près d'ici. [lieu_et_saison]
+[   1.0 s]     Pédiculaire des Pyrénées ? (12 h 50) · je consulte la liste du lieu et de la saison — Pédiculaire arquée (Pedicularis gyroflexa) : 250 observations en France, dont 0 dans un carré d'environ 300 km autour d'ici ; 96 % de ses observations de juin à août. Donc : rarement vue près d'ici. [lieu_et_saison]
 [   0.8 s]     Pédiculaire des Pyrénées ? (12 h 50) · je conclus — Je m'arrête à l'espèce : Pédiculaire des Pyrénées (Pedicularis pyrenaica). Pourquoi : « la deuxième espèce candidate est absente du lieu, alors que la première correspond bien à la photo. » [conclure]
 read_audio_data
 read_audio_data: complete, read  13 chunks.
@@ -98,92 +98,91 @@ set_predicted_species_list_from_position
 [   0.2 s] Je dessine la carte — itinéraire reconstitué sur les sentiers : 7,0 km [OpenStreetMap hors-ligne + aquarelle SVG]
 
 Fetching 6 files:   0%|          | 0/6 [00:00<?, ?it/s]
-Fetching 6 files: 100%|██████████| 6/6 [00:00<00:00, 2349.53it/s]
+Fetching 6 files: 100%|██████████| 6/6 [00:00<00:00, 2064.97it/s]
 F:\git\AACC_Carnet-de-terrain\.worktrees\finale\.venv\Lib\site-packages\diffusers\utils\deprecation_utils.py:23: FutureWarning: `torch_dtype` is deprecated and will be removed in version 1.0.0. Please use `dtype` instead.
   deprecate("torch_dtype", "1.0.0", _TORCH_DTYPE_DEPRECATION_MESSAGE)
 
 Loading pipeline components...:   0%|          | 0/3 [00:00<?, ?it/s]The config attributes {'force_upcast': True} were passed to AutoencoderKLFlux2, but are not expected and will be ignored. Please verify your config.json configuration file.
 
-Loading pipeline components...: 100%|██████████| 3/3 [00:00<00:00, 27.04it/s]
-Loading pipeline components...: 100%|██████████| 3/3 [00:00<00:00, 27.04it/s]
+Loading pipeline components...: 100%|██████████| 3/3 [00:00<00:00, 24.00it/s]
+Loading pipeline components...: 100%|██████████| 3/3 [00:00<00:00, 24.00it/s]
 
   0%|          | 0/1 [00:00<?, ?images/s]
-100%|██████████| 1/1 [00:00<00:00, 47.51images/s]
+100%|██████████| 1/1 [00:00<00:00, 50.30images/s]
 
   0%|          | 0/1 [00:00<?, ?images/s]
-100%|██████████| 1/1 [00:00<00:00, 46.91images/s]
+100%|██████████| 1/1 [00:00<00:00, 49.04images/s]
 
   0%|          | 0/1 [00:00<?, ?images/s]
-100%|██████████| 1/1 [00:00<00:00, 46.88images/s]
+100%|██████████| 1/1 [00:00<00:00, 50.51images/s]
 
   0%|          | 0/1 [00:00<?, ?images/s]
-100%|██████████| 1/1 [00:00<00:00, 42.78images/s]
+100%|██████████| 1/1 [00:00<00:00, 51.76images/s]
 
   0%|          | 0/1 [00:00<?, ?images/s]
-100%|██████████| 1/1 [00:00<00:00, 47.67images/s]
+100%|██████████| 1/1 [00:00<00:00, 50.62images/s]
 
   0%|          | 0/1 [00:00<?, ?images/s]
-100%|██████████| 1/1 [00:00<00:00, 49.50images/s]
+100%|██████████| 1/1 [00:00<00:00, 54.76images/s]
 
   0%|          | 0/1 [00:00<?, ?images/s]
-100%|██████████| 1/1 [00:00<00:00, 47.86images/s]
+100%|██████████| 1/1 [00:00<00:00, 54.15images/s]
 
   0%|          | 0/1 [00:00<?, ?images/s]
-100%|██████████| 1/1 [00:00<00:00, 47.01images/s]
+100%|██████████| 1/1 [00:00<00:00, 51.95images/s]
 
   0%|          | 0/1 [00:00<?, ?images/s]
-100%|██████████| 1/1 [00:00<00:00, 45.10images/s]
+100%|██████████| 1/1 [00:00<00:00, 54.08images/s]
 
   0%|          | 0/1 [00:00<?, ?images/s]
-100%|██████████| 1/1 [00:00<00:00, 48.73images/s]
+100%|██████████| 1/1 [00:00<00:00, 51.60images/s]
 
   0%|          | 0/1 [00:00<?, ?images/s]
-100%|██████████| 1/1 [00:00<00:00, 51.69images/s]
+100%|██████████| 1/1 [00:00<00:00, 51.53images/s]
 
   0%|          | 0/1 [00:00<?, ?images/s]
-100%|██████████| 1/1 [00:00<00:00, 47.73images/s]
+100%|██████████| 1/1 [00:00<00:00, 44.93images/s]
 
   0%|          | 0/1 [00:00<?, ?images/s]
-100%|██████████| 1/1 [00:00<00:00, 47.83images/s]
+100%|██████████| 1/1 [00:00<00:00, 50.20images/s]
 
   0%|          | 0/1 [00:00<?, ?images/s]
-100%|██████████| 1/1 [00:00<00:00, 46.67images/s]
+100%|██████████| 1/1 [00:00<00:00, 37.64images/s]
 
   0%|          | 0/1 [00:00<?, ?images/s]
-100%|██████████| 1/1 [00:00<00:00, 47.02images/s]
+100%|██████████| 1/1 [00:00<00:00, 50.62images/s]
 
   0%|          | 0/1 [00:00<?, ?images/s]
-100%|██████████| 1/1 [00:00<00:00, 48.11images/s]
+100%|██████████| 1/1 [00:00<00:00, 53.26images/s]
 
   0%|          | 0/1 [00:00<?, ?images/s]
-100%|██████████| 1/1 [00:00<00:00, 46.42images/s]
+100%|██████████| 1/1 [00:00<00:00, 53.30images/s]
 
   0%|          | 0/1 [00:00<?, ?images/s]
-100%|██████████| 1/1 [00:00<00:00, 45.69images/s]
+100%|██████████| 1/1 [00:00<00:00, 53.20images/s]
 
   0%|          | 0/1 [00:00<?, ?images/s]
-100%|██████████| 1/1 [00:00<00:00, 45.45images/s]
+100%|██████████| 1/1 [00:00<00:00, 51.96images/s]
 
   0%|          | 0/1 [00:00<?, ?images/s]
-100%|██████████| 1/1 [00:00<00:00, 44.71images/s]
+100%|██████████| 1/1 [00:00<00:00, 49.76images/s]
 
   0%|          | 0/1 [00:00<?, ?images/s]
-100%|██████████| 1/1 [00:00<00:00, 45.48images/s]
+100%|██████████| 1/1 [00:00<00:00, 44.43images/s]
 
   0%|          | 0/1 [00:00<?, ?images/s]
-100%|██████████| 1/1 [00:00<00:00, 49.32images/s]
+100%|██████████| 1/1 [00:00<00:00, 46.60images/s]
 
   0%|          | 0/1 [00:00<?, ?images/s]
-100%|██████████| 1/1 [00:00<00:00, 54.23images/s]
-[ 106.9 s] Je peins les planches — 14 aquarelles d'après tes photos, 5 portraits d'oiseaux, 7 sonogrammes à l'encre [FLUX.2 [klein] 4B, NVIDIA GeForce RTX 5080 + librosa]
+100%|██████████| 1/1 [00:00<00:00, 44.91images/s]
+[  98.8 s] Je peins les planches — 14 aquarelles d'après tes photos, 5 portraits d'oiseaux, 7 sonogrammes à l'encre [FLUX.2 [klein] 4B, NVIDIA GeForce RTX 5080 + librosa]
 [   0.0 s] Je vérifie mes aquarelles — BioCLIP relit chaque aquarelle : 16 sur 19 gardées (repeinte une deuxième fois : Accenteur mouchet) ; l'espèce n'était plus reconnaissable sur Insecte, Saxifrage étoilée, Animal : peinte au filtre classique [BioCLIP 2]
 [   0.0 s] Je consulte l'encyclopédie — 18 fiches trouvées sur 19 [Wikipédia FR (cache local)]
-[   9.9 s] J'écris le carnet — 21 textes rédigés à partir des seuls faits, 901 jetons générés en 10 s (146 jetons/s en génération pure) [ministral-3:8b]
+[  11.1 s] J'écris le carnet — 21 textes rédigés à partir des seuls faits, 925 jetons générés en 11 s (128 jetons/s en génération pure) [ministral-3:8b]
 [   0.0 s] Je me relis — 0 phrase(s) retirée(s) car elles citaient un chiffre absent des faits et des fiches [garde-fou anti-invention]
-[   1.0 s] Je range la balade dans ta collection — 14 espèces jamais rencontrées avant : Lézard des murailles, Troglodyte mignon, Accenteur mouchet, Bergeronnette grise, Saxifrage étoilée… (2 à confirmer, pas encore comptées) ; ta collection compte maintenant 44 espèces en 3 balades [ma collection locale (collection.json)]
-WARNING:pocket_tts.models.text_chunking:Chunk has 51 tokens (max 50), generation may skip words: 'Son statut emblématique en montagne et sa protecti...'
-[ 129.1 s] Je lis le carnet à voix haute — 21 passages, 6 min d'écoute ; Whisper réécoute chaque phrase (fidélité 0,98), 5 relues pour mieux les dire ; encore incertain : Aceria hulli
+[   1.2 s] Je range la balade dans ta collection — 14 espèces jamais rencontrées avant : Lézard des murailles, Troglodyte mignon, Accenteur mouchet, Bergeronnette grise, Saxifrage étoilée… (2 à confirmer, pas encore comptées) ; ta collection compte maintenant 44 espèces en 3 balades [ma collection locale (collection.json)]
+[ 143.2 s] Je lis le carnet à voix haute — 21 passages, 6 min d'écoute ; Whisper réécoute chaque phrase (fidélité 0,97), 6 relues pour mieux les dire ; encore incertain : Aceria hulli
 
-Carnet écrit : F:\git\AACC_Carnet-de-terrain\.worktrees\pyrenees\sortie\trois\pyrenees\carnet.html  (6.2 Mo, 307 s au total)
-Ta collection : F:\git\AACC_Carnet-de-terrain\.worktrees\pyrenees\sortie\trois\pyrenees\ma-collection.html
-Carnet à imprimer : F:\git\AACC_Carnet-de-terrain\.worktrees\pyrenees\sortie\trois\pyrenees\carnet.pdf
+Carnet écrit : F:\git\AACC_Carnet-de-terrain\.worktrees\decisions\sortie\trois\pyrenees\carnet.html  (6.2 Mo, 314 s au total)
+Ta collection : F:\git\AACC_Carnet-de-terrain\.worktrees\decisions\sortie\trois\pyrenees\ma-collection.html
+Carnet à imprimer : F:\git\AACC_Carnet-de-terrain\.worktrees\decisions\sortie\trois\pyrenees\carnet.pdf
