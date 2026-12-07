@@ -39,6 +39,9 @@ def main():
                     help="adresse en ligne du dossier des enregistrements : dans le PDF, chaque chant reçoit un QR code pour l'écouter")
     ap.add_argument("--collection", default=None, metavar="DOSSIER",
                     help="dossier de ta collection d'espèces, qui retient toutes tes balades (défaut : collection/ dans le cache)")
+    ap.add_argument("--preparation", default=None, metavar="FICHIER",
+                    help="la fiche de sortie préparée avant la balade (preparation.json, de python -m carnet.preparation) : le carnet "
+                         "compare ce qu'elle annonçait à ce que tu as vu (sinon : celle de ta collection pour ce jour et ce lieu)")
     ap.add_argument("--sans-questions", action="store_true",
                     help="ne rien demander : l'agent garde ses doutes dans le carnet (c'est aussi le cas hors d'une console)")
     ap.add_argument("--sans-voix", action="store_true",
@@ -63,7 +66,7 @@ def main():
     t = time.time()
     c = agent.run(a.balade, a.sortie, llm_spec=a.llm, lieu=a.lieu, cache_dir=a.cache, online=not a.hors_ligne,
                   vision_check=a.vision, poser=not a.sans_questions and sys.stdin.isatty(), peinture=a.peinture,
-                  collection_dir=a.collection)
+                  collection_dir=a.collection, preparation=a.preparation)
     credits_html = render.credits(a.balade)
     if not a.sans_voix:
         voix.lire_carnet(c, pathlib.Path(a.sortie) / "_atelier")

@@ -76,6 +76,33 @@ body.survol .depot{outline-color:var(--tampon);background:#efe6d1}
 .tel-recues{display:grid;gap:6px;margin-top:12px;font-size:15px;color:var(--encre-douce)}
 .tel-recues .recue{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline}
 .telephone .erreur{grid-column:1/3;color:var(--rouge);margin:6px 0 0}
+/* avant la balade : l'agent prépare la sortie */
+.preparer{margin-top:34px;padding:32px 48px 30px}
+.preparer h2{font-family:"Caveat",cursive;font-weight:700;font-size:38px;line-height:1;margin:0 0 8px}
+.preparer > p,.preparer #prep-form > p{margin:0 0 18px;color:var(--encre-douce);max-width:40em}
+.preparer .actions{display:flex;flex-wrap:wrap;align-items:end;gap:14px 24px}
+.preparer label{display:grid;gap:4px;font-size:15px;color:var(--encre-douce)}
+.preparer input{padding:.4em .1em;border:0;border-bottom:1.5px solid var(--sepia);background:transparent;font-family:"Caveat",cursive;font-size:23px}
+.preparer input[type=text]{width:min(14em,100%)}
+.preparer input:focus-visible{outline:0;border-bottom-color:var(--tampon)}
+.prep-etapes{list-style:none;margin:18px 0 0;padding:0;font-size:15px;color:var(--encre-douce)}
+.prep-etapes li{padding:3px 0}
+.prep-etapes li b{font-family:"Caveat",cursive;font-size:21px;font-weight:700;color:var(--encre);margin-right:6px}
+.prep-etapes li.sous{padding-left:26px;font-size:14px}
+.prep-etapes li.refuse b{text-decoration:line-through;text-decoration-color:var(--rouge)}
+.prep-etapes li.encours b::after{content:" …";animation:clignote 1.2s infinite}
+@keyframes clignote{50%{opacity:.2}}
+.prep-res{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 40px;margin-top:20px;align-items:start}
+.prep-res h3{font-family:"Caveat",cursive;font-size:30px;margin:0 0 6px}
+.prep-paris{list-style:none;margin:0 0 12px;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px 20px}
+.prep-paris li{background:var(--etiquette);box-shadow:var(--ombre);padding:8px 12px 10px;border-radius:2px}
+.prep-paris .nom{font-family:"Caveat",cursive;font-weight:700;font-size:25px;line-height:1.05}
+.prep-paris .nouvelle{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--rouge);margin-left:6px}
+.prep-paris p{margin:3px 0 0;font-size:14px;color:var(--encre-douce)}
+.prep-conseil{font-family:"Caveat",cursive;font-size:23px;border-left:3px solid var(--ocre);padding-left:12px;margin:0 0 14px}
+.prep-res .tel-qr .qr{width:276px;height:276px}
+.prep-res .tel-qr .qr svg{width:256px;height:256px}
+.preparer .erreur{color:var(--rouge);margin:12px 0 0}
 .exemples{margin-top:46px}
 .exemples h2{font-weight:400;font-size:22px;margin:0 0 16px}
 .exemples .liste{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:22px}
@@ -230,6 +257,8 @@ dialog::backdrop{background:rgba(48,56,40,.55);overflow:hidden;overscroll-behavi
   .q .vue img{max-height:40vh}
   .depot{padding:36px 24px 30px}
   .telephone{grid-template-columns:1fr;padding:28px 24px}
+  .preparer{padding:28px 24px}
+  .prep-res{grid-template-columns:1fr}
 }
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important}
@@ -284,13 +313,44 @@ dialog::backdrop{background:rgba(48,56,40,.55);overflow:hidden;overscroll-behavi
     <p class="erreur" id="tel-erreur" role="alert" hidden></p>
   </section>
 
+  <section class="feuille preparer" aria-labelledby="prep-titre">
+    <div id="prep-form">
+      <h2 id="prep-titre">Avant de partir, prépare ta sortie</h2>
+      <p>Dis à l'agent où tu vas et quand. Il cherche ce qu'on observe autour à cette saison, regarde ce qui manque à ta collection,
+        et choisit les espèces à guetter. Au retour, ton carnet comparera ce qu'il avait annoncé à ce que tu as trouvé.</p>
+      <div class="actions">
+        <label>Où vas-tu ?<input type="text" id="prep-lieu" placeholder="Saintes-Maries-de-la-Mer" autocomplete="off"></label>
+        <label>Quand ?<input type="date" id="prep-date"></label>
+        <label>Tes envies (facultatif)<input type="text" id="prep-envies" placeholder="surtout les oiseaux" autocomplete="off"></label>
+        <button class="btn plein" id="prep-lancer" type="button">Préparer ma sortie</button>
+      </div>
+    </div>
+    <ol class="prep-etapes" id="prep-etapes" aria-live="polite"></ol>
+    <div class="prep-res" id="prep-res" hidden>
+      <div>
+        <h3 id="prep-res-titre">À guetter</h3>
+        <ul class="prep-paris" id="prep-paris"></ul>
+        <p class="prep-conseil" id="prep-conseil"></p>
+        <div class="actions">
+          <a class="btn plein" id="prep-fiche" target="_blank" rel="noopener">Ouvrir la fiche de sortie</a>
+          <button class="btn" id="prep-encore" type="button">Préparer une autre sortie</button>
+        </div>
+      </div>
+      <div class="tel-qr">
+        <div class="qr" id="prep-qr" role="img" aria-label="Code à scanner avec le téléphone pour emporter la liste"></div>
+        <p class="discret">Scanne avec le téléphone :<br>la liste t'accompagne en balade,<br>même sans réseau.</p>
+      </div>
+    </div>
+    <p class="erreur" id="prep-erreur" role="alert" hidden></p>
+  </section>
+
   <section class="exemples" aria-labelledby="exemples-titre">
     <h2 id="exemples-titre">Pas de balade sous la main ? Essaie avec une vraie balade d'exemple.</h2>
     <div class="liste" id="exemples"></div>
   </section>
 
   <p class="local">Tes photos et tes sons ne quittent pas cet ordinateur. Ici tournent <b>BirdNET</b> pour les chants,
-    <b>BioCLIP 2</b> pour les photos, <b>Ministral 3</b> pour l'enquête et le texte, <b>FLUX.2 [klein]</b> pour les aquarelles,
+    <b>BioCLIP 2</b> pour les photos, <b>Ministral 3</b> pour l'enquête, la préparation des sorties et le texte, <b>FLUX.2 [klein]</b> pour les aquarelles,
     <b>Pocket TTS</b> et <b>Whisper</b> pour la voix.</p>
 </main>
 
@@ -528,6 +588,59 @@ $("#tel-ouvrir").addEventListener("click", async () => {
   majTelephone(e);
 });
 suivreTelephone();
+
+/* ---------- avant la balade : l'agent prépare la sortie ---------- */
+{
+  const demain = new Date(Date.now() + 864e5);
+  $("#prep-date").value = `${demain.getFullYear()}-${String(demain.getMonth() + 1).padStart(2, "0")}-${String(demain.getDate()).padStart(2, "0")}`;
+}
+function erreurPrep(texte) {
+  $("#prep-erreur").textContent = texte || "";
+  $("#prep-erreur").hidden = !texte;
+}
+function majPreparation(e) {
+  const etapes = e.etapes || [];
+  $("#prep-etapes").replaceChildren(...etapes.map((s, i) => h("li", {class: [s.niveau === 2 ? "sous" : "", s.refuse ? "refuse" : "",
+    !e.fini && i === etapes.length - 1 ? "encours" : ""].join(" ").trim()}, h("b", {}, s.title), s.detail)));
+  if (!e.fini) return false;
+  $("#prep-lancer").setAttribute("aria-disabled", "false");
+  if (e.erreur) { erreurPrep(e.erreur); return true; }
+  const r = e.resultat;
+  if (!r) return true;
+  $("#prep-form").hidden = true;
+  $("#prep-res").hidden = false;
+  $("#prep-res-titre").textContent = `À guetter : ${r.lieu}, ${r.date}`;
+  $("#prep-paris").replaceChildren(...r.paris.map((p) => h("li", {},
+    h("div", {class: "nom"}, p.fr, p.nouvelle && r.collection ? h("span", {class: "nouvelle"}, "nouvelle pour toi") : null),
+    h("div", {class: "latin"}, `${p.sci} · ${p.etiquette}`), h("p", {}, p.pourquoi))));
+  $("#prep-conseil").textContent = r.conseil;
+  $("#prep-fiche").href = r.fiche;
+  $("#prep-qr").innerHTML = r.qr;
+  return true;
+}
+async function suivrePreparation() {
+  try {
+    if (!majPreparation(await (await fetch("/api/preparation")).json())) setTimeout(suivrePreparation, 700);
+  } catch { setTimeout(suivrePreparation, 1500); }
+}
+$("#prep-lancer").addEventListener("click", async () => {
+  erreurPrep("");
+  const lieu = $("#prep-lieu").value.trim();
+  if (!lieu) return erreurPrep("Dis-moi où tu vas : une commune, un lieu-dit, ou des coordonnées (43.45, 4.55).");
+  $("#prep-lancer").setAttribute("aria-disabled", "true");
+  const r = await post("/api/preparer", {lieu, date: $("#prep-date").value, envies: $("#prep-envies").value});
+  if (!r.ok) { $("#prep-lancer").setAttribute("aria-disabled", "false"); return erreurPrep((await r.json()).raison || "La préparation n'a pas pu démarrer."); }
+  $("#prep-etapes").replaceChildren();
+  suivrePreparation();
+});
+$("#prep-lieu").addEventListener("keydown", (e) => { if (e.key === "Enter") $("#prep-lancer").click(); });
+$("#prep-encore").addEventListener("click", () => {
+  $("#prep-res").hidden = true;
+  $("#prep-form").hidden = false;
+  $("#prep-etapes").replaceChildren();
+  $("#prep-lieu").focus();
+});
+fetch("/api/preparation").then((r) => r.json()).then((e) => { if (e.etapes && e.etapes.length) suivrePreparation(); }).catch(() => {});
 
 fetch("/api/demos").then((r) => r.json()).then((demos) => {
   $("#exemples").append(...demos.map((d) => h("button", {class: "exemple", type: "button", onclick: () => lancer({demo: d.id})},

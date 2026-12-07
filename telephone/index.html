@@ -69,6 +69,14 @@ details .ligne{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:
 .balade progress{width:100%;height:10px;accent-color:var(--tampon);margin-top:10px}
 .tampon-envoye{display:inline-block;font-size:13px;padding:0 .55em;border:1.3px solid var(--vert);color:var(--vert);border-radius:3px;transform:rotate(-1.5deg);margin-left:6px;vertical-align:2px}
 .vide{font-style:italic;color:var(--encre-douce)}
+.guetter{list-style:none;margin:0 0 12px;padding:0}
+.guetter li{display:flex;align-items:center;gap:10px;padding:5px 0;border-bottom:1px dotted rgba(122,92,66,.3);font-family:"Caveat",cursive;font-size:22px;line-height:1.1}
+.guetter li small{font-family:"Fell",Georgia,serif;font-size:12px;color:var(--encre-douce);margin-left:auto}
+.guetter input{width:22px;height:22px;accent-color:var(--vert);flex:none}
+.guetter li.vu{color:var(--vert);text-decoration:line-through;text-decoration-color:rgba(47,107,79,.5)}
+.a-guetter{background:var(--papier);box-shadow:var(--ombre);border-radius:2px;padding:10px 14px;margin:6px 0 14px}
+.a-guetter summary{font-family:"Caveat",cursive;font-weight:700;font-size:26px;cursor:pointer}
+.a-guetter h3{font-size:15px;font-weight:400;color:var(--sepia);margin:10px 0 2px;letter-spacing:.04em}
 
 /* la balade en cours */
 #ecran-balade{display:grid;gap:14px}
@@ -125,6 +133,13 @@ dialog::backdrop{background:rgba(48,56,40,.6)}
       <p class="message ko" id="erreur-depart" role="alert" hidden></p>
     </div>
 
+    <div class="feuille sortie" id="carte-sortie" hidden>
+      <h2>Ta sortie préparée</h2>
+      <p class="discret" id="sortie-quand"></p>
+      <ul class="guetter" id="sortie-paris"></ul>
+      <button class="btn" id="sortie-oublier" type="button">Oublier cette liste</button>
+    </div>
+
     <div class="feuille" id="carte-pc">
       <h2>Ton PC</h2>
       <p id="pc-texte"></p>
@@ -174,6 +189,10 @@ dialog::backdrop{background:rgba(48,56,40,.6)}
       <p class="aide">Téléphone immobile, micro vers le chant. Tu peux écouter longtemps : je range le son par tranches de cinq minutes.</p>
     </div>
     <ul class="recolte" id="recolte" aria-label="Ce que tu as gardé"></ul>
+    <details class="a-guetter" id="a-guetter" hidden>
+      <summary>À guetter <span id="guetter-compte"></span></summary>
+      <div id="guetter-liste"></div>
+    </details>
     <label class="reglage"><input type="checkbox" id="ecran" checked>
       <span>Garder l'écran allumé. Écran éteint, le téléphone suspend la trace ; les photos et les sons gardent quand même leur place.</span></label>
     <button class="btn grand" id="finir" type="button">Finir la balade</button>

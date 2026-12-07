@@ -71,6 +71,63 @@ function garderPC(p) { localStorage.setItem("carnet.pc", JSON.stringify(p)); maj
 const venu = lireLien(location.href);
 if (venu) { garderPC(venu); history.replaceState(null, "", location.pathname); }
 
+/* ---------- la sortie préparée sur le PC : sa liste « à guetter », arrivée par son QR code (#guetter=...) ---------- */
+async function lireSortie(texte) {
+  try {
+    const p = new URLSearchParams(new URL(texte, location.href).hash.slice(1));
+    const brut = (p.get("guetter") || "").replace(/-/g, "+").replace(/_/g, "/");
+    if (!brut || !("DecompressionStream" in window)) return null;
+    const octets = Uint8Array.from(atob(brut + "=".repeat((4 - brut.length % 4) % 4)), (c) => c.charCodeAt(0));
+    const flux = new Blob([octets]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
+    const s = JSON.parse(await new Response(flux).text());
+    return s && s.i && Array.isArray(s.p) ? {...s, coches: []} : null;
+  } catch { return null; }
+}
+const lireGuetter = () => { try { return JSON.parse(localStorage.getItem("carnet.sortie")); } catch { return null; } };
+function garderGuetter(s) {
+  if (s) localStorage.setItem("carnet.sortie", JSON.stringify(s)); else localStorage.removeItem("carnet.sortie");
+  majSortie();
+}
+const sortieVenue = await lireSortie(location.href);
+if (sortieVenue) { garderGuetter(sortieVenue); history.replaceState(null, "", location.pathname); }
+
+function listeGuetter(s, el) {
+  const coche = (nom, e) => {
+    const t = lireGuetter() || s;
+    t.coches = e.target.checked ? [...new Set([...(t.coches || []), nom])] : (t.coches || []).filter((x) => x !== nom);
+    localStorage.setItem("carnet.sortie", JSON.stringify(t));
+    e.target.closest("li").classList.toggle("vu", e.target.checked);
+    majCompte();
+  };
+  const ligne = (nom, quoi) => h("li", {class: (s.coches || []).includes(nom) ? "vu" : ""},
+    h("input", {type: "checkbox", checked: (s.coches || []).includes(nom), "aria-label": `Vu : ${nom}`, onchange: (e) => coche(nom, e)}),
+    nom, quoi ? h("small", {}, quoi) : null);
+  el.replaceChildren(h("ul", {class: "guetter"}, s.p.map(([nom, quoi]) => ligne(nom, quoi))),
+    ...(s.g || []).filter(([, noms]) => noms.length).flatMap(([titre, noms]) => [h("h3", {}, titre), h("ul", {class: "guetter"}, noms.map((n) => ligne(n)))]));
+}
+function majCompte() {
+  const s = lireGuetter();
+  if (s) $("#guetter-compte").textContent = `(${(s.coches || []).length} sur ${s.p.length + (s.g || []).reduce((n, [, l]) => n + l.length, 0)})`;
+}
+function majSortie() {
+  const s = lireGuetter();
+  $("#carte-sortie").hidden = !s;
+  if (!s) return;
+  const d = new Date(`${s.d}T12:00`);
+  $("#sortie-quand").textContent = `${s.l}, ${d.toLocaleDateString("fr-FR", {weekday: "long", day: "numeric", month: "long"})} : ${s.p.length} espèces à guetter. La liste te suit pendant la balade.`;
+  $("#sortie-paris").replaceChildren(...s.p.map(([nom, quoi]) => h("li", {}, nom, h("small", {}, quoi))));
+  if (!$("#nom").value) $("#nom").placeholder = s.l;
+}
+$("#sortie-oublier").addEventListener("click", () => garderGuetter(null));
+function montrerGuetter(b) {
+  const s = lireGuetter();
+  const ok = s && (!b.preparation || b.preparation === s.i);
+  $("#a-guetter").hidden = !ok;
+  if (!ok) return;
+  listeGuetter(s, $("#guetter-liste"));
+  majCompte();
+}
+
 class Souci extends Error {}
 async function auPC(chemin, options = {}) {
   const p = lirePC();
@@ -417,6 +474,7 @@ async function ouvrirBalade(b) {
   $("#recolte").replaceChildren();
   for (const m of (await mediasDe(b.id)).sort((a, c) => a.t - c.t)) montrerRecolte(m);
   $("#b-nom").textContent = b.nom || `Balade du ${jour(b.debut)}`;
+  montrerGuetter(b);
   montrer("balade");
   suivreGPS();
   garderEcran();
@@ -427,8 +485,9 @@ async function ouvrirBalade(b) {
 }
 $("#commencer").addEventListener("click", async () => {
   const d = Date.now();
-  const b = {id: tampon(d).replace("_", "-"), nom: $("#nom").value.trim().slice(0, 80), debut: d, fin: null,
-    tz: new Date(d).getTimezoneOffset(), trace: [], metres: 0, envoyee: null};
+  const s = lireGuetter();  // la sortie préparée sur le PC : au retour, le carnet comparera
+  const b = {id: tampon(d).replace("_", "-"), nom: ($("#nom").value.trim() || (s ? s.l : "")).slice(0, 80), debut: d, fin: null,
+    tz: new Date(d).getTimezoneOffset(), trace: [], metres: 0, envoyee: null, preparation: s ? s.i : null};
   await garder("balades", b);
   navigator.storage?.persist?.();  // que le téléphone ne fasse pas le ménage dans la balade
   $("#nom").value = "";
@@ -456,7 +515,7 @@ $("#finir").addEventListener("click", async () => {
 
 /* ---------- les balades gardées : envoi au PC, copie .zip, photos de la galerie ---------- */
 function ficheDe(b, medias) {
-  return {version: 1, id: b.id, nom: b.nom, debut: b.debut, fin: b.fin, tz: b.tz, trace: b.trace,
+  return {version: 1, id: b.id, nom: b.nom, debut: b.debut, fin: b.fin, tz: b.tz, trace: b.trace, preparation: b.preparation || null,
     medias: medias.map((m) => ({fichier: m.fichier, type: m.type, origine: m.origine, t: m.t, tz: m.tz,
       lat: m.lat, lon: m.lon, acc: m.acc, duree: m.duree || null}))};
 }
@@ -645,7 +704,8 @@ $("#installer-ios").hidden = installee || !/iPhone|iPad|iPod/.test(navigator.use
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
 
 majPC(venu ? "Relié ! Touche « Tester la liaison » pour vérifier." : "", venu ? true : undefined);
+majSortie();
 const enCours = (await toutes()).find((b) => !b.fin);
 if (enCours) ouvrirBalade(enCours);  // la page s'est rechargée en pleine balade : on reprend
 else { await afficherListe(); montrer("accueil"); }
-window.carnet = {zip, wav, ficheDe, lireLien};  // pour les essais
+window.carnet = {zip, wav, ficheDe, lireLien, lireSortie};  // pour les essais

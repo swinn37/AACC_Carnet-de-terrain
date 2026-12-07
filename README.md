@@ -74,6 +74,7 @@ Tu lui donnes un dossier : les photos (JPEG avec la position GPS, comme tous les
 | Écrire | **Ministral 3 8B** (via Ollama, ou un fichier GGUF avec llama.cpp) | titre, récit de la journée, une note par espèce, un défi pour la prochaine balade |
 | Se souvenir | ta collection, dans un dossier local | range la balade avec toutes les précédentes, signale dans le carnet les premières fois, tient à jour la page « Ma collection » ([détails](#ta-collection-dune-balade-à-lautre)) |
 | Comparer les saisons | ta collection, les observations mois par mois de la liste de France, **Ministral 3 8B** | reconnaît un sentier déjà parcouru à une autre saison, met les deux balades côte à côte et explique chaque espèce absente par le calendrier ([détails](#le-même-sentier-dune-saison-à-lautre)) |
+| Comparer à ce qu'il avait annoncé | ta fiche de sortie, préparée avant de partir | « Attendu, vu » : les espèces annoncées trouvées, ses paris tenus, les surprises qu'il n'attendait pas ([détails](#avant-la-balade-lagent-prépare-ta-sortie)) |
 | Lire le carnet à voix haute | **Pocket TTS** (Kyutai), voix « Estelle », sur le processeur ; **Whisper** large-v3-turbo sur la carte graphique (small sur le processeur sinon) | le carnet lu dans la page, planche par planche, chaque oiseau suivi de son vrai chant ; Whisper réécoute chaque phrase, et l'agent la fait relire si un nom d'espèce ou de lieu est mal entendu |
 
 Les aquarelles sont peintes d'après tes photos par un modèle de diffusion qui tourne sur la carte graphique, avec la consigne d'en faire une copie fidèle (même cadrage, même sujet, mêmes couleurs, rien d'ajouté). L'agent recale ensuite les couleurs de chaque aquarelle sur celles de la photo, puis la fait relire par BioCLIP : si l'espèce n'y est plus reconnaissable, il la repeint, et au second échec il garde le filtre classique.
@@ -223,6 +224,59 @@ python -m carnet demo/balade-fontainebleau-automne --sortie sortie-octobre --lie
 Le second carnet reconnaît le sentier du premier, et `sortie-octobre/saisons.html` compare les deux. `python -m carnet.saisons --collection essai-saisons --balade 2023-10-07` refait la page à tout moment (`--avec 2023-05-18` choisit l'autre balade, `--llm ollama:ministral-3:8b` fait écrire le récit ; sans lui, une phrase écrite par le code).
 
 La balade d'automne de démo (`demo/balade-fontainebleau-automne`) est recomposée, et le dit : trois photos ont été prises le 7 octobre 2023 sur le sentier de la balade de mai, par le même naturaliste ; les neuf autres viennent d'autres naturalistes, en forêt de Fontainebleau, en automne (de 2023 à 2026), à leur vraie position GPS, avec l'heure remise dans l'ordre du parcours ; les six chants sont des enregistrements d'automne, trois à Fontainebleau et trois dans d'autres forêts de France. Tout est sous licence libre, auteur par auteur, dans ses [crédits](demo/balade-fontainebleau-automne/CREDITS.md). `tests/test_saisons.py` vérifie la comparaison sans aucun modèle.
+
+## Avant la balade, l'agent prépare ta sortie
+
+Dis-lui où tu vas et quand, et si tu veux ce qui te ferait plaisir (« surtout les oiseaux », « les fleurs de montagne »). L'agent cherche ce qu'on observe autour de ce lieu à cette saison, regarde ce qui manque à ta collection, puis **Ministral choisit lui-même ses outils** et retient les espèces à guetter. Il en fait une **fiche de sortie** (une page, à imprimer ou à ouvrir sur le téléphone), et la garde : **au retour, le carnet compare ce qu'il avait annoncé à ce que tu as trouvé.**
+
+```
+python -m carnet.preparation "Saintes-Maries-de-la-Mer" --date 2026-05-24 --envies "surtout les oiseaux"
+```
+
+Dans l'appli, c'est le cadre **« Avant de partir, prépare ta sortie »** : où, quand, tes envies, et l'agent travaille sous tes yeux, outil par outil.
+
+![La fiche de sortie de la Camargue : six espèces à guetter, choisies par Ministral, chacune avec sa raison](exemple/captures/preparation-camargue.jpg)
+
+| Étape | Outil | Ce qu'il en sort |
+|---|---|---|
+| Situer la balade | OpenStreetMap (Nominatim), une fois, puis le cache ; ou des coordonnées | le point de départ |
+| Regarder ce qu'on observe autour | **iNaturalist** : les observations vérifiables à moins de 5 km (10 ou 20 si le coin est peu observé), au mois de la balade et aux deux voisins, jusqu'à la veille ; hors-ligne, la liste des espèces de France et ses observations par zone d'environ 100 km et par mois | les espèces les plus observées ici à cette saison, groupe par groupe |
+| Regarder ta collection | ta collection locale | ce qui serait nouveau pour toi |
+| Choisir ce que tu pourras guetter | **Ministral 3 8B**, qui appelle lui-même ses outils : `especes_du_coin`, `jamais_vues`, `saison`, `fiche`, `retenir`, `conclure` | quatre à six espèces à guetter, chacune avec sa raison, et un conseil |
+| Écrire la fiche | une page HTML autonome | les espèces à guetter avec une photo de référence, les listes à cocher par groupe, le journal de l'agent |
+
+Les garde-fous, comme pour l'enquête :
+
+- **il ne retient qu'une espèce vraiment observée près du lieu à cette saison** : « Refusé : « Aigle royal » n'est pas dans les observations à moins de 5 km, d'avril à juin » ;
+- **il choisit la raison, l'agent écrit la phrase** : facile à croiser, pas encore dans ta collection, c'est sa saison, plus discrète, ou tes envies. Chaque raison est vérifiée sur les chiffres des outils (une espèce « plus discrète » doit l'être vraiment) ; une raison fausse est remplacée par le constat des outils. La fiche ne contient donc aucune description inventée ;
+- **son conseil perd toute phrase** qui cite un chiffre absent des résultats des outils, nomme une espèce qu'on n'observe pas ici, ou un lieu qu'aucun outil n'a donné ;
+- **un budget** de 16 appels d'outils ; sans Ollama, ou avec un modèle qui ne sait pas appeler d'outils, une règle fixe prend les plus observées de chaque groupe, en commençant par tes envies.
+
+Seule la position du lieu part de l'ordinateur, vers OpenStreetMap et iNaturalist, et leurs réponses restent dans le cache : la même sortie se prépare ensuite hors-ligne. Sans réseau du tout, l'agent se rabat sur sa liste hors-ligne, et la fiche dit qu'elle est moins précise.
+
+**Sur le téléphone, la liste te suit.** Sous la fiche, l'appli du PC affiche un QR code : scanné avec le téléphone, il ouvre l'appli du téléphone avec la liste à guetter, gardée dans le téléphone, sans réseau. Pendant la balade, « À guetter » se déplie sous les boutons et se coche au fil des rencontres. La liste voyage dans l'adresse du QR code elle-même (compressée, après le `#`, que le navigateur n'envoie à aucun serveur) : le téléphone n'a besoin ni du PC ni d'internet pour la recevoir.
+
+**Au retour, « Attendu, vu ».** L'agent retrouve la fiche de la balade : celle que le téléphone a emportée, sinon celle faite pour le même jour à moins de 25 km (ou `--preparation preparation.json`). Le carnet gagne une partie **« Attendu, vu »** : combien d'espèces annoncées tu as trouvées, ses paris tenus, et **les surprises**, avec ce que disaient les observations d'avant ta balade (« aucune observation à moins de 5 km à cette saison », tamponnée « pépite »). Chaque planche porte son tampon : « Pari tenu », « Annoncée » ou « Surprise ». Seules les espèces sûres ou probables comptent, comme pour la collection.
+
+**Sur les trois balades de démonstration**, l'agent a préparé chaque sortie comme la veille au soir : observations jusqu'à la veille, Ministral 3 8B, 2 à 3 minutes par fiche sur un processeur de 4 cœurs sans carte graphique. Les fiches : [Camargue](https://swinn37.github.io/AACC_Carnet-de-terrain/exemple/preparations/camargue/preparation.html) · [Néouvielle](https://swinn37.github.io/AACC_Carnet-de-terrain/exemple/preparations/pyrenees/preparation.html) · [Fontainebleau](https://swinn37.github.io/AACC_Carnet-de-terrain/exemple/preparations/fontainebleau/preparation.html). Elles sont rangées avec les balades (`demo/balade-*/preparation.json`), et le carnet de chaque démo les retrouve tout seul.
+
+| Balade | Tes envies | À guetter, choisies par Ministral | Au retour, « Attendu, vu » |
+|---|---|---|---|
+| Camargue, 24 mai | « surtout les oiseaux » | Flamant rose, Pluvier à collier interrompu, Fauvette à lunettes, Échasse blanche, Aigrette garzette, Pipit rousseline | **2 paris tenus sur 6** (Fauvette à lunettes, Échasse blanche) ; 7 des 28 espèces annoncées trouvées ; 12 surprises, dont la Rousserolle turdoïde et la Cisticole des joncs |
+| Néouvielle, 29 juillet | « les fleurs de montagne » | Rhododendron ferrugineux, Dactylorhize tacheté, Grassette à grandes fleurs, Gentiane jaune, Raiponce hémisphérique, Saxifrage cotylédon | **1 pari tenu sur 6** (Rhododendron ferrugineux) ; 7 des 27 annoncées trouvées ; 7 surprises, dont la Pédiculaire des Pyrénées |
+| Forêt de Fontainebleau, 18 mai | aucune | Rougegorge familier, Pinson des arbres, Hêtre commun, Pin sylvestre, Cercope sanguin, Lézard vert occidental | **aucun pari tenu** ; aucune des 26 annoncées ; 12 surprises, dont le Pic noir et le Pouillot de Bonelli |
+
+Ce que vaut la liste elle-même, face aux espèces que les naturalistes ont identifiées sur chaque balade (`python tools/eval_preparation.py`) :
+
+| Balade | Espèces de la balade | Dans la liste iNaturalist à 5 km | Dans ses 25 premières | Dans les 25 premières de la liste hors-ligne (100 km) |
+|---|---|---|---|---|
+| Camargue | 19 | 16 (sur 493 espèces) | 8 | 1 |
+| Néouvielle | 18 | 16 (sur 832 espèces) | 6 | 6 |
+| Forêt de Fontainebleau | 18 | 13 (sur 899 espèces) | 0 | 0 |
+
+La liste du coin contient presque tout ce qu'on a croisé ; c'est son haut qui dépend de la balade. Au marais et en montagne, les espèces les plus observées sont bien celles qu'on rencontre. À Fontainebleau, la balade a surtout croisé des espèces moins courantes, loin derrière le hêtre et le rougegorge (le Pic noir n'est que 506e de la liste, le Pouillot de Bonelli 197e) : la fiche ne les annonçait pas, et le carnet le dit tel quel, avec ses 12 surprises. La liste hors-ligne fait aussi bien en montagne, mais mal en Camargue, où une ville voisine pèse autant que le marais dans sa zone de 100 km : c'est pourquoi iNaturalist passe d'abord.
+
+`tests/test_preparation.py` vérifie tout cela sans réseau ni modèle : lieu et cache, rayon élargi quand le coin est peu observé, liste hors-ligne, règle et envies, un faux Ministral (espèce absente refusée, raison fausse remplacée, conseil nettoyé, outil inutile non proposé), repli, liste pour le téléphone, fiche retrouvée au retour, « Attendu, vu » dans le carnet, et le cadre de l'appli.
 
 ## Envoyer un carnet à quelqu'un
 
@@ -432,11 +486,12 @@ Le 8B reste le choix par défaut : il est plus rapide, et le 14B n'est pas plus 
 - Les notes peuvent contenir une petite erreur de fait (voir plus haut) : le garde-fou ne contrôle que les chiffres.
 - La voix du carnet peut encore buter sur un nom rare ou latin : Whisper ne connaît pas tous les noms d'espèces, et deux prononciations proches lui échappent parfois. L'agent relit, garde la meilleure prise et note dans le journal les noms dont il n'est pas sûr.
 - Les fichiers pour les sciences participatives suivent ce que disent iNaturalist (nom du taxon lu dans le nom du fichier et les mots-clés de la photo), Biolovision (import de Faune-France) et le Darwin Core, mais n'ont pas encore été importés depuis un vrai compte : vérifie chaque observation avant de l'envoyer.
+- La fiche de sortie annonce ce que les gens **photographient et signalent** sur iNaturalist, pas tout ce qui vit là : les oiseaux qu'on entend sans les voir y sont moins nombreux qu'en vrai, et un grand lieu (« Camargue ») est pris en son centre ; donne alors un village ou des coordonnées. Sur une longue balade en forêt, riche en espèces, peu de ce qui a été vu figurait dans les 26 annoncées (Fontainebleau, plus bas).
 - Une aquarelle reste une interprétation : malgré la consigne, le recalage des couleurs et la relecture par BioCLIP, un détail fin (une tache, une nervure) peut différer de la photo, qui reste la référence. Les aquarelles IA demandent une carte NVIDIA avec 10 Go libres ; sinon, c'est le filtre classique.
 
 ## Tests automatiques
 
-Plus de 160 tests vérifient la logique du carnet sans carte graphique, sans connexion et sans télécharger aucun modèle : BioCLIP, BirdNET et Ollama y sont remplacés par des doublures qui répondent ce qu'on leur dicte. Ils tournent à chaque modification, sur GitHub, sous Windows et sous Linux (badge en haut de cette page). Ils vérifient :
+Plus de 190 tests vérifient la logique du carnet sans carte graphique, sans connexion et sans télécharger aucun modèle : BioCLIP, BirdNET et Ollama y sont remplacés par des doublures qui répondent ce qu'on leur dicte. Ils tournent à chaque modification, sur GitHub, sous Windows et sous Linux (badge en haut de cette page). Ils vérifient :
 
 - la lecture d'une balade : heure, fuseau et position GPS dans l'EXIF des photos, heure dans le nom des enregistrements, trace GPX, position des sons entre deux photos ;
 - la reconnaissance : une espèce absente de France n'est jamais proposée, le lieu et la saison départagent deux espèces jumelles, les anciens noms mènent au nom actuel, l'agent n'affirme que le genre, l'ordre... quand l'espèce n'atteint pas 70 % ; pour les chants, un oiseau rare mais plausible reste, un égaré part ;
@@ -453,6 +508,7 @@ Plus de 160 tests vérifient la logique du carnet sans carte graphique, sans con
 - l'agent de bout en bout, sur une mini-balade de Fontainebleau, jusqu'au carnet ; et sans Ollama, un message clair dès le lancement, pas une erreur après trois minutes de travail ;
 - le partage avec les sciences participatives : seul part ce qui est sûr, le genre seul est signalé, une photo garde son EXIF et reçoit son nom en XMP sans être réencodée, le tableur et l'archive Darwin Core se relisent comme les lirait le site qui les reçoit, un vieux carnet se complète avec sa balade, la démo est signalée ;
 - la copie à envoyer : lien vers la collection enlevé, troisième personne, nom du fichier, tout ce qui était dans la page y est encore, et la descente sous une taille demandée sans jamais toucher aux chants ;
+- la préparation de la sortie : lieu, rayon élargi, liste hors-ligne, envies, un faux Ministral qui retient une espèce absente (refusée) ou donne une raison fausse (remplacée), conseil nettoyé, liste compressée pour le téléphone, fiche retrouvée au retour et « Attendu, vu » dans le carnet ;
 - l'appli locale : un dossier envoyé par la page, l'agent suivi en direct, une question posée et répondue, le carnet, le PDF et la copie à envoyer ; et ses garde-fous (aucune requête d'un autre site, aucun fichier écrit ou lu hors de ses dossiers).
 
 ```
