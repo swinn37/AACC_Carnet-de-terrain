@@ -1,6 +1,6 @@
 // Hors réseau : l'appli entière est gardée dans le téléphone dès la première ouverture.
 // Les appels au PC (autre adresse) ne passent jamais par ici.
-const CACHE = "carnet-telephone-1";
+const CACHE = "carnet-telephone-2";
 const FICHIERS = ["./", "appli.js", "magneto.js", "manifest.webmanifest", "icone-192.png", "icone-512.png",
   "../carnet/static/fonts/caveat.woff2", "../carnet/static/fonts/fell.woff2", "../carnet/static/fonts/fell-italic.woff2"];
 
