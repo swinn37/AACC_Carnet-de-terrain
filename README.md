@@ -1,5 +1,7 @@
 # Carnet de terrain
 
+[![Tests](https://github.com/swinn37/AACC_Carnet-de-terrain/actions/workflows/tests.yml/badge.svg)](https://github.com/swinn37/AACC_Carnet-de-terrain/actions/workflows/tests.yml)
+
 **Tu rentres de balade avec des photos et des chants d'oiseaux enregistrés au téléphone. Ton PC en fait un carnet naturaliste illustré : planches à l'aquarelle, chants dessinés à l'encre et écoutables, carte peinte de ton itinéraire, notes écrites comme par un naturaliste. Tout tourne sur ta machine : tes photos et tes sons ne la quittent jamais.**
 
 **[Page du projet : vidéos, carnets complets, installation](https://swinn37.github.io/AACC_Carnet-de-terrain/)**
@@ -167,7 +169,7 @@ Ce qui a changé :
 - **Le lieu et la saison pèsent sur le choix des photos** : chaque espèce est pondérée par sa part des observations iNaturalist (jusqu'à fin 2025) autour du lieu de la balade (une zone d'environ 300 km) et par sa fréquence ce mois-là et les deux voisins, au lieu de sa seule fréquence en France. Le poids reste léger : il départage les cas serrés (deux papillons presque jumeaux, l'un du Nord, l'autre du Sud) sans contredire ce que montre la photo.
 - **La relecture par Ministral 3 8B ne remplace plus l'avis de BioCLIP** : mesurée sur le même témoin, elle ne corrigeait rien.
 
-Les données hors-ligne se refont avec `tools/build_frequences.py` (une heure et demie de requêtes à iNaturalist) et `tools/build_synonymes.py` ; `tools/test_reconnaissance.py` vérifie qu'elles tiennent debout.
+Les données hors-ligne se refont avec `tools/build_frequences.py` (une heure et demie de requêtes à iNaturalist) et `tools/build_synonymes.py` ; `tests/test_especes.py` vérifie qu'elles tiennent debout.
 
 ## Lancer la démo
 
@@ -227,6 +229,27 @@ Le 8B reste le choix par défaut : il est plus rapide, et le 14B n'est pas plus 
 - La vision de Ministral 3 8B donne un avis, elle ne tranche pas : sur le témoin, quand on la laissait remplacer BioCLIP, elle n'a corrigé aucune photo et en a cassé une à trois (des lichens vus comme « autre animal »). Elle invente aussi des noms d'espèces quand on lui en demande.
 - Les notes peuvent contenir une petite erreur de fait (voir plus haut) : le garde-fou ne contrôle que les chiffres.
 - Une aquarelle reste une interprétation : malgré la consigne, le recalage des couleurs et la relecture par BioCLIP, un détail fin (une tache, une nervure) peut différer de la photo, qui reste la référence. Les aquarelles IA demandent une carte NVIDIA avec 10 Go libres ; sinon, c'est le filtre classique.
+
+## Tests automatiques
+
+Une centaine de tests vérifient la logique du carnet sans carte graphique, sans connexion et sans télécharger aucun modèle : BioCLIP, BirdNET et Ollama y sont remplacés par des doublures qui répondent ce qu'on leur dicte. Ils tournent à chaque modification, sur GitHub, sous Windows et sous Linux (badge en haut de cette page). Ils vérifient :
+
+- la lecture d'une balade : heure, fuseau et position GPS dans l'EXIF des photos, heure dans le nom des enregistrements, trace GPX, position des sons entre deux photos ;
+- la reconnaissance : une espèce absente de France n'est jamais proposée, le lieu et la saison départagent deux espèces jumelles, les anciens noms mènent au nom actuel, l'agent remonte au genre ou à la famille quand l'espèce reste floue ; pour les chants, un oiseau rare mais plausible reste, un égaré part ;
+- les questions de l'agent quand il doute, et sa mémoire d'une balade à l'autre ;
+- le garde-fou anti-invention : une phrase qui cite un chiffre absent des faits est retirée ;
+- la carte, sur des tuiles fabriquées pour l'occasion : itinéraire recalé sur les sentiers, détour absurde refusé, lieu-dit le plus proche ;
+- les planches et les chants : filtre aquarelle, recalage des couleurs de l'IA, sonogramme (une note de 2 kHz est dessinée à 2 kHz), extrait du chant ;
+- la mise en page : page HTML autonome, version à imprimer avec ses QR codes, PDF A4 imprimé par le navigateur ;
+- l'agent de bout en bout, sur une mini-balade de Fontainebleau, jusqu'au carnet.
+
+```
+pip install -r tests/requirements.txt
+pip install torch --index-url https://download.pytorch.org/whl/cpu   (facultatif : tests de la reconnaissance des photos)
+python -m pytest
+```
+
+La justesse des modèles eux-mêmes se mesure à part, sur le témoin de 200 photos et 60 chants décrit plus haut.
 
 ## Crédits
 

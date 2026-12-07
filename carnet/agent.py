@@ -27,7 +27,7 @@ SYSTEM = (
 
 
 def hhmm(t: dt.datetime) -> str:
-    return t.strftime("%H h %M").lstrip("0")
+    return f"{t.hour} h {t.minute:02d}"  # « 0 h 40 » pour un hibou après minuit, pas « h 40 »
 
 
 def date_fr(t: dt.datetime) -> str:
