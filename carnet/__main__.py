@@ -9,7 +9,7 @@ import pathlib
 import sys
 import time
 
-from . import agent, render
+from . import agent, render, voix
 
 
 def main():
@@ -40,6 +40,8 @@ def main():
                     help="dossier de ta collection d'espèces, qui retient toutes tes balades (défaut : collection/ dans le cache)")
     ap.add_argument("--sans-questions", action="store_true",
                     help="ne rien demander : l'agent garde ses doutes dans le carnet (c'est aussi le cas hors d'une console)")
+    ap.add_argument("--sans-voix", action="store_true",
+                    help="ne pas lire le carnet à voix haute (sinon : Pocket TTS de Kyutai, en local, quelques minutes de plus)")
     a = ap.parse_args()
 
     if a.vision == "auto":
@@ -51,6 +53,8 @@ def main():
                   vision_check=a.vision, poser=not a.sans_questions and sys.stdin.isatty(), peinture=a.peinture,
                   collection_dir=a.collection)
     credits_html = render.credits(a.balade)
+    if not a.sans_voix:
+        voix.lire_carnet(c, pathlib.Path(a.sortie) / "_atelier")
     out = pathlib.Path(a.sortie) / "carnet.html"
     render.render(c, str(out), credits_html)
     print(f"\nCarnet écrit : {out}  ({out.stat().st_size / 1e6:.1f} Mo, {time.time() - t:.0f} s au total)")

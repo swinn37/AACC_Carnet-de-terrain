@@ -9,7 +9,7 @@ import urllib.request
 
 import pytest
 
-from carnet import agent, appli, evenements, render
+from carnet import agent, appli, evenements, render, voix
 from conftest import FONTAINEBLEAU
 
 PHOTO = FONTAINEBLEAU / "photos" / "IMG_20230518_163036.jpg"
@@ -37,6 +37,7 @@ def base(tmp_path, monkeypatch):
     monkeypatch.setattr(agent, "run", faux_run)
     monkeypatch.setattr(render, "render", lambda c, out, credits="": open(out, "w", encoding="utf-8").write("<p>carnet</p>"))
     monkeypatch.setattr(render, "to_pdf", lambda c, pdf, credits="": None)
+    monkeypatch.setattr(voix, "lire_carnet", lambda c, dossier: False)  # pas de voix ici : voir test_voix.py
     srv, _ = appli.serveur(types.SimpleNamespace(port=0, llm="none", peinture="opencv", cache=None))
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     yield f"http://127.0.0.1:{srv.server_address[1]}"

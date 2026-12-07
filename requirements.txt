@@ -28,5 +28,8 @@ accelerate
 birdnetlib
 ai-edge-litert; platform_system != "Windows"
 tensorflow-cpu; platform_system == "Windows"
+# le carnet lu à voix haute : Pocket TTS de Kyutai (processeur), chaque phrase réécoutée par Whisper (sans eux : pas de lecture)
+pocket-tts
+faster-whisper
 # écriture : rien à installer avec Ollama ; pour lire un fichier .gguf directement :
 # llama-cpp-python

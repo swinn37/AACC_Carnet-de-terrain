@@ -99,6 +99,20 @@ details.credits summary{cursor:pointer;font-style:italic}
 .local{margin:14px 0 0;padding:10px 16px;border:1.5px dashed var(--green);border-radius:10px;color:var(--green);font-family:"Caveat",cursive;font-size:22px}
 footer{margin-top:40px;font-family:"Fell",Georgia,serif;font-size:12px;color:#8a7763;line-height:1.5}
 footer a{color:inherit}
+/* le carnet lu à voix haute : un bouton sous les chiffres, une barre en bas pendant la lecture, la planche lue entourée */
+.ecouter{font:inherit;font-size:25px;font-weight:700;color:var(--blue);background:rgba(251,246,234,.7);cursor:pointer;margin-top:16px;
+  border:2px solid var(--blue);border-radius:46% 54% 50% 50%/55% 45% 55% 45%;padding:3px 22px;transform:rotate(-1deg)}
+.ecouter small{font-weight:400;font-size:19px;color:var(--ink-soft)}
+.ecouter:hover,.lecteur button:hover{background:rgba(47,93,138,.1)}
+.lecteur{position:fixed;left:50%;bottom:max(14px,env(safe-area-inset-bottom,0px));translate:-50% 0;z-index:10;display:flex;align-items:center;gap:8px;
+  max-width:calc(100% - 24px);padding:5px 8px 5px 8px;background:rgba(251,246,234,.97);border:2px solid var(--blue);
+  border-radius:22px 18px 24px 16px;box-shadow:0 10px 26px -14px rgba(60,40,20,.6);font-size:21px}
+.lecteur[hidden]{display:none}
+.lecteur .quoi{min-width:0;padding:0 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lecteur button{flex:none;width:38px;height:38px;border-radius:50%;border:2px solid var(--blue);background:transparent;color:var(--blue);
+  font-size:15px;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
+.ecouter:focus-visible,.lecteur button:focus-visible{outline:2px dashed var(--blue);outline-offset:3px}
+.lue{outline:2.5px dashed rgba(47,93,138,.75);outline-offset:8px;border-radius:18px 26px 20px 30px/26px 18px 30px 20px;background-color:rgba(255,253,245,.5)}
 @media (max-width:640px){
   main{padding-block:16px 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))} body{font-size:20px} .recit{font-size:22px} h2{font-size:36px}
   .plates{grid-template-columns:1fr} .map-frame{padding:6px;transform:none} .tape{display:none}
@@ -146,6 +160,7 @@ footer a{color:inherit}
   .journal li:before{top:1.6mm} .journal .t{font-size:13pt}
   .journal li.sous{padding:0 0 1mm 9mm;font-size:8.5pt} .journal li.sous .t{font-size:11pt}
   .local{font-size:14pt;margin-top:3mm;break-inside:avoid}
+  .ecouter,.lecteur{display:none}
   footer{margin-top:8mm;font-size:7.5pt;break-inside:avoid}
   details.credits summary{list-style:none} details.credits::details-content{content-visibility:visible;display:block}
 }
@@ -159,7 +174,7 @@ footer a{color:inherit}
 <main>
 {% set vus = c.entries|selectattr('kind', 'ne', 'son')|list %}
 {% set entendus = c.entries|selectattr('kind', 'equalto', 'son')|list %}
-<header class="cover">
+<header class="cover"{% if voix.couverture %} data-voix="{{ voix.couverture }}" data-quoi="Le récit de la balade"{% endif %}>
   <div class="kicker">Carnet de terrain</div>
   <h1>{{ c.titre }}</h1>
   <div class="sub">{{ c.date|capitalize }}{% if c.lieu %} · {{ c.lieu }}{% endif %}</div>
@@ -172,6 +187,7 @@ footer a{color:inherit}
     <span class="stat" style="--r:2deg"><b>{{ c.n_son }}</b> entendues</span>
     {% if c.collection %}{% set balise = 'span' if pdf else 'a' %}<{{ balise }} class="stat col" style="--r:-1.5deg"{% if not pdf %} href="{{ c.collection.page }}" title="Ouvrir ma collection"{% endif %}><b>{{ c.collection.chiffre }}</b> {{ c.collection.texte }}</{{ balise }}>{% endif %}
   </div>
+  {% if voix %}<button type="button" class="ecouter">▶ Écouter le carnet <small>{{ c.voix_min }} min, lu sur cet ordinateur</small></button>{% endif %}
   {% if c.recit %}<p class="recit">{{ c.recit }}</p>{% endif %}
 </header>
 
@@ -181,7 +197,7 @@ footer a{color:inherit}
   <div class="legend"><span><i style="border-color:var(--green)"></i>photo</span><span><i style="border-color:var(--blue)"></i>enregistrement</span><span style="color:var(--red)">··· itinéraire</span></div>
 </section>
 
-{% set mot %}{% if c.mot %}<div class="aside"><h3>Le mot de ton carnet</h3><p>{{ c.mot }}</p></div>{% endif %}{% endset %}
+{% set mot %}{% if c.mot %}<div class="aside"{% if voix.mot %} data-voix="{{ voix.mot }}" data-quoi="Le mot de ton carnet"{% endif %}><h3>Le mot de ton carnet</h3><p>{{ c.mot }}</p></div>{% endif %}{% endset %}
 {% if pdf %}
 <section>
   <h2>Relevé des observations <small>{{ c.entries|length }} espèces, dans l'ordre de la balade</small></h2>
@@ -198,7 +214,7 @@ footer a{color:inherit}
   <h2>Ce que j'ai vu <small>{{ vus|length }} planches peintes d'après tes photos</small></h2>
   <div class="plates">
   {% for e in vus %}
-    <article class="plate">
+    <article class="plate"{% if e.voix_uri %} data-voix="{{ e.voix_uri }}" data-quoi="{{ e.n }} · {{ e.fr }}"{% endif %}>
       <span class="num">{{ e.n }}</span>
       <span class="when">{{ e.time }}{% if e.near %}<br>{{ e.near }}{% endif %}</span>
       <div class="art"><img src="{{ e.image_uri }}" alt="Aquarelle : {{ e.fr }}"></div>
@@ -220,7 +236,7 @@ footer a{color:inherit}
   <h2>Ce que j'ai entendu <small>{% if not pdf %}clique sur un chant pour l'écouter{% elif entendus|selectattr('qr')|list %}scanne un QR code pour écouter le chant{% else %}chaque chant dessiné en sonogramme{% endif %}</small></h2>
   <div class="plates">
   {% for e in entendus %}
-    <article class="plate son{% if not e.image_uri %} noart{% endif %}">
+    <article class="plate son{% if not e.image_uri %} noart{% endif %}"{% if e.voix_uri %} data-voix="{{ e.voix_uri }}" data-quoi="{{ e.n }} · {{ e.fr }}"{% endif %}>
       <span class="num">{{ e.n }}</span>
       <span class="when">{{ e.time }}{% if e.near %}<br>{{ e.near }}{% endif %}</span>
       {% if e.image_uri %}<div class="art"><img src="{{ e.image_uri }}" alt="Portrait aquarelle : {{ e.fr }}"></div>{% endif %}
@@ -257,23 +273,59 @@ footer a{color:inherit}
   {% if c.credits %}<details class="credits"><summary>Crédits de la balade de démonstration</summary>{{ c.credits|safe }}</details>{% endif %}
 </footer>
 </main>
+{% if voix %}<div class="lecteur" role="region" aria-label="Lecture du carnet" hidden>
+  <button type="button" class="pp" aria-label="Pause">❚❚</button><button type="button" class="suiv" aria-label="Passage suivant">▶▶</button>
+  <span class="quoi"></span><button type="button" class="stop" aria-label="Arrêter la lecture">■</button>
+</div>{% endif %}
 <script>
 (function(){
-  var current=null;
+  var current=null, lecture={pause:function(){}};
+  function coupe(){ if(current){ var a=current; current=null; a.pause(); a.currentTime=0; a.dispatchEvent(new Event('ended')); } }
   document.querySelectorAll('.song').forEach(function(el){
     var audio=new Audio(el.dataset.src), cur=el.querySelector('.cursor'), play=el.querySelector('.play'), raf;
     function tick(){ if(!audio.duration){raf=requestAnimationFrame(tick);return;}
       var w=el.clientWidth-54; cur.style.left=(54+w*audio.currentTime/audio.duration)+'px'; raf=requestAnimationFrame(tick); }
     function stop(){ el.classList.remove('playing'); play.textContent='▶'; cancelAnimationFrame(raf); }
     audio.addEventListener('ended',stop);
+    el.chante=function(){ if(current!==audio) coupe(); audio.play(); current=audio; el.classList.add('playing'); play.textContent='❚❚'; tick(); return audio; };
     function toggle(){
-      if(current && current!==audio){ current.pause(); current.currentTime=0; current.dispatchEvent(new Event('ended')); }
-      if(audio.paused){ audio.play(); current=audio; el.classList.add('playing'); play.textContent='❚❚'; tick(); }
-      else { audio.pause(); stop(); }
+      lecture.pause();  // un chant choisi à la main met la lecture du carnet en pause
+      if(audio.paused) el.chante(); else { audio.pause(); stop(); }
     }
     el.addEventListener('click',toggle);
     el.addEventListener('keydown',function(ev){ if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();toggle();} });
   });
+
+  // le carnet lu à voix haute : chaque passage [data-voix] dans l'ordre de la page, puis le vrai chant enregistré
+  var parts=[].slice.call(document.querySelectorAll('[data-voix]')), bar=document.querySelector('.lecteur');
+  if(!parts.length || !bar) return;
+  var voix=new Audio(), i=-1, lit=false, pp=bar.querySelector('.pp'), quoi=bar.querySelector('.quoi'),
+      doux=matchMedia('(prefers-reduced-motion: no-preference)');
+  function etat(){ bar.hidden=i<0; pp.textContent=lit?'❚❚':'▶'; pp.setAttribute('aria-label',lit?'Pause':'Reprendre'); }
+  function va(k){
+    var avant=parts[i]; i=k; voix.pause(); coupe();
+    if(avant) avant.classList.remove('lue');
+    if(i>=parts.length) return arrete();
+    var p=parts[i]; p.classList.add('lue'); quoi.textContent=p.dataset.quoi;
+    p.scrollIntoView({behavior:doux.matches?'smooth':'auto', block:'center'});
+    voix.src=p.dataset.voix; lit=true; voix.play(); etat();
+  }
+  function arrete(){ var avant=parts[i]; i=-1; lit=false; voix.pause(); coupe(); if(avant) avant.classList.remove('lue'); etat(); }
+  lecture.pause=function(){ if(lit){ lit=false; voix.pause(); etat(); } };
+  voix.addEventListener('ended',function(){
+    if(!lit) return;
+    var k=i, s=parts[k].querySelector('.song');
+    if(!s) return va(k+1);
+    s.chante().addEventListener('ended',function(){ if(lit && i===k) va(k+1); },{once:true});
+  });
+  document.querySelector('.ecouter').addEventListener('click',function(){ if(i<0) va(0); else if(!lit) pp.click(); });
+  pp.addEventListener('click',function(){
+    if(lit){ lecture.pause(); coupe(); }
+    else if(voix.ended) va(i+1);  // en pause pendant le chant : on passe à la suite
+    else { coupe(); lit=true; voix.play(); etat(); }  // un chant lancé à la main pendant la pause s'arrête
+  });
+  bar.querySelector('.suiv').addEventListener('click',function(){ va(i+1); });
+  bar.querySelector('.stop').addEventListener('click',arrete);
 })();
 </script>
 {% endif %}

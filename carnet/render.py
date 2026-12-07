@@ -49,9 +49,11 @@ def render(c: dict, out_html: str, credits_html: str = "", pdf: bool = False, ur
            carte_img: str = "", carte_seule: bool = False) -> str:
     """pdf=True : version à imprimer (couverture illustrée, relevé, images JPEG, QR code des chants si url_sons).
     carte_img : la carte déjà peinte en image ; carte_seule : une page avec la carte seule, pour la photographier."""
+    voix = {} if pdf else {k: datauri(v) for k, v in c.get("voix", {}).items()}  # le carnet lu à voix haute (voix.py)
     for e in c["entries"]:
         e["image_uri"] = datauri(e["image"], jpeg=pdf) if e.get("image") else ""
         e["audio_uri"] = datauri(e["audio"]) if e.get("audio") else ""
+        e["voix_uri"] = datauri(e["voix"]) if e.get("voix") and not pdf else ""
         e["sonogram_uri"] = datauri(e["sonogram"]) if e.get("sonogram") else ""
         e["conf_class"] = {"sûr": "sur", "probable": "probable"}.get(e["confidence"], "aconfirmer")
         e["qr"] = ""
@@ -62,7 +64,7 @@ def render(c: dict, out_html: str, credits_html: str = "", pdf: bool = False, ur
     fonts = {k: datauri(HERE / "static" / "fonts" / f) for k, f in
              (("caveat", "caveat.woff2"), ("fell", "fell.woff2"), ("fell_italic", "fell-italic.woff2"))}
     env = Environment(loader=FileSystemLoader(HERE / "templates"), autoescape=select_autoescape(["html", "j2"]))
-    html = env.get_template("carnet.html.j2").render(c=dict(c, credits=credits_html), fonts=fonts, pdf=pdf,
+    html = env.get_template("carnet.html.j2").render(c=dict(c, credits=credits_html), fonts=fonts, pdf=pdf, voix=voix,
                                                      carte_img=carte_img, carte_seule=carte_seule)
     pathlib.Path(out_html).write_text(html, encoding="utf-8")
     return out_html

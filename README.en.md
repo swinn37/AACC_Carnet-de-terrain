@@ -1,0 +1,168 @@
+# Carnet de terrain
+
+[![Tests](https://github.com/swinn37/AACC_Carnet-de-terrain/actions/workflows/tests.yml/badge.svg)](https://github.com/swinn37/AACC_Carnet-de-terrain/actions/workflows/tests.yml)
+
+*English summary. The main README, with every detail and table, is in French: [README.md](README.md). The app and the notebooks it makes are in French too.*
+
+**You come back from a walk with photos and bird songs recorded on your phone. Your PC turns them into an illustrated naturalist's field notebook: watercolour plates, songs drawn in ink that you can play, a painted map of your route, notes written like a naturalist's. Everything runs on your own computer: your photos and recordings never leave it.**
+
+**[Project page: videos, full notebooks, installation](https://swinn37.github.io/AACC_Carnet-de-terrain/)**
+
+## See the result
+
+Demo videos (French voice-over, also generated locally, on the CPU, with Kyutai's [Pocket TTS](https://github.com/kyutai-labs/pocket-tts)), made from notebooks produced on a Windows PC with an RTX 5080. You hear the real recorded songs. Click an image to play.
+
+| Presentation (35 s) | Example 1: Fontainebleau forest, 18 May 2023 | Example 2: Camargue, 24 May 2026 |
+|---|---|---|
+| [![Presentation](exemple/captures/fontainebleau-01-couverture.jpg)](https://swinn37.github.io/AACC_Carnet-de-terrain/#presentation) | [![Fontainebleau](exemple/video/vignette-fontainebleau.jpg)](https://swinn37.github.io/AACC_Carnet-de-terrain/#fontainebleau) | [![Camargue](exemple/video/vignette-camargue.jpg)](https://swinn37.github.io/AACC_Carnet-de-terrain/#camargue) |
+
+Each notebook is a single self-contained HTML page, songs included, readable online: [Fontainebleau](https://swinn37.github.io/AACC_Carnet-de-terrain/exemple/pc-rtx5080/fontainebleau-8b.html) · [Camargue](https://swinn37.github.io/AACC_Carnet-de-terrain/exemple/pc-rtx5080/camargue-8b.html). The same notebooks as printable A4 PDFs: [Fontainebleau](exemple/pc-rtx5080/fontainebleau-8b.pdf) · [Camargue](exemple/pc-rtx5080/camargue-8b.pdf), with an illustrated cover, a fold-out map, a list of observations, one plate per species and the agent's log; every song is drawn as a sonogram, with a QR code that plays the recording on a phone, from the right moment.
+
+![The printed Camargue notebook: cover, map, list, plates, songs](exemple/captures/camargue-09-pdf.jpg)
+
+| | |
+|---|---|
+| ![Cover](exemple/captures/fontainebleau-01-couverture.jpg) | ![Camargue map](exemple/captures/camargue-02-carte.jpg) |
+| The cover: title, story of the day, figures of the walk | The route rebuilt along the real paths, painted in watercolour |
+| ![Plates](exemple/captures/fontainebleau-03-planches.jpg) | ![Songs](exemple/captures/fontainebleau-05-chants.jpg) |
+| One plate per species, with how sure the agent is | Birds heard: ink sonogram, click to listen |
+
+All captures are in [`exemple/captures/`](exemple/captures/).
+
+## What the agent does
+
+You give it a folder: photos (JPEG with GPS position, like any phone takes) and recordings (mp3, m4a, wav). The agent does the rest, step by step, and logs everything in a journal printed at the end of the notebook.
+
+| Step | Local tool | Result |
+|---|---|---|
+| Read the walk | EXIF, file timestamps | time and place of each photo, position of each recording deduced from the route |
+| Listen | **BirdNET 2.4** (Cornell Lab), on the CPU | the birds in each recording (any phone format, converted by ffmpeg), with the best passage |
+| Look | **BioCLIP 2** (Imageomics), 950,000 species, on the GPU when there is one | plants, insects, butterflies, fungi...; it looks at the whole photo and at its centre |
+| Check | offline list of the 30,000 species observed in France, with their observations per month and per area | drops species from other continents, favours those seen around the walk in that season, knows old names (*Sylvia* now *Curruca*); keeps a bird BirdNET's range map does not expect if it is seen in the area in that season |
+| Only claim what it measures | BioCLIP's probabilities summed by genus, family, order, class, kingdom | a species is named only if it reaches 70%; otherwise the notebook stops at the genus, the family... and keeps the likeliest species as a lead |
+| Investigate its doubts | **Ministral 3 8B** (Mistral AI, through Ollama), calling the agent's tools itself | for each uncertain photo or song it chooses what to check: crop the photo and run BioCLIP again, compare two candidates, look up place and season, ask for a visual second opinion (Ministral sees images), listen again with other settings, ask you; then it decides how far to claim |
+| Ask you | you, in the console or the app, and its local memory | when still in doubt, it shows its candidates and lets you decide; it remembers your answer for later walks |
+| Draw the map | cached OpenStreetMap tiles | route rebuilt along the real paths, watercolour washes, place names |
+| Paint | **FLUX.2 [klein] 4B** (Black Forest Labs), on the GPU; an OpenCV filter without one; librosa | one watercolour per photo, a portrait of each bird heard, an ink sonogram per song |
+| Check the paintings | **BioCLIP 2** | the species must still be recognisable on each watercolour; otherwise the agent paints it again, then falls back to the filter |
+| Read up | cached French Wikipedia articles | the only facts the writer may use |
+| Write | **Ministral 3 8B** (Ollama, or a GGUF file with llama.cpp) | title, story of the day, one note per species, a challenge for the next walk |
+| Remember | your collection, in a local folder | files the walk with all the earlier ones, marks first times in the notebook, keeps the "Ma collection" page up to date |
+| Read the notebook aloud | **Pocket TTS** (Kyutai), on the CPU; **Whisper** large-v3-turbo on the GPU (small on the CPU otherwise) | the notebook read in the page, plate by plate, each bird followed by its real song; Whisper listens back to every sentence and the agent has it read again if a species or place name was misheard |
+
+The watercolours are painted from your photos by a diffusion model running on the GPU, told to make a faithful copy (same framing, same subject, same colours, nothing added). The agent then brings each painting's colours back to the photo's, and has BioCLIP check it.
+
+![Watercolours: before / after](exemple/captures/aquarelles-avant-apres.jpg)
+
+Safeguards: the writer only gets facts (the observation and the encyclopedia sheet) and is told to invent nothing; the agent writes times, places and doubts itself, and removes any sentence quoting a number found nowhere in the facts. Every identification shows its certainty ("sûr", "probable", "à confirmer") and the score of the model behind it.
+
+## When in doubt, it investigates
+
+**It only claims what it measures.** The agent names a species only when BioCLIP's probability reaches 70%; otherwise it stops at the first rank (genus, family...) that does, and keeps the likeliest species as a lead on the plate. The threshold was chosen on the 200-photo benchmark below: at 70%, 145 species claimed right for 4 wrong (before: 164 right, 21 wrong).
+
+**Ministral investigates each doubt** by function calling, one tool at a time, until it concludes:
+
+| Tool | What it does |
+|---|---|
+| `regarder_de_plus_pres` | crops the photo (Ministral picks the area) and runs BioCLIP with this view too |
+| `comparer` | compares the best lead with another candidate: BioCLIP's view, observations nearby and in this season |
+| `lieu_et_saison` | how often a species is observed within ~300 km, and in which season |
+| `avis_visuel` | Ministral looks at the photo: plant, animal or fungus? |
+| `reecouter` | runs BirdNET again on the recording, more sensitive or with overlapping windows |
+| `demander_au_promeneur` | keeps the question for you, at the end (only if you are there) |
+| `conclure` | how far to claim the photo, or keep or drop the song |
+
+Guard rails (`carnet/enquete.py`): the model chooses the approach, the facts come from the tools; it never types a species name, only a rank; it can never claim more than the measurements; stopping higher needs a fact from a tool; budget of 6 tools per observation and 80 per walk; if the model cannot call tools or Ollama stops answering, the agent falls back on its fixed rule and says so in the log.
+
+| 200 photos and 60 songs from 2026 | Before | Rule only | Rule and Ministral's investigation |
+|---|---|---|---|
+| Best lead right at species level | 164 | **168** | **168** |
+| Species claimed: right / wrong | 164 / 21 | 145 / 4 | **145 / 3** |
+| Wrong claims, at any rank | 28 | 9 | 9 |
+
+## When in doubt, it asks you
+
+After investigating, the agent asks you, in the console or in the app with the photo in front of you: pick a candidate, type another name (French or Latin, accents optional, the beginning is enough), or say you don't know. Your answer wins over the models, and it is kept in `memoire.json` in the local cache, never sent anywhere: the same photo is never asked twice, and on later walks a correction is applied again where BioCLIP still hesitates, kept "probable". With `--sans-questions` (or no console), it asks nothing and keeps its doubts marked in the notebook.
+
+## Your collection, from one walk to the next
+
+Every notebook files its walk in a local collection (`collection.json` and thumbnails in the cache, or `--collection <folder>`): each new species gets a "Première fois !" stamp, a bird heard for the first time "Premier chant", a first photo "Première photo", and the others say since when and how many times you met them. The cover links to `ma-collection.html`, a page in the same style with every walk and every species (where, when, how many times). Only species-level identifications marked "sûr" or "probable" count; first times follow the dates of the walks, not the order they were run. Example: the two demo walks, Fontainebleau then Camargue, [`exemple/pc-rtx5080/ma-collection.html`](https://swinn37.github.io/AACC_Carnet-de-terrain/exemple/pc-rtx5080/ma-collection.html).
+
+## Results on two real walks
+
+- **Fontainebleau forest** (a real iNaturalist walk, 12 CC-BY photos with position and time put back in the EXIF, and 6 bird recordings from the same forest): photos 9/12 right, songs 6/6. The agent never sees the species names; they are only used to score it afterwards (`tools/score_demo.py`). The three missed photos no longer produce a wrong species: the agent stops at the family or higher and gives its lead.
+- **Camargue** (another iNaturalist walk along the salt-marsh dyke, 14 photos, 6 recordings): photos 14/14 (one only claimed as "plant", under 70%), songs 5/6 (the bittern's very low boom is missed).
+
+**Benchmark of 200 photos and 60 songs never seen**: random research-grade iNaturalist observations made in France in 2026, newer than BioCLIP 2's training and excluded from the place-and-season frequencies ([`tools/eval_2026.json`](tools/eval_2026.json); `python tools/eval_2026.py run` downloads the media and measures again).
+
+| | Before | After |
+|---|---|---|
+| Photos right at species level (best lead) | 144/200 | **168/200** |
+| Photos right at least at genus level | 163/200 | **176/200** |
+| "Sûr" photos that are right | 98/102 | **94/95** |
+| Songs where the right species is found | 16/60 (44/60 once a crash on phone recordings was fixed) | **52/60** |
+
+## The app: drop your walk, watch the agent work
+
+Double-click **`lancer-appli.bat`** (same setup as the demo below): the app opens in your browser. Drop your walk's folder, or pick one of the two example walks, and watch the agent live: its log written step by step, your photos laid on the table and turned one by one into watercolours, its questions with the photo shown large or the right passage of the recording, then the finished notebook with its PDF. It is a small server on your own computer (`python -m carnet.appli`, `http://127.0.0.1:8765/`), written with Python's standard library only, that only accepts requests from its own page.
+
+## Run the demo
+
+On Windows, with [Ollama](https://ollama.com) installed: double-click **`lancer-demo.bat`**. It pulls Ministral 3 8B into Ollama, creates a Python 3.11 environment (with [uv](https://docs.astral.sh/uv/) if Python 3.11 is missing), installs PyTorch for the NVIDIA card if there is one, then makes the Fontainebleau notebook (HTML page and printable PDF) and opens it. About 4 minutes of installation on a Windows 11 PC that only had Python 3.13.
+
+By hand (Windows, macOS or Linux, Python 3.11):
+
+```
+python -m venv .venv && .venv\Scripts\activate      (or: source .venv/bin/activate)
+pip install torch torchvision --index-url https://download.pytorch.org/whl/cu128   (NVIDIA card only)
+pip install -r requirements.txt
+ollama pull ministral-3:8b
+python -m carnet demo/balade-fontainebleau --sortie sortie --lieu "Forêt de Fontainebleau"
+python -m carnet demo/balade-camargue --sortie sortie-camargue --lieu "Camargue"
+```
+
+Your own walk: put your photos and recordings in a folder, then `python -m carnet my-folder --sortie sortie`. Useful options: `--sans-questions` (ask nothing), `--llm ollama:ministral-3:14b` (write with the 14B), `--llm gguf:model.gguf` (a GGUF file without Ollama), `--llm none` (no investigation, template sentences), `--peinture opencv` (classic filter; automatic without an NVIDIA card or with less than 10 GB free), `--hors-ligne` (cache only), `--pdf` (also print an A4 PDF with the Edge or Chrome already installed, offline), `--sans-voix` (no reading aloud). `python -m carnet --help` lists them all.
+
+On first run the models download (BioCLIP 2: 1.7 GB; Ministral 3 8B: 6 GB; FLUX.2 [klein] 4B: 7.8 GB, NVIDIA card only; Pocket TTS: 0.8 GB; Whisper: 1.5 GB on GPU, 0.5 GB otherwise; BirdNET is included), with the map tiles, encyclopedia sheets and portraits of the area. After that, everything works offline.
+
+## Why local
+
+Your walk photos tell where you go and when, often near home. Here, no photo and no sound ever leaves the machine. And it works deep in the woods, without a network, once the area's cache is filled.
+
+## Timings on a real PC
+
+Test PC: Windows 11, **NVIDIA RTX 5080** (16 GB), Ryzen 7 9800X3D, 64 GB RAM, Ollama 0.40, Ministral 3 8B Q4; models unloaded before each notebook (loading included), no text cached. Details: [`exemple/pc-rtx5080/machine.txt`](exemple/pc-rtx5080/machine.txt) and the `.log` files.
+
+| Step | Fontainebleau (12 photos, 6 songs) | Camargue (14 photos, 6 songs) |
+|---|---|---|
+| Listening (BirdNET, CPU) | 15.7 s | 16.1 s |
+| Photos (BioCLIP 2 on the RTX 5080, loading included) | 19.7 s | 20.0 s |
+| Investigating doubts (Ministral 3 8B, tool calls; measured separately) | 14 s | 15 s |
+| Map | 0.6 s | 0.1 s |
+| Watercolours (FLUX.2 [klein] 4B, loading and BioCLIP check included), portraits, sonograms | 89.9 s | 106.3 s |
+| Writing (Ministral 3 8B, 141 and 127 tokens/s) | 10.4 s | 12.5 s |
+| **Whole notebook** | **140 s** | **159 s** |
+
+With the classic filter (`--peinture opencv`) the whole notebook takes about a minute. Without a GPU (4-core cloud container, Ministral 3 8B at 2.4 tokens/s), about 15 minutes. Reading aloud is prepared afterwards: about 3 minutes for the Camargue notebook (6 minutes of listening) when Whisper has the GPU.
+
+## Known limitations
+
+- BioCLIP 2 can be wrong when the subject is barely visible or for rare hybrids; the agent then stops at the genus, the family or higher, and gives its lead. The price of this caution: some right species under 70% are only claimed at genus level (23 of the 200 benchmark photos).
+- BirdNET misses very low sounds (bittern) and some faint songs: 8 of the 60 benchmark recordings stay without the right species. It also reports extra birds, often really there in the background but unverifiable.
+- Notes can still hold a small factual slip: the safeguard only checks numbers. Ministral 3 14B writes more fluently but is not more factual than the 8B, which stays the default.
+- The voice can still stumble on a rare or Latin name; the agent keeps the best take and lists doubtful names in the log.
+- A watercolour remains an interpretation: a fine detail can differ from the photo, which stays the reference. AI watercolours need an NVIDIA card with 10 GB free; otherwise, the classic filter.
+
+## Automated tests
+
+About 130 tests check the notebook's logic without a GPU, without a network and without downloading any model: BioCLIP, BirdNET and Ollama are replaced by stand-ins that answer what they are told. They run on every change, on GitHub, on Windows and Linux (badge at the top). They cover reading a walk (EXIF time zone and GPS, GPX), recognition decisions (no species from another continent, place and season, old names, stopping at the genus), the investigation's guard rails, the questions and memory, the number safeguard, the map on hand-made tiles, watercolour filter and sonograms, HTML and PDF layout, reading aloud, the agent end to end on a mini-walk, and the local app.
+
+```
+pip install -r tests/requirements.txt
+pip install torch --index-url https://download.pytorch.org/whl/cpu   (optional: photo recognition tests)
+python -m pytest
+```
+
+## Credits
+
+Demo photos and sounds: see [`demo/balade-fontainebleau/CREDITS.md`](demo/balade-fontainebleau/CREDITS.md) and [`demo/balade-camargue/CREDITS.md`](demo/balade-camargue/CREDITS.md). Species list of France: iNaturalist. Map: © OpenStreetMap contributors (ODbL), OpenFreeMap tiles. Encyclopedia sheets: Wikipedia (CC BY-SA). Fonts: Caveat and IM Fell English (SIL OFL). Models: BirdNET (CC BY-NC-SA 4.0), BioCLIP 2 (MIT), Ministral 3 (Apache 2.0), FLUX.2 [klein] 4B by Black Forest Labs (Apache 2.0), OpenAI's Whisper (MIT, through faster-whisper). Voice of the notebook and videos: Kyutai's Pocket TTS (French model, CC BY 4.0), "Estelle" voice (CC0).
