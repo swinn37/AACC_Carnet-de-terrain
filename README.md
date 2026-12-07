@@ -491,7 +491,7 @@ Le 8B reste le choix par défaut : il est plus rapide, et le 14B n'est pas plus 
 
 ## Tests automatiques
 
-Plus de 170 tests vérifient la logique du carnet sans carte graphique, sans connexion et sans télécharger aucun modèle : BioCLIP, BirdNET et Ollama y sont remplacés par des doublures qui répondent ce qu'on leur dicte. Ils tournent à chaque modification, sur GitHub, sous Windows et sous Linux (badge en haut de cette page). Ils vérifient :
+Plus de 190 tests vérifient la logique du carnet sans carte graphique, sans connexion et sans télécharger aucun modèle : BioCLIP, BirdNET et Ollama y sont remplacés par des doublures qui répondent ce qu'on leur dicte. Ils tournent à chaque modification, sur GitHub, sous Windows et sous Linux (badge en haut de cette page). Ils vérifient :
 
 - la lecture d'une balade : heure, fuseau et position GPS dans l'EXIF des photos, heure dans le nom des enregistrements, trace GPX, position des sons entre deux photos ;
 - la reconnaissance : une espèce absente de France n'est jamais proposée, le lieu et la saison départagent deux espèces jumelles, les anciens noms mènent au nom actuel, l'agent n'affirme que le genre, l'ordre... quand l'espèce n'atteint pas 70 % ; pour les chants, un oiseau rare mais plausible reste, un égaré part ;
