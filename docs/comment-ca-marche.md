@@ -418,6 +418,8 @@ Sur la carte graphique, l'écriture n'est plus le goulot : ce sont la voix, la p
 
 Sans carte graphique (installé depuis zéro en suivant le README, sur un conteneur Linux à 4 cœurs et 16 Go de RAM, Ministral 3 8B à 4 jetons/s) : 12 à 13 minutes pour le carnet de Fontainebleau, dont 6 pour l'enquête de Ministral et 5 environ pour l'écriture, puis 11 minutes pour la lecture à voix haute. Ollama y a manqué de mémoire une fois pendant l'écriture (le carnet est allé au bout avec des phrases types) : sans carte graphique, 32 Go de RAM sont plus confortables.
 
+L'installation avec `lancer-demo.bat`, sur le même PC de test, a pris environ 4 minutes, dont 2,75 Go pour PyTorch ([sortie console](../exemple/pc-rtx5080/installation.log)) ; les modèles se téléchargent ensuite, au premier carnet.
+
 Ministral 3 14B (`--llm ollama:ministral-3:14b`) tient aussi dans les 16 Go de la RTX 5080. Essayé sur deux balades, il écrit plus fluidement mais n'a pas été plus juste sur les faits : le 8B, plus rapide, reste le modèle par défaut.
 
 ## Ce que vérifient les tests

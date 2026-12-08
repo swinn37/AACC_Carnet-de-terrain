@@ -49,8 +49,6 @@ Et autour des carnets : [Ma collection](https://swinn37.github.io/AACC_Carnet-de
 | ![Sur téléphone, la couverture](exemple/captures/fontainebleau-07-telephone-couverture.jpg) | ![Sur téléphone, une planche](exemple/captures/camargue-08-telephone-planche.jpg) |
 | Sur téléphone : la couverture | Sur téléphone : une planche |
 
-Toutes les captures sont dans [`exemple/captures/`](exemple/captures/).
-
 ## Tout ce que propose Carnet de terrain
 
 Tu donnes un dossier : tes photos (JPEG avec la position GPS, comme en prennent tous les téléphones) et tes enregistrements (mp3, m4a, wav). Un agent fait le reste, sur ta machine, et note chaque étape dans le journal imprimé à la fin du carnet. Le détail de chaque fonction, ses garde-fous et ses mesures sont dans [Comment ça marche](docs/comment-ca-marche.md).

@@ -53,7 +53,7 @@ python -m carnet.preparation "Forêt de Fontainebleau" --position 48.4134,2.665 
 
 Il faut Node et Playwright.
 
-- `node tools/video/captures.js exemple/pc-rtx5080/camargue-8b.html exemple/captures camargue-` refait les captures d'un carnet (bureau et téléphone).
+- `node tools/video/captures.js exemple/pc-rtx5080/camargue-8b.html <dossier> camargue-` fait les neuf captures d'un carnet (bureau et téléphone) dans un dossier de travail ; ne recopier dans `exemple/captures/` que celles que montrent le README et la page du projet.
 - `node tools/video/dossier-balade.js demo/balade-camargue exemple/pc-rtx5080/camargue-8b.html exemple/captures` refait l'avant / après du haut de la page (`00-dossier-balade.jpg`, `00-carnet-fini.jpg`).
 - `node tools/video/haut-de-page.js exemple/pc-rtx5080/ma-collection.html exemple/captures/ma-collection.jpg 1010 2` et `node tools/video/haut-de-page.js exemple/pc-rtx5080/saisons.html exemple/captures/saisons.jpg 1790 1.5 74` refont le haut de ces deux pages.
 - `python tools/video/video.py --carnet exemple/pc-rtx5080/camargue-8b.html --balade demo/balade-camargue --voix --partie exemple --sortie exemple/video/carnet-de-terrain-camargue.mp4` monte la vidéo d'un carnet (`--partie presentation` pour la présentation du projet). Tout vient du carnet lui-même : la page, le journal et les temps de l'agent, les extraits des chants ; la voix off est faite en local par Pocket TTS, chaque phrase réécoutée par Whisper (`carnet/voix.py`). Hors de l'environnement du carnet : `uv run --with numpy --with pillow --with beautifulsoup4 --with jinja2 --with imageio-ffmpeg python tools/video/video.py ...`.

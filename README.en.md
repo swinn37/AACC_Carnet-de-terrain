@@ -51,8 +51,6 @@ Around the notebooks: [Ma collection](https://swinn37.github.io/AACC_Carnet-de-t
 | ![On a phone, the cover](exemple/captures/fontainebleau-07-telephone-couverture.jpg) | ![On a phone, a plate](exemple/captures/camargue-08-telephone-planche.jpg) |
 | On a phone: the cover | On a phone: a plate |
 
-All captures are in [`exemple/captures/`](exemple/captures/).
-
 ## Everything Carnet de terrain does
 
 You give it a folder: your photos (JPEG with GPS position, as every phone takes them) and your recordings (mp3, m4a, wav). An agent does the rest, on your computer, and logs every step in the journal printed at the end of the notebook. Each feature's details, guard rails and measurements are in [Comment ça marche](docs/comment-ca-marche.md) (in French).

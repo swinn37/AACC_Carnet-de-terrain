@@ -1,39 +1,13 @@
-Installation « comme sur un PC neuf » : double-clic équivalent sur lancer-demo.bat (version corrigée), PC RTX 5080.
+Installation « comme sur un PC neuf » avec lancer-demo.bat, sur le PC de test (RTX 5080), le 2 décembre 2026.
 Conditions : aucun Python 3.11 pour le lanceur py (seul Python 3.13 est installé), ffmpeg retiré du PATH,
 cache pip désactivé (PIP_NO_CACHE_DIR=1), aucun cache Carnet ni BioCLIP : tout est téléchargé.
 Ollama 0.40.19 déjà installé, ministral-3:8b déjà présent (le bat le vérifie avec ollama pull).
-Début : 2026-12-02 23:31:10
-Fin : 2026-12-02 23:42:36
-Durée : 686 s (environ 230 s d'installation, dont 2,75 Go pour torch cu128, puis 456 s pour le premier carnet,
-        téléchargement de BioCLIP 2 compris, sur un GPU partagé avec d'autres programmes : voir machine.txt)
-Code de sortie : 0
-
-Essais précédents (avant les correctifs du bat et du code)
------------------------------------------------------------
-0. lancer-demo.bat d'origine : « py -3.11 » répond « No suitable Python runtime found » sur ce PC (seul Python 3.13 est
-   installé). Le bat d'origine continuait quand même : il aurait installé torch et toutes les dépendances dans le Python
-   global 3.13. Non lancé tel quel ; le bat crée maintenant le venv avec uv (« uv venv --seed --python 3.11 »).
-1. Essai 1 (bat avec repli uv, 383 s, carnet produit) : torch 2.11.0+cu128 est installé, puis « pip install -r
-   requirements.txt » le remplace par le torch CPU de PyPI, parce que torchvision 0.29.2 (PyPI) exige torch 2.15.0 :
-    Downloading torchvision-0.29.2-py3-none-win_amd64.whl.metadata (5.7 kB)
-    Downloading torch-2.15.0-cp311-cp311-win_amd64.whl.metadata (36 kB)
-    Downloading torchvision-0.29.2-py3-none-win_amd64.whl (1.4 MB)
-    Downloading torch-2.15.0-cp311-cp311-win_amd64.whl (126.7 MB)
-    Found existing installation: torch 2.11.0+cu128
-    Uninstalling torch-2.11.0+cu128:
-   BioCLIP a donc tourné sur le CPU. Correctif : installer torch ET torchvision depuis l'index cu128.
-2. Essai 2 (torch CUDA conservé, 236 s, échec) : BioCLIP plante juste après BirdNET :
-    raise AssertionError("Invalid device id")
-    AssertionError: Invalid device id
-   Cause : birdnetlib/analyzer.py fait os.environ["CUDA_VISIBLE_DEVICES"] = "" à l'import (pour forcer TensorFlow sur
-   le CPU), ce qui cache aussi le GPU à torch. Correctif dans carnet/birds.py : la variable est remise à son état
-   d'origine juste après l'import. Ce plantage touche tout PC équipé d'une carte NVIDIA.
-3. Essai 3 = l'installation ci-dessous, avec les deux correctifs : réussie.
-
+Durée de l'installation : environ 230 s, dont 2,75 Go pour torch cu128. Le téléchargement des modèles se fait ensuite,
+au premier carnet.
 Remarque : uv était déjà installé sur ce PC, avec CPython 3.11.16 dans son cache. Sur un PC neuf, le bat installe
 d'abord uv (script officiel astral.sh), puis uv télécharge Python 3.11 (environ 30 Mo). Cette branche n'a pas été
 exécutée ici.
-Sortie console complète ci-dessous (codes d'échappement ANSI retirés).
+Sortie console de l'installation ci-dessous (codes d'échappement ANSI retirés).
 ================================================================================
 pulling manifest 
 pulling 3ea32f882c99: 100% ▕██████████████████▏ 6.0 GB                         
@@ -417,84 +391,3 @@ Downloading tzdata-2026.6-py2.py3-none-any.whl (348 kB)
 Installing collected packages: pydub, namex, libclang, flatbuffers, wrapt, wcwidth, watchdog, urllib3, tzdata, truststore, threadpoolctl, termcolor, soxr, soupsieve, six, shapely, scipy, safetensors, regex, pyyaml, pyparsing, pygments, pycparser, pyclipper, protobuf, platformdirs, piexif, optree, opt_einsum, opencv-python-headless, narwhals, msgpack, ml_dtypes, mdurl, llvmlite, lazy_loader, kiwisolver, imageio-ffmpeg, idna, hf-xet, h5py, h11, grpcio, gpxpy, gast, fonttools, decorator, cycler, contourpy, colorama, cloudpickle, click, charset_normalizer, certifi, audioread, absl-py, tqdm, requests, python-dateutil, prettytable, numba, markdown-it-py, mapbox-vector-tile, joblib, httpcore2, google_pasta, ftfy, cffi, beautifulsoup4, astunparse, anyio, tiktoken, soundfile, scikit-learn, rich, pooch, pandas, matplotlib, httpx2, librosa, keras, huggingface-hub, birdnetlib, timm, tensorflow-cpu, open_clip_torch, pybioclip
 
 Successfully installed absl-py-2.5.1 anyio-4.16.0 astunparse-1.6.3 audioread-3.1.0 beautifulsoup4-4.15.0 birdnetlib-0.18.1 certifi-2026.11.20 cffi-2.1.1 charset_normalizer-3.5.3 click-8.5.1 cloudpickle-3.1.3 colorama-0.4.6 contourpy-1.3.3 cycler-0.12.1 decorator-5.3.2 flatbuffers-25.12.19 fonttools-4.69.1 ftfy-6.3.1 gast-0.7.0 google_pasta-0.2.0 gpxpy-1.6.2 grpcio-1.86.0 h11-0.16.0 h5py-3.14.0 hf-xet-1.8.0 httpcore2-2.17.0 httpx2-2.17.0 huggingface-hub-2.5.0 idna-3.20 imageio-ffmpeg-0.8.2 joblib-1.6.0 keras-3.15.1 kiwisolver-1.5.1 lazy_loader-0.6 libclang-18.1.1 librosa-0.11.0 llvmlite-0.50.0 mapbox-vector-tile-2.2.0 markdown-it-py-4.3.0 matplotlib-3.11.2 mdurl-0.1.2 ml_dtypes-0.7.0 msgpack-1.2.4 namex-0.1.0 narwhals-2.30.0 numba-0.68.1 open_clip_torch-4.2.2 opencv-python-headless-5.1.0.95 opt_einsum-3.4.0 optree-0.20.0 pandas-3.1.2 piexif-1.1.3 platformdirs-4.14.9 pooch-1.9.0 prettytable-3.19.0 protobuf-6.33.6 pybioclip-2.1.6 pyclipper-1.4.0 pycparser-3.12 pydub-0.25.1 pygments-2.21.0 pyparsing-3.3.3 python-dateutil-4.0.0 pyyaml-6.0.4 regex-2026.12.2 requests-2.34.2 rich-15.0.0 safetensors-0.8.0 scikit-learn-1.9.1 scipy-1.17.1 shapely-2.2.0 six-1.17.0 soundfile-0.14.0 soupsieve-4.1.4 soxr-1.2.0 tensorflow-cpu-2.22.0 termcolor-3.3.0 threadpoolctl-3.8.0 tiktoken-0.14.0 timm-1.0.31 tqdm-4.70.1 truststore-0.10.5 tzdata-2026.6 urllib3-2.8.0 watchdog-2.1.9 wcwidth-0.9.5 wrapt-2.5.2
-[   0.0 s] Je lis ta balade — 12 photos, 6 enregistrements, de 10 h 24 à 17 h 45, position GPS lue dans les photos
-[   0.1 s] J'ouvre la liste des espèces de France — 30 121 espèces connues, hors-ligne
-WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
-I0000 00:00:1796250897.737538   17184 port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
-WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
-I0000 00:00:1796250902.819656   17184 port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
-.venv\Lib\site-packages\tensorflow\lite\python\interpreter.py:468: UserWarning:     Warning: tf.lite.Interpreter is deprecated and is scheduled for deletion in
-    TF 2.20. Please use the LiteRT interpreter from the ai_edge_litert package.
-    See the [migration guide](https://ai.google.dev/edge/litert/migration)
-    for details.
-    
-  warnings.warn(_INTERPRETER_DELETION_WARNING)
-INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
-Labels loaded.
-load model True
-Model loaded.
-Labels loaded.
-load_species_list_model
-Meta model loaded.
-[  21.8 s] J'écoute les enregistrements — 6 espèces d'oiseaux reconnues au chant : Sylvia atricapilla, Lullula arborea, Dryocopus martius, Dendrocopos major, Oriolus oriolus, Luscinia megarhynchos
-Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
-.venv\Lib\site-packages\huggingface_hub\file_download.py:150: UserWarning: `huggingface_hub` cache-system uses symlinks by default to efficiently store duplicated files but your machine does not support them in %USERPROFILE%\.cache\huggingface\hub\models--imageomics--bioclip-2. Caching files will still work but in a degraded version that might require more space on your disk. This warning can be disabled by setting the `HF_HUB_DISABLE_SYMLINKS_WARNING` environment variable. For more details, see https://huggingface.co/docs/huggingface_hub/how-to-cache#limitations.
-To support symlinks on Windows, you either need to activate Developer Mode or to run Python as an administrator. In order to activate developer mode, see this article: https://docs.microsoft.com/en-us/windows/apps/get-started/enable-your-device-for-development
-  warnings.warn(message)
-.venv\Lib\site-packages\huggingface_hub\file_download.py:150: UserWarning: `huggingface_hub` cache-system uses symlinks by default to efficiently store duplicated files but your machine does not support them in %USERPROFILE%\.cache\huggingface\hub. Caching files will still work but in a degraded version that might require more space on your disk. This warning can be disabled by setting the `HF_HUB_DISABLE_SYMLINKS_WARNING` environment variable. For more details, see https://huggingface.co/docs/huggingface_hub/how-to-cache#limitations.
-To support symlinks on Windows, you either need to activate Developer Mode or to run Python as an administrator. In order to activate developer mode, see this article: https://docs.microsoft.com/en-us/windows/apps/get-started/enable-your-device-for-development
-  warnings.warn(message)
-W1202 23:35:58.073000 36716 .venv\Lib\site-packages\torch\utils\flop_counter.py:29] triton not found; flop counting will not work for triton kernels
-
-  0%|          | 0/1 [00:00<?, ?images/s]
-100%|██████████| 1/1 [00:02<00:00,  2.52s/images]
-100%|██████████| 1/1 [00:02<00:00,  2.52s/images]
-
-  0%|          | 0/1 [00:00<?, ?images/s]
-100%|██████████| 1/1 [00:00<00:00,  1.04images/s]
-100%|██████████| 1/1 [00:00<00:00,  1.04images/s]
-
-  0%|          | 0/1 [00:00<?, ?images/s]
-100%|██████████| 1/1 [00:00<00:00,  1.28images/s]
-100%|██████████| 1/1 [00:00<00:00,  1.28images/s]
-
-  0%|          | 0/1 [00:00<?, ?images/s]
-100%|██████████| 1/1 [00:00<00:00, 34.88images/s]
-
-  0%|          | 0/1 [00:00<?, ?images/s]
-100%|██████████| 1/1 [00:00<00:00, 27.15images/s]
-
-  0%|          | 0/1 [00:00<?, ?images/s]
-100%|██████████| 1/1 [00:00<00:00, 36.61images/s]
-
-  0%|          | 0/1 [00:00<?, ?images/s]
-100%|██████████| 1/1 [00:00<00:00, 35.37images/s]
-
-  0%|          | 0/1 [00:00<?, ?images/s]
-100%|██████████| 1/1 [00:00<00:00, 33.01images/s]
-
-  0%|          | 0/1 [00:00<?, ?images/s]
-100%|██████████| 1/1 [00:00<00:00, 37.26images/s]
-
-  0%|          | 0/1 [00:00<?, ?images/s]
-100%|██████████| 1/1 [00:00<00:00, 37.09images/s]
-
-  0%|          | 0/1 [00:00<?, ?images/s]
-100%|██████████| 1/1 [00:00<00:00, 38.03images/s]
-
-  0%|          | 0/1 [00:00<?, ?images/s]
-100%|██████████| 1/1 [00:00<00:00, 36.76images/s]
-[  57.6 s] Je regarde les photos — 12 photos analysées parmi 950 000 espèces du vivant
-[   0.0 s] Je vérifie que chaque espèce vit bien en France — 19 propositions écartées car absentes de France (ex. : Polygonatum glaberrimum, Polygonatum griffithii, Melolontha permira) ; les espèces fréquentes sont favorisées
-
-  0%|          | 0/1 [00:00<?, ?images/s]
-100%|██████████| 1/1 [00:00<00:00,  4.58images/s]
-100%|██████████| 1/1 [00:00<00:00,  4.58images/s]
-[  54.6 s] Je relis les photos douteuses avec mes propres yeux — IMG_20230518_135201.jpg : d'accord, c'est bien une plante ; IMG_20230518_144057.jpg : d'accord, c'est bien un autre animal ; IMG_20230518_145936.jpg : d'accord, c'est bien une plante ; IMG_20230518_163036.jpg : BioCLIP proposait Oligotrophus juniperinus, mais je vois une plante, je cherche donc parmi les plantes → Arceuthobium oxycedri
-[   3.3 s] Je dessine la carte — itinéraire reconstitué sur les sentiers : 18,8 km
-[  38.6 s] Je peins les planches — 12 aquarelles d'après tes photos, 6 portraits d'oiseaux, 6 sonogrammes à l'encre
-[   2.9 s] Je consulte l'encyclopédie — 18 fiches trouvées sur 18
-[ 276.8 s] J'écris le carnet — 20 textes rédigés à partir des seuls faits, 912 jetons générés en 277 s
-[   0.0 s] Je me relis — 0 phrase(s) retirée(s) car elles citaient un chiffre absent des faits et des fiches
-
-Carnet écrit : sortie\carnet.html  (2.8 Mo, 456 s au total)
