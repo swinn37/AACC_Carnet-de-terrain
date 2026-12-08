@@ -20,6 +20,8 @@ La page (saisons.html, à côté du carnet) est une seule page HTML, images comp
 """
 from __future__ import annotations
 
+import re
+
 import argparse
 import datetime as dt
 import math
@@ -299,8 +301,24 @@ def recit(comp: dict, llm=None) -> tuple[str, int]:
                            "liste. Ton sobre de relevé naturaliste : seulement des noms d'espèces, des mois, des lieux-dits et "
                            "les chiffres donnés ; aucune description, aucune odeur, lumière ou météo, aucune explication que "
                            "les faits ne donnent pas.", max_tokens=140, temperature=0.2))
+    texte = phrases_entieres(texte)
     texte, n = guard(texte, f)
     return (texte or base), n
+
+
+def phrases_entieres(texte: str, mots: int = 55) -> str:
+    """Le modèle continue parfois après son récit par des listes (« Mai 2023 : 6 oiseaux, 7 plantes, ») jusqu'à la limite
+    de jetons : on ne garde que des phrases finies, avant la première liste, tant qu'elles tiennent dans les 50 mots
+    demandés (un peu de marge)."""
+    garde, n = [], 0
+    for ph in re.split(r"(?<=[.!?…])\s+", texte.strip()):
+        n += len(ph.split())
+        bouts = ph.split(",")
+        liste = len(bouts) >= 4 and len(ph.split()) / len(bouts) <= 4  # « Pic noir, Rossignol philomèle, Mycène rose, … »
+        if not re.search(r"[.!?…]$", ph) or n > mots or liste:
+            break
+        garde.append(ph)
+    return " ".join(garde)
 
 
 def carte(comp: dict, cache, online: bool = True) -> dict:

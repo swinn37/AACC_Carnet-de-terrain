@@ -1,9 +1,9 @@
 [   0.0 s] Je lis ta balade — 12 photos, 6 enregistrements, de 10 h 24 à 17 h 45, position GPS lue dans les photos [EXIF + horodatage]
-[   0.0 s] J'ouvre la liste des espèces de France — 30 121 espèces connues, hors-ligne [liste régionale (iNaturalist)]
+[   0.1 s] J'ouvre la liste des espèces de France — 30 121 espèces connues, hors-ligne [liste régionale (iNaturalist)]
 WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
-I0000 00:00:1796640455.649483   45316 port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+I0000 00:00:1796688384.738944   27256 port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
 WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
-I0000 00:00:1796640463.683050   45316 port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+I0000 00:00:1796688399.535838   27256 port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
 Labels loaded.
 load model True
 F:\git\AACC_Carnet-de-terrain\.worktrees\finale\.venv\Lib\site-packages\tensorflow\lite\python\interpreter.py:468: UserWarning:     Warning: tf.lite.Interpreter is deprecated and is scheduled for deletion in
@@ -17,10 +17,10 @@ Model loaded.
 Labels loaded.
 load_species_list_model
 Meta model loaded.
-[  17.4 s] J'écoute les enregistrements — 7 espèces d'oiseaux reconnues au chant : Sylvia atricapilla, Phylloscopus bonelli, Lullula arborea, Dryocopus martius, Dendrocopos major, Oriolus oriolus, Luscinia megarhynchos [BirdNET 2.4 (TFLite, CPU)]
+[  28.2 s] J'écoute les enregistrements — 7 espèces d'oiseaux reconnues au chant : Sylvia atricapilla, Phylloscopus bonelli, Lullula arborea, Dryocopus martius, Dendrocopos major, Oriolus oriolus, Luscinia megarhynchos [BirdNET 2.4 (TFLite, CPU)]
 Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
-W1207 11:48:06.445000 39660 Lib\site-packages\torch\utils\flop_counter.py:29] triton not found; flop counting will not work for triton kernels
-[  21.5 s] Je regarde les photos — 12 photos analysées parmi 950 000 espèces du vivant [BioCLIP 2 (ViT-L/14, GPU NVIDIA GeForce RTX 5080)]
+W1208 01:07:07.711000 37424 Lib\site-packages\torch\utils\flop_counter.py:29] triton not found; flop counting will not work for triton kernels
+[  25.8 s] Je regarde les photos — 12 photos analysées parmi 950 000 espèces du vivant [BioCLIP 2 (ViT-L/14, GPU NVIDIA GeForce RTX 5080)]
 [   0.0 s] Je vérifie que chaque espèce vit bien en France — 19 propositions écartées car absentes de France (ex. : Polygonatum glaberrimum, Polygonatum griffithii, Melolontha furcicauda) ; je favorise les espèces souvent vues dans la région en mai [liste régionale + fréquences par lieu et par mois]
 [   0.0 s] Je n'affirme que ce que je mesure — 6 photo(s) nommée(s) à l'espèce ; pour les 6 autre(s), l'espèce n'atteint pas 70 % : je m'arrête au genre, à la famille ou plus haut, et je garde l'espèce comme piste [BioCLIP 2, probabilités regroupées par genre, famille, ordre]
 [   0.0 s] J'enquête sur mes doutes — 3 photo(s) et 2 chant(s) pas sûrs : pour chacun, ministral-3:8b choisit ses outils, 6 au plus, puis conclut ; mes mesures bornent ce qu'il peut affirmer [ministral-3:8b]
@@ -69,85 +69,89 @@ set_predicted_species_list_from_position
 [   0.6 s] Je dessine la carte — itinéraire reconstitué sur les sentiers : 18,8 km [OpenStreetMap hors-ligne + aquarelle SVG]
 
 Fetching 6 files:   0%|          | 0/6 [00:00<?, ?it/s]
-Fetching 6 files: 100%|██████████| 6/6 [00:00<00:00, 1526.31it/s]
+Fetching 6 files: 100%|██████████| 6/6 [00:00<00:00, 1979.22it/s]
 F:\git\AACC_Carnet-de-terrain\.worktrees\finale\.venv\Lib\site-packages\diffusers\utils\deprecation_utils.py:23: FutureWarning: `torch_dtype` is deprecated and will be removed in version 1.0.0. Please use `dtype` instead.
   deprecate("torch_dtype", "1.0.0", _TORCH_DTYPE_DEPRECATION_MESSAGE)
 
 Loading pipeline components...:   0%|          | 0/3 [00:00<?, ?it/s]The config attributes {'force_upcast': True} were passed to AutoencoderKLFlux2, but are not expected and will be ignored. Please verify your config.json configuration file.
 
-Loading pipeline components...:  67%|██████▋   | 2/3 [00:00<00:00, 15.35it/s]
-Loading pipeline components...: 100%|██████████| 3/3 [00:00<00:00, 22.76it/s]
+Loading pipeline components...:  67%|██████▋   | 2/3 [00:00<00:00, 13.36it/s]
+Loading pipeline components...: 100%|██████████| 3/3 [00:00<00:00, 19.84it/s]
 
   0%|          | 0/1 [00:00<?, ?images/s]
-100%|██████████| 1/1 [00:00<00:00, 51.84images/s]
+100%|██████████| 1/1 [00:00<00:00, 43.72images/s]
 
   0%|          | 0/1 [00:00<?, ?images/s]
-100%|██████████| 1/1 [00:00<00:00, 54.27images/s]
+100%|██████████| 1/1 [00:00<00:00, 48.95images/s]
 
   0%|          | 0/1 [00:00<?, ?images/s]
-100%|██████████| 1/1 [00:00<00:00, 49.90images/s]
+100%|██████████| 1/1 [00:00<00:00, 46.96images/s]
 
   0%|          | 0/1 [00:00<?, ?images/s]
-100%|██████████| 1/1 [00:00<00:00, 51.23images/s]
+100%|██████████| 1/1 [00:00<00:00, 44.60images/s]
 
   0%|          | 0/1 [00:00<?, ?images/s]
-100%|██████████| 1/1 [00:00<00:00, 47.84images/s]
+100%|██████████| 1/1 [00:00<00:00, 50.16images/s]
 
   0%|          | 0/1 [00:00<?, ?images/s]
-100%|██████████| 1/1 [00:00<00:00, 51.68images/s]
+100%|██████████| 1/1 [00:00<00:00, 50.59images/s]
 
   0%|          | 0/1 [00:00<?, ?images/s]
-100%|██████████| 1/1 [00:00<00:00, 56.60images/s]
+100%|██████████| 1/1 [00:00<00:00, 44.57images/s]
 
   0%|          | 0/1 [00:00<?, ?images/s]
-100%|██████████| 1/1 [00:00<00:00, 52.70images/s]
+100%|██████████| 1/1 [00:00<00:00, 44.71images/s]
 
   0%|          | 0/1 [00:00<?, ?images/s]
-100%|██████████| 1/1 [00:00<00:00, 47.98images/s]
+100%|██████████| 1/1 [00:00<00:00, 37.58images/s]
 
   0%|          | 0/1 [00:00<?, ?images/s]
-100%|██████████| 1/1 [00:00<00:00, 49.98images/s]
+100%|██████████| 1/1 [00:00<00:00, 48.91images/s]
 
   0%|          | 0/1 [00:00<?, ?images/s]
-100%|██████████| 1/1 [00:00<00:00, 51.87images/s]
+100%|██████████| 1/1 [00:00<00:00, 46.73images/s]
 
   0%|          | 0/1 [00:00<?, ?images/s]
-100%|██████████| 1/1 [00:00<00:00, 50.41images/s]
+100%|██████████| 1/1 [00:00<00:00, 49.76images/s]
 
   0%|          | 0/1 [00:00<?, ?images/s]
-100%|██████████| 1/1 [00:00<00:00, 51.75images/s]
+100%|██████████| 1/1 [00:00<00:00, 49.21images/s]
 
   0%|          | 0/1 [00:00<?, ?images/s]
-100%|██████████| 1/1 [00:00<00:00, 50.32images/s]
+100%|██████████| 1/1 [00:00<00:00, 47.91images/s]
 
   0%|          | 0/1 [00:00<?, ?images/s]
-100%|██████████| 1/1 [00:00<00:00, 51.71images/s]
+100%|██████████| 1/1 [00:00<00:00, 51.20images/s]
 
   0%|          | 0/1 [00:00<?, ?images/s]
-100%|██████████| 1/1 [00:00<00:00, 54.82images/s]
+100%|██████████| 1/1 [00:00<00:00, 51.73images/s]
 
   0%|          | 0/1 [00:00<?, ?images/s]
-100%|██████████| 1/1 [00:00<00:00, 50.39images/s]
+100%|██████████| 1/1 [00:00<00:00, 53.22images/s]
 
   0%|          | 0/1 [00:00<?, ?images/s]
-100%|██████████| 1/1 [00:00<00:00, 53.07images/s]
+100%|██████████| 1/1 [00:00<00:00, 50.55images/s]
 
   0%|          | 0/1 [00:00<?, ?images/s]
-100%|██████████| 1/1 [00:00<00:00, 49.15images/s]
+100%|██████████| 1/1 [00:00<00:00, 46.63images/s]
 
   0%|          | 0/1 [00:00<?, ?images/s]
-100%|██████████| 1/1 [00:00<00:00, 51.40images/s]
+100%|██████████| 1/1 [00:00<00:00, 49.76images/s]
 
   0%|          | 0/1 [00:00<?, ?images/s]
-100%|██████████| 1/1 [00:00<00:00, 51.60images/s]
-[  88.2 s] Je peins les planches — 12 aquarelles d'après tes photos, 7 portraits d'oiseaux, 7 sonogrammes à l'encre [FLUX.2 [klein] 4B, NVIDIA GeForce RTX 5080 + librosa]
+100%|██████████| 1/1 [00:00<00:00, 48.13images/s]
+[  95.9 s] Je peins les planches — 12 aquarelles d'après tes photos, 7 portraits d'oiseaux, 7 sonogrammes à l'encre [FLUX.2 [klein] 4B, NVIDIA GeForce RTX 5080 + librosa]
 [   0.0 s] Je vérifie mes aquarelles — BioCLIP relit chaque aquarelle : 18 sur 19 gardées (repeinte une deuxième fois : Muscari à toupet) ; l'espèce n'était plus reconnaissable sur Animal : peinte au filtre classique [BioCLIP 2]
 [   0.0 s] Je consulte l'encyclopédie — 18 fiches trouvées sur 19 [Wikipédia FR (cache local)]
-[  10.2 s] J'écris le carnet — 21 textes rédigés à partir des seuls faits, 944 jetons générés en 10 s (146 jetons/s en génération pure) [ministral-3:8b]
+[  10.7 s] J'écris le carnet — 21 textes rédigés à partir des seuls faits, 987 jetons générés en 11 s (144 jetons/s en génération pure) [ministral-3:8b]
 [   0.0 s] Je me relis — 0 phrase(s) retirée(s) car elles citaient un chiffre absent des faits et des fiches [garde-fou anti-invention]
-[   0.9 s] Je range la balade dans ta collection — premier carnet de ta collection : 12 espèces pour commencer (1 à confirmer, pas encore comptée) [ma collection locale (collection.json)]
-[ 154.2 s] Je lis le carnet à voix haute — 21 passages, 6 min d'écoute ; Whisper réécoute chaque phrase (fidélité 0,97), 10 relues pour mieux les dire ; encore incertains : Hanneton forestier, Aquilegia nigricans
+[   0.0 s] Je compare à ce que j'avais annoncé — sur 26 espèces attendues, 0 vue ou entendue ; 0 pari tenu sur 6 ; 12 surprises : Fauvette à tête noire, Pouillot de Bonelli, Géranium sanguin, Pic noir [ma fiche de sortie (python -m carnet.preparation)]
+[   1.5 s] Je range la balade dans ta collection — premier carnet de ta collection : 12 espèces pour commencer (1 à confirmer, pas encore comptée) [ma collection locale (collection.json)]
+[ 195.8 s] Je lis le carnet à voix haute — 21 passages, 6 min d'écoute ; Whisper réécoute chaque phrase (fidélité 0,97), 6 relues pour mieux les dire ; encore incertain : Aquilegia nigricans
+[  21.6 s] Je traduis le carnet en anglais — 64 textes traduits par ministral-3:8b, chaque chiffre vérifié ; 7 gardés en français ; noms des espèces d'après iNaturalist en anglais
 
-Carnet écrit : F:\git\AACC_Carnet-de-terrain\.worktrees\decisions\sortie\trois\fontainebleau\carnet.html  (7.2 Mo, 307 s au total)
-Ta collection : F:\git\AACC_Carnet-de-terrain\.worktrees\decisions\sortie\trois\fontainebleau\ma-collection.html
-Carnet à imprimer : F:\git\AACC_Carnet-de-terrain\.worktrees\decisions\sortie\trois\fontainebleau\carnet.pdf
+Carnet écrit : F:\git\AACC_Carnet-de-terrain\.worktrees\finale2\sortie\passe\fontainebleau\carnet.html  (7.3 Mo, 395 s au total)
+Ta collection : F:\git\AACC_Carnet-de-terrain\.worktrees\finale2\sortie\passe\fontainebleau\ma-collection.html
+Carnet à imprimer : F:\git\AACC_Carnet-de-terrain\.worktrees\finale2\sortie\passe\fontainebleau\carnet.pdf
+En anglais : F:\git\AACC_Carnet-de-terrain\.worktrees\finale2\sortie\passe\fontainebleau\carnet.en.pdf
+Sciences participatives : 12 observation(s) prête(s) pour iNaturalist, Faune-France et le GBIF (dont 3 au genre seulement), 7 gardée(s) pour toi : F:\git\AACC_Carnet-de-terrain\.worktrees\finale2\sortie\passe\fontainebleau\sciences-participatives

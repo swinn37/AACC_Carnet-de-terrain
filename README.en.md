@@ -16,7 +16,7 @@ Demo videos (French voice-over, also generated locally, on the CPU, with Kyutai'
 |---|---|---|---|---|
 | [![Presentation](exemple/captures/fontainebleau-01-couverture.jpg)](https://swinn37.github.io/AACC_Carnet-de-terrain/#presentation) | [![The app](exemple/video/vignette-appli.jpg)](https://swinn37.github.io/AACC_Carnet-de-terrain/#appli) | [![Fontainebleau](exemple/video/vignette-fontainebleau.jpg)](https://swinn37.github.io/AACC_Carnet-de-terrain/#fontainebleau) | [![Camargue](exemple/video/vignette-camargue.jpg)](https://swinn37.github.io/AACC_Carnet-de-terrain/#camargue) | [![Néouvielle](exemple/video/vignette-pyrenees.jpg)](https://swinn37.github.io/AACC_Carnet-de-terrain/#pyrenees) |
 
-Each notebook is a single self-contained HTML page, songs included, readable online: [Fontainebleau](https://swinn37.github.io/AACC_Carnet-de-terrain/exemple/pc-rtx5080/fontainebleau-8b.html) · [Camargue](https://swinn37.github.io/AACC_Carnet-de-terrain/exemple/pc-rtx5080/camargue-8b.html) · [Néouvielle](https://swinn37.github.io/AACC_Carnet-de-terrain/exemple/pc-rtx5080/pyrenees-8b.html). The same notebooks as printable A4 PDFs: [Fontainebleau](exemple/pc-rtx5080/fontainebleau-8b.pdf) · [Camargue](exemple/pc-rtx5080/camargue-8b.pdf) · [Néouvielle](exemple/pc-rtx5080/pyrenees-8b.pdf), with an illustrated cover, a fold-out map, a list of observations, one plate per species, the agent's decisions and its log; every song is drawn as a sonogram, with a QR code that plays the recording on a phone, from the right moment.
+Each notebook is a single self-contained HTML page, songs included, readable online: [Fontainebleau](https://swinn37.github.io/AACC_Carnet-de-terrain/exemple/pc-rtx5080/fontainebleau-8b.html) · [Camargue](https://swinn37.github.io/AACC_Carnet-de-terrain/exemple/pc-rtx5080/camargue-8b.html) · [Néouvielle](https://swinn37.github.io/AACC_Carnet-de-terrain/exemple/pc-rtx5080/pyrenees-8b.html). The same notebooks as printable A4 PDFs: [Fontainebleau](exemple/pc-rtx5080/fontainebleau-8b.pdf) · [Camargue](exemple/pc-rtx5080/camargue-8b.pdf) · [Néouvielle](exemple/pc-rtx5080/pyrenees-8b.pdf) (in English: [Fontainebleau](exemple/pc-rtx5080/fontainebleau-8b.en.pdf) · [Camargue](exemple/pc-rtx5080/camargue-8b.en.pdf) · [Néouvielle](exemple/pc-rtx5080/pyrenees-8b.en.pdf)), with an illustrated cover, a fold-out map, a list of observations, one plate per species, the agent's decisions and its log; every song is drawn as a sonogram, with a QR code that plays the recording on a phone, from the right moment.
 
 ![The printed Camargue notebook: cover, map, list, plates, songs](exemple/captures/camargue-09-pdf.jpg)
 
@@ -188,15 +188,16 @@ Test PC: Windows 11, **NVIDIA RTX 5080** (16 GB), Ryzen 7 9800X3D, 64 GB RAM, Ol
 
 | Step | Fontainebleau (12 photos, 6 songs) | Camargue (14 photos, 6 songs) | Néouvielle (14 photos, 6 songs) |
 |---|---|---|---|
-| Listening (BirdNET, CPU) | 17.4 s | 15.4 s | 15.7 s |
-| Photos (BioCLIP 2 on the RTX 5080, loading included) | 21.5 s | 20.9 s | 21.3 s |
-| Investigating doubts (Ministral 3 8B, tool calls, loading included) | 12.8 s (19 tools) | 14.9 s (25 tools) | 21.1 s (38 tools) |
+| Listening (BirdNET, CPU) | 28.2 s | 17.6 s | 17.2 s |
+| Photos (BioCLIP 2 on the RTX 5080, loading included) | 25.8 s | 24.1 s | 24.2 s |
+| Investigating doubts (Ministral 3 8B, tool calls, loading included) | 12.8 s (19 tools) | 15.3 s (25 tools) | 21.3 s (38 tools) |
 | Map | 0.6 s | 0.1 s | 0.2 s |
-| Watercolours (FLUX.2 [klein] 4B, loading and BioCLIP check included), portraits, sonograms | 88.2 s | 96.0 s | 98.8 s |
-| Writing (Ministral 3 8B, 146, 146 and 128 tokens/s) | 10.2 s | 11.0 s | 11.1 s |
-| **Whole notebook, without the voice** | **152 s** | **160 s** | **170 s** |
-| Reading aloud (Pocket TTS on the CPU, every sentence checked by Whisper on the GPU) | 154 s (6 min of listening) | 155 s (6 min of listening) | 143 s (6 min of listening) |
-| **Total, voice included** | **306 s** | **315 s** | **313 s** |
+| Watercolours (FLUX.2 [klein] 4B, loading and BioCLIP check included), portraits, sonograms | 95.9 s | 98.6 s | 97.5 s |
+| Writing (Ministral 3 8B, 144, 144 and 146 tokens/s) | 10.7 s | 11.1 s | 10.0 s |
+| **Whole notebook, without the voice** | **176 s** | **169 s** | **172 s** |
+| English version (`--anglais`: Ministral 3 8B translates, every number checked) | 22 s (64 texts) | 26 s (80 texts) | 29 s (109 texts) |
+| Reading aloud (Pocket TTS on the CPU, every sentence checked by Whisper on the GPU) | 196 s (6 min of listening) | 187 s (6 min of listening) | 137 s (6 min of listening) |
+| **Total, English and voice included** | **393 s** | **381 s** | **338 s** |
 
 With `--sans-voix` the notebook is ready in two and a half to three minutes; with the classic filter too (`--peinture opencv`), in a little over a minute. Without a GPU (installed from scratch following this README, on a 4-core Linux container with 16 GB of RAM, Ministral 3 8B at 4 tokens/s): 12 to 13 minutes for the Fontainebleau notebook, 6 of them for Ministral's investigation and about 5 for the writing, then 11 minutes for the reading aloud (`--sans-voix` skips it). Ollama ran out of memory once while writing there (the notebook still finished, with template sentences): without a GPU, 32 GB of RAM is more comfortable.
 

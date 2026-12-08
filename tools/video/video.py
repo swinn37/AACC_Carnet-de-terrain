@@ -125,6 +125,8 @@ def main():
     pg = np.concatenate(bands, axis=0)
     PH = pg.shape[0]
     soup = BeautifulSoup(pathlib.Path(a.carnet).read_text(encoding="utf-8"), "html.parser")
+    for m in soup.select("main[hidden]"):  # carnet fait avec --anglais : la version anglaise est cachée dans la page
+        m.decompose()
     titre = soup.select_one("header.cover h1").get_text(strip=True)
     sous_titre = soup.select_one("header.cover .sub").get_text(strip=True)
     steps = []

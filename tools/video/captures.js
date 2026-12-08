@@ -12,11 +12,13 @@ const fs = require('fs');
   const url = require('url').pathToFileURL(path.resolve(html)).href;
   const name = (n) => path.join(out, prefix + n);
   const b = await chromium.launch();
+  // un carnet fait avec --anglais a ses deux versions dans la page : on ne garde que celle qui s'affiche
+  const ouvre = async (p) => { await p.goto(url); await p.evaluate(() => document.querySelectorAll('main[hidden]').forEach((m) => m.remove())); };
 
   // bureau, 2x
   let ctx = await b.newContext({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 2 });
   let p = await ctx.newPage();
-  await p.goto(url); await p.waitForTimeout(1200);
+  await ouvre(p); await p.waitForTimeout(1200);
   const shot = (file, opts) => p.screenshot({ path: name(file), type: 'jpeg', quality: 86, ...opts });
   // position dans la page (et non dans la fenêtre), contenu réel compris (une case de grille peut être plus haute)
   const pageBox = (sel, i = 0) => p.evaluate(([sel, i]) => {
@@ -52,7 +54,7 @@ const fs = require('fs');
   // téléphone
   ctx = await b.newContext({ ...devices['iPhone 13'] });
   p = await ctx.newPage();
-  await p.goto(url); await p.waitForTimeout(1000);
+  await ouvre(p); await p.waitForTimeout(1000);
   await p.screenshot({ path: name('07-telephone-couverture.jpg'), type: 'jpeg', quality: 86 });
   await p.locator('section.vus article.plate').first().scrollIntoViewIfNeeded();
   await p.evaluate(() => window.scrollBy(0, -60));
@@ -62,7 +64,7 @@ const fs = require('fs');
   // matière de la vidéo : page entière à 1280 px CSS x 1,5 = 1920 px, en bandes
   ctx = await b.newContext({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1.5 });
   p = await ctx.newPage();
-  await p.goto(url); await p.waitForTimeout(1200);
+  await ouvre(p); await p.waitForTimeout(1200);
   const H = await p.evaluate(() => document.documentElement.scrollHeight);
   const bands = [];
   for (let y = 0, i = 0; y < H; y += 3000, i++) {
