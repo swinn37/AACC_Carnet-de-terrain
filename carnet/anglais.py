@@ -66,12 +66,14 @@ TITRES = {
     "Je range la balade dans ta collection": "I file the walk in your collection",
     "Je lis le carnet à voix haute": "I read the notebook aloud",
     "Je traduis le carnet en anglais": "I translate the notebook into English",
+    "Je cherche un « Le savais-tu ? » pour chaque espèce": "I look for a “Did you know?” for each species",
 }
 VERBES = {
     "je regarde de plus près": "I take a closer look", "je compare": "I compare",
     "je consulte la liste du lieu et de la saison": "I check the list for this place and season",
     "je demande un deuxième avis": "I ask for a second opinion", "je garde une question pour toi": "I keep a question for you",
     "je réécoute": "I listen again", "je conclus": "I conclude", "je m'en tiens à ma règle": "I stick to my rule",
+    "je relis l'anecdote": "I check the anecdote",
 }
 OUTILS = {"regarder_de_plus_pres": "closer look", "avis_visuel": "second visual opinion", "lieu_et_saison": "place and season",
           "comparer": "compare two candidates", "reecouter": "listen again", "demander_au_promeneur": "ask you",
@@ -121,6 +123,7 @@ AVANT = [
     (re.compile(r"\bsur la carte graphique\b"), "on the graphics card"),
     (re.compile(r", voix Estelle\b"), ", French voice Estelle"),
     (re.compile(r"\bhors-ligne\b"), "offline"),
+    (re.compile(r"\bWikipédia FR \(cache local\)"), "French Wikipedia (local cache)"),
     (re.compile(r"[\u202f\u00a0 ]+([?!:;])"), r"\1"),                          # espace avant ? ! : ; à la française
 ]
 FRANCAIS = re.compile(r"\b(?:le|la|les|de|des|du|un|une|et|à|au|aux|en|je|tu|ta|ton|tes|mon|ma|mes|sur|pour|par|dans|est|"
@@ -433,6 +436,18 @@ JOURNAL = [
     (r"sur (\d+) espèces attendues, (\d+) vues? ou entendues?", lambda m: f"of {m[1]} expected species, {m[2]} seen or heard"),
     (r"(\d+) paris? tenus? sur (\d+)", lambda m: f"{_n(m[1], 'bet')} won out of {m[2]}"),
     (r"(\d+) surprises?: ([^;]+)", lambda m: f"{_n(m[1], 'surprise')}: {m[2]}"),
+    # savais.py (« Le savais-tu ? »)
+    (r"(\d+) anecdotes? pour (\d+) espèces?", lambda m: f"{_n(m[1], 'anecdote')} for {_n(m[2], 'species', 'species')}"),
+    (r"(\d+) redites? par (.+?) puis relues? contre la source",
+     lambda m: f"{m[1]} reworded by {m[2]}, then checked against the source"),
+    (r"(\d+) reformulations? refusées?: la phrase source citée telle quelle",
+     lambda m: f"{_n(m[1], 'rewording')} refused: the source sentence quoted as it is"),
+    (r"(\d+) citées? telles? quelles?, sans modèle", lambda m: f"{m[1]} quoted as they are, without a model"),
+    (r"(\d+) sans anecdote sûre", lambda m: f"{m[1]} without a reliable anecdote"),
+    (r"(\d+) sans article", lambda m: f"{m[1]} without an article"),
+    (r"reformulation refusée: ([^;]+)", lambda m: "rewording refused: " + _refus(m[1])),
+    (r"je cite la phrase de l'article telle quelle", lambda m: "I quote the article's sentence as it is"),
+    (r"pas d'anecdote pour cette espèce", lambda m: "no anecdote for this species"),
     # voix.py
     (r"(\d+) passages, (\d+) min d'écoute", lambda m: f"{m[1]} passages, {m[2]} min of listening"),
     (r"Whisper réécoute chaque phrase \(fidélité ([\d.]+)\), (\d+) relues? pour mieux les dire",
@@ -440,6 +455,46 @@ JOURNAL = [
     (r"encore incertains?: ([^;]+)", lambda m: f"still uncertain: {m[1]}"),
 ]
 JOURNAL = [(re.compile(rx), f) for rx, f in JOURNAL]
+
+# pourquoi une anecdote redite est refusée (carnet/savais.py) ; ce que la relecture du modèle a vu reste à traduire
+REFUS = {"vide": "empty", "trop longue": "too long", "un chiffre absent de la source": "a number missing from the source",
+         "un nombre absent de la source": "a number missing from the source",
+         "un nom propre absent de la source": "a proper noun missing from the source",
+         "ma relecture y voit un ajout": "my second reading finds something added"}
+_traducteur_refus: list = []  # le Traducteur en cours (traduire()), pour ce que la relecture du modèle a écrit
+
+
+def _refus(fr: str) -> str:
+    m = re.fullmatch(r"(.+?)(?: \((.+)\))?", fr)
+    debut, detail = m[1], m[2]
+    if debut == "des mots absents de la source":
+        return f"words missing from the source ({detail})"
+    if debut == "une réserve de la source a disparu":
+        return f"a reservation of the source was dropped ({detail})"
+    en = REFUS.get(debut)
+    if en is None:
+        return fr
+    if detail and _traducteur_refus:
+        detail = _traducteur_refus[-1].texte(detail, court=True)
+    return en + (f" ({detail})" if detail else "")
+
+
+# les titres de section d'un article de Wikipédia, d'où vient une anecdote (« Le savais-tu ? »)
+SECTIONS = {"comportement": "Behaviour", "comportement social": "Social behaviour", "alimentation": "Diet",
+            "régime alimentaire": "Diet", "reproduction": "Breeding", "nidification": "Nesting", "chant": "Song",
+            "chant et cris": "Song and calls", "vocalisations": "Vocalisations", "migration": "Migration",
+            "étymologie": "Etymology", "ornithonymie": "Name", "dénomination": "Name", "noms vernaculaires": "Common names",
+            "description": "Description", "morphologie": "Morphology", "écologie": "Ecology", "biologie": "Biology",
+            "habitat": "Habitat", "répartition": "Range", "répartition et habitat": "Range and habitat", "culture": "Culture",
+            "folklore": "Folklore", "symbolique": "Symbolism", "mythologie": "Mythology", "histoire": "History",
+            "utilisation": "Uses", "utilisations": "Uses", "usages": "Uses", "toxicité": "Toxicity",
+            "comestibilité": "Edibility", "parasites": "Parasites", "prédateurs": "Predators", "longévité": "Lifespan",
+            "statut et protection": "Status and protection", "protection": "Protection", "menaces": "Threats",
+            "étymologie et histoire": "Etymology and history", "dans la culture": "In culture"}
+
+
+def section(fr: str, T: "Traducteur") -> str:
+    return SECTIONS.get((fr or "").lower()) or (T.texte(fr, court=True) if fr else "")
 
 
 def _journal(p: str) -> str | None:
@@ -833,6 +888,9 @@ def traduire(c: dict, llm_spec: str = "none", cache_dir: str | pathlib.Path | No
             x["meme_endroit"] = _meme_endroit(e["meme_endroit"], cl, T)
         if e.get("statut"):  # l'alerte espèce protégée : refaite d'après les données, pas par le modèle
             x["statut"] = statut(e["statut"])
+        if e.get("savais"):  # « Le savais-tu ? » (carnet/savais.py) : l'anecdote traduite, relue comme le reste
+            x["savais"] = dict(e["savais"], texte=T.texte(e["savais"].get("texte", "")),
+                               section=section(e["savais"].get("section", ""), T))
         if e.get("image_credit"):
             x["image_credit"] = e["image_credit"].replace("Portrait peint d'après une photo de référence : ",
                                                           "Portrait painted from a reference photo: ")
@@ -840,6 +898,7 @@ def traduire(c: dict, llm_spec: str = "none", cache_dir: str | pathlib.Path | No
     en["entries"] = entries
 
     journal = []
+    _traducteur_refus.append(T)
     for s in c.get("journal", []):
         x = dict(s)
         deja = s.get("en") or {}  # une étape qui porte déjà son anglais (carnet/bilan.py) : le sien, sans le modèle
@@ -860,6 +919,7 @@ def traduire(c: dict, llm_spec: str = "none", cache_dir: str | pathlib.Path | No
             x["obs"] = dict(o, nom=T.noms.get(o.get("nom", ""), o.get("nom", "")), heure=heure(o.get("heure", "")),
                             depart=T.texte(o.get("depart", ""), court=True))
         journal.append(x)
+    _traducteur_refus.remove(T)
 
     if c.get("decisions") is not None:
         D = copy.deepcopy(c["decisions"])
@@ -976,4 +1036,6 @@ PAGE = {
     # le bilan de la balade (templates/bilan.html.j2)
     "Le bilan de la balade": "The summary of the walk", "ses moments forts, choisis par l'agent":
     "its highlights, chosen by the agent", "Écouter le bilan": "Listen to the summary",
+    # « Le savais-tu ? » (carnet/savais.py)
+    "Le savais-tu ?": "Did you know?", "Wikipédia": "French Wikipedia",
 }

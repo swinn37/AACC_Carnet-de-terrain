@@ -90,6 +90,12 @@ h2:after{content:"";flex:1;border-bottom:1.5px dashed rgba(122,92,66,.45);transf
 .conf.aconfirmer{color:var(--red);border-color:var(--red)}
 .note{font-size:22px;margin:6px 0 0}
 .doute{font-size:19px;margin:4px 0 0;color:var(--red)}
+/* « Le savais-tu ? » : une anecdote tirée de l'article de l'espèce (carnet/savais.py), avec sa source */
+.savais{font-size:19px;line-height:1.2;margin:8px 0 0;padding:5px 10px 6px 12px;border-left:3px solid var(--ochre);
+  background:rgba(176,122,30,.07);border-radius:0 12px 10px 0}
+.savais b{font-size:22px;color:var(--ochre);margin-right:3px}
+.savais .src{font-family:"Fell",Georgia,serif;font-style:italic;font-size:13px;color:#8a7763}
+.savais .src a{color:inherit}
 .premiere{font-family:"Fell",Georgia,serif;font-size:14px;letter-spacing:.06em;text-transform:uppercase;color:var(--red);
   border:2px solid var(--red);border-radius:4px 7px 5px 6px;padding:1px 8px 0;transform:rotate(-3deg);background:rgba(255,253,245,.5)}
 .deja{font-family:"Fell",Georgia,serif;font-style:italic;font-size:15px;color:var(--sepia);margin:4px 0 0}
@@ -241,7 +247,8 @@ footer a{color:inherit}
   .plate{padding:1mm 0 2mm} .plate .art{aspect-ratio:auto;height:56mm} .plate.son .art{aspect-ratio:auto;height:34mm} .plate.noart{padding-top:12mm}
   .num{width:9mm;height:9mm;font-size:14pt;border-width:1.4pt} .when{font-size:12pt;top:1mm}
   .name{font-size:20pt} .latin{font-size:10.5pt} .meta{font-size:11pt;margin:1mm 0} .note{font-size:13pt;line-height:1.2}
-  .doute{font-size:12pt} .how{font-size:8pt;margin-top:1mm} .credit{font-size:7pt} .premiere{font-size:8pt} .deja{font-size:8.5pt;margin-top:1mm} .meme-endroit{font-size:8.5pt;margin-top:1mm}
+  .doute{font-size:12pt} .savais{font-size:11pt;line-height:1.15;margin-top:1.5mm;padding:.8mm 2mm 1mm 2.5mm;break-inside:avoid}
+  .savais b{font-size:12.5pt} .savais .src{font-size:7.5pt} .how{font-size:8pt;margin-top:1mm} .credit{font-size:7pt} .premiere{font-size:8pt} .deja{font-size:8.5pt;margin-top:1mm} .meme-endroit{font-size:8.5pt;margin-top:1mm}
   .song{display:flex;align-items:center;gap:3mm;padding:0;min-height:0;margin-top:2mm;cursor:auto}
   .song img{flex:1;min-width:0;height:19mm} .song .play,.song .cursor{display:none}
   .qr{flex:none;width:20mm;text-align:center;font-size:10pt;line-height:1;color:var(--blue)} .qr svg{display:block;width:20mm;height:20mm;margin-bottom:.5mm} .qr path{fill:var(--ink)}
@@ -335,6 +342,7 @@ footer a{color:inherit}
       <p class="note">{{ e.note }}</p>
       {% if e.doute %}<p class="doute">{{ e.doute }}</p>{% endif %}
       {% include "statut.html.j2" %}
+      {% if e.savais %}<p class="savais"><b>{{ _('Le savais-tu ?') }}</b> {% if e.savais.comment != 'redite' %}{{ _('« ') }}{{ e.savais.texte }}{{ _(' »') }}{% else %}{{ e.savais.texte }}{% endif %} <span class="src">— {% if pdf %}{{ _('Wikipédia') }}{% else %}<a href="{{ e.savais.url }}" target="_blank" rel="noopener">{{ _('Wikipédia') }}</a>{% endif %}{% if e.savais.section %}, {{ e.savais.section }}{% endif %}</span></p>{% endif %}
       {% for dos in (tb.par_planche.get(e.n, []) if tb else []) %}<{{ 'span' if pdf else 'a' }} class="vers-enquete"{% if not pdf %} href="#{{ pre }}enquete-{{ dos.i }}"{% endif %}>{{ _("Enquête de l'agent :") }} {{ dos.verifications }} {{ _('vérification' if dos.verifications < 2 else 'vérifications') }}, {{ dos.issue }}{% if not pdf %} ↓{% endif %}</{{ 'span' if pdf else 'a' }}>{% endfor %}
       {% if e.deja %}<p class="deja">{{ e.deja }}</p>{% endif %}
       {% if e.meme_endroit %}{% if pdf %}<p class="meme-endroit">{{ e.meme_endroit }}</p>{% else %}<a class="meme-endroit" href="{{ c.saisons.page }}#endroits">{{ e.meme_endroit }} →</a>{% endif %}{% endif %}
@@ -361,6 +369,7 @@ footer a{color:inherit}
       <p class="note">{{ e.note }}</p>
       {% if e.doute %}<p class="doute">{{ e.doute }}</p>{% endif %}
       {% include "statut.html.j2" %}
+      {% if e.savais %}<p class="savais"><b>{{ _('Le savais-tu ?') }}</b> {% if e.savais.comment != 'redite' %}{{ _('« ') }}{{ e.savais.texte }}{{ _(' »') }}{% else %}{{ e.savais.texte }}{% endif %} <span class="src">— {% if pdf %}{{ _('Wikipédia') }}{% else %}<a href="{{ e.savais.url }}" target="_blank" rel="noopener">{{ _('Wikipédia') }}</a>{% endif %}{% if e.savais.section %}, {{ e.savais.section }}{% endif %}</span></p>{% endif %}
       {% for dos in (tb.par_planche.get(e.n, []) if tb else []) %}<{{ 'span' if pdf else 'a' }} class="vers-enquete"{% if not pdf %} href="#{{ pre }}enquete-{{ dos.i }}"{% endif %}>{{ _("Enquête de l'agent :") }} {{ dos.verifications }} {{ _('vérification' if dos.verifications < 2 else 'vérifications') }}, {{ dos.issue }}{% if not pdf %} ↓{% endif %}</{{ 'span' if pdf else 'a' }}>{% endfor %}
       {% if e.deja %}<p class="deja">{{ e.deja }}</p>{% endif %}
       {% if e.meme_endroit %}{% if pdf %}<p class="meme-endroit">{{ e.meme_endroit }}</p>{% else %}<a class="meme-endroit" href="{{ c.saisons.page }}#endroits">{{ e.meme_endroit }} →</a>{% endif %}{% endif %}
