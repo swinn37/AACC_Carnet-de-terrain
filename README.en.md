@@ -203,7 +203,7 @@ With `--hors-ligne`, the notebook makes no request at all and uses its cache onl
 **Where is my data kept, and how do I erase everything?**
 
 - the notebook, its PDF and its files: in the folder given with `--sortie`; in the app, in `sortie/`, where the folders you drop are copied (`sortie/_envois/`);
-- what the agent remembers: your answers to its questions (`memoire.json`), your collection, your outing sheets, and the cache of maps, sheets and portraits, in `~/.cache/carnet-de-terrain/` (`--cache` picks another folder);
+- what the agent remembers: your answers to its questions (`memoire.json`), your collection (a thumbnail per species and per walk, and an excerpt of each song heard, about 100 KB per bird), your outing sheets, and the cache of maps, sheets and portraits, in `~/.cache/carnet-de-terrain/` (`--cache` picks another folder);
 - the models, in the Hugging Face and Ollama caches;
 - on the phone, walks stay in the app until you delete them (button under each walk).
 

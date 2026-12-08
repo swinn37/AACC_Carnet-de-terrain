@@ -482,7 +482,7 @@ Avec `--hors-ligne`, le carnet ne fait plus aucune requête et se contente du ca
 **Où sont gardées mes données, et comment tout effacer ?**
 
 - le carnet, son PDF et ses fichiers : dans le dossier choisi avec `--sortie` ; dans l'appli, dans `sortie/`, où les dossiers que tu glisses sont recopiés (`sortie/_envois/`) ;
-- ce que l'agent retient : tes réponses à ses questions (`memoire.json`), ta collection, tes fiches de sortie, et le cache des cartes, fiches et portraits, dans `~/.cache/carnet-de-terrain/` (`--cache` en choisit un autre) ;
+- ce que l'agent retient : tes réponses à ses questions (`memoire.json`), ta collection (une vignette par espèce et par balade, et un extrait de chaque chant entendu, environ 100 Ko par oiseau), tes fiches de sortie, et le cache des cartes, fiches et portraits, dans `~/.cache/carnet-de-terrain/` (`--cache` en choisit un autre) ;
 - les modèles, dans les caches de Hugging Face et d'Ollama ;
 - sur le téléphone, les balades restent dans l'appli jusqu'à ce que tu les effaces (bouton sous chaque balade).
 
