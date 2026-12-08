@@ -246,7 +246,7 @@ Deleting these folders erases everything.
 | The [walk's summary](#the-summary-of-the-walk-read-aloud) (three highlights), on top | not measured yet | 54 s for Ministral to pick the three highlights, 1 min 47 s for its voice (32 s of listening) |
 | Outing sheet, before the walk | not measured | 2 to 3 min |
 
-Step by step: [Timings on a real PC](#timings-on-a-real-pc). CPU-only figures were measured on the Fontainebleau walk.
+Step by step: [Timings on a real PC](#timings-on-a-real-pc). CPU-only figures were measured on the Fontainebleau walk (the summary's, on the Camargue walk).
 
 **And the first time?** Add the installation (about 4 minutes with `lancer-demo.bat` on the test PC) and the model download (17.8 GB with an NVIDIA card, 9 GB without): at 100 Mbit/s, about 25 minutes with an NVIDIA card. Then, once per area, the map tiles, sheets and portraits.
 

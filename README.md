@@ -529,7 +529,7 @@ Effacer ces dossiers efface tout.
 | Le [bilan de la balade](#le-bilan-de-la-balade-lu-à-voix-haute), en plus | pas encore mesuré | 54 s pour le choix des trois moments forts par Ministral, 1 min 47 s pour sa voix (32 s d'écoute) |
 | La fiche de sortie, avant la balade | pas mesuré | 2 à 3 min |
 
-Le détail, étape par étape : [Temps mesurés sur un vrai PC](#temps-mesurés-sur-un-vrai-pc). Sur le processeur seul, les mesures ont été faites sur la balade de Fontainebleau.
+Le détail, étape par étape : [Temps mesurés sur un vrai PC](#temps-mesurés-sur-un-vrai-pc). Sur le processeur seul, les mesures ont été faites sur la balade de Fontainebleau (celles du bilan, sur celle de Camargue).
 
 **Et la première fois ?** Compte en plus l'installation (environ 4 minutes avec `lancer-demo.bat` sur le PC de test) et le téléchargement des modèles (17,8 Go avec une carte NVIDIA, 9 Go sans) : à 100 Mbit/s, environ 25 minutes avec une carte NVIDIA. Puis, une fois par région, les tuiles de carte, les fiches et les portraits.
 
