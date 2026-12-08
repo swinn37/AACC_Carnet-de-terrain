@@ -427,6 +427,11 @@ def run(folder: str, out_dir: str, llm_spec: str = "none", lieu: str | None = No
     if meme:
         J.log("Je reconnais ce sentier" if result.get("saisons") else "Je cherche si tu es déjà passé par ces sentiers", meme,
               "ma collection locale + saisons des espèces (liste de France, par mois)")
+    # 11. the summary read aloud at the end: the agent picks the three highlights of the walk, the code writes them
+    from . import bilan
+    b = bilan.choisir(result, llm, J, cl, lat, lon, walk.start.month)
+    if b:
+        result["bilan"] = b
     (out / "carnet.json").write_text(json.dumps(
         [{"n": e["n"], "sci": e["sci"], "fr": e["fr"], "rank": e["rank"], "kind": e["kind"], "confidence": e["confidence"],
           "how": e["how"], "time": e["time"], "near": e.get("near"), "files": [m.path.name for m in e["media"]], "note": e["note"],

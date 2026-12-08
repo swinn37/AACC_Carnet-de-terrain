@@ -1,0 +1,52 @@
+{# Le bilan de la balade : ses moments forts, choisis par l'agent (carnet/bilan.py) ; la voix finit par lui. #}
+{% if c.bilan and c.bilan.moments %}{% set b = c.bilan %}
+{% if not v or not v.meme %}<style>
+.bilan .resume{font-size:26px;margin:10px 0 0}
+.ecouter-bilan{font:inherit;font-size:22px;font-weight:700;color:var(--blue);background:rgba(251,246,234,.7);cursor:pointer;margin:10px 0 0;
+  border:2px solid var(--blue);border-radius:46% 54% 50% 50%/55% 45% 55% 45%;padding:1px 18px;transform:rotate(-1deg)}
+.ecouter-bilan:hover{background:rgba(47,93,138,.1)} .ecouter-bilan:focus-visible{outline:2px dashed var(--blue);outline-offset:3px}
+.moments{list-style:none;padding:0;margin:18px 0 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:22px 28px}
+.moment{position:relative;display:block;height:100%;padding:12px 16px 14px 18px;color:inherit;text-decoration:none;background:rgba(255,253,245,.55);
+  border:1.5px solid rgba(122,92,66,.35);border-radius:16px 22px 18px 26px/22px 16px 26px 18px;transform:rotate(var(--r,0deg));
+  box-shadow:0 10px 26px -20px rgba(60,40,20,.6)}
+a.moment:hover,a.moment:focus-visible{border-color:var(--red);outline:none}
+.moment .rang{position:absolute;top:-14px;left:-12px;width:40px;height:40px;border-radius:50%;background:var(--paper);border:2px solid var(--red);
+  color:var(--red);font-size:26px;font-weight:700;display:flex;align-items:center;justify-content:center;transform:rotate(-6deg)}
+.moment img{display:block;width:100%;height:150px;object-fit:contain;mix-blend-mode:multiply;margin:2px 0 6px}
+.moment .quand{display:block;font-family:"Fell",Georgia,serif;font-style:italic;font-size:15px;color:var(--ink-soft)}
+.moment .qui{display:block;font-size:31px;font-weight:700;line-height:1.05;margin:2px 0 6px}
+.moment .tampon{margin:0 0 6px}
+/* la couleur du tampon dit la raison (m- : « premiere », « saison »... sont déjà des classes du carnet) */
+.m-premiere .tampon,.m-pari .tampon{--c:var(--green)} .m-surprise .tampon{--c:var(--red)}
+.m-enquete .tampon,.m-vue_et_entendue .tampon,.m-chant .tampon{--c:var(--blue)} .m-saison .tampon,.m-rencontre .tampon{--c:var(--sepia)}
+.moment .pourquoi{margin:4px 0 0;font-size:21px;line-height:1.2}
+.bilan .fin{margin:20px 0 0;font-size:25px;text-align:center}
+.bilan .choix{margin:4px 0 0;font-family:"Fell",Georgia,serif;font-style:italic;font-size:14px;color:var(--ink-soft);text-align:center}
+@media print{
+  .bilan{break-inside:avoid} .bilan .resume{font-size:15pt} .ecouter-bilan{display:none}
+  .moments{grid-template-columns:repeat(3,1fr);gap:5mm 6mm;margin-top:6mm}
+  .moment{transform:none;box-shadow:none;background:none;padding:3mm 3.5mm;break-inside:avoid} .moment .rang{width:9mm;height:9mm;font-size:15pt;top:-3mm;left:-3mm}
+  .moment img{height:36mm} .moment .quand{font-size:8.5pt} .moment .qui{font-size:17pt} .moment .pourquoi{font-size:12pt}
+  .bilan .fin{font-size:15pt;margin-top:6mm} .bilan .choix{font-size:8pt}
+}
+</style>{% endif %}
+<section class="bilan" id="{{ pre }}bilan"{% if voix.bilan %} data-voix="{{ voix.bilan }}" data-quoi="{{ _('Le bilan de la balade') }}"{% endif %}>
+  <h2>{{ _('Le bilan de la balade') }} <small>{{ _("ses moments forts, choisis par l'agent") }}</small></h2>
+  <p class="resume">{{ b.resume }}</p>
+  {% if voix.bilan %}<button type="button" class="ecouter-bilan">▶ {{ _('Écouter le bilan') }}</button>{% endif %}
+  <ol class="moments">
+  {% for m in b.moments %}{% set e = c.entries|selectattr('n', 'equalto', m.n)|first %}{% set balise = 'div' if pdf else 'a' %}
+    <li><{{ balise }} class="moment m-{{ m.raison }}"{% if not pdf %} href="#{{ pre }}planche-{{ m.n }}"{% endif %} style="--r:{{ ['-.6deg', '.5deg', '-.3deg'][loop.index0 % 3] }}">
+      <span class="rang">{{ loop.index }}</span>
+      {% if e and e.image %}<img {% if pdf %}src="{{ e.image_uri }}"{% else %}data-copie="#planche-{{ m.n }} .art img"{% endif %} alt="">{% elif e and e.sonogram %}<img {% if pdf %}src="{{ e.sonogram_uri }}"{% else %}data-copie="#planche-{{ m.n }} .song img"{% endif %} alt="">{% endif %}
+      <span class="quand">{{ m.time }}{% if m.near %} · {{ m.near }}{% endif %}</span>
+      <span class="qui">{{ m.nom }}</span>
+      <span class="tampon">{{ m.etiquette }}</span>
+      <p class="pourquoi">{{ m.pourquoi }}</p>
+    </{{ balise }}></li>
+  {% endfor %}
+  </ol>
+  <p class="fin">{{ b.fin }}</p>
+  <p class="choix">{{ b.choix }}</p>
+</section>
+{% endif %}

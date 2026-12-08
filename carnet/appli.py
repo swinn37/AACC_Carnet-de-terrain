@@ -196,7 +196,11 @@ class Atelier:
                         if c.get("en"):  # l'étape de la voix entre aussi au journal anglais (le reste vient du cache)
                             c["en"] = anglais.traduire(c, o.llm, dossier_cache(o))
                         render.render(c, str(html), credits)
-                        self.publier({"type": "voix", "url": url(html) + f"?v={int(time.time())}"})
+                        b = c.get("bilan") or {}
+                        # le bilan et ses moments forts, que l'appli lit à voix haute dès qu'il est prêt (la fin du travail)
+                        self.publier({"type": "voix", "url": url(html) + f"?v={int(time.time())}",
+                                      "bilan": url(c.get("voix", {}).get("bilan")),
+                                      "moments": [f"{m['time']} · {m['nom']} ({m['etiquette']})" for m in b.get("moments", [])]})
                 except Exception:
                     traceback.print_exc()  # pas de voix, mais le carnet reste
         except BaseException as ex:  # SystemExit compris : « aucune photo ni aucun son »

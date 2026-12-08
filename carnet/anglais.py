@@ -453,6 +453,20 @@ def _ou(fr: str) -> str:
     return f"within {m[1]} km" if m else "in the region" if fr == "dans la région" else fr
 
 
+def rarete(r: str) -> str:
+    """« seulement 3 observations à moins de 5 km à cette saison » (carnet/preparation.py), en anglais ; tel quel sinon."""
+    nb = r"(\d[\d\u202f\u00a0 ]*)"
+    x = (re.fullmatch(r"aucune observation (.+) à cette saison avant ta balade", r)
+         or re.fullmatch(rf"seulement {nb} observations? (.+) à cette saison", r)
+         or re.fullmatch(rf"{nb} observations (.+) à cette saison, pas assez pour ma liste", r))
+    if not x:
+        return r
+    n = re.sub(r"[\u202f\u00a0 ]", ",", x[1]) if x.re.groups == 2 else ""
+    return (f"no observation {_ou(x[1])} in this season before your walk" if not n else
+            f"only {n} observation{'s' * (n != '1')} {_ou(x[2])} in this season" if r.startswith("seulement") else
+            f"{n} observations {_ou(x[2])} in this season, not enough for my list")
+
+
 def _attendu(a: dict, noms_planches: dict, cl) -> dict:
     """La comparaison « Attendu, vu » en anglais : noms des planches, noms anglais des paris, période, rareté."""
     a = copy.deepcopy(a)
@@ -468,15 +482,7 @@ def _attendu(a: dict, noms_planches: dict, cl) -> dict:
         ou = f"in the region (an area of about {m[2]} km)" if m[2] else _ou(m[1])
         a["source"] = f"{ou}, from {mois.get(m[3], m[3])} to {mois.get(m[4], m[4])}"
     for o in a.get("surprises", []):
-        r, nb = o.get("rarete", ""), r"(\d[\d\u202f\u00a0 ]*)"
-        x = (re.fullmatch(r"aucune observation (.+) à cette saison avant ta balade", r)
-             or re.fullmatch(rf"seulement {nb} observations? (.+) à cette saison", r)
-             or re.fullmatch(rf"{nb} observations (.+) à cette saison, pas assez pour ma liste", r))
-        if x:
-            n = re.sub(r"[\u202f\u00a0 ]", ",", x[1]) if x.re.groups == 2 else ""
-            o["rarete"] = (f"no observation {_ou(x[1])} in this season before your walk" if not n else
-                           f"only {n} observation{'s' * (n != '1')} {_ou(x[2])} in this season" if r.startswith("seulement") else
-                           f"{n} observations {_ou(x[2])} in this season, not enough for my list")
+        o["rarete"] = rarete(o.get("rarete", ""))
     for k in ("date_fr", "creee_fr"):
         if a.get(k):
             a[k] = date(a[k])
@@ -616,6 +622,9 @@ def traduire(c: dict, llm_spec: str = "none", cache_dir: str | pathlib.Path | No
         en["attendu"] = _attendu(c["attendu"], noms_planches, cl)
     if c.get("modeles"):
         en["modeles"] = {k: T.prepare(v) if isinstance(v, str) else v for k, v in c["modeles"].items()}
+    if c.get("bilan"):  # le bilan et ses moments forts (carnet/bilan.py) : refait en anglais d'après ses faits
+        from . import bilan
+        en["bilan"] = bilan.en(c["bilan"], c, noms_planches, cl, T)
 
     entries = []
     for e in c["entries"]:
@@ -641,10 +650,11 @@ def traduire(c: dict, llm_spec: str = "none", cache_dir: str | pathlib.Path | No
     journal = []
     for s in c.get("journal", []):
         x = dict(s)
-        x["title"] = T.titre(s.get("title", ""))
-        x["detail"] = T.detail(s.get("detail", ""))
+        deja = s.get("en") or {}  # une étape qui porte déjà son anglais (carnet/bilan.py) : le sien, sans le modèle
+        x["title"] = deja.get("title") or T.titre(s.get("title", ""))
+        x["detail"] = deja.get("detail") or T.detail(s.get("detail", ""))
         if s.get("tool"):
-            x["tool"] = s["tool"] if s["tool"] in OUTILS else FIXES.get(s["tool"]) or T.texte(s["tool"], court=True)
+            x["tool"] = deja.get("tool") or (s["tool"] if s["tool"] in OUTILS else FIXES.get(s["tool"]) or T.texte(s["tool"], court=True))
         if s.get("bref"):
             x["bref"] = T.texte(s["bref"], court=True)
         if s.get("raison"):
@@ -758,4 +768,7 @@ PAGE = {
     "iNaturalist.": "Map: © OpenStreetMap contributors (ODbL), OpenFreeMap tiles. Species sheets: French Wikipedia "
                     "(CC BY-SA). Species list: iNaturalist.",
     "Crédits de la balade de démonstration": "Credits of the demo walk",
+    # le bilan de la balade (templates/bilan.html.j2)
+    "Le bilan de la balade": "The summary of the walk", "ses moments forts, choisis par l'agent":
+    "its highlights, chosen by the agent", "Écouter le bilan": "Listen to the summary",
 }

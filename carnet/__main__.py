@@ -78,6 +78,9 @@ def main():
         c["en"] = anglais.traduire(c, a.llm, a.cache or pathlib.Path.home() / ".cache" / "carnet-de-terrain")
     out = pathlib.Path(a.sortie) / "carnet.html"
     render.render(c, str(out), credits_html)
+    if c.get("bilan"):
+        print("\nLe bilan de la balade" + (" (lu à voix haute à la fin du carnet)" if (c.get("voix") or {}).get("bilan") else "")
+              + " :\n  " + c["bilan"]["texte"])
     print(f"\nCarnet écrit : {out}  ({out.stat().st_size / 1e6:.1f} Mo, {time.time() - t:.0f} s au total)")
     print("Ta collection :", out.with_name("ma-collection.html"))
     if a.pdf:
