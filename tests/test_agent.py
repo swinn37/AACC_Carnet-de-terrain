@@ -92,7 +92,7 @@ def test_journal_de_l_agent(carnet):
     for etape in ("Je lis ta balade", "J'écoute les enregistrements", "Je regarde les photos", "Je n'affirme que ce que je mesure",
                   "Je garde mes doutes pour le carnet",
                   "Je dessine la carte", "Je peins les planches", "Je consulte l'encyclopédie", "J'écris le carnet", "Je me relis",
-                  "Je range la balade dans ta collection"):
+                  "Je range la balade dans ta collection", "Je choisis les moments forts", "J'écris le bilan de la balade"):
         assert etape in titres
     assert "Je relis les photos douteuses avec mes propres yeux" not in titres  # pas de modèle de vision demandé
     lu = c["journal"][0]["detail"]
@@ -112,6 +112,17 @@ def test_decisions_de_l_agent(carnet):
     render.render(c, str(page))
     soup = BeautifulSoup(page.read_text(encoding="utf-8"), "html.parser")
     assert len(soup.select("#decisions .tuile")) == 4 and soup.select(".stat.agent, .dossier") == []
+
+
+def test_le_bilan_de_la_balade(carnet):
+    c, _ = carnet
+    # sans modèle, la règle fixe choisit parmi les rencontres affirmées : le sceau-de-Salomon (sûr) et le pinson (probable,
+    # vu puis entendu) ; l'alouette est à confirmer, l'ancolie arrêtée au genre
+    b = c["bilan"]
+    assert b["par"] == "règle" and [(m["nom"], m["raison"]) for m in b["moments"]] == [
+        ("Sceau-de-Salomon odorant", "rencontre"), ("Pinson des arbres", "vue_et_entendue")]
+    assert b["texte"].startswith("Le bilan de ta balade : 4 espèces en ") and "Mes deux moments forts." in b["texte"]
+    assert b["fin"] == "Ta collection compte maintenant 2 espèces. À la prochaine balade !"
 
 
 def test_carnet_json_et_page(carnet):

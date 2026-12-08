@@ -134,7 +134,7 @@ def noter(c: dict, debut: dt.datetime, carnet, dossier=None) -> str:
         chiffre, texte = n_prem, "première fois" if n_prem == 1 else "premières fois"
     else:
         chiffre, texte = total, "espèces dans ta collection"
-    c["collection"] = {"chiffre": chiffre, "texte": texte, "page": "ma-collection.html"}
+    c["collection"] = {"chiffre": chiffre, "texte": texte, "page": "ma-collection.html", "total": total}
     page(dossier, carnet.parent / "ma-collection.html")
 
     attente = len(ici) - len(sures)

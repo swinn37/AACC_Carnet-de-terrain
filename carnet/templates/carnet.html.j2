@@ -373,6 +373,8 @@ footer a{color:inherit}
 
 {% if not pdf %}{{ mot }}{% endif %}
 
+{% include "bilan.html.j2" %}
+
 {% if tb %}
 <section class="decisions" id="{{ pre }}decisions">
   <h2>{{ _("Les décisions de l'agent") }} <small>{{ _("ce que l'IA a choisi seule, et pourquoi") }}</small></h2>
@@ -529,6 +531,10 @@ footer a{color:inherit}
     s.chante().addEventListener('ended',function(){ if(lit && i===k) va(k+1); },{once:true});
   });
   document.querySelector('.ecouter').addEventListener('click',function(){ if(i<0) va(0); else if(!lit) pp.click(); });
+  // le bilan seul : la voix le lit, puis s'arrête (c'est le dernier passage du carnet)
+  document.querySelectorAll('.ecouter-bilan').forEach(function(b){
+    b.addEventListener('click',function(){ var k=parts.indexOf(b.closest('[data-voix]')); if(k>=0) va(k); });
+  });
   pp.addEventListener('click',function(){
     if(lit){ lecture.pause(); coupe(); }
     else if(voix.ended) va(i+1);  // en pause pendant le chant : on passe à la suite
@@ -539,6 +545,13 @@ footer a{color:inherit}
 })();
 </script>
 {% if not pdf %}<script>
+// les vignettes du bilan : l'aquarelle (ou le sonogramme) de la planche, déjà dans la page, pas une deuxième fois dans le fichier
+document.querySelectorAll('img[data-copie]').forEach(function(im){
+  var de=document.querySelector(im.dataset.copie);
+  if(de&&de.getAttribute('src')) im.src=de.getAttribute('src'); else im.remove();
+});
+</script>
+<script>
 // la balade rejouée sur la carte, hors ligne : le trait de l'itinéraire avance, l'heure tourne,
 // chaque observation apparaît quand le promeneur arrive à son heure (data-film, écrit par mapping.py)
 (function(){

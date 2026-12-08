@@ -277,7 +277,8 @@ def sans_latin(t: str) -> str:
 
 
 def passages(c: dict) -> dict[str, tuple[str, list[str]]]:
-    """Ce que dit la voix : la couverture et le récit, chaque planche dans l'ordre de la page, puis le mot de la fin.
+    """Ce que dit la voix : la couverture et le récit, chaque planche dans l'ordre de la page, le mot de ton carnet,
+    puis le bilan de la balade et ses moments forts.
     Le nom latin entre parenthèses après un nom français (« violette des chiens (Viola canina) ») n'est pas lu."""
     noms = [c.get("lieu")] + list(latins(c))
     for e in c["entries"]:
@@ -305,11 +306,13 @@ def passages(c: dict) -> dict[str, tuple[str, list[str]]]:
                 + (" Écoute son chant." if e.get("audio") else ""))
     if c.get("mot"):
         out["mot"] = avec_noms("Le mot de ton carnet. " + c["mot"])
+    if (c.get("bilan") or {}).get("texte"):  # le bilan et ses moments forts (carnet/bilan.py) : la voix finit par lui
+        out["bilan"] = avec_noms(c["bilan"]["texte"])
     return out
 
 
 def lire_carnet(c: dict, dossier: str | pathlib.Path) -> bool:
-    """Lit le carnet à voix haute : c["voix"] (couverture, mot) et e["voix"] (chaque planche) deviennent des MP3.
+    """Lit le carnet à voix haute : c["voix"] (couverture, mot, bilan) et e["voix"] (chaque planche) deviennent des MP3.
     Ajoute l'étape au journal de l'agent. False si Pocket TTS n'est pas installé."""
     try:
         import pocket_tts  # noqa: F401
