@@ -232,14 +232,31 @@ def parle_de(t: str, noms_r: set[str]) -> bool:
     return bool(radicaux(t) & noms_r) or bool(CETTE_ESPECE.search(t))
 
 
-def se_lit_seule(t: str, noms_r: set[str] = frozenset(), sujet: bool = False) -> bool:
+GENRES = {"le": "m", "un": "m", "ce": "m", "cet": "m", "la": "f", "une": "f", "cette": "f", "l'": "?", "l’": "?"}
+
+
+def sujet(t: str, noms_r: set[str], avant: str | None = None) -> str | None:
+    """Si la phrase a l'espèce pour sujet, son genre : "m" (le pic noir, il), "f" (la fauvette, elle), "?" (l'alouette) ;
+    sinon None. avant : celui de la phrase d'avant, que reprend un « Il », un « Elle » ou un « Son » en tête."""
+    m = re.match(r"(le|un|cet|ce|la|une|cette|l'|l’)\s*([\w-]+(?:\s+[\w-]+){0,3})", t, re.I)
+    if m and (radicaux(m[2]) & noms_r or CETTE_ESPECE.match(t)):
+        return GENRES[m[1].lower()]
+    if avant and PRONOM_SUJET.match(t):
+        debut = t.split()[0]
+        if debut in ("Son", "Sa", "Ses") or avant == "?" or avant == {"Il": "m", "Elle": "f"}[debut]:
+            return avant if avant != "?" else {"Il": "m", "Elle": "f"}.get(debut, "?")
+    return None
+
+
+def se_lit_seule(t: str, noms_r: set[str] = frozenset(), avant: str | None = None) -> bool:
     """Citée telle quelle sous le nom de la planche, la phrase dit-elle bien de qui elle parle ?
-    noms_r : les radicaux du nom de l'espèce (français, latin, titre de l'article) ; sujet : la phrase d'avant parle
-    de l'espèce, donc un « Il » ou un « Elle » au début, c'est elle."""
+    noms_r : les radicaux du nom de l'espèce (français, latin, titre de l'article) ; avant : la phrase d'avant avait
+    l'espèce pour sujet, de ce genre-là (voir sujet()) : un « Il » qui la reprend, c'est elle ; un « Elle » après
+    « Le pic noir », c'est autre chose (sa calotte)."""
     if len(t.split()) > MOTS_MAX_CITEE:
         return False
-    if sujet and PRONOM_SUJET.match(t):
-        return True
+    if PRONOM_SUJET.match(t):
+        return sujet(t, noms_r, avant) is not None
     if (ANAPHORE.match(t) and not CETTE_ESPECE.match(t)) or ELLIPSE.match(t):
         return False
     return not (PRONOM.search(t) and not parle_de(t, noms_r))
@@ -271,9 +288,9 @@ def candidates(paras: list[dict], deja: str = "", note: str = "", noms: list[str
         pts = _note_section(p)
         if pts is None:
             continue
-        sujet = False  # la phrase d'avant, dans le même paragraphe, parlait-elle de l'espèce ?
+        genre = None  # la phrase d'avant, dans le même paragraphe, avait-elle l'espèce pour sujet ?
         for t in decouper(p["texte"]):
-            avant, sujet = sujet, parle_de(t, noms_r) or (sujet and bool(PRONOM_SUJET.match(t)))
+            avant, genre = genre, sujet(t, noms_r, genre)
             n_mots = len(t.split())
             if (not 8 <= n_mots <= MOTS_MAX or not t.endswith((".", "!", "»", "…")) or re.search(r"[\[\]{}|=^]|https?:", t)
                     or RENVOI.search(t)):

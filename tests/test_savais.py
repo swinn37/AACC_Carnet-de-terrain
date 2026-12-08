@@ -99,13 +99,21 @@ def test_phrases_candidates():
 def test_phrase_qui_se_lit_seule():
     noms = savais.radicaux("Rougegorge familier Erithacus rubecula")
     assert savais.se_lit_seule("Le rouge-gorge chante toute l'année sauf en été.", noms)
-    assert savais.se_lit_seule("Il chante aussi la nuit.", noms, sujet=True)  # la phrase d'avant parlait de lui
+    assert savais.sujet("Le rouge-gorge chante toute l'année.", noms) == "m"
+    assert savais.se_lit_seule("Il chante aussi la nuit.", noms, avant="m")  # la phrase d'avant parlait de lui
     assert not savais.se_lit_seule("Il chante aussi la nuit.", noms)  # en tête de paragraphe : qui, « il » ?
-    assert not savais.se_lit_seule("Il l'émet depuis un perchoir.", noms, sujet=True)  # « l' » : le chant, dit plus haut
+    assert not savais.se_lit_seule("Il l'émet depuis un perchoir.", noms, avant="m")  # « l' » : le chant, dit plus haut
+    # « Le pic noir a une calotte rouge. Elle est plus grande chez le mâle. » : « Elle », c'est la calotte
+    pic = savais.radicaux("Pic noir Dryocopus martius")
+    assert savais.sujet("Le pic noir a une calotte rouge.", pic) == "m"
+    assert not savais.se_lit_seule("Elle est plus grande chez le mâle.", pic, avant="m")
+    assert savais.se_lit_seule("Elle niche dans les haies.", noms, avant="?")  # « L'espèce... » : l'un ou l'autre
     assert not savais.se_lit_seule("Ce dernier niche dans les haies.", noms)
     assert savais.se_lit_seule("Cette espèce niche dans les haies.", noms)
     assert savais.se_lit_seule("En hiver, le rouge-gorge chante la nuit.", noms)
-    assert savais.se_lit_seule("Son chant porte loin.", noms, sujet=True) and not savais.se_lit_seule("Son chant porte loin.", noms)
+    assert savais.se_lit_seule("Son chant porte loin.", noms, avant="f")
+    assert not savais.se_lit_seule("Son chant porte loin.", noms)
+    assert not savais.se_lit_seule("Le plus célèbre est le lululu qui donne son nom à l'espèce.", noms)
     assert not savais.se_lit_seule("Selon les auteurs, elle serait plus fréquente au nord.", noms)
     assert not savais.se_lit_seule("Le rouge-gorge " + "chante très souvent " * 12 + ".", noms)  # trop longue
 
