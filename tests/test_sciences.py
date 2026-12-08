@@ -26,7 +26,7 @@ def obs(n, sci, rank="espèce", confidence="sûr", kind="photo", how="BioCLIP 2,
     return {"n": n, "sci": sci, "fr": kw.pop("fr", ""), "rank": rank, "kind": kind, "confidence": confidence, "how": how,
             "near": kw.pop("near", None), "piste": kw.pop("piste", ""), "groupe": groupe,
             "quand": dt.datetime(2026, 5, 24, 9, n, tzinfo=PARIS), "lat": lat, "lon": lon,
-            "fichiers": [pathlib.Path(f) for f in fichiers]}
+            "fichiers": [pathlib.Path(f) for f in fichiers], "sensible": kw.pop("sensible", None)}
 
 
 def feuille(xlsx) -> list[list[str]]:
@@ -119,7 +119,9 @@ def test_la_mini_balade_de_l_agent(carnet, tmp_path):  # noqa: F811
 def test_animaux_chants_et_reponses_du_promeneur(tmp_path):
     chant = tmp_path / "REC_20260524_091500.mp3"
     chant.write_bytes(b"ID3")
-    o = [obs(1, "Upupa epops", kind="son", how="BirdNET, confiance 91 %", fichiers=[chant], fr="Huppe fasciée", near="Mas"),
+    # (la huppe, en danger en Île-de-France, a sa position floutée : test_statuts ; ici, le carnet dit qu'elle ne l'est pas)
+    o = [obs(1, "Upupa epops", kind="son", how="BirdNET, confiance 91 %", fichiers=[chant], fr="Huppe fasciée", near="Mas",
+             sensible=False),
          obs(2, "Phylloscopus", rank="genre", how="BioCLIP 2, score 0,30", piste="Phylloscopus collybita"),
          obs(3, "Bombus terrestris", groupe="Insecte", how="BioCLIP 2, score 0,40 ; confirmé par toi le 7 décembre 2026"),
          obs(4, "Pieris rapae", groupe="Papillon",

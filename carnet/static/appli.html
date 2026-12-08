@@ -187,6 +187,8 @@ body.survol .depot{outline-color:var(--tampon);background:#efe6d1}
 .etiquette.attente .latin{grid-column:1}
 .etiquette .piste{grid-column:2/4;font-size:13.5px;font-style:italic;color:var(--ocre)}
 .etiquette .doute{grid-column:2/4;margin-top:6px;font-family:"Caveat",cursive;font-size:17px;line-height:1.1;color:var(--rouge)}
+.etiquette .statut{grid-column:2/4;justify-self:start;margin-top:5px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--ocre);border:1.3px solid currentColor;border-radius:3px;padding:0 5px;transform:rotate(-1.5deg)}
+.etiquette .statut.alerte{color:var(--rouge)}
 .certitude{justify-self:start;grid-column:2/4;margin-top:5px;font-size:13px;padding:0 .55em;border:1.3px solid;border-radius:3px;transform:rotate(-1.5deg)}
 .certitude.sur{color:var(--vert)} .certitude.probable{color:var(--ocre)} .certitude.aconfirmer{color:var(--rouge)}
 
@@ -712,7 +714,8 @@ function etiquette(p) {
       ? h("span", {class: "latin"}, p.sci + (p.rank && p.rank !== "espèce" ? ` (${p.rank})` : "")) : null,
     p.piste ? h("span", {class: "piste"}, `piste : ${p.piste}`) : null,
     h("span", {class: "certitude " + (CERT[p.confidence] || "aconfirmer")}, p.confidence),
-    p.doute ? h("span", {class: "doute"}, p.doute) : null);
+    p.doute ? h("span", {class: "doute"}, p.doute) : null,
+    p.statut && p.niveau !== "info" ? h("span", {class: "statut " + p.niveau, title: "d'après les textes officiels (INPN)"}, p.statut) : null);
 }
 
 function fichePhoto(x) {

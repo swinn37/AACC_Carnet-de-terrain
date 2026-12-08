@@ -7,6 +7,10 @@ iNaturalist, sur Faune-France ou dans tout outil qui lit le Darwin Core (GBIF, a
 Rien n'est envoyé : tout s'écrit dans sciences-participatives/, à côté du carnet, et c'est le promeneur qui choisit où
 l'envoyer, avec son compte. Seul part ce que le carnet affirme sans doute : l'espèce quand elle est sûre, ou le genre
 seul, signalé comme tel, quand l'agent s'y est arrêté avec assurance. Le reste est gardé, avec sa raison.
+
+Une espèce à protéger (carnet/statuts.py : menacée, ou sur une liste d'espèces sensibles du SINP) part avec sa
+position floutée là où elle serait publique : arrondie au dixième de degré dans le Darwin Core, et ses photos rangées
+à part pour iNaturalist (inaturalist/a-masquer/), avec la marche à suivre pour en masquer la position.
 """
 from __future__ import annotations
 
@@ -29,7 +33,9 @@ DWC = "http://rs.tdwg.org/dwc/terms/"
 TERMES = ["occurrenceID", "basisOfRecord", "eventDate", "scientificName", "taxonRank", "kingdom", "vernacularName",
           "decimalLatitude", "decimalLongitude", "geodeticDatum", "georeferenceRemarks", "locality", "occurrenceStatus",
           "recordedBy", "identifiedBy", "identificationRemarks", "identificationVerificationStatus", "samplingProtocol",
-          "associatedMedia", "occurrenceRemarks"]
+          "associatedMedia", "occurrenceRemarks", "coordinateUncertaintyInMeters", "dataGeneralizations",
+          "informationWithheld"]
+A_MASQUER = "a-masquer"  # les photos et les chants des espèces à protéger, pour iNaturalist
 FAUNE_FRANCE = ["Date", "Heure", "Espèce", "Nom français", "Nombre", "Latitude", "Longitude", "Lieu-dit", "Commentaire"]
 XMP = b"http://ns.adobe.com/xap/1.0/\x00"
 
@@ -43,7 +49,7 @@ def depuis_entrees(entries: list[dict]) -> list[dict]:
         obs.append({"n": e["n"], "sci": e["sci"], "fr": e["fr"], "rank": e["rank"], "kind": e["kind"],
                     "confidence": e["confidence"], "how": e["how"], "near": e.get("near"), "piste": e.get("piste") or "",
                     "groupe": e.get("group", ""), "quand": e["time_dt"], "lat": m0.lat, "lon": m0.lon,
-                    "fichiers": [m.path for m in e["media"]]})
+                    "fichiers": [m.path for m in e["media"]], "sensible": bool((e.get("statut") or {}).get("sensible"))})
     return obs
 
 
@@ -61,8 +67,31 @@ def depuis_json(rows: list[dict], balade=None) -> list[dict]:
         obs.append({"n": r["n"], "sci": r["sci"], "fr": r["fr"], "rank": r["rank"], "kind": r["kind"],
                     "confidence": r["confidence"], "how": r["how"], "near": r.get("near"), "piste": r.get("piste") or "",
                     "groupe": r.get("groupe", ""), "quand": quand, "lat": lat, "lon": lon,
-                    "fichiers": [m.path for m in ms] or [pathlib.Path(f) for f in r.get("files", [])]})
+                    "fichiers": [m.path for m in ms] or [pathlib.Path(f) for f in r.get("files", [])],
+                    "sensible": r.get("sensible")})  # None : un carnet.json d'avant les statuts, relus à l'export
     return obs
+
+
+def sensible(o: dict) -> bool:
+    """Une espèce à protéger, dont la position précise ne se publie pas (carnet/statuts.py). Un carnet.json écrit
+    avant les statuts ne le dit pas : ils sont relus ici, hors ligne."""
+    if o.get("sensible") is not None:
+        return bool(o["sensible"])
+    from . import statuts
+    sci = o["sci"] if o["rank"] == "espèce" else o.get("piste") if o["rank"] == "genre" else None
+    if not sci or o["lat"] is None:
+        return False
+    s = statuts.statut(sci, o["lat"], o["lon"], o["quand"].month if o["quand"] else None)
+    return bool(s and s["sensible"])
+
+
+def flou(o: dict) -> tuple[str, str, int]:
+    """La position arrondie au dixième de degré (une maille d'environ 11 km sur 8), et la distance qui peut la séparer
+    du vrai point, en mètres (la demi-diagonale de la maille), pour coordinateUncertaintyInMeters."""
+    import math
+    la, lo = round(o["lat"], 1), round(o["lon"], 1)
+    d = math.hypot(0.05 * 111_320, 0.05 * 111_320 * math.cos(math.radians(o["lat"])))
+    return f"{la:.1f}", f"{lo:.1f}", int(math.ceil(d / 100) * 100)
 
 
 def regne(o: dict) -> str:
@@ -167,15 +196,17 @@ def inaturalist(obs: list[dict], dossier: pathlib.Path) -> list[pathlib.Path]:
     dossier.mkdir(parents=True)
     faits = []
     for o in obs:
+        ici = dossier / A_MASQUER if o.get("sensible") else dossier  # à envoyer à part, position masquée
+        ici.mkdir(exist_ok=True)
         for f in o["fichiers"]:
             f = pathlib.Path(f)
             if not f.is_file():
                 continue
             quand = o["quand"] if f == pathlib.Path(o["fichiers"][0]) else _heure_du_fichier(f, o["quand"])
             base = f"{o['sci']} - {quand:%Y-%m-%d %Hh%M}"
-            cible, k = dossier / f"{base}{f.suffix.lower()}", 2
+            cible, k = ici / f"{base}{f.suffix.lower()}", 2
             while cible.exists():
-                cible, k = dossier / f"{base} ({k}){f.suffix.lower()}", k + 1
+                cible, k = ici / f"{base} ({k}){f.suffix.lower()}", k + 1
             if f.suffix.lower() in (".jpg", ".jpeg"):
                 cible.write_bytes(avec_xmp(f.read_bytes(), o["sci"], description(o)))
             else:  # un chant, ou une photo HEIC, PNG... : son nom suffit
@@ -246,19 +277,24 @@ def darwin_core(obs: list[dict], chemin: pathlib.Path, lieu: str = ""):
         return re.sub(r"[\t\r\n]+", " ", str(v if v is not None else "")).strip()
     lignes = ["\t".join(TERMES)]
     for o in obs:
-        lieudit = ", ".join(x for x in (o["near"], lieu) if x)
+        cache = bool(o.get("sensible"))  # espèce à protéger : position arrondie, lieu-dit retenu
+        lieudit = ", ".join(x for x in (None if cache else o["near"], lieu) if x)
+        la, lo, rayon = flou(o) if cache else (f"{o['lat']:.6f}", f"{o['lon']:.6f}", "")
         protocole = " ; ".join(x for x, k in (("photographie", "photo"), ("enregistrement sonore", "son")) if k in o["kind"])
         v = {"occurrenceID": identifiant(o), "basisOfRecord": "HumanObservation",
              "eventDate": o["quand"].isoformat(timespec="seconds"), "scientificName": o["sci"],
              "taxonRank": {"espèce": "species", "genre": "genus"}[o["export"]], "kingdom": o["regne"],
-             "vernacularName": o["fr"] if o["export"] == "espèce" else "", "decimalLatitude": f"{o['lat']:.6f}",
-             "decimalLongitude": f"{o['lon']:.6f}", "geodeticDatum": "WGS84",
-             "georeferenceRemarks": "position GPS de la photo" if o["kind"] != "son" else
-             "position estimée à l'heure de l'enregistrement (trace GPS ou photos voisines)",
+             "vernacularName": o["fr"] if o["export"] == "espèce" else "", "decimalLatitude": la,
+             "decimalLongitude": lo, "geodeticDatum": "WGS84",
+             "georeferenceRemarks": "position arrondie au dixième de degré" if cache else "position GPS de la photo"
+             if o["kind"] != "son" else "position estimée à l'heure de l'enregistrement (trace GPS ou photos voisines)",
              "locality": lieudit, "occurrenceStatus": "present", "recordedBy": "", "identifiedBy": outils(o),
              "identificationRemarks": remarque(o), "identificationVerificationStatus": "unverified",
              "samplingProtocol": protocole, "associatedMedia": " | ".join(pathlib.Path(f).name for f in o["fichiers"]),
-             "occurrenceRemarks": f"n° {o['n']} du carnet de terrain"}
+             "occurrenceRemarks": f"n° {o['n']} du carnet de terrain", "coordinateUncertaintyInMeters": rayon,
+             "dataGeneralizations": "coordonnées arrondies à 0,1° (environ 10 km)" if cache else "",
+             "informationWithheld": "position précise et lieu-dit : espèce menacée ou sensible (INPN, base Statuts v18), "
+                                    "sur demande à l'observateur" if cache else ""}
         lignes.append("\t".join(propre(v[t]) for t in TERMES))
     meta = ('<?xml version="1.0" encoding="UTF-8"?>\n<archive xmlns="http://rs.tdwg.org/dwc/text/">\n'
             '  <core encoding="UTF-8" fieldsTerminatedBy="\\t" linesTerminatedBy="\\n" fieldsEnclosedBy="" '
@@ -282,6 +318,7 @@ def _hhmm(t) -> str:
 
 
 def lisez_moi(pretes, gardees, lieu: str, date: str, demo: bool, n_faune: int, n_medias: int) -> str:
+    sens = [o for o in pretes if o.get("sensible")]
     n_esp = sum(o["export"] == "espèce" for o in pretes)
     n_genre = len(pretes) - n_esp
     titre = " · ".join(x for x in (lieu, date) if x)
@@ -305,19 +342,35 @@ def lisez_moi(pretes, gardees, lieu: str, date: str, demo: bool, n_faune: int, n
               "   pour une photo, l'espèce, l'heure et le lieu se remplissent seuls. Vérifie-les avant d'envoyer.",
               "   Un chant : iNaturalist ne lit ni son heure ni son lieu ; ils sont dans la liste ci-dessous.",
               "   Une photo et un chant de la même espèce : glisse l'un sur l'autre pour n'en faire qu'une observation.",
-              "   La communauté relit chaque observation : ce sont ses avis qui la feront passer « de recherche ».", "",
+              "   La communauté relit chaque observation : ce sont ses avis qui la feront passer « de recherche ».", ""]
+        if sens:
+            t += [f"   Le sous-dossier {A_MASQUER}/ : {len(sens)} espèce(s) à protéger (menacée(s) ou sensible(s), voir le",
+                  "   carnet). Envoie ces fichiers à part et, avant de publier, règle la « Géoconfidentialité »",
+                  "   (Geoprivacy) de chaque observation sur « Masquée » (Obscured) : le public ne verra qu'une zone",
+                  "   d'une vingtaine de kilomètres. iNaturalist le fait déjà seul pour beaucoup d'espèces menacées,",
+                  "   pas pour toutes.", ""]
+        t += [
               "2. Faune-France (les animaux)",
               f"   faune-france.xlsx : {n_faune} animal(aux), une ligne par observation. L'import de fichier",
               "   (Participer > Importer un fichier) n'est ouvert qu'aux comptes qui en ont reçu le droit ; sinon,",
               "   saisis-les sur le site ou dans NaturaList avec ce tableau sous les yeux. Le nombre d'individus",
-              "   n'a pas été compté : remplis-le.", "",
+              "   n'a pas été compté : remplis-le."]
+        if sens and any(o["regne"] == "Animalia" for o in sens):
+            t += ["   Ce tableau garde la position exacte des espèces à protéger (l'atlas en a besoin pour les",
+                  "   suivre) : ne le donne qu'à l'atlas."]
+        t += ["",
               "3. GBIF, atlas, associations : darwin-core.zip",
               "   Le format d'échange des données de biodiversité (Darwin Core), que lisent le GBIF, l'INPN et la",
               "   plupart des outils d'atlas : à donner à une association ou à un atlas local qui le demande.",
-              "   L'observateur (recordedBy) est laissé vide : c'est toi qui choisis sous quel nom tes données circulent.", "",
+              "   L'observateur (recordedBy) est laissé vide : c'est toi qui choisis sous quel nom tes données circulent."]
+        if sens:
+            t += ["   Les espèces à protéger y sont à une dizaine de kilomètres près (position arrondie au dixième",
+                  "   de degré, lieu-dit retiré) : la position précise reste chez toi, à donner sur demande."]
+        t += ["",
               "Prêtes à partager", "-----------------"]
         for o in pretes:
-            t.append(_ligne(o) + ("  · au genre seulement" if o["export"] == "genre" else ""))
+            t.append(_ligne(o) + ("  · au genre seulement" if o["export"] == "genre" else "")
+                     + ("  · espèce à protéger (voir plus haut)" if o.get("sensible") else ""))
             t.append(f"         {'vu' if 'photo' in o['kind'] else 'entendu'}"
                      + (f" à {o['near']}" if o["near"] else "") + f" · {position(o)} · {outils(o)}")
         t.append("")
@@ -342,6 +395,7 @@ def exporter(obs: list[dict], dossier, lieu: str = "", date: str = "", balade=No
         (pretes if rang else gardees).append(dict(o, export=rang, raison=raison))
     for o in pretes:
         o["regne"] = regne(o)
+        o["sensible"] = sensible(o)
     quand = next((o["quand"] for o in pretes + gardees if o["quand"]), None)
     if not date and quand:
         from .agent import date_fr
@@ -354,7 +408,7 @@ def exporter(obs: list[dict], dossier, lieu: str = "", date: str = "", balade=No
     (d / "LISEZ-MOI.txt").write_bytes(("\ufeff" + texte).encode("utf-8"))  # le BOM : le Bloc-notes et le navigateur lisent l'UTF-8
     return {"dossier": d, "pretes": len(pretes), "espece": sum(o["export"] == "espèce" for o in pretes),
             "genre": sum(o["export"] == "genre" for o in pretes), "gardees": len(gardees), "faune_france": n_faune,
-            "medias": len(copies), "demo": demo,
+            "medias": len(copies), "demo": demo, "sensibles": sum(bool(o["sensible"]) for o in pretes),
             "gardees_detail": [{"n": o["n"], "nom": o["fr"] or o["sci"], "raison": o["raison"]} for o in gardees]}
 
 
@@ -371,6 +425,7 @@ def exporter_carnet(carnet_json, sortie=None, balade=None, lieu: str = "", date:
 def resume(r: dict) -> str:
     return (f"{r['pretes']} observation(s) prête(s) pour iNaturalist, Faune-France et le GBIF"
             + (f" (dont {r['genre']} au genre seulement)" if r["genre"] else "")
+            + (f", {r['sensibles']} à protéger, position masquée" if r.get("sensibles") else "")
             + f", {r['gardees']} gardée(s) pour toi : {r['dossier']}")
 
 
