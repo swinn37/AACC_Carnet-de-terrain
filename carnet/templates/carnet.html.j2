@@ -294,6 +294,7 @@ footer a{color:inherit}
     {% if c.collection %}{% set balise = 'span' if pdf else 'a' %}<{{ balise }} class="stat col" style="--r:-1.5deg"{% if not pdf %} href="{{ c.collection.page }}" title="{{ _('Ouvrir ma collection') }}"{% endif %}><b>{{ c.collection.chiffre }}</b> {{ c.collection.texte }}</{{ balise }}>{% endif %}
     {% if c.saisons %}{% set balise = 'span' if pdf else 'a' %}<{{ balise }} class="stat saison" style="--r:-1deg"{% if not pdf %} href="{{ c.saisons.page }}" title="{{ _('Le même sentier, à deux saisons') }}"{% endif %}><b>{{ c.saisons.chiffre }}</b> {{ c.saisons.texte }}</{{ balise }}>{% endif %}
     {% if tb and tb.dossiers %}{% set balise = 'span' if pdf else 'a' %}<{{ balise }} class="stat agent" style="--r:1deg"{% if not pdf %} href="#{{ pre }}decisions" title="{{ _("Voir les décisions de l'agent") }}"{% endif %}><b>{{ tb.dossiers|length }}</b> {{ _('doute examiné' if tb.dossiers|length < 2 else 'doutes examinés') }}</{{ balise }}>{% endif %}
+    {% if c.proteger and c.proteger.alertes %}{% set balise = 'span' if pdf else 'a' %}<{{ balise }} class="stat proteger" style="--r:-1deg"{% if not pdf %} href="#{{ pre }}proteger" title="{{ _('Les espèces à protéger') }}"{% endif %}><b>{{ c.proteger.alertes|length }}</b> {{ _('espèce à protéger' if c.proteger.alertes|length < 2 else 'espèces à protéger') }}</{{ balise }}>{% endif %}
   </div>
   {% if voix %}<button type="button" class="ecouter">▶ {{ _('Écouter le carnet') }} <small>{{ c.voix_min }} min, {{ _('lu sur cet ordinateur') }}</small></button>{% endif %}
   {% if c.recit %}<p class="recit">{{ c.recit }}</p>{% endif %}
@@ -333,6 +334,7 @@ footer a{color:inherit}
       <div class="meta"><span class="tag">{{ e.group }}</span><span class="conf {{ e.conf_class }}">{{ _(e.confidence) }}</span>{% if e.premiere %}<span class="premiere">{{ e.premiere }}</span>{% endif %}{% if e.annoncee %}<span class="annonce{{ ' surprise' if e.annoncee == 'Surprise' }}">{{ _(e.annoncee) }}</span>{% endif %}</div>
       <p class="note">{{ e.note }}</p>
       {% if e.doute %}<p class="doute">{{ e.doute }}</p>{% endif %}
+      {% include "statut.html.j2" %}
       {% for dos in (tb.par_planche.get(e.n, []) if tb else []) %}<{{ 'span' if pdf else 'a' }} class="vers-enquete"{% if not pdf %} href="#{{ pre }}enquete-{{ dos.i }}"{% endif %}>{{ _("Enquête de l'agent :") }} {{ dos.verifications }} {{ _('vérification' if dos.verifications < 2 else 'vérifications') }}, {{ dos.issue }}{% if not pdf %} ↓{% endif %}</{{ 'span' if pdf else 'a' }}>{% endfor %}
       {% if e.deja %}<p class="deja">{{ e.deja }}</p>{% endif %}
       {% if e.meme_endroit %}{% if pdf %}<p class="meme-endroit">{{ e.meme_endroit }}</p>{% else %}<a class="meme-endroit" href="{{ c.saisons.page }}#endroits">{{ e.meme_endroit }} →</a>{% endif %}{% endif %}
@@ -358,6 +360,7 @@ footer a{color:inherit}
       {% if e.audio %}<div class="song" tabindex="0" role="button" aria-label="{{ _('Écouter le chant de') }} {{ e.fr }}" {{ src(v, e.audio_uri, '#planche-' ~ e.n ~ ' .song', 'data-src') }}><span class="play">▶</span><img {{ src(v, e.sonogram_uri, '#planche-' ~ e.n ~ ' .song img') }} alt="{{ _('Sonogramme du chant') }}"><span class="cursor"></span>{% if e.qr %}<span class="qr">{{ e.qr|safe }}{{ _('écouter') }}</span>{% endif %}</div>{% endif %}
       <p class="note">{{ e.note }}</p>
       {% if e.doute %}<p class="doute">{{ e.doute }}</p>{% endif %}
+      {% include "statut.html.j2" %}
       {% for dos in (tb.par_planche.get(e.n, []) if tb else []) %}<{{ 'span' if pdf else 'a' }} class="vers-enquete"{% if not pdf %} href="#{{ pre }}enquete-{{ dos.i }}"{% endif %}>{{ _("Enquête de l'agent :") }} {{ dos.verifications }} {{ _('vérification' if dos.verifications < 2 else 'vérifications') }}, {{ dos.issue }}{% if not pdf %} ↓{% endif %}</{{ 'span' if pdf else 'a' }}>{% endfor %}
       {% if e.deja %}<p class="deja">{{ e.deja }}</p>{% endif %}
       {% if e.meme_endroit %}{% if pdf %}<p class="meme-endroit">{{ e.meme_endroit }}</p>{% else %}<a class="meme-endroit" href="{{ c.saisons.page }}#endroits">{{ e.meme_endroit }} →</a>{% endif %}{% endif %}
@@ -368,6 +371,8 @@ footer a{color:inherit}
   </div>
 </section>
 {% endif %}
+
+{% include "proteger.html.j2" %}
 
 {% include "attendu.html.j2" %}
 
