@@ -3,7 +3,7 @@
 For every species observed in France on iNaturalist up to the end of 2025, count its
 observations in each month and in each cell of a 1° x 1.5° grid over France. The agent
 uses them to favour the species that are usually seen at that place and in that season.
-Observations from 2026 are left out on purpose: they serve to check the agent (tools/eval_photos.py).
+Observations from 2026 are left out on purpose: they serve to check the agent (tools/eval_2026.py).
 
     python tools/build_frequences.py [carnet/data/frequences.tsv.gz]
 """

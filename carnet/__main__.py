@@ -49,7 +49,7 @@ def main():
     ap.add_argument("--anglais", action="store_true",
                     help="ajouter la version anglaise du carnet, dans le même fichier (un lien Français · English en haut) : "
                          "le modèle local traduit chaque texte, les noms des espèces viennent d'iNaturalist "
-                         "(environ une minute de plus sur carte graphique)")
+                         "(moins d'une minute de plus sur carte graphique)")
     ap.add_argument("--partager", nargs="?", type=float, const=9.0, default=None, metavar="MO",
                     help="écrire aussi une copie à envoyer à un ami : un seul fichier, nommé avec le lieu et la date, "
                          "sans dépasser MO mégaoctets (défaut : 9, la limite la plus courante des messageries)")

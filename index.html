@@ -64,6 +64,14 @@ figcaption{font-style:italic;color:var(--brun);margin-top:6px}
 .faq li{margin:0 0 8px}
 .faq code{white-space:nowrap;font-size:15px}
 
+/* tout ce que propose le carnet */
+.groupe{font-family:"Caveat",cursive;font-size:30px;color:var(--brun);margin:30px 0 4px}
+.fonctions{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin-top:12px}
+.fonction{border:1px dashed var(--trait);border-radius:10px;padding:12px 16px 14px;background:rgba(255,250,240,.55)}
+.fonction h3{font-size:26px}
+.fonction p{margin:6px 0 0;font-size:16.5px;line-height:1.5}
+.note{font-size:16px;font-style:italic;color:var(--brun);margin-top:16px}
+
 /* médias */
 .videos{display:grid;gap:28px}
 .videos-exemples{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:24px;margin-top:28px}
@@ -88,7 +96,7 @@ footer{margin-top:64px;font-size:15px;color:var(--brun)}
 <body>
 <main>
 <h1>Carnet de terrain</h1>
-<p class="accroche">Tu rentres de balade avec un dossier de photos et de sons enregistrés au téléphone. Ton PC en fait un carnet naturaliste illustré : chaque espèce identifiée et peinte à l'aquarelle, les chants dessinés à l'encre et écoutables d'un clic, ton itinéraire sur une carte peinte, le récit de la journée écrit à la main. <strong>Moins de trois minutes</strong>, et pas une photo ne quitte ta machine.</p>
+<p class="accroche">Tu rentres de balade avec un dossier de photos et de sons enregistrés au téléphone. Ton PC en fait un carnet naturaliste illustré : chaque espèce identifiée et peinte à l'aquarelle, les chants dessinés à l'encre et écoutables d'un clic, ton itinéraire sur une carte peinte, le récit de la journée écrit à la main. <strong>Quelques minutes</strong> avec une carte graphique, et pas une photo ne quitte ta machine.</p>
 
 <div class="bascule">
   <figure>
@@ -96,7 +104,7 @@ footer{margin-top:64px;font-size:15px;color:var(--brun)}
     <img src="exemple/captures/00-dossier-balade.jpg" alt="Un dossier d'ordinateur : 14 photos aux noms de fichiers et 6 enregistrements" width="1690" height="1110">
     <figcaption>14 photos, 6 enregistrements. Aucun nom d'espèce, aucun classement.</figcaption>
   </figure>
-  <p class="fleche"><span class="duree">2 min 49 s</span><span class="trait">→</span><small>sur ton PC, sans connexion ni compte</small></p>
+  <p class="fleche"><span class="duree">2 min 49 s</span><span class="trait">→</span><small>sur une RTX 5080, sans connexion ni compte</small></p>
   <figure>
     <p class="etiquette">Ce que ton PC en fait<small>Les deux premières photos, devenues des planches</small></p>
     <a href="exemple/pc-rtx5080/camargue-8b.html"><img src="exemple/captures/00-carnet-fini.jpg" alt="Deux planches du carnet : goéland railleur et sterne naine, peints à l'aquarelle, nommés, datés, situés" width="1690" height="1110"></a>
@@ -134,19 +142,47 @@ footer{margin-top:64px;font-size:15px;color:var(--brun)}
 </ul>
 <p>Sur trois vraies balades : <strong>9/12</strong> photos et <strong>6/6</strong> chants justes à Fontainebleau, <strong>14/14</strong> photos et <strong>5/6</strong> chants en Camargue, <strong>12/14</strong> photos et <strong>6/6</strong> chants dans le Néouvielle. Chaque identification affiche sa certitude (« sûr », « probable », « à confirmer ») : l'agent n'affirme l'espèce qu'à partir de 70 %, sinon il s'arrête au genre, à la famille, et le dit.</p>
 
+<h2 id="fonctions">Tout ce que propose Carnet de terrain</h2>
+<p class="groupe">Dans le carnet</p>
+<div class="fonctions">
+  <div class="fonction"><h3>Des aquarelles fidèles</h3><p>Chaque photo peinte d'après l'original, puis relue par BioCLIP : si l'espèce n'y est plus reconnaissable, l'agent repeint.</p></div>
+  <div class="fonction"><h3>Des chants à écouter</h3><p>Chaque chant dessiné à l'encre en sonogramme ; un clic, et on entend l'oiseau. Un portrait pour ceux qu'on a seulement entendus.</p></div>
+  <div class="fonction"><h3>La carte, et la balade rejouée</h3><p>L'itinéraire peint sur les vrais sentiers ; « Revivre la balade » rejoue la journée en vingt secondes, observation par observation.</p></div>
+  <div class="fonction"><h3>Des notes de naturaliste</h3><p>Récit, notes et défi écrits à partir des seuls faits. Une phrase qui cite un chiffre inventé est retirée.</p></div>
+  <div class="fonction"><h3>Le savais-tu ?</h3><p>Une anecdote par espèce, tirée de son article Wikipédia et vérifiée mot à mot. Pas d'anecdote plutôt qu'une fausse.</p></div>
+  <div class="fonction"><h3>Les espèces à protéger</h3><p>Protections et listes rouges officielles là où tu marches, quoi faire et quoi éviter ; leur position ne se partage pas.</p></div>
+  <div class="fonction"><h3>Lu à voix haute</h3><p>Une voix faite en local lit le carnet, planche par planche, et après chaque oiseau, on entend son vrai chant.</p></div>
+  <div class="fonction"><h3>Le bilan de la balade</h3><p>Les trois moments forts de la journée, choisis par l'agent d'après les faits, lus pour finir.</p></div>
+  <div class="fonction"><h3>Les décisions de l'agent</h3><p>Ce qu'il a vérifié seul, et pourquoi : un dossier par enquête, relié à sa planche, et son journal étape par étape.</p></div>
+  <div class="fonction"><h3>À imprimer, et en anglais</h3><p>Un PDF A4 avec sa carte dépliée, et la version anglaise dans le même fichier.</p></div>
+</div>
+<p class="groupe">D'une balade à l'autre</p>
+<div class="fonctions">
+  <div class="fonction"><h3>Ma collection</h3><p>Les premières fois tamponnées dans chaque carnet, et une page avec toutes tes espèces, leur aquarelle et leur chant.</p></div>
+  <div class="fonction"><h3>Le même sentier, deux saisons</h3><p>L'agent reconnaît un sentier déjà parcouru, pose les deux balades côte à côte et explique ce que la saison a changé.</p></div>
+  <div class="fonction"><h3>La fiche de sortie</h3><p>Avant de partir, les espèces à guetter, choisies par l'agent ; au retour, « Attendu, vu » : ses paris tenus, et tes surprises.</p></div>
+</div>
+<p class="groupe">L'appli, le téléphone, le partage</p>
+<div class="fonctions">
+  <div class="fonction"><h3>L'appli</h3><p>Glisse ta balade dans le navigateur et regarde l'agent travailler ; quand il doute, il te montre la photo et te demande.</p></div>
+  <div class="fonction"><h3>Le téléphone</h3><p>Trace GPS, photos, vidéos et sons, sans réseau, puis tout part au PC par le Wi-Fi de la maison.</p></div>
+  <div class="fonction"><h3>Envoyer à un ami</h3><p>Le carnet tient en un seul fichier ; la copie à envoyer se met à la taille de ta messagerie.</p></div>
+  <div class="fonction"><h3>Les sciences participatives</h3><p>Les observations sûres prêtes pour iNaturalist, Faune-France et le GBIF. Rien n'est envoyé sans toi.</p></div>
+</div>
+<p class="note">Le bilan de la balade, les espèces à protéger, « Le savais-tu ? » et les chants de la collection sont arrivés juste après les carnets d'exemple ci-dessous : ils n'y apparaissent pas encore.</p>
+
 <h2>Les carnets complets</h2>
 <p>Chaque carnet est une seule page HTML : ouvre-la et clique sur un sonogramme pour écouter le chant.</p>
-<p class="carnets"><a href="exemple/pc-rtx5080/fontainebleau-8b.html">Forêt de Fontainebleau</a><a href="exemple/pc-rtx5080/camargue-8b.html">Camargue</a><a href="exemple/pc-rtx5080/pyrenees-8b.html">Massif du Néouvielle</a></p>
-<p id="collection">D'une balade à l'autre, l'agent tient ta collection : dans chaque nouveau carnet, il tamponne les premières fois (première rencontre avec une espèce, premier chant, première photo), et la page « Ma collection » range toutes les espèces de toutes tes balades.</p>
-<p class="carnets"><a href="exemple/pc-rtx5080/ma-collection.html">Ma collection : les trois balades, 44 espèces</a></p>
-<p id="saisons">Reviens sur un sentier à une autre saison, et l'agent le reconnaît : il pose les deux balades côte à côte sur une même carte, montre ce qui a changé aux mêmes endroits, et explique chaque espèce absente par le calendrier (« hors saison en octobre : 0,5 % de ses observations en France sont faites en octobre, 55 % en mai »).</p>
-<p class="carnets"><a href="exemple/pc-rtx5080/saisons.html">Le même sentier, en mai et en octobre</a><a href="exemple/pc-rtx5080/fontainebleau-automne-8b.html">Le carnet d'octobre</a></p>
-<p>Versions écrites par Ministral 3 14B : <a href="exemple/pc-rtx5080/fontainebleau-14b.html">Fontainebleau</a> · <a href="exemple/pc-rtx5080/camargue-14b.html">Camargue</a>.</p>
+<p class="carnets"><a href="exemple/pc-rtx5080/fontainebleau-8b.html">Forêt de Fontainebleau</a><a href="exemple/pc-rtx5080/camargue-8b.html">Camargue</a><a href="exemple/pc-rtx5080/pyrenees-8b.html">Massif du Néouvielle</a><a href="exemple/pc-rtx5080/fontainebleau-automne-8b.html">Fontainebleau en octobre</a></p>
 <p id="pdf">À imprimer, en PDF A4 : couverture illustrée, carte dépliée à l'italienne, relevé des observations, une planche par espèce, les décisions de l'agent et son journal. Chaque chant y est dessiné en sonogramme, avec un QR code qui le fait jouer sur ton téléphone.</p>
 <p class="carnets"><a href="exemple/pc-rtx5080/fontainebleau-8b.pdf">Fontainebleau (PDF)</a><a href="exemple/pc-rtx5080/camargue-8b.pdf">Camargue (PDF)</a><a href="exemple/pc-rtx5080/pyrenees-8b.pdf">Néouvielle (PDF)</a></p>
-<p class="carnets"><a href="exemple/pc-rtx5080/camargue-8b.html?lang=en">Camargue, in English</a><a href="exemple/pc-rtx5080/camargue-8b.en.pdf">English PDF</a></p>
+<p>In English: <a href="exemple/pc-rtx5080/fontainebleau-8b.html?lang=en">Fontainebleau</a> · <a href="exemple/pc-rtx5080/camargue-8b.html?lang=en">Camargue</a> · <a href="exemple/pc-rtx5080/pyrenees-8b.html?lang=en">Néouvielle</a> (PDF : <a href="exemple/pc-rtx5080/fontainebleau-8b.en.pdf">Fontainebleau</a> · <a href="exemple/pc-rtx5080/camargue-8b.en.pdf">Camargue</a> · <a href="exemple/pc-rtx5080/pyrenees-8b.en.pdf">Néouvielle</a>).</p>
 <figure><a href="exemple/pc-rtx5080/camargue-8b.pdf"><img class="apercu" loading="lazy" src="exemple/captures/camargue-09-pdf.jpg" alt="Le carnet de Camargue imprimé : couverture, carte, relevé, planches, chants"></a><figcaption>Le carnet de Camargue imprimé, page par page</figcaption></figure>
-<p id="sortie">Avant la balade, l'agent prépare ta sortie : il regarde ce qu'on observe autour du lieu à cette saison, Ministral choisit lui-même ses outils et retient les espèces à guetter, chacune avec sa raison. La fiche se coche sur le téléphone pendant la balade, et au retour le carnet compare ce qui était annoncé à ce que tu as trouvé : les paris tenus, et les surprises.</p>
+<p id="collection">D'une balade à l'autre, l'agent tient ta collection : il tamponne les premières fois dans chaque carnet, et la page « Ma collection » range toutes les espèces de toutes tes balades.</p>
+<p class="carnets"><a href="exemple/pc-rtx5080/ma-collection.html">Ma collection : trois balades, 44 espèces</a></p>
+<p id="saisons">Reviens sur un sentier à une autre saison, et l'agent le reconnaît : les deux balades sur une même carte, ce qui a changé aux mêmes endroits, et chaque espèce absente expliquée par le calendrier.</p>
+<p class="carnets"><a href="exemple/pc-rtx5080/saisons.html">Le même sentier, en mai et en octobre</a></p>
+<p id="sortie">Avant la balade, l'agent prépare ta sortie : ce qu'on observe autour du lieu à cette saison, puis les espèces à guetter, chacune avec sa raison. La liste se coche sur le téléphone, et au retour le carnet compare ce qui était annoncé à ce que tu as trouvé.</p>
 <p class="carnets"><a href="exemple/preparations/camargue/preparation.html">Fiche de sortie : Camargue</a><a href="exemple/preparations/pyrenees/preparation.html">Néouvielle</a><a href="exemple/preparations/fontainebleau/preparation.html">Fontainebleau</a></p>
 
 <h2>Captures</h2>
@@ -157,28 +193,12 @@ footer{margin-top:64px;font-size:15px;color:var(--brun)}
 <figure><img loading="lazy" src="exemple/captures/fontainebleau-05-chants.jpg" alt="Chants"><figcaption>Les oiseaux entendus : sonogramme à l'encre, clic pour écouter</figcaption></figure>
 <figure><img loading="lazy" src="exemple/captures/camargue-04-planche.jpg" alt="Fauvette vue et entendue"><figcaption>Une fauvette à la fois photographiée et entendue</figcaption></figure>
 <figure><a href="exemple/captures/camargue-06-decisions.jpg"><img loading="lazy" src="exemple/captures/camargue-06-decisions.jpg" alt="Les décisions de l'agent"></a><figcaption>Les décisions de l'agent : ce que l'IA a choisi seule, et pourquoi</figcaption></figure>
+<figure><a href="exemple/pc-rtx5080/ma-collection.html"><img loading="lazy" src="exemple/captures/ma-collection.jpg" alt="La page Ma collection"></a><figcaption>Ma collection : toutes les espèces de toutes tes balades</figcaption></figure>
+<figure><a href="exemple/pc-rtx5080/saisons.html"><img loading="lazy" src="exemple/captures/saisons.jpg" alt="Le même sentier en mai et en octobre"></a><figcaption>Le même sentier, en mai et en octobre</figcaption></figure>
 <figure><a href="exemple/preparations/camargue/preparation.html"><img loading="lazy" src="exemple/captures/preparation-camargue.jpg" alt="La fiche de sortie de la Camargue"></a><figcaption>Avant la balade : les espèces à guetter, choisies par l'agent</figcaption></figure>
-<figure><a href="exemple/captures/camargue-06-journal.jpg"><img loading="lazy" src="exemple/captures/camargue-06-journal.jpg" alt="Journal de l'agent"></a><figcaption>Le journal de l'agent, étape par étape, avec son enquête sur chaque doute</figcaption></figure>
+<figure><img loading="lazy" src="exemple/captures/telephone.jpg" alt="L'appli du téléphone"><figcaption>L'appli du téléphone : la balade en cours, puis l'envoi au PC</figcaption></figure>
 </div>
-<figure style="margin-top:22px"><img class="apercu" loading="lazy" src="exemple/captures/appli-peinture.jpg" alt="L'appli pendant la peinture"><figcaption>L'appli locale (lancer-appli.bat) pendant la peinture : le journal de l'agent à gauche, les photos de la Camargue qui deviennent des aquarelles une à une</figcaption></figure>
-
-<h2>Ce que fait l'agent, en détail</h2>
-<table>
-<tr><th>Étape</th><th>Outil local</th></tr>
-<tr><td>Lire la balade : heure et lieu de chaque photo, position des sons</td><td>EXIF, horodatage</td></tr>
-<tr><td>Écouter les oiseaux</td><td>BirdNET 2.4, sur le processeur</td></tr>
-<tr><td>Reconnaître plantes, insectes, oiseaux…</td><td>BioCLIP 2 (950 000 espèces), sur la carte graphique</td></tr>
-<tr><td>Vérifier que l'espèce vit en France</td><td>liste hors-ligne de 30 000 espèces</td></tr>
-<tr><td>N'affirmer que ce qu'il mesure : l'espèce à 70 %, sinon le genre, la famille…</td><td>probabilités de BioCLIP 2 regroupées par rang</td></tr>
-<tr><td>Enquêter sur chaque doute : recadrer la photo, comparer deux candidats, lieu et saison, deuxième avis visuel, réécouter le chant</td><td>Ministral 3 8B, qui appelle lui-même les outils de l'agent, via Ollama</td></tr>
-<tr><td>Te demander quand il doute encore, et retenir ta réponse pour les balades suivantes</td><td>toi, dans la console ou l'appli ; mémoire locale</td></tr>
-<tr><td>Signaler les espèces protégées ou menacées là où tu marches, avec quoi faire et quoi éviter, et garder leur position secrète dans ce qui se partage</td><td>base Statuts de l'INPN, embarquée (protections, listes rouges, espèces sensibles)</td></tr>
-<tr><td>Dessiner la carte, peindre les planches et les sonogrammes</td><td>OpenStreetMap en cache, FLUX.2 [klein] 4B sur la carte graphique (sinon OpenCV), librosa</td></tr>
-<tr><td>Relire chaque aquarelle : l'espèce doit y rester reconnaissable</td><td>BioCLIP 2</td></tr>
-<tr><td>Écrire titre, récit et notes, à partir des seuls faits</td><td>Ministral 3 8B, via Ollama ou llama.cpp</td></tr>
-<tr><td>Se souvenir de toutes tes balades : premières fois tamponnées dans le carnet, page « Ma collection »</td><td>ta collection, dans un dossier local</td></tr>
-<tr><td>Lire le carnet à voix haute, chaque phrase réécoutée pour bien dire les noms</td><td>Pocket TTS (Kyutai) sur le processeur, Whisper sur la carte graphique</td></tr>
-</table>
+<figure style="margin-top:22px"><img class="apercu" loading="lazy" src="exemple/captures/appli-peinture.jpg" alt="L'appli pendant la peinture"><figcaption>L'appli (lancer-appli.bat) pendant la peinture : le journal de l'agent à gauche, les photos de la Camargue qui deviennent des aquarelles une à une</figcaption></figure>
 
 <h2 id="questions">Questions fréquentes</h2>
 <div class="faq">
@@ -202,22 +222,23 @@ footer{margin-top:64px;font-size:15px;color:var(--brun)}
     <li>Plus vite : <code>--sans-voix</code>, et <code>--peinture opencv</code> pour un carnet en un peu plus d'une minute.</li>
   </ul></section>
 </div>
-<p>Toutes les réponses, avec ce que chaque requête laisse savoir et le détail des temps : <a href="https://github.com/swinn37/AACC_Carnet-de-terrain#questions-fréquentes">les questions fréquentes du README</a>.</p>
+<p>Toutes les réponses, avec ce que chaque requête laisse savoir : <a href="https://github.com/swinn37/AACC_Carnet-de-terrain#questions-fréquentes">les questions fréquentes du README</a>. Chaque étape de l'agent, ses garde-fous et toutes les mesures : <a href="https://github.com/swinn37/AACC_Carnet-de-terrain/blob/main/docs/comment-ca-marche.md">comment ça marche</a>.</p>
 
 <h2>L'installer</h2>
 <p>Sous Windows, avec <a href="https://ollama.com">Ollama</a> installé : télécharge le dépôt, puis double-clic sur <strong>lancer-demo.bat</strong>. Il installe tout (Python 3.11, PyTorch pour la carte NVIDIA, Ministral 3 8B), fabrique le carnet de Fontainebleau (page HTML et PDF à imprimer) et l'ouvre. Environ 4 minutes d'installation, puis le premier carnet.</p>
 <pre>git clone --depth 1 https://github.com/swinn37/AACC_Carnet-de-terrain
 cd AACC_Carnet-de-terrain
 lancer-demo.bat</pre>
-<p>À la main (Windows, macOS ou Linux, Python 3.11) :</p>
-<pre>python -m venv .venv &amp;&amp; .venv\Scripts\activate      (ou source .venv/bin/activate)
-pip install torch torchvision --index-url https://download.pytorch.org/whl/cu128   (carte NVIDIA seulement)
+<p>Ensuite, <strong>lancer-appli.bat</strong> ouvre l'appli : glisse le dossier de ta balade, et regarde l'agent travailler.</p>
+<p>À la main (Windows, Linux ou macOS, Python 3.10 à 3.12) :</p>
+<pre>python -m venv .venv
+.venv\Scripts\activate
 pip install -r requirements.txt
 ollama pull ministral-3:8b
-python -m carnet demo/balade-fontainebleau --sortie sortie --lieu "Forêt de Fontainebleau"
-python -m carnet mon-dossier --sortie sortie       (ta propre balade)</pre>
+python -m carnet demo/balade-fontainebleau --sortie sortie --lieu "Forêt de Fontainebleau"</pre>
+<p>Sous Linux ou macOS, <code>source .venv/bin/activate</code> active l'environnement. Avec une carte NVIDIA, installe d'abord PyTorch pour elle : <code>pip install torch torchvision --index-url https://download.pytorch.org/whl/cu128</code>. Ta propre balade : <code>python -m carnet mon-dossier --sortie sortie</code>. Toutes les options sont dans <a href="https://github.com/swinn37/AACC_Carnet-de-terrain#installer-et-lancer">le README</a>.</p>
 
-<footer>Code sous licence MIT. Photos et sons des démos : naturalistes d'iNaturalist et de xeno-canto (voir les CREDITS dans le dépôt). Carte : © contributeurs OpenStreetMap. Fiches : Wikipédia (CC BY-SA). Modèles : BirdNET (CC BY-NC-SA 4.0), BioCLIP 2 (MIT), Ministral 3 (Apache 2.0), FLUX.2 [klein] 4B de Black Forest Labs (Apache 2.0), Whisper d'OpenAI (MIT). Voix du carnet et des vidéos : Pocket TTS de Kyutai (CC BY 4.0), voix « Estelle ».</footer>
+<footer>Code sous licence MIT. Photos et sons des démos : naturalistes d'iNaturalist, sous licence libre (voir les crédits de chaque balade dans le dépôt). Carte : © contributeurs OpenStreetMap. Fiches et anecdotes : Wikipédia (CC BY-SA). Statuts des espèces : INPN (Licence Ouverte). Modèles : BirdNET (CC BY-NC-SA 4.0), BioCLIP 2 (MIT), Ministral 3 (Apache 2.0), FLUX.2 [klein] 4B de Black Forest Labs (Apache 2.0), Whisper d'OpenAI (MIT). Voix du carnet et des vidéos : Pocket TTS de Kyutai (CC BY 4.0), voix « Estelle ».</footer>
 </main>
 </body>
 </html>

@@ -17,12 +17,6 @@ Autres   : tensorflow-cpu 2.22.0 (BirdNET), birdnetlib 0.18.1, pybioclip 2.1.6, 
            pocket-tts 4.0.1, faster-whisper 1.2.1 (ctranslate2 4.9.2) pour la lecture à voix haute
 ffmpeg   : retiré du PATH pendant tous les tests (comme sur un PC neuf) ; le carnet utilise celui d'imageio-ffmpeg.
 
-Partage du GPU pendant les mesures
-----------------------------------
-Les premiers runs (fichiers 14B et *-8b-contention.log) ont tourné pendant que d'autres programmes utilisaient
-la même carte et le même Ollama : les temps « J'écris le carnet » mesurés à l'horloge y sont surtout de l'attente ;
-la vitesse « en génération pure » (eval_duration renvoyé par Ollama) est le chiffre qui reflète la carte.
-
 Runs 8B de la passe finale (8 décembre 2026, 1 h 06 à 1 h 33)
 ---------------------------------------------------------------
 Les fichiers fontainebleau-8b.*, camargue-8b.*, pyrenees-8b.*, fontainebleau-automne-8b.*, ma-collection.html et
