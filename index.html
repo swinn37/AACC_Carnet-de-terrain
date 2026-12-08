@@ -184,7 +184,7 @@ footer{margin-top:64px;font-size:15px;color:var(--brun)}
 <div class="faq">
   <section><h3>Confidentialité</h3><ul>
     <li>Tes photos, tes sons, ta trace GPS et tes heures ne quittent jamais ta machine. Ni compte, ni clé d'API, ni statistiques envoyées.</li>
-    <li>Ne passent par le réseau que des téléchargements : les modèles une fois, puis pour une région nouvelle les carrés de carte (environ 2 km de côté), et pour une espèce nouvelle sa fiche et son portrait, demandés par son nom latin.</li>
+    <li>Ne passent par le réseau que des téléchargements : les modèles une fois, puis pour une région nouvelle les carrés de carte (environ 2 km de côté), et pour une espèce nouvelle son article Wikipédia et son portrait, demandés par son nom latin.</li>
     <li>Avec <code>--hors-ligne</code>, plus aucune requête. Le téléphone envoie la balade au PC par le Wi-Fi de la maison, jamais par internet.</li>
     <li>Tout ce que l'agent retient est dans <code>~/.cache/carnet-de-terrain/</code> : l'effacer efface tout.</li>
     <li>Dans la copie envoyée à un ami, une espèce protégée ou rare n'a plus ni heure, ni lieu-dit, ni repère sur la carte.</li>
@@ -196,8 +196,8 @@ footer{margin-top:64px;font-size:15px;color:var(--brun)}
     <li>Disque : environ 25 Go libres avec une carte NVIDIA, 15 sans.</li>
   </ul></section>
   <section><h3>Temps de traitement</h3><ul>
-    <li>Pour 12 à 14 photos et 6 enregistrements, sur une RTX 5080 : le carnet en 2 min 49 s à 2 min 56 s, puis 2 min 17 s à 3 min 16 s pour la lecture à voix haute.</li>
-    <li>Sur un processeur de 4 cœurs, sans carte graphique : 12 à 13 minutes, puis 11 pour la voix.</li>
+    <li>Pour 12 à 14 photos et 6 enregistrements, sur une RTX 5080 : le carnet en 2 min 49 s à 2 min 56 s (mesuré avant le bilan et « Le savais-tu ? »), puis 2 min 17 s à 3 min 16 s pour la lecture à voix haute.</li>
+    <li>Sur un processeur de 4 cœurs, sans carte graphique : 12 à 13 minutes, environ 3 de plus pour « Le savais-tu ? », puis 11 pour la voix.</li>
     <li>La première fois : environ 4 minutes d'installation, puis le téléchargement des modèles (17,8 Go avec une carte NVIDIA, 9 Go sans).</li>
     <li>Plus vite : <code>--sans-voix</code>, et <code>--peinture opencv</code> pour un carnet en un peu plus d'une minute.</li>
   </ul></section>

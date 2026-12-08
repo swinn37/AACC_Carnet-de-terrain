@@ -517,7 +517,7 @@ Ce qu'on se demande avant d'essayer : ce qui reste sur ta machine, le matériel 
 |---|---|---|
 | Premier lancement | Hugging Face, Ollama | rien de ta balade : ce sont les modèles |
 | Balade dans une région nouvelle | OpenFreeMap (tuiles de carte) | les carrés de carte qui couvrent la balade, d'environ 2 km de côté : la région, pas l'itinéraire ni l'heure |
-| Espèce nouvelle dans le carnet | Wikipédia, iNaturalist | son nom latin, pour sa fiche et, si elle n'a pas été photographiée, pour son portrait sous licence libre |
+| Espèce nouvelle dans le carnet | Wikipédia, iNaturalist | son nom latin, pour sa fiche et son [« Le savais-tu ? »](#le-savais-tu--une-anecdote-vérifiée-par-espèce) (l'article Wikipédia) et, si elle n'a pas été photographiée, pour son portrait sous licence libre |
 | Fiche de sortie, avant la balade (facultative) | OpenStreetMap (Nominatim), iNaturalist | le nom du lieu où tu vas, puis sa position, pour savoir ce qu'on y observe |
 | Appli du téléphone (facultative) | GitHub Pages | la page de l'appli, une fois ; elle marche ensuite sans réseau |
 
@@ -560,15 +560,16 @@ Effacer ces dossiers efface tout.
 | La lecture à voix haute, en plus | 2 min 17 s à 3 min 16 s | 11 min |
 | La version anglaise (`--anglais`), en plus | 22 à 29 s | pas mesuré sur une vraie balade (47 s pour une mini-balade de quatre espèces) |
 | Le [bilan de la balade](#le-bilan-de-la-balade-lu-à-voix-haute), en plus | pas encore mesuré | 54 s pour le choix des trois moments forts par Ministral, 1 min 47 s pour sa voix (32 s d'écoute) |
+| « Le savais-tu ? », en plus | pas encore mesuré | 12 s par espèce environ, soit 3 min pour les 16 espèces de Fontainebleau |
 | La fiche de sortie, avant la balade | pas mesuré | 2 à 3 min |
 
-Le détail, étape par étape : [Temps mesurés sur un vrai PC](#temps-mesurés-sur-un-vrai-pc). Sur le processeur seul, les mesures ont été faites sur la balade de Fontainebleau (celles du bilan, sur celle de Camargue).
+Le détail, étape par étape : [Temps mesurés sur un vrai PC](#temps-mesurés-sur-un-vrai-pc). Sur le processeur seul, les mesures ont été faites sur la balade de Fontainebleau (celles du bilan, sur celle de Camargue). Le bilan et « Le savais-tu ? » sont arrivés après la mesure du carnet : ils s'ajoutent à son temps.
 
 **Et la première fois ?** Compte en plus l'installation (environ 4 minutes avec `lancer-demo.bat` sur le PC de test) et le téléchargement des modèles (17,8 Go avec une carte NVIDIA, 9 Go sans) : à 100 Mbit/s, environ 25 minutes avec une carte NVIDIA. Puis, une fois par région, les tuiles de carte, les fiches et les portraits.
 
-**Qu'est-ce qui prend le plus de temps ?** Avec la carte graphique, la peinture (FLUX.2 [klein] peint une planche en 4 s environ, puis BioCLIP la relit) et la voix, qui tourne sur le processeur pendant que Whisper réécoute chaque phrase. Sans carte graphique, c'est Ministral : environ 6 minutes d'enquête et 5 d'écriture, à 4 jetons par seconde.
+**Qu'est-ce qui prend le plus de temps ?** Avec la carte graphique, la peinture (FLUX.2 [klein] peint une planche en 4 s environ, puis BioCLIP la relit) et la voix, qui tourne sur le processeur pendant que Whisper réécoute chaque phrase. Sans carte graphique, c'est Ministral : environ 6 minutes d'enquête, 5 d'écriture et 3 pour vérifier les « Le savais-tu ? », à 4 jetons par seconde.
 
-**Comment aller plus vite ?** `--sans-voix` saute la lecture à voix haute. `--peinture opencv` remplace FLUX par le filtre classique : avec les deux, le carnet sort en un peu plus d'une minute sur la RTX 5080. Sur le processeur seul, `--llm none` saute l'enquête et l'écriture de Ministral (règle fixe, phrases types). `--sans-questions` laisse l'agent aller au bout sans attendre tes réponses.
+**Comment aller plus vite ?** `--sans-voix` saute la lecture à voix haute. `--peinture opencv` remplace FLUX par le filtre classique : avec les deux, le carnet sort en un peu plus d'une minute sur la RTX 5080. Sur le processeur seul, `--llm none` saute l'enquête, l'écriture et la relecture des anecdotes par Ministral (règle fixe, phrases types). `--sans-questions` laisse l'agent aller au bout sans attendre tes réponses.
 
 **Le temps grandit-il avec la balade ?** Surtout avec le nombre de photos, puisque chacune devient une aquarelle, et avec le nombre de doutes : l'enquête a pris 13 s pour 5 doutes à Fontainebleau, 21 s pour 10 dans le Néouvielle. La carte se dessine en moins d'une seconde.
 
