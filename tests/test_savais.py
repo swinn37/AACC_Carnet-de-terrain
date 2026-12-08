@@ -140,33 +140,52 @@ def test_anecdote_redite_et_relue():
     assert len(llm.demandes) == 2 and "Phrase" not in llm.demandes[1] and "A, la source" in llm.demandes[1]
 
 
+def proposees():
+    """Les phrases montrées au modèle : seulement celles qui se lisent seules."""
+    return [x["texte"] for x in candidates() if x["seule"]][:savais.N_CANDIDATES]
+
+
+def test_le_modele_ne_choisit_que_des_phrases_qui_se_lisent_seules():
+    llm = FauxModele("CHOIX: 0")
+    savais.anecdote(planche(), Articles(), llm)
+    assert "Il chante aussi la nuit" in llm.demandes[0]  # « Il » repris de la phrase d'avant : c'est le rouge-gorge
+    assert "Il suit souvent le jardinier" not in llm.demandes[0] and "Il l'émet" not in llm.demandes[0]
+
+
 def test_reformulation_refusee_la_phrase_citee():
     e = planche()
-    phrases = [x["texte"] for x in candidates()][:savais.N_CANDIDATES]
-    k = phrases.index("Le rouge-gorge chante toute l'année sauf en été.") + 1
-    # la reformulation perd « sauf en été » : le code la refuse, le modèle n'est même pas consulté pour la relire
+    k = proposees().index("Le rouge-gorge chante toute l'année sauf en été.") + 1
+    # la recopie perd « sauf en été » : le code la refuse, le modèle n'est même pas consulté pour la relire
     llm = FauxModele(f"CHOIX: {k}\nANECDOTE: Le rouge-gorge chante toute l'année, même la nuit.")
     s, comment = savais.anecdote(e, Articles(), llm)
     assert comment == "refusee" and s["texte"] == "Le rouge-gorge chante toute l'année sauf en été."
     assert len(llm.demandes) == 1 and e["savais_refus"]["pourquoi"].startswith("une réserve de la source a disparu")
-    # la reformulation passe le code, mais la relecture du modèle y voit un ajout
+    assert s["refus"] == e["savais_refus"]["pourquoi"] and e["savais_refus"]["redite"].endswith("même la nuit.")
+    # la recopie passe le code, mais la relecture du modèle y voit un ajout
     e = planche()
     llm = FauxModele(f"CHOIX: {k}\nANECDOTE: Le rouge-gorge chante toute l'année sauf en été.",
                      "**Ajout** : B affirme une certitude\nVERDICT: INFIDÈLE")
     s, comment = savais.anecdote(e, Articles(), llm)
     assert comment == "refusee" and e["savais_refus"]["pourquoi"] == "ma relecture y voit un ajout (B affirme une certitude)"
+    # une recopie inventée n'entre jamais au carnet : la phrase de l'article à sa place
+    e = planche()
+    llm = FauxModele(f"CHOIX: {k}\nANECDOTE: Le rouge-gorge suit le jardinier comme un chien fidèle.")
+    s, comment = savais.anecdote(e, Articles(), llm)
+    assert comment == "refusee" and "chien" not in s["texte"] and e["savais_refus"]["pourquoi"]
 
 
 def test_rien_plutot_qu_une_anecdote_douteuse():
-    phrases = [x["texte"] for x in candidates()][:savais.N_CANDIDATES]
-    k = phrases.index("Il suit souvent le jardinier qui bêche pour attraper les vers remontés à la surface.") + 1
-    # inventée, et la phrase de l'article ne se lit pas seule : rien sur la planche
-    llm = FauxModele(f"CHOIX: {k}\nANECDOTE: Le rouge-gorge suit le jardinier comme un chien fidèle.")
-    assert savais.anecdote(planche(), Articles(), llm) == (None, "aucune")
     assert savais.anecdote(planche(), Articles(), FauxModele("CHOIX: 0\nANECDOTE: aucune")) == (None, "aucune")
     assert savais.anecdote(planche(), Articles(), FauxModele("Je choisis la plus belle !")) == (None, "aucune")
     assert savais.anecdote(planche(), Articles(), FauxModele("CHOIX: 42\nANECDOTE: ...")) == (None, "aucune")
     assert savais.anecdote(planche(fiche={}), Articles(), FauxModele()) == (None, "sans_article")
+
+    class SansPhraseSeule:  # que des phrases qui renvoient plus haut : rien à proposer au modèle, rien sur la planche
+        def get(self, url):
+            return [{"h2": "Comportement", "h3": "", "h4": "", "ancre": "", "texte":
+                     "Il l'émet surtout depuis un perchoir bien dégagé. Ce dernier est souvent au bord du jardin."}]
+    llm = FauxModele("CHOIX: 1\nANECDOTE: Le rouge-gorge chante depuis un perchoir.")
+    assert savais.anecdote(planche(), SansPhraseSeule(), llm) == (None, "aucune") and llm.demandes == []
 
 
 def test_sans_modele_la_regle_cite_la_phrase():

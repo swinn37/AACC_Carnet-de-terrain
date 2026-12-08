@@ -5,13 +5,16 @@ cache local (<cache>/articles) : hors ligne ensuite. La planche dit d'où vient 
 
 1. le code découpe l'article en phrases et garde les plus prometteuses (comportement, usage, histoire, nom, record) ;
    jamais la classification, ni la phrase d'où vient déjà la note de la planche ;
-2. le modèle local en choisit une par son numéro (ou aucune) et la redit en une phrase courte ;
+2. le modèle local en choisit une par son numéro (ou aucune), parmi celles qui se lisent seules, et la recopie : il peut
+   seulement remplacer le « il » du début par le nom de l'espèce et couper la fin ;
 3. la vérification, en deux temps :
-   - le code relit la phrase redite contre sa phrase source : pas un chiffre, un nom propre ni un mot plein de plus ;
-   - le modèle, dans un appel à part qui ne voit que les deux phrases, juge si la phrase redite ajoute, change ou
-     exagère quelque chose (OUI ou NON) ;
-4. refusée : la phrase source elle-même, citée telle quelle, si elle se lit seule (assez courte, sans « il » ni
-   « ce dernier » qui renverrait plus haut) ; sinon rien. Pas d'anecdote vaut mieux qu'une anecdote inventée.
+   - le code relit la phrase recopiée contre sa source, mot à mot : pas un chiffre, un nom propre ni un mot plein de
+     plus, et aucune réserve perdue (« sauf », « pas », « certaines ») ;
+   - le modèle, dans un appel à part qui ne voit que les deux phrases, écrit ce que la recopie ajoute, puis son
+     verdict (FIDÈLE ou INFIDÈLE) ;
+4. refusée : la phrase source elle-même, citée telle quelle. Les phrases proposées au modèle se lisent seules (assez
+   courtes, sans « il » ni « ce dernier » qui renverrait à autre chose que l'espèce) ; s'il n'y en a pas, ou s'il n'en
+   choisit aucune, rien. Pas d'anecdote vaut mieux qu'une anecdote inventée.
 
 Sans modèle, la règle prend la phrase la mieux notée et la cite telle quelle, si elle se lit seule et si sa note est
 assez haute.
@@ -29,6 +32,7 @@ import requests
 UA = {"User-Agent": "carnet-de-terrain/0.1 (prototype; offline-first naturalist notebook)"}
 N_CANDIDATES = 6       # phrases montrées au modèle : assez pour choisir, peu pour un processeur sans carte graphique
 NOTE_MIN_REGLE = 4     # sans modèle, une phrase moins bien notée ne vaut pas d'être citée
+NOTE_MIN_MODELE = 2    # au modèle, pas de phrase de simple description (« ses antennes sont plus longues que la tête »)
 MOTS_MAX = 45          # au-delà, la phrase n'est plus une anecdote
 MOTS_MAX_CITEE = 35    # citée telle quelle, elle doit rester courte
 MOTS_MAX_REDITE = 32   # « 25 mots au plus », avec un peu de marge
@@ -73,7 +77,8 @@ ANAPHORE = re.compile(r"^(?:il|elle|ils|elles|ce|cet|cette|ces|celui|celle|ceux|
                       r"lui|de plus|en outre|par ailleurs|toutefois|cependant|néanmoins|mais|ainsi|aussi|donc|"
                       r"en revanche|pourtant|également|enfin|puis|en effet|là|celui-ci|celle-ci|ceux-ci|celles-ci|"
                       r"ce dernier|cette dernière|ces derniers|ces dernières|les deux|l'autre|d'autres|de même|"
-                      r"au contraire|dans ce cas|à l'inverse|parmi elles|parmi eux)\b", re.I)
+                      r"au contraire|dans ce cas|à l'inverse|parmi elles|parmi eux|de la même (?:façon|manière)|"
+                      r"de façon similaire|à ce titre|pour cette raison|c'est pourquoi|comme lui|comme elle)\b", re.I)
 # « Le plus célèbre est... » : le nom sous-entendu est dans la phrase d'avant
 ELLIPSE = re.compile(r"^(?:le|la|les|l')\s*(?:plus|moins)\s+[\w-]+\s+(?:est|sont|était|étaient|reste)\b", re.I)
 # « Cette espèce », « Cet oiseau » : ce démonstratif-là désigne bien l'espèce de la planche
@@ -364,7 +369,7 @@ def _nettoie(t: str) -> str:
     t = re.sub(r"[*_#`]+", "", t or "").strip()
     t = re.sub(r"^(?:anecdote|le savais-tu\s*\?)\s*:?\s*", "", t, flags=re.I).strip()
     t = t.strip("«»\"“” ").strip()
-    t = re.sub(r"[\s,;:]+([.!?…])$", r"\1", t)  # « notamment à l'automne,. » : la virgule d'une fin coupée
+    t = re.sub(r"[\s,;:]+([.!?…])?$", r"\1", t)  # « notamment à l'automne, » : la virgule d'une fin coupée
     if t and t[-1] not in ".!?…":
         t += "."
     return t[:1].upper() + t[1:]
@@ -404,7 +409,8 @@ def juge(nom: str, sci: str, source: str, redite: str, llm) -> tuple[bool, str]:
     Ministral 3 8B répond toujours la même chose (essai sur 11 paires) ; en expliquant d'abord, il voit les ajouts."""
     demande = (f"Article sur : {nom} ({sci}).\nA, la source : « {source} »\nB, la phrase redite : « {redite} »\n\n"
                "Sur une première ligne, écris en quelques mots ce que B affirme et que A ne dit pas (un ajout, une "
-               "exagération, une généralisation, un chiffre ou un mot changé), ou « rien ». Sur une deuxième ligne : "
+               "exagération, une généralisation, un chiffre ou un mot changé), ou « rien ». Nommer l'espèce à la place "
+               "de « il » ou « elle », ou couper la fin de la phrase, n'est pas un ajout. Sur une deuxième ligne : "
                "VERDICT: FIDÈLE ou VERDICT: INFIDÈLE.")
     r = llm.chat(SYSTEME_JUGE, demande, max_tokens=80, temperature=0) or ""
     m = re.search(r"VERDICT\s*:\s*\**\s*(IN)?FID[ÈE]LE", r, re.I)
@@ -428,6 +434,9 @@ def anecdote(e: dict, articles: Articles, llm=None) -> tuple[dict | None, str]:
 
     def sortie(c, texte, comment, refus=""):
         url = fiche["url"].split("#")[0] + (f"#{c['ancre']}" if c.get("ancre") else "")
+        if comment != "redite":  # citée : sans le « Par exemple, » qui la reliait à la phrase d'avant
+            texte = re.sub(r"^(?:Par exemple|D'ailleurs|D’ailleurs|Notamment),\s+", "", texte)
+            texte = texte[:1].upper() + texte[1:]
         return {"texte": texte, "source": c["texte"], "section": c["section"], "url": url, "comment": comment,
                 **({"refus": refus} if refus else {})}
 
@@ -436,7 +445,11 @@ def anecdote(e: dict, articles: Articles, llm=None) -> tuple[dict | None, str]:
         if c and c["note"] >= NOTE_MIN_REGLE:
             return sortie(c, c["texte"], "citee"), "citee"
         return None, "aucune"
-    cands = cands[:N_CANDIDATES]
+    # le modèle ne choisit que parmi les phrases qui se lisent seules : si sa recopie est refusée, la phrase de
+    # l'article la remplace (sans quoi, essai sur les balades de démo : une espèce sur deux restait sans anecdote)
+    cands = [c for c in cands if c["seule"] and c["note"] >= NOTE_MIN_MODELE][:N_CANDIDATES]
+    if not cands:
+        return None, "aucune"
     k, redite = choisir(nom, sci, e.get("note", ""), cands, llm)
     if not 1 <= k <= len(cands):
         return None, "aucune"  # aucune ne s'y prête, ou réponse hors des numéros proposés : rien
@@ -447,10 +460,8 @@ def anecdote(e: dict, articles: Articles, llm=None) -> tuple[dict | None, str]:
         if ok:
             return sortie(c, redite, "redite"), "redite"
         pourquoi = "ma relecture y voit un ajout" + (f" ({_court(vu)})" if vu and vu.lower() != "rien" else "")
-    e["savais_refus"] = {"redite": redite, "source": c["texte"], "pourquoi": pourquoi}  # pour le bilan, pas pour la planche
-    if c["seule"]:
-        return sortie(c, c["texte"], "refusee", pourquoi), "refusee"
-    return None, "aucune"
+    e["savais_refus"] = {"redite": redite, "source": c["texte"], "pourquoi": pourquoi}  # pour le journal, pas pour la planche
+    return sortie(c, c["texte"], "refusee", pourquoi), "refusee"
 
 
 def anecdotes(entries: list[dict], cache_dir, online: bool = True, llm=None) -> dict:

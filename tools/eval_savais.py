@@ -62,9 +62,9 @@ def main():
             f"Modèle : {llm.name if llm else 'aucun (la règle)'} ; articles : Wikipédia FR (CC BY-SA), lus une fois puis "
             "gardés dans le cache local. Fait par `python tools/eval_savais.py`.\n",
             "| Issue | Espèces |", "|---|---|"] + [f"| {ISSUES[k]} | {v} |" for k, v in bilan.items()]
-    if secondes:
+    if len(secondes) >= n / 2:  # un passage surtout repris du cache ne dit rien du temps
         tete.append(f"\nTemps sur ce poste : {sum(secondes) / len(secondes):.0f} s par espèce en moyenne "
-                    f"({len(secondes)} espèces calculées, le reste repris du cache).")
+                    f"({len(secondes)} espèces calculées sur {n}, le reste repris du cache).")
     out = pathlib.Path(a.sortie)
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text("\n".join(tete) + "\n\n" + "\n".join(lignes), encoding="utf-8")
