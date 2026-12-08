@@ -526,6 +526,7 @@ Effacer ces dossiers efface tout.
 | Le carnet, sans la voix | **2 min 49 s à 2 min 56 s** | **12 à 13 min** |
 | La lecture à voix haute, en plus | 2 min 17 s à 3 min 16 s | 11 min |
 | La version anglaise (`--anglais`), en plus | 22 à 29 s | pas mesuré sur une vraie balade (47 s pour une mini-balade de quatre espèces) |
+| Le [bilan de la balade](#le-bilan-de-la-balade-lu-à-voix-haute), en plus | pas encore mesuré | 54 s pour le choix des trois moments forts par Ministral, 1 min 47 s pour sa voix (32 s d'écoute) |
 | La fiche de sortie, avant la balade | pas mesuré | 2 à 3 min |
 
 Le détail, étape par étape : [Temps mesurés sur un vrai PC](#temps-mesurés-sur-un-vrai-pc). Sur le processeur seul, les mesures ont été faites sur la balade de Fontainebleau.

@@ -243,6 +243,7 @@ Deleting these folders erases everything.
 | The notebook, without the voice | **2 min 49 s to 2 min 56 s** | **12 to 13 min** |
 | Reading aloud, on top | 2 min 17 s to 3 min 16 s | 11 min |
 | English version (`--anglais`), on top | 22 to 29 s | not measured on a real walk (47 s for a mini-walk of four species) |
+| The [walk's summary](#the-summary-of-the-walk-read-aloud) (three highlights), on top | not measured yet | 54 s for Ministral to pick the three highlights, 1 min 47 s for its voice (32 s of listening) |
 | Outing sheet, before the walk | not measured | 2 to 3 min |
 
 Step by step: [Timings on a real PC](#timings-on-a-real-pc). CPU-only figures were measured on the Fontainebleau walk.
