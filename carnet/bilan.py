@@ -32,7 +32,6 @@ ETIQUETTES = {"surprise": ("Surprise", "Surprise"), "pari": ("Pari tenu", "Bet w
               "chant": ("Chant très net", "Very clear song"), "rencontre": ("Rencontre", "Encounter")}
 PREMIERES = {"Première fois !": "First time!", "Premier chant": "First song", "Première photo": "First photo"}
 ORDINAUX = {1: [""], 2: ["D'abord", "Enfin"], 3: ["D'abord", "Ensuite", "Enfin"]}
-ORDINALS = {1: [""], 2: ["First", "Finally"], 3: ["First", "Then", "Finally"]}
 NOMBRE = {1: ("Mon moment fort", "My highlight"), 2: ("Mes deux moments forts", "My two highlights"),
           3: ("Mes trois moments forts", "My three highlights")}
 

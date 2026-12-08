@@ -110,7 +110,7 @@ def build_map(points: list[dict], cache_dir, width: int = 1100, online: bool = T
     times for the flags. The svg also carries the replay of the walk (data-film), played by the notebook.
     couleurs: wash and ink of the route. autres: other routes painted under it, [(chemin en (lat, lon), (lavis, encre))]
     (the same trail at another season, carnet/saisons.py). drapeaux: False for no start / end labels."""
-    from shapely.geometry import box, LineString, Point
+    from shapely.geometry import box, LineString
     from shapely.ops import unary_union
     import networkx as nx
     from scipy.spatial import cKDTree
