@@ -97,6 +97,15 @@ def test_journal_de_l_agent(carnet):
     assert "Je relis les photos douteuses avec mes propres yeux" not in titres  # pas de modèle de vision demandé
     lu = c["journal"][0]["detail"]
     assert lu.startswith("3 photos, 2 enregistrements, de 10 h 24 à")
+    # les espèces à protéger, d'après les textes officiels embarqués (carnet/statuts.py) : l'alouette lulu, en danger
+    # en Île-de-France mais seulement « à confirmer » ; le pinson, protégé comme presque tous les oiseaux
+    proteger = next(s for s in c["journal"] if s["title"] == "Je vérifie les espèces protégées")
+    assert proteger["detail"] == ("1 à protéger : Alouette lulu (menacée dans la région, à confirmer) ; 1 autre protégée par "
+                                  "la loi, comme presque toutes celles de leur groupe ; je floute la position de 1 espèce "
+                                  "dans ce qui se partage")
+    assert proteger["tool"] == "statuts officiels hors ligne (INPN, base Statuts v18)"
+    assert (c["proteger"]["alertes"], c["proteger"]["info"], c["proteger"]["departement"]) == ([3], [2], "77")
+    assert c["entries"][2]["statut"]["si"] and c["entries"][2]["statut"]["sensible"]
 
 
 def test_decisions_de_l_agent(carnet):
@@ -121,6 +130,7 @@ def test_carnet_json_et_page(carnet):
     assert rows[1]["files"] == ["IMG_20230518_111051.jpg", "REC_20230518_103112.mp3"]
     assert rows[2]["confidence"] == "à confirmer" and rows[2]["doute"]
     assert (rows[3]["sci"], rows[3]["rank"], rows[3]["piste"]) == ("Aquilegia", "genre", "Aquilegia vulgaris")
+    assert [(r["statut"], r["sensible"]) for r in rows] == [("", False), ("info", False), ("alerte", True), ("", False)]
     page = out / "carnet.html"
     render.render(c, str(page))
     html = page.read_text(encoding="utf-8")

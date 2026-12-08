@@ -273,6 +273,11 @@ def run(folder: str, out_dir: str, llm_spec: str = "none", lieu: str | None = No
                                   f"itinéraire reconstitué sur les sentiers : {carte['km']:.1f} km").replace(".", ","),
           "OpenStreetMap hors-ligne + aquarelle SVG")
 
+    # 5 bis. the species to protect: what the law and the red lists say, where each one was seen (offline, statuts.py)
+    from . import statuts
+    proteger = statuts.pour_le_carnet(ordered, lat, lon, walk.start.month)
+    J.log("Je vérifie les espèces protégées", statuts.bilan(ordered, proteger), statuts.OUTIL, proteger=proteger)
+
     # 6. paint, then have BioCLIP reread each painting: the genus seen on the photo must still be recognisable
     def recognisable(e):
         taxon = (e.get("piste") or e["sci"]).split()[0]  # genus of the best lead, even when only its family is affirmed
@@ -407,6 +412,7 @@ def run(folder: str, out_dir: str, llm_spec: str = "none", lieu: str | None = No
     result = {"titre": titre, "recit": recit, "mot": mot, "lieu": lieu, "date": date_fr(walk.start),
               "debut": hhmm(walk.start), "fin": hhmm(walk.end), "duree": dh, "km": carte["km"],
               "n_photo": n_photo, "n_son": n_son, "entries": ordered, "carte": carte, "journal": J.steps, "decisions": decisions,
+              "proteger": proteger,
               "modeles": {"oiseaux": "BirdNET 2.4", "photos": "BioCLIP 2", "texte": llm.name,
                           "peinture": "FLUX.2 [klein] 4B" if painter.name.startswith("FLUX") else ""}}
     # 8 bis. expected vs seen: the sortie prepared before the walk (python -m carnet.preparation), if there is one
@@ -432,6 +438,8 @@ def run(folder: str, out_dir: str, llm_spec: str = "none", lieu: str | None = No
           "how": e["how"], "time": e["time"], "near": e.get("near"), "files": [m.path.name for m in e["media"]], "note": e["note"],
           "doute": e.get("doute", ""), "piste": e.get("piste") or "", "groupe": e["group"],
           # l'heure et la position de la fiche : ce qu'il faut pour la partager (carnet/sciences.py)
-          "date": e["time_dt"].isoformat(timespec="seconds"), **_position(e)}
+          "date": e["time_dt"].isoformat(timespec="seconds"), **_position(e),
+          # espèce protégée ou menacée (carnet/statuts.py) : sensible, sa position ne se partage pas
+          "statut": (e.get("statut") or {}).get("niveau", ""), "sensible": bool((e.get("statut") or {}).get("sensible"))}
          for e in ordered], ensure_ascii=False, indent=1), encoding="utf-8")
     return result

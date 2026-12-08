@@ -56,6 +56,7 @@ TITRES = {
     "Je me souviens de tes réponses": "I remember your answers",
     "Je garde mes doutes pour le carnet": "I keep my doubts for the notebook",
     "Je dessine la carte": "I draw the map",
+    "Je vérifie les espèces protégées": "I check the protected species",
     "Je prépare mes pinceaux": "I get my brushes ready",
     "Je peins les planches": "I paint the plates",
     "Je vérifie mes aquarelles": "I check my watercolours",
@@ -101,6 +102,7 @@ FIXES = {
     "premières fois": "first times", "espèces dans ta collection": "species in your collection",
     "toutes les identifications sont sûres : pas d'enquête": "all identifications are certain: no investigation",
     "aucun doute : rien à te demander": "no doubt: nothing to ask you",
+    "statuts officiels hors ligne (INPN, base Statuts v18)": "official statuses, offline (INPN, Statuts database v18)",
 }
 
 # avant le modèle : les chiffres, les heures et les tournures fixes à l'anglaise (le modèle n'a plus qu'à suivre)
@@ -502,6 +504,194 @@ def _meme_endroit(fr: str, cl, T: "Traducteur") -> str:
             + (f", {m[4]} m from here" if m[4] else ""))
 
 
+# --- les espèces à protéger (carnet/statuts.py) : refaites en anglais à partir des mêmes données, sans le modèle ------
+TAMPONS = {"Espèce menacée": "Threatened species", "Disparue de la région ?": "Gone from the region?",
+           "Espèce sensible": "Sensitive species", "Espèce protégée": "Protected species", "Quasi menacée": "Near threatened",
+           "Intérêt européen": "Of European interest", "À ménager": "Handle with care",
+           "Menacée dans la région": "Threatened in the region"}
+LR = {"CR": "critically endangered", "CR*": "critically endangered (possibly already extinct)", "EN": "endangered",
+      "VU": "vulnerable", "NT": "near threatened", "RE": "regionally extinct", "RE?": "possibly regionally extinct"}
+LR_SENS = {"CR": "its risk of extinction is extremely high", "CR*": "its risk of extinction is extremely high",
+           "EN": "its risk of extinction is very high", "VU": "its risk of extinction is high",
+           "NT": "it is close to the threshold of threatened species",
+           "RE": "it was thought to be gone from the region: your sighting may be precious",
+           "RE?": "it was thought to be possibly gone from the region: your sighting may be precious"}
+OISEAUX = {"nicheurs": "breeding birds", "hivernants": "wintering birds", "de passage": "migrating birds"}
+INTERDIT = {
+    "plante": "the law forbids picking, cutting, uprooting or destroying it, and transporting or selling it",
+    "NV2": "the law forbids destroying it, and gathering it needs a permit",
+    "NO3": "the law forbids killing, catching or deliberately disturbing it, touching its eggs and nest, and destroying "
+           "the places where it nests and rests",
+    "NO4": "the law forbids killing, catching or deliberately disturbing it, and touching its eggs and nest",
+    "FRAR2": "the law forbids killing, catching or deliberately disturbing it, transporting it, and destroying the places "
+             "where it breeds and rests",
+    "FRAR3": "the law forbids killing, catching or taking it away, and transporting or selling it",
+    "FRAR4": "the law forbids mutilating, stuffing or selling it",
+    "NI2": "the law forbids killing, catching or deliberately disturbing it, touching its eggs, larvae and pupae, and "
+           "destroying the places where it breeds",
+    "NI3": "the law forbids killing, catching or deliberately disturbing it, and touching its eggs, larvae and pupae",
+    "NM2": "the law forbids killing, catching or deliberately disturbing it, and destroying the places where it breeds "
+           "and rests",
+    "animal": "the law forbids killing, catching or deliberately disturbing it",
+}
+LOI = "Breaking this protection is an offence under French law (Environment Code, article L. 415-3)."
+COMME = {"Aves": "most wild birds", "Amphibia": "almost all amphibians", "Reptilia": "almost all reptiles"}
+INFO = {"oiseau": "watch it without disturbing it, and leave its nest and eggs alone.",
+        "amphibien": "watch it without picking it up.", "reptile": "watch it without catching it.",
+        "autre": "watch it without disturbing it."}
+# chaque conseil de statuts.py (CONSEILS, SAISON, FAIRE_..., EVITER_...), mot pour mot (les tests vérifient qu'il n'en manque pas)
+A_FAIRE = {
+    "Observe-le aux jumelles, de loin, et éloigne-toi s'il s'agite ou lance des cris d'alarme.":
+        "Watch it through binoculars, from a distance, and move away if it gets restless or gives alarm calls.",
+    "T'approcher de son nid ou d'un oisillon, même pour une photo.": "Going near its nest or a chick, even for a photo.",
+    "Lui repasser son chant au téléphone pour le faire venir : la repasse le dérange.":
+        "Playing its song on your phone to call it in: playback disturbs it.",
+    "Photographie-la sans la toucher, et reste sur le sentier pour ne pas piétiner les pieds voisins.":
+        "Photograph it without touching it, and stay on the path so as not to trample the plants nearby.",
+    "La cueillir, même une seule fleur, l'arracher ou la déterrer pour un jardin.":
+        "Picking it, even a single flower, pulling it up or digging it up for a garden.",
+    "Photographie-le sur place, sans le cueillir.": "Photograph it where it grows, without picking it.",
+    "Le ramasser ou piétiner l'endroit où il pousse.": "Picking it or trampling the spot where it grows.",
+    "Observe-le sans le prendre en main : sa peau est fragile.": "Watch it without picking it up: its skin is fragile.",
+    "Le porter d'une mare à une autre : on transporte aussi des maladies mortelles pour les amphibiens.":
+        "Carrying it from one pond to another: you would carry diseases that kill amphibians too.",
+    "Retourner pierres et souches sans les remettre en place : ce sont ses abris.":
+        "Turning over stones and logs without putting them back: they are its shelters.",
+    "Observe-le de loin : il s'enfuira de lui-même.": "Watch it from a distance: it will move off by itself.",
+    "Le capturer ou le déplacer.": "Catching it or moving it.",
+    "Observe-le de loin et en silence, sans le suivre.": "Watch it from a distance and in silence, without following it.",
+    "Le nourrir ou le toucher, ou approcher un jeune seul : sa mère n'est sans doute pas loin.":
+        "Feeding or touching it, or going near a young one on its own: its mother is probably not far away.",
+    "Observe-la sans la toucher ; si tu en trouves une au sol, appelle un centre de soins de la faune sauvage.":
+        "Watch it without touching it; if you find one on the ground, call a wildlife rescue centre.",
+    "La prendre à mains nues.": "Picking it up with bare hands.",
+    "Entrer dans une grotte ou une cave où elles hibernent, de novembre à mars.":
+        "Going into a cave or cellar where bats hibernate, from November to March.",
+    "Photographie-le posé, sans le capturer.": "Photograph it at rest, without catching it.",
+    "Le capturer, même pour le relâcher.": "Catching it, even to let it go.",
+    "Arracher ou piétiner les plantes où il pond.": "Pulling up or trampling the plants it lays its eggs on.",
+    "Observe-le sur place, sans le déranger.": "Watch it where it is, without disturbing it.",
+    "Le prélever ou le déplacer.": "Taking it away or moving it.",
+    "C'est la saison des nids : reste sur le sentier, et passe ton chemin s'il revient sans cesse au même buisson.":
+        "It is nesting season: stay on the path, and walk on if it keeps coming back to the same bush.",
+    "C'est la saison des pontes : ne marche pas dans les mares ni sur leurs bords.":
+        "It is spawning season: do not walk in ponds or on their banks.",
+    "C'est la saison de l'hibernation : chaque réveil lui coûte des réserves qu'elle ne retrouvera pas.":
+        "It is hibernation season: each time it wakes up, it burns reserves it cannot replace.",
+    "Signale-la à un atlas ou à une association naturaliste (bouton « Partager avec la science ») : chaque donnée compte "
+    "pour une espèce menacée.": "Report it to an atlas or a naturalist society (the “Share with science” button): every "
+                                "record counts for a threatened species.",
+    "Garde sa position pour toi : je l'ai floutée dans la copie à envoyer et dans l'export pour la science.":
+        "Keep its location to yourself: I blurred it in the copy to send and in the export for science.",
+    "Publier sa position exacte en ligne : une espèce rare peut être pillée par des collectionneurs ou dérangée par "
+    "l'afflux de curieux.": "Posting its exact location online: a rare species can be plundered by collectors or "
+                            "disturbed by crowds of onlookers.",
+    "Fais d'abord confirmer l'identification (une photo plus nette, un deuxième avis) ; d'ici là, fais comme si.":
+        "Get the identification confirmed first (a sharper photo, a second opinion); until then, act as if it were.",
+}
+
+
+def _zone(z: str, de: bool = False) -> str:
+    """« in Provence-Alpes-Côte d'Azur », « of France », « in this department (Jura) »."""
+    from . import statuts
+    nom_ = statuts.nom_zone(z)
+    if statuts.est_departement(z):
+        return f"{'of' if de else 'in'} this department ({nom_})"
+    return f"{'of' if de else 'in'} {nom_}"
+
+
+def _arrete(court: str) -> str:
+    """« arrêté du 1er mars 2019 » -> « order of 1 March 2019 » (le titre complet d'un texte reste tel quel)."""
+    m = re.fullmatch(r"arrêté du (\d+)(?:er)? (\w+) (\d{4})", court or "")
+    return f"order of {m[1]} {dict(zip(MOIS, MONTHS)).get(m[2], m[2])} {m[3]}" if m else court
+
+
+def _lr(r: dict) -> str:
+    qui = OISEAUX.get(r.get("oiseaux"), "") + " " if r.get("oiseaux") else ""
+    return f"{LR[r['categorie']]} on the red list of {qui}{_zone(r['zone'], de=True)}"
+
+
+def _europe(e: list) -> str:
+    return {"DH": "Habitats Directive", "DO": "Birds Directive"}[e[0]] + f", Annex {e[1]}"
+
+
+def statut(s: dict | None) -> dict | None:
+    """L'alerte d'une planche en anglais : la même structure que statuts.statut(), les phrases refaites d'après les
+    données (mêmes choix que statuts.phrases), les conseils d'après le lexique A_FAIRE."""
+    if not s:
+        return s
+    from . import statuts
+    x = copy.deepcopy(s)
+    fam = s["famille"]
+    sens = []
+    for p in [p for p in s["protections"] if p["type"] in ("PN", "PR")][:2]:
+        art = f", article {p['article']}" if p["article"] else ""
+        sens.append({"texte": f"Protected {_zone(p['zone'])}" + (f": {INTERDIT[p['interdit']]}." if p["interdit"] else "."),
+                     "source": _arrete(p["court"]) + art, "url": p["url"]})
+    for p in [p for p in s["protections"] if p["type"] == "PD"][:1]:
+        sens.append({"texte": f"Picking it is regulated {_zone(p['zone'])}.", "source": _arrete(p["court"]), "url": p["url"]})
+    for r in s["listes"]:
+        sens.append({"texte": f"{majuscule(_lr(r))}: {LR_SENS[r['categorie']]}.", "source": f"IUCN, {r['annee']}",
+                     "url": r["url"]})
+    if s["europe"]:
+        sens.append({"texte": "Of European interest (" + ", ".join(_europe(e) for e in s["europe"]) + "): Europe asks for "
+                     "the places where it lives to be protected.", "source": "", "url": ""})
+    if s["pna"]:
+        sens.append({"texte": "A national action plan is under way to save it.", "source": "", "url": ""})
+    if s["sinp"]:
+        sens.append({"texte": f"On the list of sensitive species {' and '.join(_zone(z, de=True) for z in s['sinp'])}: its "
+                     "precise location is not made public.", "source": "SINP", "url": ""})
+    x["sens"] = sens
+    x["faire"] = [A_FAIRE.get(t, t) for t in s.get("faire", [])]
+    x["eviter"] = [A_FAIRE.get(t, t) for t in s.get("eviter", [])]
+    prot = [p for p in s["protections"] if p["type"] in ("PN", "PR")]
+    x["loi"] = LOI if s.get("loi") else ""
+    if prot:
+        comme = f", like {COMME[s['groupe']]}" if s["groupe"] in COMME else ""
+        x["info"] = {"texte": f"Protected {_zone(prot[0]['zone'])}{comme}: {INFO.get(fam, INFO['autre'])}",
+                     "source": _arrete(prot[0]["court"]), "url": prot[0]["url"]}
+    x["tampon"] = TAMPONS.get(s.get("tampon", ""), s.get("tampon", ""))
+    menace = sorted(s["listes"], key=lambda r: (statuts.ORDRE.index(r["categorie"]), r["zone"] != "FR"))
+    if menace:
+        t = _lr(menace[0])
+    elif prot:
+        t = "protected " + _zone(prot[0]["zone"])
+    elif s["europe"]:
+        t = "of European interest (" + ", ".join(_europe(e) for e in s["europe"]) + ")"
+    elif s["sinp"]:
+        t = "on the list of sensitive species " + _zone(s["sinp"][0], de=True)
+    elif s["pna"]:
+        t = "under a national action plan"
+    else:
+        t = "picking regulated " + _zone(next((p["zone"] for p in s["protections"] if p["type"] == "PD"), "FR"))
+    x["resume"] = majuscule(t)
+    return x
+
+
+def _bilan(b: dict | None, entries: list[dict]) -> str:
+    """Le détail de l'étape « Je vérifie les espèces protégées » (statuts.bilan), en anglais, avec les noms anglais."""
+    b = b or {}
+    if not b.get("departement"):
+        return "walk outside mainland France: French protections and red lists do not apply there"
+    par_n = {e["n"]: e for e in entries}
+
+    def nom_(n):
+        s = par_n[n].get("statut") or {}
+        return f"{par_n[n]['fr']} ({s.get('tampon', '').lower()}{', to be confirmed' if s.get('si') else ''})"
+    a, t, i = (b.get(k, []) for k in ("alertes", "attention", "info"))
+    if not (a or t or i):
+        return "no protected or threatened species in this notebook"
+    morceaux = []
+    if a:
+        morceaux.append(f"{len(a)} to protect: " + ", ".join(nom_(n) for n in a))
+    if t:
+        morceaux.append(f"{len(t)} to handle with care: " + ", ".join(par_n[n]["fr"] for n in t))
+    if i:
+        morceaux.append(f"{len(i)} other{'s' * (len(i) > 1)} protected by law, like almost all of their group")
+    fin = f"; I blur the location of {_n(len(a), 'species', 'species')} in what is shared" if a else ""
+    return "; ".join(morceaux) + fin
+
+
 REGNES = {"une plante": "a plant", "un animal": "an animal", "un champignon": "a fungus"}
 CONSEILS = {"une photo plus proche, sous un autre angle (feuilles, revers des ailes)":
             "a closer photo, from another angle (leaves, underside of the wings)",
@@ -632,6 +822,8 @@ def traduire(c: dict, llm_spec: str = "none", cache_dir: str | pathlib.Path | No
             x["deja"] = _deja(e["deja"]) or T.texte(e["deja"], court=True)
         if e.get("meme_endroit"):
             x["meme_endroit"] = _meme_endroit(e["meme_endroit"], cl, T)
+        if e.get("statut"):  # l'alerte espèce protégée : refaite d'après les données, pas par le modèle
+            x["statut"] = statut(e["statut"])
         if e.get("image_credit"):
             x["image_credit"] = e["image_credit"].replace("Portrait peint d'après une photo de référence : ",
                                                           "Portrait painted from a reference photo: ")
@@ -642,7 +834,7 @@ def traduire(c: dict, llm_spec: str = "none", cache_dir: str | pathlib.Path | No
     for s in c.get("journal", []):
         x = dict(s)
         x["title"] = T.titre(s.get("title", ""))
-        x["detail"] = T.detail(s.get("detail", ""))
+        x["detail"] = _bilan(s["proteger"], entries) if "proteger" in s else T.detail(s.get("detail", ""))
         if s.get("tool"):
             x["tool"] = s["tool"] if s["tool"] in OUTILS else FIXES.get(s["tool"]) or T.texte(s["tool"], court=True)
         if s.get("bref"):
@@ -720,6 +912,19 @@ PAGE = {
     "Les surprises": "The surprises", "Aucune cette fois.": "None this time.", "pépite": "gem",
     "Aucune : tout était sur ma liste.": "None: everything was on my list.",
     "Pas croisées cette fois, à guetter la prochaine :": "Not met this time, to look out for next time:",
+    # les espèces à protéger (templates/statut.html.j2, proteger.html.j2) et leur tampon de couverture
+    "Les espèces à protéger": "The species to protect", "espèce à protéger": "species to protect",
+    "espèces à protéger": "species to protect", "si c’est bien elle": "if the ID is right", "À faire": "Do",
+    "À éviter": "Avoid", "À protéger": "To protect",
+    "ce que disent la loi et les listes rouges, là où tu as marché": "what the law and the red lists say, where you walked",
+    "Protégées aussi par la loi, comme presque toutes celles de leur groupe :":
+        "Also protected by law, like almost all of their group:",
+    "Statuts lus sur cet ordinateur, dans la Base de connaissance Statuts de l’INPN (version 18, 2025, Licence Ouverte) : "
+    "protections, listes rouges de France et de la région, espèces sensibles du SINP.":
+        "Statuses read on this computer, in the INPN Base de connaissance Statuts (version 18, 2025, Licence Ouverte): "
+        "protections, red lists of France and of the region, SINP sensitive species.",
+    "La position des espèces à protéger est floutée dans la copie à envoyer et dans l’export pour la science.":
+        "The location of the species to protect is blurred in the copy to send and in the export for science.",
     "Pari tenu": "Bet won", "Annoncée": "Announced", "Surprise": "Surprise", "photo": "photo", "enregistrement": "recording",
     "itinéraire": "route", "Le mot de ton carnet": "A word from your notebook",
     "Relevé des observations": "Record of observations", "espèces, dans l'ordre de la balade": "species, in the order of the walk",
