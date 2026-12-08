@@ -1,0 +1,51 @@
+{# « À protéger » : les espèces de la balade que la loi ou les listes rouges distinguent (carnet/statuts.py), et le
+   style des encadrés posés sur leurs planches (templates/statut.html.j2). #}
+{% set avec = c.entries|selectattr('statut')|list %}
+{% if avec and (not v or not v.meme) %}<style>
+.statut-info{font-family:"Fell",Georgia,serif;font-style:italic;font-size:15px;color:var(--sepia);margin:5px 0 0}
+.alerte{margin:8px 0 2px;padding:6px 12px 8px;border:2px solid rgba(163,51,61,.55);border-radius:14px 6px 12px 8px/8px 14px 6px 12px;
+  background:rgba(163,51,61,.045);font-size:17px;line-height:1.2}
+.alerte.attention{border-color:rgba(154,106,23,.5);background:rgba(154,106,23,.04)}
+.alerte summary{cursor:pointer;list-style:none;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px}
+.alerte summary::-webkit-details-marker{display:none}
+.alerte .tampon{--c:var(--red);transform:rotate(-2deg)} .alerte.attention .tampon{--c:var(--ochre)}
+.alerte .si,.alerte .pourquoi{font-family:"Fell",Georgia,serif;font-style:italic;font-size:14px;color:var(--ink-soft)}
+.alerte.attention:not([open]) .pourquoi:after{content:" ▾"}
+.alerte ul{margin:5px 0 0;padding-left:18px} .alerte li{margin:2px 0}
+.alerte .sens{list-style:none;padding:0} .alerte .sens li{margin:4px 0}
+.alerte .src{font-family:"Fell",Georgia,serif;font-style:italic;font-size:13px;color:var(--sepia)} .alerte .src a,.statut-info a{color:inherit}
+.alerte .conseils{display:grid;grid-template-columns:1fr 1fr;gap:4px 16px;margin-top:4px}
+.alerte h4{margin:4px 0 0;font-family:"Fell",Georgia,serif;font-size:13px;letter-spacing:.07em;text-transform:uppercase;font-weight:400}
+.alerte .faire h4{color:var(--green)} .alerte .eviter h4{color:var(--red)}
+.alerte .loi{margin:6px 0 0;font-family:"Fell",Georgia,serif;font-style:italic;font-size:13px;color:var(--ink-soft)}
+.stat.proteger{border-color:rgba(163,51,61,.6);color:var(--red)} .stat.proteger b{color:var(--red)}
+a.stat.proteger:hover,a.stat.proteger:focus-visible{background:rgba(163,51,61,.08)}
+.proteger ul.a-proteger{list-style:none;margin:10px 0 0;padding:0}
+.proteger li{padding:6px 0;border-bottom:1px dotted rgba(122,92,66,.3);font-size:22px}
+.proteger li .no{font-family:"Fell",Georgia,serif;font-size:14px;color:var(--sepia);margin-right:6px;text-decoration:none}
+.proteger li .tampon{margin-left:8px;--c:var(--red)} .proteger li.attention .tampon{--c:var(--ochre)}
+.proteger li .si{font-family:"Fell",Georgia,serif;font-style:italic;font-size:14px;color:var(--ink-soft)}
+.proteger li small{display:block;font-family:"Fell",Georgia,serif;font-style:italic;font-size:15px;color:var(--ink-soft)}
+.proteger .autres{margin:12px 0 0;font-size:20px;color:var(--ink-soft)}
+.proteger .source{font-family:"Fell",Georgia,serif;font-style:italic;font-size:14px;color:var(--ink-soft);margin:10px 0 0}
+@media (max-width:560px){.alerte .conseils{grid-template-columns:1fr}}
+@media print{
+  .alerte{font-size:9pt;padding:1.5mm 3mm 2mm;margin-top:1.5mm;break-inside:avoid} .alerte .tampon{font-size:7pt}
+  .alerte .si,.alerte .pourquoi,.alerte .src,.alerte .loi,.alerte h4{font-size:7.5pt} .statut-info{font-size:8.5pt;margin-top:1mm}
+  .alerte::details-content{content-visibility:visible;display:block}
+  .proteger{break-inside:avoid} .proteger li{font-size:12.5pt;padding:1mm 0} .proteger li small,.proteger .source{font-size:8.5pt}
+  .proteger .autres{font-size:11pt}
+}
+</style>{% endif %}
+{% set fortes = avec|rejectattr('statut.niveau', 'equalto', 'info')|list %}
+{% if fortes %}
+<section class="proteger" id="{{ pre }}proteger">
+  <h2>{{ _('À protéger') }} <small>{{ _('ce que disent la loi et les listes rouges, là où tu as marché') }}</small></h2>
+  <ul class="a-proteger">{% for e in fortes %}{% set b = 'span' if pdf else 'a' %}
+    <li class="{{ e.statut.niveau }}"><{{ b }} class="no"{% if not pdf %} href="#{{ pre }}planche-{{ e.n }}"{% endif %}>{{ _('n°') }} {{ e.n }}{% if not pdf %} ↑{% endif %}</{{ b }}><b>{{ e.fr }}</b><span class="tampon">{{ e.statut.tampon }}</span>{% if e.statut.si %} <span class="si">{{ _('si c’est bien elle') }}</span>{% endif %}<small>{{ e.statut.resume }}</small></li>{% endfor %}
+  </ul>
+  {% set autres = avec|selectattr('statut.niveau', 'equalto', 'info')|list %}
+  {% if autres %}<p class="autres">{{ _('Protégées aussi par la loi, comme presque toutes celles de leur groupe :') }} {{ autres|map(attribute='fr')|join(', ') }}.</p>{% endif %}
+  <p class="source">{{ _('Statuts lus sur cet ordinateur, dans la Base de connaissance Statuts de l’INPN (version 18, 2025, Licence Ouverte) : protections, listes rouges de France et de la région, espèces sensibles du SINP.') }}{% if c.proteger and c.proteger.alertes %} {{ _('La position des espèces à protéger est floutée dans la copie à envoyer et dans l’export pour la science.') }}{% endif %}</p>
+</section>
+{% endif %}

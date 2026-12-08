@@ -1,0 +1,11 @@
+{# Une espèce protégée ou menacée (carnet/statuts.py), sur sa planche : son tampon, ce que disent les textes officiels,
+   quoi faire, quoi éviter. data-sensible : sa position ne part pas dans la copie à envoyer (carnet/partage.py). #}
+{% set s = e.statut %}{% if s %}{% macro source(l) %}{% if l.source %} <span class="src">({% if l.url and not pdf %}<a href="{{ l.url }}" target="_blank" rel="noopener">{{ l.source }}</a>{% else %}{{ l.source }}{% endif %})</span>{% endif %}{% endmacro %}
+{% if s.niveau == 'info' %}<p class="statut-info">{{ s.info.texte }}{{ source(s.info) }}</p>
+{% else %}<details class="alerte {{ s.niveau }}"{% if s.sensible %} data-sensible="{{ e.n }}"{% endif %}{% if s.niveau == 'alerte' or pdf %} open{% endif %}>
+  <summary><span class="tampon">{{ s.tampon }}</span>{% if s.si %} <span class="si">{{ _('si c’est bien elle') }}</span>{% endif %}{% if s.niveau != 'alerte' %} <span class="pourquoi">{{ s.resume }}</span>{% endif %}</summary>
+  <ul class="sens">{% for l in s.sens %}<li>{{ l.texte }}{{ source(l) }}</li>{% endfor %}</ul>
+  <div class="conseils"><div class="faire"><h4>{{ _('À faire') }}</h4><ul>{% for x in s.faire %}<li>{{ x }}</li>{% endfor %}</ul></div>
+  <div class="eviter"><h4>{{ _('À éviter') }}</h4><ul>{% for x in s.eviter %}<li>{{ x }}</li>{% endfor %}</ul></div></div>
+  {% if s.loi %}<p class="loi">{{ s.loi }}</p>{% endif %}
+</details>{% endif %}{% endif %}
