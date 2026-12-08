@@ -218,12 +218,12 @@ What people ask before trying it: what stays on your computer, what hardware you
 | Outing sheet, before the walk (optional) | OpenStreetMap (Nominatim), iNaturalist | the name of the place you are going to, then its position, to learn what is seen there |
 | Phone app (optional) | GitHub Pages | the app's page, once; it then works without a network |
 
-With `--hors-ligne`, the notebook makes no request at all and uses its cache only. The phone sends the walk to the PC directly, over the home Wi-Fi, never through the internet; the PC's address and key travel in the QR code, after the `#`, which the browser sends to no server. The citizen-science export sends nothing: it prepares files, and you choose where to upload them.
+With `--hors-ligne`, the notebook makes no request at all and uses its cache only. The phone sends the walk to the PC directly, over the home Wi-Fi, never through the internet; the PC's address and key travel in the QR code, after the `#`, which the browser sends to no server. The citizen-science export sends nothing: it prepares files, and you choose where to upload them; for a protected or rare species, it rounds the position to a tenth of a degree in the Darwin Core archive and tells you to obscure the position on iNaturalist. The official lists of protected species (INPN, 366 KB) are in the repository: the alert makes no request.
 
 **Where is my data kept, and how do I erase everything?**
 
 - the notebook, its PDF and its files: in the folder given with `--sortie`; in the app, in `sortie/`, where the folders you drop are copied (`sortie/_envois/`);
-- what the agent remembers: your answers to its questions (`memoire.json`), your collection, your outing sheets, and the cache of maps, sheets and portraits, in `~/.cache/carnet-de-terrain/` (`--cache` picks another folder);
+- what the agent remembers: your answers to its questions (`memoire.json`), your collection (a thumbnail per species and per walk, and an excerpt of each song heard, about 100 KB per bird), your outing sheets, and the cache of maps, sheets and portraits, in `~/.cache/carnet-de-terrain/` (`--cache` picks another folder);
 - the models, in the Hugging Face and Ollama caches;
 - on the phone, walks stay in the app until you delete them (button under each walk).
 
@@ -231,7 +231,7 @@ Deleting these folders erases everything.
 
 **Can the app be reached from the network?** No. The PC app only listens on `127.0.0.1` and refuses any request coming from another site. The small server that receives the phone only opens when you click "Recevoir du téléphone", on the home network, and only accepts the phone that scanned its key.
 
-**If I send a notebook, what am I sharing?** What it shows: the watercolours (new images, without your photos' EXIF data), the song excerpts, the map of your route, the date, the times and the place names. So it tells where and when you walked: choose who you send it to. The copy prepared by "Envoyer à un ami" (`python -m carnet.partage`) also removes the link to your collection.
+**If I send a notebook, what am I sharing?** What it shows: the watercolours (new images, without your photos' EXIF data), the song excerpts, the map of your route, the date, the times and the place names. So it tells where and when you walked: choose who you send it to. The copy prepared by "Envoyer à un ami" (`python -m carnet.partage`) also removes the link to your collection and, for a [protected or rare species](#species-to-protect), everything that locates it: the time and place name on its plate ("location kept secret"), its marker on the map and the passages of the story, log and summary that name it. The route itself stays visible.
 
 ### Required hardware
 
@@ -256,9 +256,10 @@ Deleting these folders erases everything.
 | The notebook, without the voice | **2 min 49 s to 2 min 56 s** | **12 to 13 min** |
 | Reading aloud, on top | 2 min 17 s to 3 min 16 s | 11 min |
 | English version (`--anglais`), on top | 22 to 29 s | not measured on a real walk (47 s for a mini-walk of four species) |
+| The [walk's summary](#the-summary-of-the-walk-read-aloud) (three highlights), on top | not measured yet | 54 s for Ministral to pick the three highlights, 1 min 47 s for its voice (32 s of listening) |
 | Outing sheet, before the walk | not measured | 2 to 3 min |
 
-Step by step: [Timings on a real PC](#timings-on-a-real-pc). CPU-only figures were measured on the Fontainebleau walk.
+Step by step: [Timings on a real PC](#timings-on-a-real-pc). CPU-only figures were measured on the Fontainebleau walk (the summary's, on the Camargue walk).
 
 **And the first time?** Add the installation (about 4 minutes with `lancer-demo.bat` on the test PC) and the model download (17.8 GB with an NVIDIA card, 9 GB without): at 100 Mbit/s, about 25 minutes with an NVIDIA card. Then, once per area, the map tiles, sheets and portraits.
 

@@ -504,12 +504,12 @@ Ce qu'on se demande avant d'essayer : ce qui reste sur ta machine, le matériel 
 | Fiche de sortie, avant la balade (facultative) | OpenStreetMap (Nominatim), iNaturalist | le nom du lieu où tu vas, puis sa position, pour savoir ce qu'on y observe |
 | Appli du téléphone (facultative) | GitHub Pages | la page de l'appli, une fois ; elle marche ensuite sans réseau |
 
-Avec `--hors-ligne`, le carnet ne fait plus aucune requête et se contente du cache. Le téléphone envoie la balade au PC directement, par le Wi-Fi de la maison, jamais par internet ; l'adresse du PC et sa clé voyagent dans le QR code, après le `#`, que le navigateur n'envoie à aucun serveur. L'export vers les sciences participatives n'envoie rien : il prépare des fichiers, et c'est toi qui choisis où les déposer.
+Avec `--hors-ligne`, le carnet ne fait plus aucune requête et se contente du cache. Le téléphone envoie la balade au PC directement, par le Wi-Fi de la maison, jamais par internet ; l'adresse du PC et sa clé voyagent dans le QR code, après le `#`, que le navigateur n'envoie à aucun serveur. L'export vers les sciences participatives n'envoie rien : il prépare des fichiers, et c'est toi qui choisis où les déposer ; pour une espèce protégée ou rare, il arrondit la position au dixième de degré dans l'archive Darwin Core et te dit de masquer la position sur iNaturalist. Les listes officielles des espèces protégées (INPN, 366 Ko) sont dans le dépôt : l'alerte ne fait aucune requête.
 
 **Où sont gardées mes données, et comment tout effacer ?**
 
 - le carnet, son PDF et ses fichiers : dans le dossier choisi avec `--sortie` ; dans l'appli, dans `sortie/`, où les dossiers que tu glisses sont recopiés (`sortie/_envois/`) ;
-- ce que l'agent retient : tes réponses à ses questions (`memoire.json`), ta collection, tes fiches de sortie, et le cache des cartes, fiches et portraits, dans `~/.cache/carnet-de-terrain/` (`--cache` en choisit un autre) ;
+- ce que l'agent retient : tes réponses à ses questions (`memoire.json`), ta collection (une vignette par espèce et par balade, et un extrait de chaque chant entendu, environ 100 Ko par oiseau), tes fiches de sortie, et le cache des cartes, fiches et portraits, dans `~/.cache/carnet-de-terrain/` (`--cache` en choisit un autre) ;
 - les modèles, dans les caches de Hugging Face et d'Ollama ;
 - sur le téléphone, les balades restent dans l'appli jusqu'à ce que tu les effaces (bouton sous chaque balade).
 
@@ -517,7 +517,7 @@ Effacer ces dossiers efface tout.
 
 **L'appli est-elle visible depuis le réseau ?** Non. L'appli du PC n'écoute que sur `127.0.0.1` et refuse toute requête venue d'un autre site. Le petit serveur qui reçoit le téléphone ne s'ouvre que si tu cliques « Recevoir du téléphone », sur le réseau de la maison, et n'accepte que le téléphone qui a scanné sa clé.
 
-**Si j'envoie un carnet, qu'est-ce que je partage ?** Ce qu'il montre : les aquarelles (des images refaites, sans les données EXIF de tes photos), les extraits de chants, la carte de ton itinéraire, la date, les heures et les lieux-dits. Il dit donc où et quand tu as marché : choisis à qui tu l'envoies. La copie préparée par « Envoyer à un ami » (`python -m carnet.partage`) retire en plus le lien vers ta collection.
+**Si j'envoie un carnet, qu'est-ce que je partage ?** Ce qu'il montre : les aquarelles (des images refaites, sans les données EXIF de tes photos), les extraits de chants, la carte de ton itinéraire, la date, les heures et les lieux-dits. Il dit donc où et quand tu as marché : choisis à qui tu l'envoies. La copie préparée par « Envoyer à un ami » (`python -m carnet.partage`) retire en plus le lien vers ta collection et, pour une [espèce protégée ou rare](#les-espèces-à-protéger), tout ce qui la situe : l'heure et le lieu-dit de sa planche (« lieu gardé secret »), son repère sur la carte et les passages du récit, du journal et du bilan qui la nomment. L'itinéraire, lui, reste visible.
 
 ### Matériel requis
 
@@ -542,9 +542,10 @@ Effacer ces dossiers efface tout.
 | Le carnet, sans la voix | **2 min 49 s à 2 min 56 s** | **12 à 13 min** |
 | La lecture à voix haute, en plus | 2 min 17 s à 3 min 16 s | 11 min |
 | La version anglaise (`--anglais`), en plus | 22 à 29 s | pas mesuré sur une vraie balade (47 s pour une mini-balade de quatre espèces) |
+| Le [bilan de la balade](#le-bilan-de-la-balade-lu-à-voix-haute), en plus | pas encore mesuré | 54 s pour le choix des trois moments forts par Ministral, 1 min 47 s pour sa voix (32 s d'écoute) |
 | La fiche de sortie, avant la balade | pas mesuré | 2 à 3 min |
 
-Le détail, étape par étape : [Temps mesurés sur un vrai PC](#temps-mesurés-sur-un-vrai-pc). Sur le processeur seul, les mesures ont été faites sur la balade de Fontainebleau.
+Le détail, étape par étape : [Temps mesurés sur un vrai PC](#temps-mesurés-sur-un-vrai-pc). Sur le processeur seul, les mesures ont été faites sur la balade de Fontainebleau (celles du bilan, sur celle de Camargue).
 
 **Et la première fois ?** Compte en plus l'installation (environ 4 minutes avec `lancer-demo.bat` sur le PC de test) et le téléchargement des modèles (17,8 Go avec une carte NVIDIA, 9 Go sans) : à 100 Mbit/s, environ 25 minutes avec une carte NVIDIA. Puis, une fois par région, les tuiles de carte, les fiches et les portraits.
 
