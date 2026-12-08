@@ -1,0 +1,62 @@
+{# Réécouter les chants enregistrés depuis « Ma collection » et la page des deux saisons : un bouton ▶ par extrait
+   (data-src, en data: URI : la page reste un seul fichier), un seul chant à la fois, et « à la suite » pour tout un groupe. #}
+<style>
+.ecoute{--p:0;flex:none;width:44px;height:44px;border-radius:50%;border:2px solid var(--blue);padding:0;cursor:pointer;
+  font:inherit;font-size:17px;line-height:1;color:var(--blue);display:inline-flex;align-items:center;justify-content:center;
+  background:conic-gradient(rgba(47,93,138,.3) calc(var(--p) * 1turn),rgba(251,246,234,.92) 0)}
+.ecoute:hover{background:conic-gradient(rgba(47,93,138,.3) calc(var(--p) * 1turn),rgba(232,238,244,.95) 0)}
+.ecoute:focus-visible,.a-la-suite:focus-visible{outline:2px dashed var(--blue);outline-offset:3px}
+.art .ecoute{position:absolute;left:4px;bottom:4px;z-index:2}
+.ecoute.petit{width:30px;height:30px;font-size:12px;border-width:1.6px;vertical-align:-8px;margin-right:4px}
+.chante .art img{animation:chante 1.4s ease-in-out infinite alternate}
+@keyframes chante{to{transform:scale(1.035)}}
+@media (prefers-reduced-motion:reduce){.chante .art img{animation:none}}
+.a-la-suite{font:inherit;font-size:22px;font-weight:700;color:var(--blue);background:rgba(251,246,234,.7);cursor:pointer;margin-left:6px;
+  border:2px solid var(--blue);border-radius:16px 22px 14px 20px/20px 14px 22px 16px;padding:0 14px;align-self:center}
+.a-la-suite:hover{background:rgba(47,93,138,.1)}
+.chant-de{display:block}
+@media print{.ecoute,.a-la-suite{display:none}}
+</style>
+<script>
+(function(){
+  var joue=null, suite=null, doux=matchMedia('(prefers-reduced-motion: no-preference)');
+  function etat(b, oui){
+    b.textContent=oui?'❚❚':'▶';
+    b.setAttribute('aria-label', (oui?'Arrêter le chant de ':'Écouter le chant de ')+b.dataset.nom);
+    var sp=b.closest('.sp,figure'); if(sp) sp.classList.toggle('chante', oui);
+    if(!oui) b.style.setProperty('--p', 0);
+  }
+  function arrete(){ if(joue){ var b=joue; joue=null; b.audio.pause(); b.audio.currentTime=0; etat(b, false); } }
+  function joue_(b, ensuite){
+    arrete();
+    if(!b.audio){
+      b.audio=new Audio(b.dataset.src);
+      b.audio.addEventListener('ended',function(){ if(joue!==b) return; joue=null; etat(b, false); if(b.ensuite) b.ensuite(); });
+    }
+    b.ensuite=ensuite; joue=b; etat(b, true); b.audio.play();
+    (function tic(){ if(joue!==b) return; var a=b.audio; if(a.duration) b.style.setProperty('--p', a.currentTime/a.duration); requestAnimationFrame(tic); })();
+  }
+  function finSuite(){ if(suite){ var s=suite; suite=null; s.textContent=s.dataset.texte; s.setAttribute('aria-pressed','false'); } }
+  document.querySelectorAll('.ecoute').forEach(function(b){
+    b.addEventListener('click',function(){ finSuite(); if(joue===b) arrete(); else joue_(b); });
+  });
+  // tous les chants d'un groupe, l'un après l'autre, chaque espèce montrée pendant qu'elle chante
+  document.querySelectorAll('.a-la-suite').forEach(function(s){
+    s.dataset.texte=s.textContent;
+    s.addEventListener('click',function(){
+      if(suite===s){ finSuite(); arrete(); return; }
+      finSuite(); arrete();
+      var liste=[].slice.call(document.querySelectorAll(s.dataset.cible+' .ecoute')), k=0;
+      if(!liste.length) return;
+      suite=s; s.textContent='■ Arrêter'; s.setAttribute('aria-pressed','true');
+      (function suivant(){
+        if(suite!==s) return;
+        if(k>=liste.length) return finSuite();
+        var b=liste[k++];
+        (b.closest('.sp,figure')||b).scrollIntoView({behavior:doux.matches?'smooth':'auto', block:'center'});
+        joue_(b, function(){ setTimeout(suivant, 700); });
+      })();
+    });
+  });
+})();
+</script>

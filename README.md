@@ -188,7 +188,7 @@ Après chaque carnet, l'agent range la balade dans ta collection et la compare �
 
 - une espèce rencontrée pour la première fois porte le tampon **« Première fois ! »** ; un oiseau déjà vu mais jamais enregistré, **« Premier chant »** ; déjà entendu mais jamais photographié, **« Première photo »** ;
 - les autres disent depuis quand elles sont là : « Dans ta collection depuis le 18 mai 2023 (Forêt de Fontainebleau) · 2e rencontre » ;
-- la couverture compte les premières fois, et ce chiffre ouvre la page **Ma collection** (`ma-collection.html`, à côté du carnet) : tes balades, puis toutes tes espèces par groupe, avec leur aquarelle, la date et le lieu de la première rencontre, et le nombre de balades où tu les as croisées.
+- la couverture compte les premières fois, et ce chiffre ouvre la page **Ma collection** (`ma-collection.html`, à côté du carnet) : tes balades, puis toutes tes espèces par groupe, avec leur aquarelle, la date et le lieu de la première rencontre, et le nombre de balades où tu les as croisées. Chaque oiseau entendu y garde l'extrait de son chant, celui que fait entendre le carnet : ▶ sur sa vignette pour le réécouter (le plus récent, si tu l'as enregistré à plusieurs balades), ou un bouton « les chants à la suite » pour tout le groupe, chaque oiseau montré pendant qu'il chante.
 
 Avec les trois démos faites dans l'ordre, le carnet de Camargue compte 18 premières fois et une retrouvaille : le rossignol philomèle, déjà entendu à Fontainebleau ; celui du Néouvielle en compte 14, et la collection atteint 44 espèces en trois balades. Voir [la collection des trois balades](https://swinn37.github.io/AACC_Carnet-de-terrain/exemple/pc-rtx5080/ma-collection.html).
 
@@ -198,7 +198,7 @@ Les règles du jeu :
 - une balade relancée remplace la précédente, rien n'est compté deux fois ; un ancien nom (*Sylvia melanocephala* chez BirdNET) est ramené au nom actuel (*Curruca melanocephala*) ;
 - le premier carnet ne tamponne pas chaque planche : sa couverture dit seulement combien d'espèces ouvrent ta collection.
 
-La collection vit dans `~/.cache/carnet-de-terrain/collection/` (un fichier `collection.json` et une vignette par espèce et par balade) et ne quitte pas la machine ; `--collection <dossier>` en choisit un autre, et pour tout oublier, il suffit d'effacer ce dossier. `python -m carnet.collection --sortie ma-collection.html` refait la page à tout moment. Depuis un autre programme, `carnet.collection.resume()` renvoie toute la collection (prête pour JSON) et `carnet.collection.page()` écrit la page. `tests/test_collection.py` vérifie tout cela sans aucun modèle.
+La collection vit dans `~/.cache/carnet-de-terrain/collection/` (un fichier `collection.json`, une vignette par espèce et par balade, et l'extrait de chaque chant enregistré, quelques secondes en MP3, dans `chants/`) et ne quitte pas la machine ; `--collection <dossier>` en choisit un autre, et pour tout oublier, il suffit d'effacer ce dossier. `python -m carnet.collection --sortie ma-collection.html` refait la page à tout moment. Depuis un autre programme, `carnet.collection.resume()` renvoie toute la collection (prête pour JSON) et `carnet.collection.page()` écrit la page. `tests/test_collection.py` vérifie tout cela sans aucun modèle.
 
 ## Le même sentier, d'une saison à l'autre
 
@@ -207,7 +207,7 @@ Retourne sur un sentier déjà parcouru, à une autre saison : l'agent s'en aper
 Il écrit alors, à côté du carnet, la page **`saisons.html`**, qui met les deux balades face à face :
 
 - **les deux chemins** sur une même carte aquarelle, chacun de sa couleur, avec les endroits revus numérotés ;
-- **au même endroit** : les observations faites à moins de 350 m l'une de l'autre, une de chaque saison, côte à côte ;
+- **au même endroit** : les observations faites à moins de 350 m l'une de l'autre, une de chaque saison, côte à côte ; ici comme plus bas, chaque oiseau entendu se réécoute d'un clic (▶), et le pic noir, entendu aux deux saisons, en mai comme en octobre ;
 - **ce que la saison a changé** : les espèces sûres ou probables de chaque balade, par groupe (oiseaux, plantes, champignons...) ;
 - **seulement en mai, seulement en octobre, aux deux saisons** : chaque espèce absente de l'autre balade reçoit son explication, tirée des observations mois par mois de la liste des espèces de France. Par exemple : « Hors saison en octobre : 0,5 % de ses observations en France sont faites en octobre, 55 % en mai » pour l'ancolie commune. *Hors saison*, c'est moins de 2 % des observations de l'année dans le mois de l'autre balade, et au moins quatre fois moins que le mois où l'espèce a été vue ; *plus rare*, deux fois moins ; sinon elle est *toujours là*, mais pas dans ce carnet ;
 - un court récit, écrit par Ministral 3 à partir de ces seuls chiffres et passé au même garde-fou que le carnet : une phrase qui cite un nombre absent des faits est retirée.

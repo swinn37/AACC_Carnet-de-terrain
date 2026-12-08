@@ -45,7 +45,7 @@ h3{font-size:34px;margin:30px 0 8px;color:var(--sepia)}
 .balade a:hover,.balade a:focus-visible{border-bottom-style:solid}
 .especes{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:22px 26px}
 .sp{position:relative;padding:4px 2px 8px}
-.sp .art{aspect-ratio:4/3;display:flex;align-items:center;justify-content:center}
+.sp .art{position:relative;aspect-ratio:4/3;display:flex;align-items:center;justify-content:center}
 .sp .art img{width:100%;height:100%;object-fit:contain;mix-blend-mode:multiply}
 .sp .art.son img{height:62%}
 .sp .art .vide{font-size:56px;color:rgba(122,92,66,.35)}
@@ -108,16 +108,17 @@ footer{margin-top:44px;font-family:"Fell",Georgia,serif;font-size:13px;color:#8a
 <section>
   <h2>Mes espèces <small>par groupe, la première rencontre de chacune</small></h2>
   {% for nom, especes in groupes.items() %}
-  <h3>{{ nom }} <small>{{ especes|length }}</small></h3>
-  <div class="especes">
+  {% set chants = especes|selectattr('chant_uri')|list|length %}
+  <h3>{{ nom }} <small>{{ especes|length }}</small>{% if chants > 1 %} <button type="button" class="a-la-suite" data-cible="#groupe-{{ loop.index }}" aria-pressed="false">▶ {{ 'leurs' if chants == especes|length else 'les' }} {{ chants }} chants à la suite</button>{% endif %}</h3>
+  <div class="especes" id="groupe-{{ loop.index }}">
     {% for s in especes %}
     <article class="sp">
       {% if s.n_balades > 1 %}<span class="fois" title="vue lors de {{ s.n_balades }} balades">×{{ s.n_balades }}</span>{% endif %}
-      <div class="art{% if not s.aquarelle %} son{% endif %}">{% if s.image_uri %}<img src="{{ s.image_uri }}" alt="{{ 'Aquarelle' if s.aquarelle else 'Sonogramme' }} : {{ s.fr }}">{% else %}<span class="vide">?</span>{% endif %}</div>
+      <div class="art{% if not s.aquarelle %} son{% endif %}">{% if s.image_uri %}<img src="{{ s.image_uri }}" alt="{{ 'Aquarelle' if s.aquarelle else 'Sonogramme' }} : {{ s.fr }}">{% else %}<span class="vide">?</span>{% endif %}{% if s.chant_uri %}<button type="button" class="ecoute" data-src="{{ s.chant_uri }}" data-nom="{{ s.fr }}" aria-label="Écouter le chant de {{ s.fr }}" title="Le chant enregistré le {{ s.chant_de.date }}{% if s.chant_de.lieu %} ({{ s.chant_de.lieu }}){% endif %}">▶</button>{% endif %}</div>
       <div class="name">{{ s.fr }}</div>
       <div class="latin">{{ s.sci }}</div>
       <div class="marks">{% if s.vu %}<span><i style="border-color:var(--green)"></i>vue</span>{% endif %}{% if s.entendu %}<span><i style="border-color:var(--blue)"></i>entendue</span>{% endif %}{% if s.certitude != 'sûr' %}<span class="probable">probable</span>{% endif %}</div>
-      <div class="quand">1<sup>re</sup> fois le {{ s.premiere.date }}, {{ s.premiere.heure }}{% if s.premiere.lieu_dit %}, {{ s.premiere.lieu_dit }}{% endif %}{% if s.premiere.lieu %} ({{ s.premiere.lieu }}){% endif %}{% if s.n_balades > 1 %}<br>Dernière fois le {{ s.derniere.date }}{% if s.derniere.lieu %} ({{ s.derniere.lieu }}){% endif %}{% endif %}</div>
+      <div class="quand">1<sup>re</sup> fois le {{ s.premiere.date }}, {{ s.premiere.heure }}{% if s.premiere.lieu_dit %}, {{ s.premiere.lieu_dit }}{% endif %}{% if s.premiere.lieu %} ({{ s.premiere.lieu }}){% endif %}{% if s.n_balades > 1 %}<br>Dernière fois le {{ s.derniere.date }}{% if s.derniere.lieu %} ({{ s.derniere.lieu }}){% endif %}{% if s.chant_uri %}<span class="chant-de">Chant enregistré le {{ s.chant_de.date }}</span>{% endif %}{% endif %}</div>
     </article>
     {% endfor %}
   </div>
@@ -130,9 +131,10 @@ footer{margin-top:44px;font-family:"Fell",Georgia,serif;font-size:13px;color:#8a
 {% endif %}
 
 <footer>
-  Ta collection est rangée sur ton ordinateur, dans un fichier (collection.json) et une vignette par espèce : rien n'est envoyé nulle part.
+  Ta collection est rangée sur ton ordinateur, dans un fichier (collection.json), une vignette par espèce et l'extrait de chaque chant enregistré : rien n'est envoyé nulle part.
   Une espèce y entre quand elle est « sûre » ou « probable » ; une balade relancée remplace la précédente, rien n'est compté deux fois.
 </footer>
 </main>
+{% if r.totaux.chants %}{% include "_ecoute.html.j2" %}{% endif %}
 </body>
 </html>

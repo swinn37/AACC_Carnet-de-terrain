@@ -59,7 +59,7 @@ h2:after{content:"";flex:1;border-bottom:1.5px dashed rgba(122,92,66,.45);transf
   font-family:"Caveat",cursive;font-weight:700;font-size:22px;color:#4a3a2c;flex:none}
 .duo{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:8px}
 .duo figure{margin:0}
-.duo .art{aspect-ratio:4/3;display:flex;align-items:center;justify-content:center}
+.duo .art{position:relative;aspect-ratio:4/3;display:flex;align-items:center;justify-content:center}
 .duo .art img{width:100%;height:100%;object-fit:contain;mix-blend-mode:multiply}
 .duo .art.son img{height:62%}
 .quand{display:inline-block;font-size:19px;font-weight:700;padding:0 9px;border-radius:10px 13px 9px 12px;border:1.8px solid}
@@ -80,7 +80,7 @@ h2:after{content:"";flex:1;border-bottom:1.5px dashed rgba(122,92,66,.45);transf
 .constat{max-width:820px;margin:16px 0 0;font-size:24px}
 .especes{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:22px 26px;margin-top:14px}
 .sp{position:relative;padding:4px 2px 8px}
-.sp .art{aspect-ratio:4/3;display:flex;align-items:center;justify-content:center}
+.sp .art{position:relative;aspect-ratio:4/3;display:flex;align-items:center;justify-content:center}
 .sp .art img{width:100%;height:100%;object-fit:contain;mix-blend-mode:multiply}
 .sp .art.son img{height:62%}
 .sp .art .vide{font-size:56px;color:rgba(122,92,66,.35)}
@@ -140,9 +140,9 @@ footer a{color:var(--green)}
     <article class="paire" style="--r:{{ '-0.5deg' if loop.index is odd else '0.4deg' }}">
       <div class="ou"><span class="num">{{ p.i }}</span><span>{{ p.lieu or 'Sur le sentier' }}{% if p.m >= 50 %} · à {{ p.m }} m l'une de l'autre{% else %} · au même pas{% endif %}</span></div>
       <div class="duo">
-        {% for cote, o, img in (('a', p.a, p.image_a), ('b', p.b, p.image_b)) %}
+        {% for cote, o, img, son in (('a', p.a, p.image_a, p.chant_a), ('b', p.b, p.image_b, p.chant_b)) %}
         <figure>
-          <div class="art{% if not o.aquarelle %} son{% endif %}">{% if img %}<img src="{{ img }}" alt="{{ o.fr }}">{% endif %}</div>
+          <div class="art{% if not o.aquarelle %} son{% endif %}">{% if img %}<img src="{{ img }}" alt="{{ o.fr }}">{% endif %}{% if son %}<button type="button" class="ecoute" data-src="{{ son }}" data-nom="{{ o.fr }}" aria-label="Écouter le chant de {{ o.fr }}">▶</button>{% endif %}</div>
           <figcaption><span class="quand {{ cote }}">{{ (a if cote == 'a' else b).mois }}, {{ o.time }}</span>
             <div class="nom">{{ o.fr }}</div><div class="latin">{{ o.sci }}{% if o.rang != 'espèce' %} ({{ o.rang }}){% endif %} · {{ 'vu' if 'photo' in o.kind else 'entendu' }}</div></figcaption>
         </figure>
@@ -180,7 +180,7 @@ footer a{color:var(--green)}
   <div class="especes">
   {% for o in liste %}
     <article class="sp">
-      <div class="art{% if not o.aquarelle %} son{% endif %}">{% if o.image_uri %}<img src="{{ o.image_uri }}" alt="{{ o.fr }}">{% else %}<span class="vide">?</span>{% endif %}</div>
+      <div class="art{% if not o.aquarelle %} son{% endif %}">{% if o.image_uri %}<img src="{{ o.image_uri }}" alt="{{ o.fr }}">{% else %}<span class="vide">?</span>{% endif %}{% if o.chant_uri %}<button type="button" class="ecoute" data-src="{{ o.chant_uri }}" data-nom="{{ o.fr }}" aria-label="Écouter le chant de {{ o.fr }}">▶</button>{% endif %}</div>
       <div class="name">{{ o.fr }}</div>
       <div class="latin">{{ o.sci }}{% if o.rang != 'espèce' %} ({{ o.rang }}){% endif %} · {{ 'vu' if 'photo' in o.kind else 'entendu' }} à {{ o.time }}</div>
       {% if o.saison %}<span class="etiquette {{ {'hors saison': 'hors', 'plus rare': 'rare'}.get(o.saison, 'la') }}">{{ o.saison }} en {{ la.mois }}</span>
@@ -200,7 +200,7 @@ footer a{color:var(--green)}
       <div class="art">{% if c.image_a %}<img src="{{ c.image_a }}" alt="{{ c.fr }}, {{ a.mois }}">{% endif %}{% if c.image_b %}<img src="{{ c.image_b }}" alt="{{ c.fr }}, {{ b.mois }}">{% endif %}</div>
       <div class="name">{{ c.fr }}</div>
       <div class="latin">{{ c.sci }}</div>
-      <div class="phrase"><span class="qui-a">{{ a.mois }}, {{ c.a.time }}</span> · <span class="qui-b">{{ b.mois }}, {{ c.b.time }}</span></div>
+      <div class="phrase">{% if c.chant_a %}<button type="button" class="ecoute petit" data-src="{{ c.chant_a }}" data-nom="{{ c.fr }}, {{ a.mois }}" aria-label="Écouter le chant de {{ c.fr }}, {{ a.mois }}">▶</button>{% endif %}<span class="qui-a">{{ a.mois }}, {{ c.a.time }}</span> · {% if c.chant_b %}<button type="button" class="ecoute petit" data-src="{{ c.chant_b }}" data-nom="{{ c.fr }}, {{ b.mois }}" aria-label="Écouter le chant de {{ c.fr }}, {{ b.mois }}">▶</button>{% endif %}<span class="qui-b">{{ b.mois }}, {{ c.b.time }}</span></div>
     </article>
   {% endfor %}
   </div>
@@ -217,5 +217,6 @@ footer a{color:var(--green)}
   Rien n'est envoyé nulle part.
 </footer>
 </main>
+{% include "_ecoute.html.j2" %}
 </body>
 </html>
