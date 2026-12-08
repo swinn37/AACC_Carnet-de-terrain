@@ -89,7 +89,7 @@ CETTE_ESPECE = re.compile(r"^(?:ce|cet|cette)\s+(?:espèce|oiseau|passereau|plan
 # un pronom ou un renvoi au milieu de la phrase : sans le nom de l'espèce, on ne sait plus de qui elle parle
 PRONOM = re.compile(r"\b(?:il|elle|ils|elles|celui-ci|celle-ci|ceux-ci|celles-ci|ce dernier|cette dernière|ces derniers|"
                     r"ces dernières)\b", re.I)
-RENVOI = re.compile(r"ci-dessus|ci-dessous|\bvoir\b|plus tard|cette époque|même époque|\bcf\b|^cet article|^pour les articles|"
+RENVOI = re.compile(r"ci-dessus|ci-dessous|\bvoir\b|plus tard|cette époque|même époque|\bcf\b|que le type\b|^cet article|^pour les articles|"
                     r"^ne pas confondre", re.I)
 
 # « Il se nourrit... », « Son chant... » : c'est l'espèce si la phrase d'avant en parlait (pas « Il l'émet »)
@@ -356,7 +356,7 @@ def fidele(redite: str, source: str, noms: list[str]) -> str:
         debut = False
     connus_r = radicaux(source) | radicaux(" ".join(noms)) | {radical(m) for m in GENERIQUES}
     nouveaux = radicaux(redite) - connus_r
-    if len(nouveaux) > 1:
+    if nouveaux:  # le modèle n'a le droit que de nommer l'espèce : pas un mot plein de plus (« le type » -> « le cèpe »)
         return "des mots absents de la source (" + ", ".join(sorted(nouveaux)[:3]) + ")"
     return ""
 

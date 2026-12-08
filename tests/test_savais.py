@@ -129,6 +129,9 @@ def test_verification_mot_a_mot():
     assert savais.fidele("Le rouge-gorge chante toute l'année sauf en été, pour séduire les femelles des jardins.", src,
                          noms).startswith("des mots absents de la source")
     assert savais.fidele("Le rouge-gorge chante trois mois sauf en été.", src, noms) == "un nombre absent de la source"
+    # un seul mot changé suffit à refuser (« aussi bon que le type » devenu « aussi bon que le cèpe »)
+    assert savais.fidele("Le rouge-gorge chante toute l'année sauf en hiver.", src, noms) == \
+        "des mots absents de la source (hiver)"
 
 
 def test_anecdote_redite_et_relue():

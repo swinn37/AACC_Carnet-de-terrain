@@ -4,11 +4,13 @@ Modèle : ministral-3:8b ; articles : Wikipédia FR (CC BY-SA), lus une fois pui
 
 | Issue | Espèces |
 |---|---|
-| recopiée par le modèle, relue | 13 |
-| recopie refusée : la phrase de l'article citée | 45 |
+| recopiée par le modèle, relue | 9 |
+| recopie refusée : la phrase de l'article citée | 48 |
 | citée telle quelle (sans modèle) | 0 |
-| pas d'anecdote sûre | 8 |
+| pas d'anecdote sûre | 9 |
 | pas d'article | 1 |
+
+Temps mesuré lors d'un passage sans cache, sur un processeur 4 cœurs sans carte graphique (articles déjà téléchargés) : 12 s par espèce en moyenne.
 
 ### Sceau-de-Salomon odorant (*Polygonatum odoratum*) · fontainebleau
 
@@ -16,7 +18,7 @@ Modèle : ministral-3:8b ; articles : Wikipédia FR (CC BY-SA), lus une fois pui
 
 > François Couplan la classe parmi les plantes toxiques.
 
-Recopie du modèle, refusée (ma relecture y voit un ajout ("Le Sceau-de-Salomon odorant" (nom de l'espèce explicitement mentionné, alors que la source ne le précise pas))) :
+Recopie du modèle, refusée (des mots absents de la source (range)) :
 
 > ~~Le Sceau-de-Salomon odorant, François Couplan le range parmi les plantes toxiques.~~
 
@@ -148,7 +150,7 @@ Phrase de l'article : « Olivier Messiaen a consacré à cet oiseau une pièce, 
 
 > Ode à un rossignol est un poème où John Keats se fond dans le chant du rossignol et l'émotion qu'il procure, meurt en lui puis comprend l'éternité de ce chant sans jamais pouvoir l'atteindre.
 
-Recopie du modèle, refusée (ma relecture y voit un ajout ("Le Rossignol philomèle inspire" (généralisation implicite, car A parle d'un poème spécifique, "Ode à un…)) :
+Recopie du modèle, refusée (des mots absents de la source (inspi)) :
 
 > ~~Le Rossignol philomèle inspire John Keats à un poème où il se fond dans son chant, meurt d’émotion, puis comprend l’éternité de ce chant sans jamais pouvoir l’atteindre.~~
 
@@ -156,9 +158,15 @@ Phrase de l'article : « Ode à un rossignol est un poème où John Keats se fon
 
 ### Hespérie de l’Ormière (*Pyrgus malvae*) · fontainebleau
 
-**recopiée par le modèle, relue** — [Écologie et distribution](https://fr.wikipedia.org/wiki/Pyrgus_malvae#Écologie_et_distribution)
+**recopie refusée : la phrase de l'article citée** — [Écologie et distribution](https://fr.wikipedia.org/wiki/Pyrgus_malvae#Écologie_et_distribution)
 
-> Pyrgus malvae se rencontre dans une grande partie de l'Europe (sauf l'Irlande, le nord de l'Angleterre et de la Scandinavie) et en Asie, du Moyen-Orient à la Mongolie et au Japon.
+> Pyrgus malvae est présente dans une grande partie de l'Europe (sauf l'Irlande, le nord de l'Angleterre et de la Scandinavie) et en Asie, du Moyen-Orient à la Mongolie et au Japon.
+
+Recopie du modèle, refusée (des mots absents de la source (renco)) :
+
+> ~~Pyrgus malvae se rencontre dans une grande partie de l'Europe (sauf l'Irlande, le nord de l'Angleterre et de la Scandinavie) et en Asie, du Moyen-Orient à la Mongolie.~~
+
+Phrase de l'article : « Pyrgus malvae est présente dans une grande partie de l'Europe (sauf l'Irlande, le nord de l'Angleterre et de la Scandinavie) et en Asie, du Moyen-Orient à la Mongolie et au Japon. »
 
 ### Muscari à toupet (*Muscari comosum*) · fontainebleau
 
@@ -190,7 +198,7 @@ Phrase de l'article : « La Bergeronnette printanière a l'habitude de trottiner
 
 > Il pond ses œufs a même le sol, dans un nid sommaire.
 
-Recopie du modèle, refusée (ma relecture y voit un ajout (Ajout d'une précision superflue ("sans même un abri") qui n'est pas dans A)) :
+Recopie du modèle, refusée (des mots absents de la source (abri)) :
 
 > ~~Le Goéland railleur pond ses œufs à même le sol, dans un nid sommaire, sans même un abri.~~
 
@@ -204,7 +212,7 @@ Phrase de l'article : « Il pond ses œufs a même le sol, dans un nid sommaire.
 
 Recopie du modèle, refusée (une réserve de la source a disparu (souvent)) :
 
-> ~~La Sterne naine plonge avec une telle légèreté après ses petits vols sur place, qu’on dirait qu’elle danse avant de pêcher, près du bord de l’eau.~~
+> ~~La Sterne naine plonge avec une telle légèreté après ses petits vols sur place, qu’on dirait qu’elle danse avant de pêcher, comme si elle jouait à attraper l’eau.~~
 
 Phrase de l'article : « Pêche en plongeant vivement mais avec légèreté, après une succession de brefs vols sur place, souvent près du bord. »
 
@@ -214,7 +222,7 @@ Phrase de l'article : « Pêche en plongeant vivement mais avec légèreté, apr
 
 > Le douzième jour du mois de vendémiaire du calendrier républicain ou révolutionnaire français porte le nom de l'immortelle.
 
-Recopie du modèle, refusée (ma relecture y voit un ajout ("L'immortelle commune" (précision de l'espèce, non présente dans A))) :
+Recopie du modèle, refusée (des mots absents de la source (donne)) :
 
 > ~~L'immortelle commune a donné son nom au douzième jour du mois de vendémiaire sous le calendrier révolutionnaire.~~
 
@@ -254,9 +262,15 @@ Phrase de l'article : « L'épithète spécifique juncidis vient du latin juncus
 
 ### Cochevis huppé (*Galerida cristata*) · camargue
 
-**recopiée par le modèle, relue** — [Prédation](https://fr.wikipedia.org/wiki/Galerida_cristata#Prédation)
+**recopie refusée : la phrase de l'article citée** — [Prédation](https://fr.wikipedia.org/wiki/Galerida_cristata#Prédation)
 
-> Le cochevis huppé peut être la proie de plusieurs rapaces, y compris l’aigle royal.
+> Le cochevis huppé peut être la proie de plusieurs rapaces, incluant l'aigle royal.
+
+Recopie du modèle, refusée (ma relecture y voit un ajout (Ajout explicite de "dont" pour préciser la liste (même si l'idée était déjà sous-entendue par "incluant")…)) :
+
+> ~~Le cochevis huppé peut être la proie de plusieurs rapaces, dont l’aigle royal.~~
+
+Phrase de l'article : « Le cochevis huppé peut être la proie de plusieurs rapaces, incluant l'aigle royal. »
 
 ### Échasse blanche (*Himantopus himantopus*) · camargue
 
@@ -264,9 +278,9 @@ Phrase de l'article : « L'épithète spécifique juncidis vient du latin juncus
 
 > Le nid est un creux dans la vase ou le sable, souvent sur des îlots, en eau peu profonde.
 
-Recopie du modèle, refusée (des mots absents de la source (const, defia, inond)) :
+Recopie du modèle, refusée (des mots absents de la source (const, defia, flots)) :
 
-> ~~L’Échasse blanche construit son nid dans un creux de vase ou de sable, souvent sur des îlots en eau peu profonde, comme si elle défiait les inondations.~~
+> ~~L’Échasse blanche construit son nid dans un creux de vase ou de sable, souvent sur des îlots en eau peu profonde, comme si elle défiait les flots.~~
 
 Phrase de l'article : « Le nid est un creux dans la vase ou le sable, souvent sur des îlots, en eau peu profonde. »
 
@@ -276,17 +290,23 @@ Phrase de l'article : « Le nid est un creux dans la vase ou le sable, souvent s
 
 > Les plus chétifs de ses nourriciers en viennent à se percher sur son dos pour le nourrir plus à l'aise.
 
-Recopie du modèle, refusée (trop longue) :
+Recopie du modèle, refusée (des mots absents de la source (facil, victi)) :
 
-> ~~Le Coucou gris peut ainsi tromper ses victimes, qui connaissent spontanément le compte d'œufs de leur couvée, grâce à une aire de peau sensible et dénudée qu'elles ont alors sous le ventre, la plaque incubatrice.~~
+> ~~Le Coucou gris se fait nourrir par ses victimes, qui se perchent sur son dos pour le nourrir plus facilement.~~
 
 Phrase de l'article : « Les plus chétifs de ses nourriciers en viennent à se percher sur son dos pour le nourrir plus à l'aise. »
 
 ### Fauvette des jardins (*Sylvia borin*) · camargue
 
-**recopiée par le modèle, relue** — [Dans l'art](https://fr.wikipedia.org/wiki/Sylvia_borin#Dans_l'art)
+**recopie refusée : la phrase de l'article citée** — [Dans l'art](https://fr.wikipedia.org/wiki/Sylvia_borin#Dans_l'art)
 
-> Olivier Messiaen a consacré une pièce à la Fauvette des jardins, La Fauvette des jardins.
+> Olivier Messiaen a consacré une pièce à cet oiseau, La Fauvette des jardins.
+
+Recopie du modèle, refusée (des mots absents de la source (chant, compo, harmo)) :
+
+> ~~La Fauvette des jardins a inspiré Olivier Messiaen pour composer une pièce musicale intitulée La Fauvette des jardins, mêlant son chant à des harmonies.~~
+
+Phrase de l'article : « Olivier Messiaen a consacré une pièce à cet oiseau, La Fauvette des jardins. »
 
 ### Fauvette mélanocéphale (*Curruca melanocephala*) · camargue
 
@@ -296,7 +316,7 @@ Phrase de l'article : « Les plus chétifs de ses nourriciers en viennent à se 
 
 Recopie du modèle, refusée (une réserve de la source a disparu (certains)) :
 
-> ~~La Fauvette mélanocéphale, bien que migre généralement sur de courtes distances, peut parfois parcourir jusqu’au sud du Sahara, un voyage surprenant pour un si petit oiseau.~~
+> ~~La Fauvette mélanocéphale, bien que migre généralement sur de courtes distances, peut parfois s’envoler jusqu’au sud du Sahara, un voyage inattendu pour un si petit passereau.~~
 
 Phrase de l'article : « Bien que les migrations soient généralement sur une courte distance, certains individus migrent plus loin, jusque dans le sud du Sahara. »
 
@@ -356,9 +376,9 @@ Phrase de l'article : « La colonie la plus importante de France, mille individu
 
 > Selon Pierre Merle l’utilisation du mot lézard pour "sifflement parasite" remonte aux années 1970.
 
-Recopie du modèle, refusée (des mots absents de la source (croya, desig, doit)) :
+Recopie du modèle, refusée (des mots absents de la source (croya, date, desig)) :
 
-> ~~Le lézard des murailles doit son nom à une vieille croyance : le mot « lézard » désignait autrefois un sifflement parasite, popularisé dans les années 1970.~~
+> ~~Le lézard des murailles doit son nom à une vieille croyance : le mot « lézard » pour désigner un sifflement parasite date des années 1970, selon Pierre Merle.~~
 
 Phrase de l'article : « Selon Pierre Merle l’utilisation du mot lézard pour "sifflement parasite" remonte aux années 1970. »
 
@@ -368,9 +388,9 @@ Phrase de l'article : « Selon Pierre Merle l’utilisation du mot lézard pour 
 
 > Le troglodyte figure également dans la légende de saint Étienne, le premier martyr chrétien, qui aurait été trahi par l'oiseau bruyant alors qu'il tentait de se cacher de ses ennemis.
 
-Recopie du modèle, refusée (ma relecture y voit un ajout ("mignon" (qualificatif non présent dans la source))) :
+Recopie du modèle, refusée (des mots absents de la source (cherc)) :
 
-> ~~Le Troglodyte mignon figure dans la légende de saint Étienne, le premier martyr chrétien, qui aurait été trahi par l'oiseau bruyant alors qu'il tentait de se cacher de ses ennemis.~~
+> ~~Le Troglodyte mignon figure dans la légende de saint Étienne, le premier martyr chrétien, qui aurait été trahi par l'oiseau bruyant alors qu'il cherchait à se cacher.~~
 
 Phrase de l'article : « Le troglodyte figure également dans la légende de saint Étienne, le premier martyr chrétien, qui aurait été trahi par l'oiseau bruyant alors qu'il tentait de se cacher de ses ennemis. »
 
@@ -468,9 +488,9 @@ Phrase de l'article : « Les mâles, qui apparaissent avant les femelles, se dé
 
 > Les insectes pollinisateurs attirés par les staminodes se posent sur l'anthère à déhiscence extrorse et s'enduisent le ventre de pollen.
 
-Recopie du modèle, refusée (des mots absents de la source (colle, natur, parat)) :
+Recopie du modèle, refusée (des mots absents de la source (couvr, faux, offra)) :
 
-> ~~La Parnassie des marais attire les insectes avec ses staminodes, mais ceux-ci se posent sur ses anthères pour s’y coller du pollen comme sur un paratonnerre naturel.~~
+> ~~La Parnassie des marais attire les insectes avec ses staminodes, mais ceux-ci se posent sur ses anthères pour s’en couvrir le ventre de pollen, comme si elle leur offrait un faux repas.~~
 
 Phrase de l'article : « Les insectes pollinisateurs attirés par les staminodes se posent sur l'anthère à déhiscence extrorse et s'enduisent le ventre de pollen. »
 
@@ -492,9 +512,9 @@ Phrase de l'article : « La période de nidification peut avoir lieu en janvier 
 
 > Une théorie suggère que le docteur Gachet aurait prescrit de la digitaline à Van Gogh pour traiter l'épilepsie, substance qui altèrerait la perception visuelle et teindrait la vision en jaune.
 
-Recopie du modèle, refusée (des mots absents de la source (soign, teint, toile)) :
+Recopie du modèle, refusée (des mots absents de la source (teint, toile)) :
 
-> ~~La digitale aurait été prescrite par le docteur Gachet à Van Gogh pour soigner son épilepsie, altérant sa vision et teintant ses toiles de jaune.~~
+> ~~La digitale aurait été prescrite par le docteur Gachet à Van Gogh pour son épilepsie, altérant sa vision et teintant ses toiles de jaune.~~
 
 Phrase de l'article : « Une théorie suggère que le docteur Gachet aurait prescrit de la digitaline à Van Gogh pour traiter l'épilepsie, substance qui altèrerait la perception visuelle et teindrait la vision en jaune. »
 
@@ -518,9 +538,7 @@ Phrase de l'article : « L'amanite citrine est un comestible médiocre du fait d
 
 ### Laccaire améthyste (*Laccaria amethystina*) · fontainebleau-automne
 
-**recopiée par le modèle, relue** — [Comestibilité](https://fr.wikipedia.org/wiki/Laccaria_amethystina#Comestibilité)
-
-> Le laccaire améthyste est un comestible honorable, aussi bon - certains disent meilleur - que le cèpe.
+**pas d'anecdote sûre**
 
 ### Alouette des champs (*Alauda arvensis*) · fontainebleau-automne
 
@@ -562,7 +580,7 @@ Phrase de l'article : « Ce champignon n'a pas la réputation d'être toxique ou
 
 > Le poète René Char a plusieurs fois évoqué le rouge-gorge, notamment dans Feuillets d'Hypnos (aphorisme 33) et dans Lettera Amorosa : « Le rouge-gorge est arrivé, le gentil luthier des campagnes.
 
-Recopie du modèle, refusée (ma relecture y voit un ajout ("familier" ajouté après Rouge-gorge (injustifié, car la source ne précise pas l'espèce, mais parle du…)) :
+Recopie du modèle, refusée (ma relecture y voit un ajout ("familier" (nom de l'espèce scientifique) et suppression de la référence à Lettera Amorosa (mentionnée dans A…)) :
 
 > ~~Le poète René Char a plusieurs fois évoqué le Rouge-gorge familier, notamment dans Feuillets d'Hypnos : « Le rougegorge est arrivé, le gentil luthier des campagnes.~~
 
@@ -574,7 +592,7 @@ Phrase de l'article : « Le poète René Char a plusieurs fois évoqué le rouge
 
 > Le gros-bec se nourrit principalement de noyaux et de graines qu'il décortique avec son bec très puissant grâce à la musculature impressionnante de ses mâchoires, car il faut une pression énorme pour casser un noyau.
 
-Recopie du modèle, refusée (ma relecture y voit un ajout ("si puissant" (exagération ou embellissement subjectif, non présent dans A))) :
+Recopie du modèle, refusée (ma relecture y voit un ajout ("si puissant" (exagération ou embellissement, car la source ne décrit pas explicitement le bec comme "si…)) :
 
 > ~~Le Gros-bec casse-noyaux décortique les noyaux avec son bec si puissant qu’il faut une pression énorme pour casser un noyau, grâce à la musculature impressionnante de ses mâchoires.~~
 
@@ -598,9 +616,9 @@ Phrase de l'article : « En France métropolitaine, cette espèce commune dans l
 
 > À la fin du VIIe et le début du VIe siècle av. J.-C., le Grec Ésope montre dans l'une de ses fables une corneille assoiffée trouvant une cruche contenant un peu d'eau.
 
-Recopie du modèle, refusée (des mots absents de la source (caill, dedan, laiss)) :
+Recopie du modèle, refusée (des mots absents de la source (faisa, roule, ruse)) :
 
-> ~~La Corneille noire, assoiffée, trouve une cruche contenant un peu d'eau et, par ruse, fait tomber l'eau en laissant tomber des cailloux dedans.~~
+> ~~La Corneille noire, assoiffée, trouve une cruche contenant un peu d'eau et, par ruse, fait tomber l'eau en la faisant rouler.~~
 
 Phrase de l'article : « À la fin du VIIe et le début du VIe siècle av. J.-C., le Grec Ésope montre dans l'une de ses fables une corneille assoiffée trouvant une cruche contenant un peu d'eau. »
 
@@ -610,9 +628,9 @@ Phrase de l'article : « À la fin du VIIe et le début du VIe siècle av. J.-C.
 
 > En vol, ses doigts dépassent à peine de la queue de l'oiseau.
 
-Recopie du modèle, refusée (des mots absents de la source (aigui, chaus, dirai)) :
+Recopie du modèle, refusée (des mots absents de la source (chaus, dirai, march)) :
 
-> ~~En vol, le Chevalier cul-blanc a des doigts qui dépassent si peu de sa queue qu’on dirait qu’il porte des chaussures trop grandes, comme s’il marchait sur des talons aiguilles.~~
+> ~~En vol, le Chevalier cul-blanc a des doigts qui dépassent si peu de sa queue qu’on dirait qu’il porte des chaussures trop grandes, comme s’il marchait sur des talons.~~
 
 Phrase de l'article : « En vol, ses doigts dépassent à peine de la queue de l'oiseau. »
 
@@ -646,9 +664,9 @@ Phrase de l'article : « Contrairement aux Paridés (les autres mésanges), elle
 
 > Le Bolet orangé des chênes et les autres bolets à chapeau orangé sont plus appréciés culinairement que les autres espèces de Bolets rudes, ce sont des comestibles réputés.
 
-Recopie du modèle, refusée (des mots absents de la source (cousi, prise, regal)) :
+Recopie du modèle, refusée (des mots absents de la source (delic, gourm, rude)) :
 
-> ~~Le Bolet orangé des chênes, plus qu’un autre bolet rude, est un régal culinaire, un comestible réputé, bien plus prisé que ses cousins.~~
+> ~~Le Bolet orangé des chênes, plus qu’un autre bolet rude, est un délice culinaire, un comestible réputé qui séduit les gourmets.~~
 
 Phrase de l'article : « Le Bolet orangé des chênes et les autres bolets à chapeau orangé sont plus appréciés culinairement que les autres espèces de Bolets rudes, ce sont des comestibles réputés. »
 
@@ -660,6 +678,6 @@ Phrase de l'article : « Le Bolet orangé des chênes et les autres bolets à ch
 
 Recopie du modèle, refusée (une réserve de la source a disparu (certaines)) :
 
-> ~~En Amérique du Nord, une russule devient un mets délicat si un parasite la teinte d’un orange vif, comme par magie.~~
+> ~~En Amérique du Nord, une russule devient un mets raffiné si un parasite la teinte d’un orange vif, comme par magie.~~
 
 Phrase de l'article : « En Amérique du Nord, certaines variétés de russules, notamment Russula brevipes, deviennent de très bons comestibles s'ils sont atteints d'une dermatite qui les rend orange vif, due à un champignon parasite (Hypomyces lactifluorum). »
