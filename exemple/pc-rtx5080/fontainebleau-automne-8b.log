@@ -1,0 +1,226 @@
+[   0.0 s] Je lis ta balade — 12 photos, 6 enregistrements, de 13 h 44 à 18 h 24, position GPS lue dans les photos [EXIF + horodatage]
+[   0.0 s] J'ouvre la liste des espèces de France — 30 121 espèces connues, hors-ligne [liste régionale (iNaturalist)]
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1796689562.804399   32252 port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1796689570.404410   32252 port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+Labels loaded.
+load model True
+F:\git\AACC_Carnet-de-terrain\.worktrees\finale\.venv\Lib\site-packages\tensorflow\lite\python\interpreter.py:468: UserWarning:     Warning: tf.lite.Interpreter is deprecated and is scheduled for deletion in
+    TF 2.20. Please use the LiteRT interpreter from the ai_edge_litert package.
+    See the [migration guide](https://ai.google.dev/edge/litert/migration)
+    for details.
+    
+  warnings.warn(_INTERPRETER_DELETION_WARNING)
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+Model loaded.
+Labels loaded.
+load_species_list_model
+Meta model loaded.
+[  16.5 s] J'écoute les enregistrements — 10 espèces d'oiseaux reconnues au chant : Alauda arvensis, Prunella modularis, Erithacus rubecula, Coccothraustes coccothraustes, Dryocopus martius, Corvus corone, Tringa ochropus, Periparus ater, Aegithalos caudatus, Nannus troglodytes [BirdNET 2.4 (TFLite, CPU)]
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+W1208 01:26:33.155000 39348 Lib\site-packages\torch\utils\flop_counter.py:29] triton not found; flop counting will not work for triton kernels
+[  22.1 s] Je regarde les photos — 12 photos analysées parmi 950 000 espèces du vivant [BioCLIP 2 (ViT-L/14, GPU NVIDIA GeForce RTX 5080)]
+[   0.0 s] Je vérifie que chaque espèce vit bien en France — 13 propositions écartées car absentes de France (ex. : Amanita cinerascens, Amanita cothurnata, Laccaria amethysteo-occidentalis) ; je favorise les espèces souvent vues dans la région en octobre [liste régionale + fréquences par lieu et par mois]
+[   0.0 s] Je n'affirme que ce que je mesure — 10 photo(s) nommée(s) à l'espèce ; pour les 2 autre(s), l'espèce n'atteint pas 70 % : je m'arrête au genre, à la famille ou plus haut, et je garde l'espèce comme piste [BioCLIP 2, probabilités regroupées par genre, famille, ordre]
+[   0.0 s] J'enquête sur mes doutes — 4 photo(s) et 6 chant(s) pas sûrs : pour chacun, ministral-3:8b choisit ses outils, 6 au plus, puis conclut ; mes mesures bornent ce qu'il peut affirmer [ministral-3:8b]
+[   3.1 s]     Amanite citrine ? (13 h 52) · je demande un deuxième avis — Le deuxième avis est d'accord : c'est un champignon. [avis_visuel]
+[   0.8 s]     Amanite citrine ? (13 h 52) · je conclus — Je m'arrête à l'espèce : Amanite citrine (Amanita citrina). Pourquoi : « les outils confirment un champignon du genre *Amanita* et une forte probabilité pour l'espèce *Amanita citrina* sans contradiction. » [conclure]
+read_audio_data
+read_audio_data: complete, read  3 chunks.
+analyze_recording son.wav
+recording has lon/lat
+set_predicted_species_list_from_position
+[   0.4 s]     Alouette des champs ? (14 h 05) · je réécoute — Réécoute (plus sensible) : BirdNET entend encore Alouette des champs (Alauda arvensis) jusqu'à 35 % (au premier passage : 30 %) ; aussi : Roitelet triple-bandeau (Regulus ignicapilla) 23 %, Gros-bec casse-noyaux (Coccothraustes coccothraustes) 16 %, Orite à longue queue (Aegithalos caudatus) 13 %. [reecouter]
+read_audio_data
+read_audio_data: complete, read  6 chunks.
+analyze_recording son.wav
+recording has lon/lat
+set_predicted_species_list_from_position
+[   0.1 s]     Alouette des champs ? (14 h 05) · je réécoute — Réécoute (fenêtres qui se chevauchent) : BirdNET entend encore Alouette des champs (Alauda arvensis) jusqu'à 30 % (au premier passage : 30 %) ; aussi : Roitelet triple-bandeau (Regulus ignicapilla) 16 %, Gros-bec casse-noyaux (Coccothraustes coccothraustes) 10 %. [reecouter]
+[   0.4 s]     Alouette des champs ? (14 h 05) · je consulte la liste du lieu et de la saison — Alouette des champs (Alauda arvensis) : 1 537 observations en France, dont 230 dans un carré d'environ 300 km autour d'ici ; 12 % de ses observations de septembre à novembre. Donc : bien présente ici à cette saison. [lieu_et_saison]
+[   0.6 s]     Alouette des champs ? (14 h 05) · je conclus — Je garde Alouette des champs (Alauda arvensis), « à confirmer ». Pourquoi : « BirdNET maintient une détection à 30 % malgré deux réécoutes, et l'espèce est bien présente ici en octobre. » [conclure]
+read_audio_data
+read_audio_data: complete, read  7 chunks.
+analyze_recording son.wav
+recording has lon/lat
+set_predicted_species_list_from_position
+[   0.5 s]     Accenteur mouchet ? (14 h 40) · je réécoute — Réécoute (plus sensible) : BirdNET entend encore Accenteur mouchet (Prunella modularis) jusqu'à 40 % (au premier passage : 36 %) ; aussi : Rougegorge familier (Erithacus rubecula) 96 %, Gros-bec casse-noyaux (Coccothraustes coccothraustes) 34 %, Rougequeue noir (Phoenicurus ochruros) 13 %. [reecouter]
+read_audio_data
+read_audio_data: complete, read  14 chunks.
+analyze_recording son.wav
+recording has lon/lat
+set_predicted_species_list_from_position
+[   0.3 s]     Accenteur mouchet ? (14 h 40) · je réécoute — Réécoute (fenêtres qui se chevauchent) : BirdNET entend encore Accenteur mouchet (Prunella modularis) jusqu'à 71 % (au premier passage : 36 %) ; aussi : Rougegorge familier (Erithacus rubecula) 99 %, Gros-bec casse-noyaux (Coccothraustes coccothraustes) 56 %. [reecouter]
+[   0.3 s]     Accenteur mouchet ? (14 h 40) · je consulte la liste du lieu et de la saison — Accenteur mouchet (Prunella modularis) : 4 346 observations en France, dont 902 dans un carré d'environ 300 km autour d'ici ; 18 % de ses observations de septembre à novembre. Donc : bien présente ici à cette saison. [lieu_et_saison]
+[   0.0 s]     Accenteur mouchet ? (14 h 40) · je consulte la liste du lieu et de la saison — Rougegorge familier (Erithacus rubecula) : 17 390 observations en France, dont 3 002 dans un carré d'environ 300 km autour d'ici ; 29 % de ses observations de septembre à novembre. Donc : bien présente ici à cette saison. [lieu_et_saison]
+[   0.8 s]     Accenteur mouchet ? (14 h 40) · je conclus — Je garde Accenteur mouchet (Prunella modularis), « à confirmer ». Pourquoi : « les deux espèces sont bien présentes ici à cette saison, et les mesures initiales ne permettaient pas de trancher plus finement » [conclure]
+read_audio_data
+read_audio_data: complete, read  7 chunks.
+analyze_recording son.wav
+recording has lon/lat
+set_predicted_species_list_from_position
+[   0.5 s]     Gros-bec casse-noyaux ? (14 h 40) · je réécoute — Réécoute (plus sensible) : BirdNET entend encore Gros-bec casse-noyaux (Coccothraustes coccothraustes) jusqu'à 34 % (au premier passage : 29 %) ; aussi : Rougegorge familier (Erithacus rubecula) 96 %, Accenteur mouchet (Prunella modularis) 40 %, Rougequeue noir (Phoenicurus ochruros) 13 %. [reecouter]
+read_audio_data
+read_audio_data: complete, read  14 chunks.
+analyze_recording son.wav
+recording has lon/lat
+set_predicted_species_list_from_position
+[   0.3 s]     Gros-bec casse-noyaux ? (14 h 40) · je réécoute — Réécoute (fenêtres qui se chevauchent) : BirdNET entend encore Gros-bec casse-noyaux (Coccothraustes coccothraustes) jusqu'à 56 % (au premier passage : 29 %) ; aussi : Rougegorge familier (Erithacus rubecula) 99 %, Accenteur mouchet (Prunella modularis) 71 %. [reecouter]
+[   0.9 s]     Gros-bec casse-noyaux ? (14 h 40) · je conclus — Je garde Gros-bec casse-noyaux (Coccothraustes coccothraustes), « à confirmer ». Pourquoi : « un autre passereau (Rouge-gorge familier) est plus probable que le Gros-bec casse-noyaux » [conclure]
+[   0.4 s]     Fourmilion commun ? (14 h 52) · je regarde de plus près — Zone centre, cadrage serré : la meilleure piste tient, Fourmilion commun (Myrmeleon formicarius) à 59 % ; puis Fourmilion longicorne (Distoleon tetragrammicus) à 13 %. [regarder_de_plus_pres]
+[   0.8 s]     Fourmilion commun ? (14 h 52) · je consulte la liste du lieu et de la saison — Fourmilion commun (Myrmeleon formicarius) : 195 observations en France, dont 38 dans un carré d'environ 300 km autour d'ici ; 2 % de ses observations de septembre à novembre. Donc : rarement vue à cette saison. [lieu_et_saison]
+[   0.5 s]     Fourmilion commun ? (14 h 52) · je conclus — Refusé : les mesures ne permettent pas d'affirmer le genre ; au mieux famille Myrmeleontidae (89 %). Choisis ce rang ou un rang plus large. [conclure]
+[   0.2 s]     Fourmilion commun ? (14 h 52) · je conclus — Je m'arrête à la famille : Myrmeleontidae. Pourquoi : « l'espèce est rarement vue en octobre près d'ici » [conclure]
+[   0.4 s]     Scléroderme en forme d'étoile ? (15 h 15) · je regarde de plus près — Zone centre, cadrage serré : la meilleure piste tient, Scléroderme en forme d'étoile (Scleroderma polyrhizum) à 89 % ; puis Rhizopogon occidentalis à 3 %. [regarder_de_plus_pres]
+[   0.3 s]     Scléroderme en forme d'étoile ? (15 h 15) · je demande un deuxième avis — Désaccord : BioCLIP y voit un champignon, le deuxième avis un animal. Meilleure piste de BioCLIP dans ce règne : Hanneton du pin (Polyphylla fullo) (0 %). L'identification restera « à confirmer ». [avis_visuel]
+[   1.2 s]     Scléroderme en forme d'étoile ? (15 h 15) · je conclus — Je m'arrête au règne : Fungi. Pourquoi : « Un outil voit un champignon, l'autre un animal. » [conclure]
+read_audio_data
+read_audio_data: complete, read  8 chunks.
+analyze_recording son.wav
+recording has lon/lat
+set_predicted_species_list_from_position
+[   0.5 s]     Corneille noire ? (15 h 30) · je réécoute — Réécoute (plus sensible) : BirdNET entend encore Corneille noire (Corvus corone) jusqu'à 36 % (au premier passage : 32 %) ; aussi : Pic noir (Dryocopus martius) 98 %. [reecouter]
+read_audio_data
+read_audio_data: complete, read  16 chunks.
+analyze_recording son.wav
+recording has lon/lat
+set_predicted_species_list_from_position
+[   0.3 s]     Corneille noire ? (15 h 30) · je réécoute — Réécoute (fenêtres qui se chevauchent) : BirdNET entend encore Corneille noire (Corvus corone) jusqu'à 46 % (au premier passage : 32 %) ; aussi : Pic noir (Dryocopus martius) 100 %. [reecouter]
+[   0.2 s]     Corneille noire ? (15 h 30) · je consulte la liste du lieu et de la saison — Pic noir (Dryocopus martius) : 1 102 observations en France, dont 204 dans un carré d'environ 300 km autour d'ici ; 20 % de ses observations de septembre à novembre. Donc : bien présente ici à cette saison. [lieu_et_saison]
+[   0.8 s]     Corneille noire ? (15 h 30) · je conclus — Je garde Corneille noire (Corvus corone), « à confirmer ». Pourquoi : « Les réécoutes de BirdNET confirment la présence probable d'un Pic noir (Dryocopus martius) avec une forte probabilité (jusqu'à 100 %), et cet oiseau est bien présent dans cette région en octobre. » [conclure]
+read_audio_data
+read_audio_data: complete, read  12 chunks.
+analyze_recording son.wav
+recording has lon/lat
+set_predicted_species_list_from_position
+[   0.5 s]     Chevalier cul-blanc ? (16 h 12) · je réécoute — Réécoute (plus sensible) : BirdNET entend encore Chevalier cul-blanc (Tringa ochropus) jusqu'à 45 % (au premier passage : 43 %) ; aussi : Merle noir (Turdus merula) 21 %, Pinson des arbres (Fringilla coelebs) 19 %, Pic épeichette (Dryobates minor) 12 %. [reecouter]
+read_audio_data
+read_audio_data: complete, read  24 chunks.
+analyze_recording son.wav
+recording has lon/lat
+set_predicted_species_list_from_position
+[   0.5 s]     Chevalier cul-blanc ? (16 h 12) · je réécoute — Réécoute (fenêtres qui se chevauchent) : BirdNET entend encore Chevalier cul-blanc (Tringa ochropus) jusqu'à 43 % (au premier passage : 43 %) ; aussi : Pinson des arbres (Fringilla coelebs) 23 %, Merle noir (Turdus merula) 23 %, Faucon crécerelle (Falco tinnunculus) 13 %. [reecouter]
+[   0.4 s]     Chevalier cul-blanc ? (16 h 12) · je consulte la liste du lieu et de la saison — Chevalier cul-blanc (Tringa ochropus) : 1 563 observations en France, dont 174 dans un carré d'environ 300 km autour d'ici ; 25 % de ses observations de septembre à novembre. Donc : bien présente ici à cette saison. [lieu_et_saison]
+[   0.6 s]     Chevalier cul-blanc ? (16 h 12) · je conclus — Je garde Chevalier cul-blanc (Tringa ochropus), « probable ». Pourquoi : « BirdNET maintient une détection à 43 % malgré deux réécoutes, et l'espèce est bien présente ici en octobre. » [conclure]
+read_audio_data
+read_audio_data: complete, read  15 chunks.
+analyze_recording son.wav
+recording has lon/lat
+set_predicted_species_list_from_position
+[   0.6 s]     Orite à longue queue ? (17 h 05) · je réécoute — Réécoute (plus sensible) : BirdNET entend encore Orite à longue queue (Aegithalos caudatus) jusqu'à 52 % (au premier passage : 53 %) ; aussi : Mésange noire (Periparus ater) 89 %, Mésange nonnette (Poecile palustris) 22 %, Grimpereau des jardins (Certhia brachydactyla) 18 %. [reecouter]
+read_audio_data
+read_audio_data: complete, read  30 chunks.
+analyze_recording son.wav
+recording has lon/lat
+set_predicted_species_list_from_position
+[   0.6 s]     Orite à longue queue ? (17 h 05) · je réécoute — Réécoute (fenêtres qui se chevauchent) : BirdNET entend encore Orite à longue queue (Aegithalos caudatus) jusqu'à 53 % (au premier passage : 53 %) ; aussi : Mésange noire (Periparus ater) 99 %, Roitelet huppé (Regulus regulus) 38 %, Mésange nonnette (Poecile palustris) 16 %. [reecouter]
+[   0.6 s]     Orite à longue queue ? (17 h 05) · je consulte la liste du lieu et de la saison — Mésange noire (Periparus ater) : 2 094 observations en France, dont 61 dans un carré d'environ 300 km autour d'ici ; 21 % de ses observations de septembre à novembre. Donc : bien présente ici à cette saison. [lieu_et_saison]
+[   0.6 s]     Orite à longue queue ? (17 h 05) · je conclus — Je garde Orite à longue queue (Aegithalos caudatus), « probable ». Pourquoi : « la Mésange noire est aussi très probable ici en octobre » [conclure]
+[   0.4 s]     Bolet orangé des chênes ? (17 h 47) · je regarde de plus près — Zone centre, cadrage serré : la meilleure piste tient, Bolet orangé des chênes (Leccinum aurantiacum) à 97 % ; puis Bolet orangé à pied blanc (Leccinum leucopodium) à 1 %. [regarder_de_plus_pres]
+[   0.2 s]     Bolet orangé des chênes ? (17 h 47) · je demande un deuxième avis — Le deuxième avis est d'accord : c'est un champignon. [avis_visuel]
+[   0.6 s]     Bolet orangé des chênes ? (17 h 47) · je conclus — Je m'arrête à l'espèce : Bolet orangé des chênes (Leccinum aurantiacum). Pourquoi : « le recadrage confirme la meilleure piste à 97 %, et un deuxième avis confirme le règne Fungi. » [conclure]
+[   0.0 s] Je tranche — 9 espèce(s) affirmée(s), 1 arrêt(s) au genre, 1 arrêt(s) à la famille, 1 arrêt(s) au règne ; 1584 jetons, 36 outils appelés [vision.trancher + BirdNET]
+[   0.4 s] Je garde mes doutes pour le carnet — 11 doute(s) gardé(s) dans le carnet (mode sans questions) [toi + ma mémoire locale (memoire.json)]
+[   0.7 s] Je dessine la carte — itinéraire reconstitué sur les sentiers : 12,0 km [OpenStreetMap hors-ligne + aquarelle SVG]
+
+Fetching 6 files:   0%|          | 0/6 [00:00<?, ?it/s]
+Fetching 6 files: 100%|██████████| 6/6 [00:00<00:00, 1693.07it/s]
+F:\git\AACC_Carnet-de-terrain\.worktrees\finale\.venv\Lib\site-packages\diffusers\utils\deprecation_utils.py:23: FutureWarning: `torch_dtype` is deprecated and will be removed in version 1.0.0. Please use `dtype` instead.
+  deprecate("torch_dtype", "1.0.0", _TORCH_DTYPE_DEPRECATION_MESSAGE)
+
+Loading pipeline components...:   0%|          | 0/3 [00:00<?, ?it/s]The config attributes {'force_upcast': True} were passed to AutoencoderKLFlux2, but are not expected and will be ignored. Please verify your config.json configuration file.
+
+Loading pipeline components...: 100%|██████████| 3/3 [00:00<00:00, 30.18it/s]
+
+  0%|          | 0/1 [00:00<?, ?images/s]
+100%|██████████| 1/1 [00:00<00:00, 49.13images/s]
+
+  0%|          | 0/1 [00:00<?, ?images/s]
+100%|██████████| 1/1 [00:00<00:00, 52.06images/s]
+
+  0%|          | 0/1 [00:00<?, ?images/s]
+100%|██████████| 1/1 [00:00<00:00, 53.68images/s]
+
+  0%|          | 0/1 [00:00<?, ?images/s]
+100%|██████████| 1/1 [00:00<00:00, 50.74images/s]
+
+  0%|          | 0/1 [00:00<?, ?images/s]
+100%|██████████| 1/1 [00:00<00:00, 48.12images/s]
+
+  0%|          | 0/1 [00:00<?, ?images/s]
+100%|██████████| 1/1 [00:00<00:00, 50.89images/s]
+
+  0%|          | 0/1 [00:00<?, ?images/s]
+100%|██████████| 1/1 [00:00<00:00, 46.73images/s]
+
+  0%|          | 0/1 [00:00<?, ?images/s]
+100%|██████████| 1/1 [00:00<00:00, 51.69images/s]
+
+  0%|          | 0/1 [00:00<?, ?images/s]
+100%|██████████| 1/1 [00:00<00:00, 48.32images/s]
+
+  0%|          | 0/1 [00:00<?, ?images/s]
+100%|██████████| 1/1 [00:00<00:00, 50.65images/s]
+
+  0%|          | 0/1 [00:00<?, ?images/s]
+100%|██████████| 1/1 [00:00<00:00, 47.36images/s]
+
+  0%|          | 0/1 [00:00<?, ?images/s]
+100%|██████████| 1/1 [00:00<00:00, 48.41images/s]
+
+  0%|          | 0/1 [00:00<?, ?images/s]
+100%|██████████| 1/1 [00:00<00:00, 41.01images/s]
+
+  0%|          | 0/1 [00:00<?, ?images/s]
+100%|██████████| 1/1 [00:00<00:00, 50.40images/s]
+
+  0%|          | 0/1 [00:00<?, ?images/s]
+100%|██████████| 1/1 [00:00<00:00, 48.97images/s]
+
+  0%|          | 0/1 [00:00<?, ?images/s]
+100%|██████████| 1/1 [00:00<00:00, 50.20images/s]
+
+  0%|          | 0/1 [00:00<?, ?images/s]
+100%|██████████| 1/1 [00:00<00:00, 46.68images/s]
+
+  0%|          | 0/1 [00:00<?, ?images/s]
+100%|██████████| 1/1 [00:00<00:00, 50.37images/s]
+
+  0%|          | 0/1 [00:00<?, ?images/s]
+100%|██████████| 1/1 [00:00<00:00, 47.61images/s]
+
+  0%|          | 0/1 [00:00<?, ?images/s]
+100%|██████████| 1/1 [00:00<00:00, 50.03images/s]
+
+  0%|          | 0/1 [00:00<?, ?images/s]
+100%|██████████| 1/1 [00:00<00:00, 45.90images/s]
+
+  0%|          | 0/1 [00:00<?, ?images/s]
+100%|██████████| 1/1 [00:00<00:00, 53.20images/s]
+
+  0%|          | 0/1 [00:00<?, ?images/s]
+100%|██████████| 1/1 [00:00<00:00, 51.83images/s]
+
+  0%|          | 0/1 [00:00<?, ?images/s]
+100%|██████████| 1/1 [00:00<00:00, 53.35images/s]
+
+  0%|          | 0/1 [00:00<?, ?images/s]
+100%|██████████| 1/1 [00:00<00:00, 52.07images/s]
+[ 121.2 s] Je peins les planches — 12 aquarelles d'après tes photos, 10 portraits d'oiseaux, 10 sonogrammes à l'encre [FLUX.2 [klein] 4B, NVIDIA GeForce RTX 5080 + librosa]
+[   0.0 s] Je vérifie mes aquarelles — BioCLIP relit chaque aquarelle : 20 sur 22 gardées (repeinte une deuxième fois : Russule) ; l'espèce n'était plus reconnaissable sur Calocère cornée, Géotrupe des bois : peinte au filtre classique [BioCLIP 2]
+[  10.7 s] Je consulte l'encyclopédie — 22 fiches trouvées sur 22 [Wikipédia FR (cache local)]
+[  12.4 s] J'écris le carnet — 24 textes rédigés à partir des seuls faits, 1224 jetons générés en 12 s (146 jetons/s en génération pure) [ministral-3:8b]
+[   0.0 s] Je me relis — 0 phrase(s) retirée(s) car elles citaient un chiffre absent des faits et des fiches [garde-fou anti-invention]
+[   1.4 s] Je range la balade dans ta collection — 14 espèces jamais rencontrées avant : Épeire diadème, Amanite citrine, Laccaire améthyste, Mycène rose, Hypholome en touffe… ; 1 retrouvaille : Pic noir (4 à confirmer, pas encore comptées) ; ta collection compte maintenant 26 espèces en 2 balades [ma collection locale (collection.json)]
+[   2.5 s] Je reconnais ce sentier — 5,0 km de cette balade longent ta balade du 18 mai 2023 (Forêt de Fontainebleau) : je compare les deux saisons — 1 espèce aux deux, 14 seulement en mai, 15 seulement en octobre ; 10 des 14 de mai sont hors saison en octobre, 9 des 15 d'octobre hors saison en mai ; 4 endroits revus [ma collection locale + saisons des espèces (liste de France, par mois)]
+WARNING:pocket_tts.models.text_chunking:Chunk has 51 tokens (max 50), generation may skip words: 'et sa fréquence exceptionnelle en Europe en fait l...'
+WARNING:pocket_tts.models.text_chunking:Chunk has 55 tokens (max 50), generation may skip words: 'cherche les galeries creusées par la larve de la C...'
+[ 187.1 s] Je lis le carnet à voix haute — 24 passages, 7 min d'écoute ; Whisper réécoute chaque phrase (fidélité 0,97), 10 relues pour mieux les dire
+[  36.3 s] Je traduis le carnet en anglais — 101 textes traduits par ministral-3:8b, chaque chiffre vérifié ; 15 gardés en français ; noms des espèces d'après iNaturalist en anglais
+
+Carnet écrit : F:\git\AACC_Carnet-de-terrain\.worktrees\finale2\sortie\passe\fontainebleau-automne\carnet.html  (7.8 Mo, 432 s au total)
+Ta collection : F:\git\AACC_Carnet-de-terrain\.worktrees\finale2\sortie\passe\fontainebleau-automne\ma-collection.html
+Carnet à imprimer : F:\git\AACC_Carnet-de-terrain\.worktrees\finale2\sortie\passe\fontainebleau-automne\carnet.pdf
+En anglais : F:\git\AACC_Carnet-de-terrain\.worktrees\finale2\sortie\passe\fontainebleau-automne\carnet.en.pdf
+Sciences participatives : 12 observation(s) prête(s) pour iNaturalist, Faune-France et le GBIF (dont 1 au genre seulement), 10 gardée(s) pour toi : F:\git\AACC_Carnet-de-terrain\.worktrees\finale2\sortie\passe\fontainebleau-automne\sciences-participatives

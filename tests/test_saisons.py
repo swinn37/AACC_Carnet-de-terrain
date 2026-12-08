@@ -241,3 +241,13 @@ def test_en_ligne_de_commande(b, tmp_path, monkeypatch, capsys):
     monkeypatch.setattr(sys, "argv", ["carnet.saisons", "--collection", str(b.dossier), "--balade", "2030-01-01"])
     with pytest.raises(SystemExit, match="Balade introuvable"):
         saisons.main()
+
+
+def test_le_recit_s_arrete_aux_phrases_finies():
+    # le modèle a fini son récit puis enchaîne sur une liste, coupée par la limite de jetons
+    t = ("La Roche-Éponge en mai s'anime du rossignol, en octobre des champignons. Le pic noir est le seul des deux saisons. "
+         "Pic noir, Sceau-de-Salomon odorant, Rossignol philomèle, Laccaire améthyste, Bolet orangé des chênes, Amanite citrine, "
+         "Épeire diadème, Mycène rose, Hypholome en touffe, Géotrupe des bois. Mai 2023 : 6 oiseaux, 7 plantes, 2 papillons,")
+    assert saisons.phrases_entieres(t) == ("La Roche-Éponge en mai s'anime du rossignol, en octobre des champignons. "
+                                           "Le pic noir est le seul des deux saisons.")
+    assert saisons.phrases_entieres("Une phrase sans fin") == ""

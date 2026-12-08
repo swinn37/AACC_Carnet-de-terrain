@@ -12,9 +12,13 @@
   "files": [
    "IMG_20230518_102414.jpg"
   ],
-  "note": "Cette plante herbacée vivace se développe grâce à un système souterrain de rhizomes, caractéristique essentielle de son genre Polygonatum au sein des Asparagacées.",
+  "note": "Cette plante herbacée vivace se propage grâce à un système souterrain de rhizomes, caractéristique des Asparagacées et du genre Polygonatum.",
   "doute": "Probable : ce pourrait aussi être sceau-de-Salomon multiflore ou sceau de Salomon verticillé.",
-  "piste": ""
+  "piste": "",
+  "groupe": "Plante",
+  "date": "2023-05-18T10:24:14+02:00",
+  "lat": 48.420742,
+  "lon": 2.719222
  },
  {
   "n": 2,
@@ -29,9 +33,13 @@
   "files": [
    "REC_20230518_103112.mp3"
   ],
-  "note": "En France, la Fauvette à tête noire a vu ses populations croître de manière notable entre 2001 et 2021.",
+  "note": "Entre 2001 et 2021, les effectifs de la Fauvette à tête noire ont progressé de 30 % en France, atteignant environ dix millions d’individus, marquant une expansion notable de cette espèce migratrice partielle.",
   "doute": "",
-  "piste": ""
+  "piste": "",
+  "groupe": "Oiseau",
+  "date": "2023-05-18T10:31:12+02:00",
+  "lat": 48.421854,
+  "lon": 2.715741
  },
  {
   "n": 3,
@@ -46,9 +54,13 @@
   "files": [
    "REC_20230518_110540.mp3"
   ],
-  "note": "Ce petit passereau, classé parmi les Phylloscopidae, incarne une spécialisation fine des chants chez les oiseaux forestiers.",
+  "note": "À Mont Ussy, ce matin, le chant d’un passereau de la famille des Phylloscopidae, le Pouillot de Bonelli, a été capté sans observation visuelle.",
   "doute": "Probable : BirdNET n'en est sûr qu'à 50 %.",
-  "piste": ""
+  "piste": "",
+  "groupe": "Oiseau",
+  "date": "2023-05-18T11:05:40+02:00",
+  "lat": 48.427358,
+  "lon": 2.698515
  },
  {
   "n": 4,
@@ -63,9 +75,13 @@
   "files": [
    "IMG_20230518_111051.jpg"
   ],
-  "note": "À 11 h 10 près de Mont Ussy, le hanneton forestier, Melolontha hippocastani, appartient à la famille des Scarabaeidae, autrefois classée parmi les Melolonthidae.",
+  "note": "Ce coléoptère appartient à la famille des Scarabaeidae, autrefois classée sous les Melolonthidae, dans la sous-famille des Melolonthinae.",
   "doute": "",
-  "piste": ""
+  "piste": "",
+  "groupe": "Coléoptère",
+  "date": "2023-05-18T11:10:51+02:00",
+  "lat": 48.428186,
+  "lon": 2.695925
  },
  {
   "n": 5,
@@ -80,9 +96,13 @@
   "files": [
    "REC_20230518_121405.mp3"
   ],
-  "note": "À 12 h 14, son chant a inspiré Olivier Messiaen pour une œuvre intitulée L’Alouette lulu dans son Catalogue d’oiseaux.",
+  "note": "À 12 h 14, son chant a inspiré Olivier Messiaen pour une œuvre intitulée L'Alouette lulu dans son Catalogue d'oiseaux.",
   "doute": "À confirmer : BirdNET n'en est sûr qu'à 40 %.",
-  "piste": ""
+  "piste": "",
+  "groupe": "Oiseau",
+  "date": "2023-05-18T12:14:05+02:00",
+  "lat": 48.4164,
+  "lon": 2.665558
  },
  {
   "n": 6,
@@ -97,9 +117,13 @@
   "files": [
    "IMG_20230518_122126.jpg"
   ],
-  "note": "Ses fleurs, suspendues en grappes au bout de tiges fines, se distinguent par leur silhouette unique et leurs pétales transformés en éperons ou lobes retroussés, évoquant des gants ou des cornes.",
+  "note": "Ses fleurs, suspendues en grappes au bout de tiges élancées, se distinguent par une silhouette unique et une diversité de teintes allant du blanc au bleu foncé, sans compter les nuances roses ou brunes.",
   "doute": "Je m'arrête au genre : l'espèce n'est pas sûre. Sans doute ancolie commune (Aquilegia vulgaris), peut-être ancolie des buissons (Aquilegia dumeticola) ou Aquilegia nigricans.",
-  "piste": "Aquilegia vulgaris"
+  "piste": "Aquilegia vulgaris",
+  "groupe": "Plante",
+  "date": "2023-05-18T12:21:26+02:00",
+  "lat": 48.415031,
+  "lon": 2.662028
  },
  {
   "n": 7,
@@ -114,9 +138,13 @@
   "files": [
    "IMG_20230518_122956.jpg"
   ],
-  "note": "À 12 h 29, l’Aurore, lépidoptère des Pieridae et sous-famille des Pierinae, se distingue par son appartenance au genre Anthocharis, spécifique aux papillons blancs ou jaunâtres.",
+  "note": "À 12 h 29, l’Aurore, papillon des Pieridae, se distingue par son appartenance à la sous-famille des Pierinae et au genre Anthocharis, deux catégories précises de sa classification.",
   "doute": "",
-  "piste": ""
+  "piste": "",
+  "groupe": "Papillon",
+  "date": "2023-05-18T12:29:56+02:00",
+  "lat": 48.412269,
+  "lon": 2.657414
  },
  {
   "n": 8,
@@ -131,9 +159,13 @@
   "files": [
    "IMG_20230518_125234.jpg"
   ],
-  "note": "Cette plante herbacée, classée dans les Geraniaceae, se nomme aussi Herbe à becquet ou Géranium rouge sang.",
+  "note": "Cette plante herbacée, classée parmi les Geraniaceae, se nomme aussi Herbe à becquet ou Géranium rouge sang.",
   "doute": "Probable : ce pourrait aussi être géranium des marais ou géranium d'Endresse.",
-  "piste": ""
+  "piste": "",
+  "groupe": "Plante",
+  "date": "2023-05-18T12:52:34+02:00",
+  "lat": 48.407894,
+  "lon": 2.651614
  },
  {
   "n": 9,
@@ -148,9 +180,13 @@
   "files": [
    "REC_20230518_134430.mp3"
   ],
-  "note": "À 13 h 44, le chant puissant d’un Pic noir a retenti, révélant la plus grande espèce de pic présente en Europe.",
+  "note": "À 13 h 44, le chant puissant du Pic noir révèle l’identité de la plus grande espèce de pic présente en Europe.",
   "doute": "",
-  "piste": ""
+  "piste": "",
+  "groupe": "Oiseau",
+  "date": "2023-05-18T13:44:30+02:00",
+  "lat": 48.407295,
+  "lon": 2.642408
  },
  {
   "n": 10,
@@ -165,9 +201,13 @@
   "files": [
    "IMG_20230518_135201.jpg"
   ],
-  "note": "Certaines violettes, appelées « Herbes de la Trinité », ne servent pas seulement à ornementer mais aussi en parfumerie et dans la fabrication de confiseries grâce à leur parfum distinctif.",
+  "note": "Certaines violettes, grâce à leurs pétales disposés de manière distinctive, inspirent aussi bien les compositions florales que les parfums et les bonbons.",
   "doute": "Je m'arrête au genre : l'espèce n'est pas sûre. Sans doute violette des chiens (Viola canina), peut-être violette de Rivinius (Viola riviniana) ou violette des marécages (Viola stagnina).",
-  "piste": "Viola canina"
+  "piste": "Viola canina",
+  "groupe": "Plante",
+  "date": "2023-05-18T13:52:01+02:00",
+  "lat": 48.407208,
+  "lon": 2.641075
  },
  {
   "n": 11,
@@ -184,7 +224,11 @@
   ],
   "note": "Vue et photographiée à 14 h 40.",
   "doute": "Je m'arrête au règne : l'espèce n'est pas sûre. Sans doute branchipe de Schaeffer (Branchipus schaefferi), peut-être pétoncle blanc (Aequipecten opercularis) ou chirocéphale diaphane (Chirocephalus diaphanus).",
-  "piste": "Branchipus schaefferi"
+  "piste": "Branchipus schaefferi",
+  "groupe": "Animal",
+  "date": "2023-05-18T14:40:57+02:00",
+  "lat": 48.408969,
+  "lon": 2.628836
  },
  {
   "n": 12,
@@ -199,9 +243,13 @@
   "files": [
    "IMG_20230518_145228.jpg"
   ],
-  "note": "Le genre Lonicera rassemble près de cent cinquante-huit espèces d’arbustes ou de lianes, principalement présentes dans les zones tempérées de l’hémisphère nord et les régions subtropicales.",
+  "note": "Le genre Lonicera rassemble près de cent cinquante-huit espèces d’arbustes ou de lianes, principalement répandues dans les zones tempérées de l’hémisphère nord et subtropicales.",
   "doute": "Je m'arrête au genre : l'espèce n'est pas sûre. Sans doute chèvrefeuille des bois (Lonicera periclymenum), peut-être chèvrefeuille des jardins (Lonicera caprifolium) ou chèvrefeuille étrusque (Lonicera etrusca).",
-  "piste": "Lonicera periclymenum"
+  "piste": "Lonicera periclymenum",
+  "groupe": "Plante",
+  "date": "2023-05-18T14:52:28+02:00",
+  "lat": 48.408575,
+  "lon": 2.626953
  },
  {
   "n": 13,
@@ -216,9 +264,13 @@
   "files": [
    "IMG_20230518_145936.jpg"
   ],
-  "note": "La famille des Rosacées rassemble plus d’une centaine de genres et environ cinq mille espèces, incluant des plantes sauvages comme l’aubépine ou le sorbier, ainsi que des espèces cultivées majeures.",
+  "note": "Cette famille de plantes à fleurs, comptant plus d’une centaine de genres et environ cinq mille espèces, regroupe aussi bien des herbacées vivaces que des arbres ou arbustes, sauvages ou cultivés.",
   "doute": "Je m'arrête à la famille : l'espèce n'est pas sûre. Sans doute alisier de Mougeot (Hedlundia mougeotii), peut-être alisier blanc (Aria edulis) ou alisier de Fontainebleau (Karpatiosorbus latifolia).",
-  "piste": "Hedlundia mougeotii"
+  "piste": "Hedlundia mougeotii",
+  "groupe": "Plante",
+  "date": "2023-05-18T14:59:36+02:00",
+  "lat": 48.408703,
+  "lon": 2.626456
  },
  {
   "n": 14,
@@ -233,9 +285,13 @@
   "files": [
    "REC_20230518_150650.mp3"
   ],
-  "note": "Le mâle du Pic épeiche reste fidèle à son territoire toute l’année, même en hiver, sans jamais s’en éloigner, contrairement à certains individus qui migrent quand les ressources alimentaires deviennent rares.",
+  "note": "À La Roche qui pleure, le chant du Pic épeiche enregistré à 15 h 06 révèle sa sédentarité marquée, surtout chez les mâles qui défendent un territoire sans en sortir, même quand les ressources alimentaires diminuent en hiver.",
   "doute": "",
-  "piste": ""
+  "piste": "",
+  "groupe": "Oiseau",
+  "date": "2023-05-18T15:06:50+02:00",
+  "lat": 48.408631,
+  "lon": 2.628558
  },
  {
   "n": 15,
@@ -250,9 +306,13 @@
   "files": [
    "REC_20230518_150650.mp3"
   ],
-  "note": "À 15 h 06 près de « La Roche qui pleure », son chant distinctif a révélé la présence d’un Loriot d’Europe, passereau migrateur entièrement dépourvu de sédentarité.",
+  "note": "À 15 h 06 près de La Roche qui pleure, le chant vibrant du Loriot d'Europe a retenti, révélant une espèce migratrice aux plumages distinctifs et à la renommée vocale.",
   "doute": "",
-  "piste": ""
+  "piste": "",
+  "groupe": "Oiseau",
+  "date": "2023-05-18T15:06:50+02:00",
+  "lat": 48.408631,
+  "lon": 2.628558
  },
  {
   "n": 16,
@@ -267,9 +327,13 @@
   "files": [
    "IMG_20230518_163036.jpg"
   ],
-  "note": "Les larves de cécidomyies déforment les tissus végétaux pour former des excroissances appelées galles, altérant ainsi des plantes comme les céréales ou les arbres fruitiers.",
+  "note": "Les larves de cécidomyies déforment les tissus végétaux en formant des excroissances appelées galles, tout en parasitant céréales, colza ou arbres fruitiers.",
   "doute": "Je m'arrête à la famille : l'espèce n'est pas sûre. Sans doute Oligotrophus juniperinus, peut-être arceuthobe (Arceuthobium oxycedri). Un deuxième avis y voit plutôt une plante.",
-  "piste": "Oligotrophus juniperinus"
+  "piste": "Oligotrophus juniperinus",
+  "groupe": "Insecte",
+  "date": "2023-05-18T16:30:36+02:00",
+  "lat": 48.407806,
+  "lon": 2.6529
  },
  {
   "n": 17,
@@ -284,9 +348,13 @@
   "files": [
    "REC_20230518_164120.mp3"
   ],
-  "note": "Le mâle de Rossignol philomèle, par imitation des individus expérimentés, compose un chant varié de 120 à 260 séquences distinctes, souvent utilisées pour marquer son territoire ou séduire.",
+  "note": "Le mâle de Rossignol philomèle compose des séquences vocales variées, entre 120 et 260, pour marquer son territoire ou séduire, en s’inspirant des chants des individus plus âgés.",
   "doute": "",
-  "piste": ""
+  "piste": "",
+  "groupe": "Oiseau",
+  "date": "2023-05-18T16:41:20+02:00",
+  "lat": 48.408028,
+  "lon": 2.661174
  },
  {
   "n": 18,
@@ -301,9 +369,13 @@
   "files": [
    "IMG_20230518_170255.jpg"
   ],
-  "note": "Cette espèce appartient aux lépidoptères de la famille des Hesperiidae, plus précisément à la sous-famille des Pyrginae, comme le précise sa classification taxonomique.",
+  "note": "Cette espèce appartient à la famille des Hesperiidae et à la sous-famille des Pyrginae, deux groupes distincts de lépidoptères spécialisés.",
   "doute": "",
-  "piste": ""
+  "piste": "",
+  "groupe": "Papillon",
+  "date": "2023-05-18T17:02:55+02:00",
+  "lat": 48.408475,
+  "lon": 2.677811
  },
  {
   "n": 19,
@@ -318,8 +390,12 @@
   "files": [
    "IMG_20230518_174554.jpg"
   ],
-  "note": "Cette plante bulbeuse, autrefois classée parmi les Liliacées puis les Hyacinthacées, a été réassignée aux Asparagacées selon la classification phylogénétique moderne.",
+  "note": "Cette plante bulbeuse, autrefois classée parmi les Liliacées, a été réattribuée aux Asparagacées selon la classification phylogénétique moderne, tout en partageant son genre avec vingt-neuf autres espèces méditerranéennes.",
   "doute": "",
-  "piste": ""
+  "piste": "",
+  "groupe": "Plante",
+  "date": "2023-05-18T17:45:54+02:00",
+  "lat": 48.417114,
+  "lon": 2.717983
  }
 ]

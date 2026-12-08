@@ -29,7 +29,7 @@ DEFAUT = pathlib.Path.home() / ".cache" / "carnet-de-terrain" / "collection"
 SURES = ("sûr", "probable")
 GROUPES = ["Oiseau", "Papillon", "Insecte", "Coléoptère", "Araignée", "Crustacé", "Plante", "Fougère", "Conifère",
            "Champignon", "Être vivant"]
-PLURIEL = {"Oiseau": "Oiseaux", "Être vivant": "Autres êtres vivants"}
+PLURIEL = {"Oiseau": "Oiseaux", "Animal": "Animaux", "Être vivant": "Autres êtres vivants"}
 
 
 def date_fr(iso: str) -> str:
