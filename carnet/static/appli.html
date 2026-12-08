@@ -141,6 +141,8 @@ body.survol .depot{outline-color:var(--tampon);background:#efe6d1}
 .etape.sous .duree{font-size:14px;opacity:.75}
 .etape.fin .titre{color:var(--vert)}
 .etape.erreur .titre{color:var(--rouge)}
+.etape .bilan-voix{margin-top:8px;font-size:14px;padding:.35em .9em}
+.etape .bilan-voix.joue{background:var(--tampon);color:var(--etiquette)}
 .encours{border-top:1px solid var(--papier-2);padding:12px 18px 16px 66px;background:rgba(243,234,214,.92)}
 .encours .quoi{display:flex;align-items:baseline;gap:10px;font-family:"Caveat",cursive;font-size:23px}
 .encours .chrono{font-size:14px;color:var(--sepia)}
@@ -682,13 +684,24 @@ document.querySelectorAll("#bascule button").forEach((b) => b.addEventListener("
 function jouer(bouton, src) {
   if (boutonJoue === bouton && !lecteur.paused) { lecteur.pause(); return; }
   lecteur.src = src;
-  lecteur.play();
+  lecteur.play().catch(() => bouton.classList.remove("joue"));  // lecture refusée par le navigateur : le bouton reste là
   boutonJoue?.classList.remove("joue");
   boutonJoue = bouton;
   bouton.classList.add("joue");
 }
 lecteur.addEventListener("pause", () => boutonJoue?.classList.remove("joue"));
 lecteur.addEventListener("ended", () => boutonJoue?.classList.remove("joue"));
+
+// la fin du travail : la voix lit le bilan de la balade et ses trois moments forts, d'elle-même
+// (si le navigateur refuse un son sans clic, le bouton est là)
+function lireBilan(ev) {
+  const b = h("button", {type: "button", class: "btn bilan-voix"}, "▶ Écouter le bilan");
+  b.addEventListener("click", () => jouer(b, ev.bilan));
+  etape("Je te lis le bilan de ta balade", (ev.moments || []).join(" · "), "", secondes(ev.t - debut), "fin bilan");
+  $("#etapes").lastElementChild.querySelector("div").append(b);
+  $("#etapes").scrollTop = $("#etapes").scrollHeight;
+  jouer(b, ev.bilan);
+}
 
 function etiquette(p) {
   return h("figcaption", {class: "etiquette"},
@@ -865,6 +878,7 @@ function evenement(ev) {
       $("#carnet").src = ev.url;
       $("#ouvrir-carnet").href = ev.url;
       pretAEnvoyer(null);  // le carnet a changé : la copie à envoyer est à refaire, avec la voix dedans
+      if (ev.bilan) lireBilan(ev);
       break;
     case "erreur":
       etape("Je m'arrête", ev.message, "", secondes(ev.t - debut), "erreur");

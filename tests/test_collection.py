@@ -63,7 +63,8 @@ def test_premier_carnet(col):
     c, e, detail = col.fontainebleau()
     # tout serait « première fois » : on le dit une seule fois, sur la couverture, pas sur chaque planche
     assert not any("premiere" in x or "deja" in x for x in e.values())
-    assert c["collection"] == {"chiffre": 2, "texte": "espèces ouvrent ta collection", "page": "ma-collection.html"}
+    assert c["collection"] == {"chiffre": 2, "texte": "espèces ouvrent ta collection", "page": "ma-collection.html",
+                               "total": 2}  # le total : pour le bilan lu à la fin (carnet/bilan.py)
     # une famille n'est pas une espèce ; une observation à confirmer attend
     assert detail == "premier carnet de ta collection : 2 espèces pour commencer (1 à confirmer, pas encore comptée)"
     assert (col.sortie / "ma-collection.html").exists()
