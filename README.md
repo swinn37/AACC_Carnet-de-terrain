@@ -13,6 +13,8 @@
 
 **[Page du projet : vidéos, carnets complets, installation](https://swinn37.github.io/AACC_Carnet-de-terrain/)**
 
+Avant d'essayer : [questions fréquentes](#questions-fréquentes) sur la confidentialité, le matériel requis et le temps de traitement.
+
 ## Voir le résultat
 
 Vidéos de démo, montées à partir des carnets produits sur un PC Windows avec une RTX 5080 : une présentation du projet, l'appli filmée pendant une vraie balade, puis une vidéo par balade, qui montre seulement le carnet obtenu. On y entend les vrais chants enregistrés, et une voix off faite elle aussi en local, sur le processeur, avec [Pocket TTS](https://github.com/kyutai-labs/pocket-tts) de Kyutai. Clique sur une image pour lancer la vidéo.
@@ -456,6 +458,74 @@ Ollama doit tourner pendant ce temps (sous Windows et macOS, son appli le lance 
 Ta propre balade : mets tes photos et tes enregistrements dans un dossier, puis `python -m carnet mon-dossier --sortie sortie` ; quand l'agent doute, il te pose ses questions dans la console. Options utiles : `--sans-questions` pour qu'il aille au bout sans rien demander, `--llm ollama:ministral-3:14b` pour écrire avec le 14B, `--llm gguf:modele.gguf` pour lire un fichier GGUF sans Ollama, `--vision none` pour enquêter sans deuxième avis visuel, `--llm none` pour sauter l'enquête et l'écriture (règle fixe, phrases types), `--peinture opencv` pour peindre avec le filtre classique (c'est automatique sans carte NVIDIA, ou si elle a moins de 10 Go libres), `--hors-ligne` pour n'utiliser que le cache, `--pdf` pour l'imprimer aussi en PDF A4 (`sortie/carnet.pdf`, mis en page par Edge ou Chrome, déjà sur l'ordinateur, sans connexion), `--url-sons <adresse>` pour ajouter dans ce PDF un QR code par chant si tes enregistrements sont en ligne à cette adresse, `--sans-voix` pour ne pas lire le carnet à voix haute (quelques minutes de moins), `--partager` pour écrire en plus la copie à envoyer à un ami, `--sciences` pour préparer les observations sûres pour iNaturalist, Faune-France et le GBIF (voir plus haut), `--anglais` pour ajouter la version anglaise du carnet, dans le même fichier (voir plus haut).
 
 Au premier lancement, les modèles se téléchargent (BioCLIP 2 : 1,7 Go ; Ministral 3 8B : 6 Go ; FLUX.2 [klein] 4B : 7,8 Go, seulement avec une carte NVIDIA ; Pocket TTS : 0,8 Go ; Whisper : 1,5 Go avec une carte NVIDIA, 0,5 Go sinon ; BirdNET est inclus), ainsi que les tuiles de carte, fiches et portraits de la région. Ensuite tout marche sans connexion.
+
+## Questions fréquentes
+
+Ce qu'on se demande avant d'essayer : ce qui reste sur ta machine, le matériel qu'il faut, le temps que ça prend.
+
+### Confidentialité
+
+**Mes photos et mes sons partent-ils sur internet ?** Non. Les photos, les enregistrements, la trace GPS et les heures de ta balade ne quittent pas ta machine : l'écoute, la reconnaissance, l'enquête, la peinture, l'écriture et la voix tournent sur ton PC, et Ministral passe par Ollama, sur l'ordinateur lui-même (`127.0.0.1`). Il n'y a ni compte à créer ni clé d'API, et le carnet n'envoie aucune statistique d'usage.
+
+**Alors, qu'est-ce qui passe par le réseau ?** Des téléchargements, seulement quand ils manquent au cache :
+
+| Quand | Vers | Ce que la requête laisse savoir |
+|---|---|---|
+| Premier lancement | Hugging Face, Ollama | rien de ta balade : ce sont les modèles |
+| Balade dans une région nouvelle | OpenFreeMap (tuiles de carte) | les carrés de carte qui couvrent la balade, d'environ 2 km de côté : la région, pas l'itinéraire ni l'heure |
+| Espèce nouvelle dans le carnet | Wikipédia, iNaturalist | son nom latin, pour sa fiche et, si elle n'a pas été photographiée, pour son portrait sous licence libre |
+| Fiche de sortie, avant la balade (facultative) | OpenStreetMap (Nominatim), iNaturalist | le nom du lieu où tu vas, puis sa position, pour savoir ce qu'on y observe |
+| Appli du téléphone (facultative) | GitHub Pages | la page de l'appli, une fois ; elle marche ensuite sans réseau |
+
+Avec `--hors-ligne`, le carnet ne fait plus aucune requête et se contente du cache. Le téléphone envoie la balade au PC directement, par le Wi-Fi de la maison, jamais par internet ; l'adresse du PC et sa clé voyagent dans le QR code, après le `#`, que le navigateur n'envoie à aucun serveur. L'export vers les sciences participatives n'envoie rien : il prépare des fichiers, et c'est toi qui choisis où les déposer.
+
+**Où sont gardées mes données, et comment tout effacer ?**
+
+- le carnet, son PDF et ses fichiers : dans le dossier choisi avec `--sortie` ; dans l'appli, dans `sortie/`, où les dossiers que tu glisses sont recopiés (`sortie/_envois/`) ;
+- ce que l'agent retient : tes réponses à ses questions (`memoire.json`), ta collection, tes fiches de sortie, et le cache des cartes, fiches et portraits, dans `~/.cache/carnet-de-terrain/` (`--cache` en choisit un autre) ;
+- les modèles, dans les caches de Hugging Face et d'Ollama ;
+- sur le téléphone, les balades restent dans l'appli jusqu'à ce que tu les effaces (bouton sous chaque balade).
+
+Effacer ces dossiers efface tout.
+
+**L'appli est-elle visible depuis le réseau ?** Non. L'appli du PC n'écoute que sur `127.0.0.1` et refuse toute requête venue d'un autre site. Le petit serveur qui reçoit le téléphone ne s'ouvre que si tu cliques « Recevoir du téléphone », sur le réseau de la maison, et n'accepte que le téléphone qui a scanné sa clé.
+
+**Si j'envoie un carnet, qu'est-ce que je partage ?** Ce qu'il montre : les aquarelles (des images refaites, sans les données EXIF de tes photos), les extraits de chants, la carte de ton itinéraire, la date, les heures et les lieux-dits. Il dit donc où et quand tu as marché : choisis à qui tu l'envoies. La copie préparée par « Envoyer à un ami » (`python -m carnet.partage`) retire en plus le lien vers ta collection.
+
+### Matériel requis
+
+**Faut-il une carte graphique ?** Non : tout marche sur le processeur seul. Les aquarelles passent alors au filtre classique (OpenCV) et Whisper à un modèle plus petit. Prévois plutôt 32 Go de RAM dans ce cas : à 16 Go, Ollama a manqué de mémoire une fois pendant l'écriture (le carnet est allé au bout avec des phrases types).
+
+**À quoi sert la carte graphique ?** Une carte NVIDIA fait tourner BioCLIP 2, Whisper et Ministral bien plus vite, et elle seule permet les aquarelles peintes par FLUX.2 [klein] 4B, qui demande 10 Go de mémoire vidéo libres ; avec moins, l'agent prend le filtre classique tout seul. Le PC de test : RTX 5080 (16 Go), Ryzen 7 9800X3D, 64 Go de RAM, Windows 11. Avec une autre carte graphique ou un Mac, BioCLIP, FLUX et Whisper restent sur le processeur (le carnet ne les accélère qu'avec CUDA) ; Ministral, lui, tourne là où Ollama sait le faire tourner. Ces configurations n'ont pas été mesurées.
+
+**Quel système ?** Sous Windows, `lancer-demo.bat` installe tout ; il ne faut qu'[Ollama](https://ollama.com), et Python 3.11 est téléchargé s'il manque (testé sur un Windows 11 où seul Python 3.13 était installé). Sous Linux et macOS, l'installation se fait à la main, avec Python 3.10 à 3.12. Des carnets complets ont été faits sous Windows 11 et sous Linux, et les tests automatiques tournent sous les deux à chaque modification ; macOS n'a pas encore été essayé.
+
+**Combien de place sur le disque ?** Les modèles font 17,8 Go avec une carte NVIDIA, 9 Go sans (détail juste au-dessus). S'y ajoutent l'environnement Python, dont PyTorch (2,75 Go à télécharger pour une carte NVIDIA), et le dépôt (110 Mo avec `--depth 1`). Prévois donc environ 25 Go libres avec une carte NVIDIA, 15 sans.
+
+**Faut-il une connexion ?** Au premier lancement, pour les modèles, puis une fois par région nouvelle (carte, fiches, portraits). Ensuite, plus du tout.
+
+**Quel téléphone ?** N'importe lequel, du moment que ses photos portent leur position (localisation activée dans l'appareil photo) : tu copies le dossier sur le PC, ou tu le glisses dans l'appli. [L'appli du téléphone](#le-téléphone-compagnon-de-balade) ajoute la trace GPS et des sons et vidéos à l'heure et à la position du moment ; l'envoi direct par le Wi-Fi demande Chrome à jour sur Android, et sur iPhone on passe par la copie .zip.
+
+### Temps de traitement
+
+**Combien de temps pour un carnet ?** Pour une balade de 12 à 14 photos et 6 enregistrements, modèles déjà téléchargés :
+
+| | Avec une RTX 5080 | Processeur seul (4 cœurs, 16 Go de RAM) |
+|---|---|---|
+| Le carnet, sans la voix | **2 min 49 s à 2 min 56 s** | **12 à 13 min** |
+| La lecture à voix haute, en plus | 2 min 17 s à 3 min 16 s | 11 min |
+| La version anglaise (`--anglais`), en plus | 22 à 29 s | pas mesuré sur une vraie balade (47 s pour une mini-balade de quatre espèces) |
+| La fiche de sortie, avant la balade | pas mesuré | 2 à 3 min |
+
+Le détail, étape par étape : [Temps mesurés sur un vrai PC](#temps-mesurés-sur-un-vrai-pc). Sur le processeur seul, les mesures ont été faites sur la balade de Fontainebleau.
+
+**Et la première fois ?** Compte en plus l'installation (environ 4 minutes avec `lancer-demo.bat` sur le PC de test) et le téléchargement des modèles (17,8 Go avec une carte NVIDIA, 9 Go sans) : à 100 Mbit/s, environ 25 minutes avec une carte NVIDIA. Puis, une fois par région, les tuiles de carte, les fiches et les portraits.
+
+**Qu'est-ce qui prend le plus de temps ?** Avec la carte graphique, la peinture (FLUX.2 [klein] peint une planche en 4 s environ, puis BioCLIP la relit) et la voix, qui tourne sur le processeur pendant que Whisper réécoute chaque phrase. Sans carte graphique, c'est Ministral : environ 6 minutes d'enquête et 5 d'écriture, à 4 jetons par seconde.
+
+**Comment aller plus vite ?** `--sans-voix` saute la lecture à voix haute. `--peinture opencv` remplace FLUX par le filtre classique : avec les deux, le carnet sort en un peu plus d'une minute sur la RTX 5080. Sur le processeur seul, `--llm none` saute l'enquête et l'écriture de Ministral (règle fixe, phrases types). `--sans-questions` laisse l'agent aller au bout sans attendre tes réponses.
+
+**Le temps grandit-il avec la balade ?** Surtout avec le nombre de photos, puisque chacune devient une aquarelle, et avec le nombre de doutes : l'enquête a pris 13 s pour 5 doutes à Fontainebleau, 21 s pour 10 dans le Néouvielle. La carte se dessine en moins d'une seconde.
 
 ## Pourquoi en local
 

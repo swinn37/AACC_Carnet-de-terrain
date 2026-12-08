@@ -57,6 +57,13 @@ figcaption{font-style:italic;color:var(--brun);margin-top:6px}
 .chiffres b{display:block;font-family:"Caveat",cursive;font-size:38px;color:var(--vert);line-height:1}
 .chiffres span{font-size:16px}
 
+/* questions fréquentes */
+.faq{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px;margin-top:22px}
+.faq section{border:1px dashed var(--trait);border-radius:10px;padding:14px 18px 16px;background:rgba(255,250,240,.55)}
+.faq ul{margin:8px 0 0;padding-left:18px;font-size:17px}
+.faq li{margin:0 0 8px}
+.faq code{white-space:nowrap;font-size:15px}
+
 /* médias */
 .videos{display:grid;gap:28px}
 .videos-exemples{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:24px;margin-top:28px}
@@ -171,6 +178,29 @@ footer{margin-top:64px;font-size:15px;color:var(--brun)}
 <tr><td>Se souvenir de toutes tes balades : premières fois tamponnées dans le carnet, page « Ma collection »</td><td>ta collection, dans un dossier local</td></tr>
 <tr><td>Lire le carnet à voix haute, chaque phrase réécoutée pour bien dire les noms</td><td>Pocket TTS (Kyutai) sur le processeur, Whisper sur la carte graphique</td></tr>
 </table>
+
+<h2 id="questions">Questions fréquentes</h2>
+<div class="faq">
+  <section><h3>Confidentialité</h3><ul>
+    <li>Tes photos, tes sons, ta trace GPS et tes heures ne quittent jamais ta machine. Ni compte, ni clé d'API, ni statistiques envoyées.</li>
+    <li>Ne passent par le réseau que des téléchargements : les modèles une fois, puis pour une région nouvelle les carrés de carte (environ 2 km de côté), et pour une espèce nouvelle sa fiche et son portrait, demandés par son nom latin.</li>
+    <li>Avec <code>--hors-ligne</code>, plus aucune requête. Le téléphone envoie la balade au PC par le Wi-Fi de la maison, jamais par internet.</li>
+    <li>Tout ce que l'agent retient est dans <code>~/.cache/carnet-de-terrain/</code> : l'effacer efface tout.</li>
+  </ul></section>
+  <section><h3>Matériel requis</h3><ul>
+    <li>Pas de carte graphique obligatoire : sur le processeur seul, prévois 32 Go de RAM, et les aquarelles passent au filtre classique.</li>
+    <li>Les aquarelles peintes par IA demandent une carte NVIDIA avec 10 Go de mémoire vidéo libres. PC de test : RTX 5080 (16 Go), Ryzen 7 9800X3D, 64 Go de RAM.</li>
+    <li>Windows : <code>lancer-demo.bat</code> et Ollama suffisent. Linux et macOS : à la main, Python 3.10 à 3.12.</li>
+    <li>Disque : environ 25 Go libres avec une carte NVIDIA, 15 sans.</li>
+  </ul></section>
+  <section><h3>Temps de traitement</h3><ul>
+    <li>Pour 12 à 14 photos et 6 enregistrements, sur une RTX 5080 : le carnet en 2 min 49 s à 2 min 56 s, puis 2 min 17 s à 3 min 16 s pour la lecture à voix haute.</li>
+    <li>Sur un processeur de 4 cœurs, sans carte graphique : 12 à 13 minutes, puis 11 pour la voix.</li>
+    <li>La première fois : environ 4 minutes d'installation, puis le téléchargement des modèles (17,8 Go avec une carte NVIDIA, 9 Go sans).</li>
+    <li>Plus vite : <code>--sans-voix</code>, et <code>--peinture opencv</code> pour un carnet en un peu plus d'une minute.</li>
+  </ul></section>
+</div>
+<p>Toutes les réponses, avec ce que chaque requête laisse savoir et le détail des temps : <a href="https://github.com/swinn37/AACC_Carnet-de-terrain#questions-fréquentes">les questions fréquentes du README</a>.</p>
 
 <h2>L'installer</h2>
 <p>Sous Windows, avec <a href="https://ollama.com">Ollama</a> installé : télécharge le dépôt, puis double-clic sur <strong>lancer-demo.bat</strong>. Il installe tout (Python 3.11, PyTorch pour la carte NVIDIA, Ministral 3 8B), fabrique le carnet de Fontainebleau (page HTML et PDF à imprimer) et l'ouvre. Environ 4 minutes d'installation, puis le premier carnet.</p>
