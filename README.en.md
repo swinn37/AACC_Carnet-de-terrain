@@ -218,7 +218,7 @@ What people ask before trying it: what stays on your computer, what hardware you
 | Outing sheet, before the walk (optional) | OpenStreetMap (Nominatim), iNaturalist | the name of the place you are going to, then its position, to learn what is seen there |
 | Phone app (optional) | GitHub Pages | the app's page, once; it then works without a network |
 
-With `--hors-ligne`, the notebook makes no request at all and uses its cache only. The phone sends the walk to the PC directly, over the home Wi-Fi, never through the internet; the PC's address and key travel in the QR code, after the `#`, which the browser sends to no server. The citizen-science export sends nothing: it prepares files, and you choose where to upload them.
+With `--hors-ligne`, the notebook makes no request at all and uses its cache only. The phone sends the walk to the PC directly, over the home Wi-Fi, never through the internet; the PC's address and key travel in the QR code, after the `#`, which the browser sends to no server. The citizen-science export sends nothing: it prepares files, and you choose where to upload them; for a protected or rare species, it rounds the position to a tenth of a degree in the Darwin Core archive and tells you to obscure the position on iNaturalist. The official lists of protected species (INPN, 366 KB) are in the repository: the alert makes no request.
 
 **Where is my data kept, and how do I erase everything?**
 
@@ -231,7 +231,7 @@ Deleting these folders erases everything.
 
 **Can the app be reached from the network?** No. The PC app only listens on `127.0.0.1` and refuses any request coming from another site. The small server that receives the phone only opens when you click "Recevoir du téléphone", on the home network, and only accepts the phone that scanned its key.
 
-**If I send a notebook, what am I sharing?** What it shows: the watercolours (new images, without your photos' EXIF data), the song excerpts, the map of your route, the date, the times and the place names. So it tells where and when you walked: choose who you send it to. The copy prepared by "Envoyer à un ami" (`python -m carnet.partage`) also removes the link to your collection.
+**If I send a notebook, what am I sharing?** What it shows: the watercolours (new images, without your photos' EXIF data), the song excerpts, the map of your route, the date, the times and the place names. So it tells where and when you walked: choose who you send it to. The copy prepared by "Envoyer à un ami" (`python -m carnet.partage`) also removes the link to your collection and, for a [protected or rare species](#species-to-protect), everything that locates it: the time and place name on its plate ("location kept secret"), its marker on the map and the passages of the story, log and summary that name it. The route itself stays visible.
 
 ### Required hardware
 

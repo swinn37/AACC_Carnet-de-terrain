@@ -504,7 +504,7 @@ Ce qu'on se demande avant d'essayer : ce qui reste sur ta machine, le matériel 
 | Fiche de sortie, avant la balade (facultative) | OpenStreetMap (Nominatim), iNaturalist | le nom du lieu où tu vas, puis sa position, pour savoir ce qu'on y observe |
 | Appli du téléphone (facultative) | GitHub Pages | la page de l'appli, une fois ; elle marche ensuite sans réseau |
 
-Avec `--hors-ligne`, le carnet ne fait plus aucune requête et se contente du cache. Le téléphone envoie la balade au PC directement, par le Wi-Fi de la maison, jamais par internet ; l'adresse du PC et sa clé voyagent dans le QR code, après le `#`, que le navigateur n'envoie à aucun serveur. L'export vers les sciences participatives n'envoie rien : il prépare des fichiers, et c'est toi qui choisis où les déposer.
+Avec `--hors-ligne`, le carnet ne fait plus aucune requête et se contente du cache. Le téléphone envoie la balade au PC directement, par le Wi-Fi de la maison, jamais par internet ; l'adresse du PC et sa clé voyagent dans le QR code, après le `#`, que le navigateur n'envoie à aucun serveur. L'export vers les sciences participatives n'envoie rien : il prépare des fichiers, et c'est toi qui choisis où les déposer ; pour une espèce protégée ou rare, il arrondit la position au dixième de degré dans l'archive Darwin Core et te dit de masquer la position sur iNaturalist. Les listes officielles des espèces protégées (INPN, 366 Ko) sont dans le dépôt : l'alerte ne fait aucune requête.
 
 **Où sont gardées mes données, et comment tout effacer ?**
 
@@ -517,7 +517,7 @@ Effacer ces dossiers efface tout.
 
 **L'appli est-elle visible depuis le réseau ?** Non. L'appli du PC n'écoute que sur `127.0.0.1` et refuse toute requête venue d'un autre site. Le petit serveur qui reçoit le téléphone ne s'ouvre que si tu cliques « Recevoir du téléphone », sur le réseau de la maison, et n'accepte que le téléphone qui a scanné sa clé.
 
-**Si j'envoie un carnet, qu'est-ce que je partage ?** Ce qu'il montre : les aquarelles (des images refaites, sans les données EXIF de tes photos), les extraits de chants, la carte de ton itinéraire, la date, les heures et les lieux-dits. Il dit donc où et quand tu as marché : choisis à qui tu l'envoies. La copie préparée par « Envoyer à un ami » (`python -m carnet.partage`) retire en plus le lien vers ta collection.
+**Si j'envoie un carnet, qu'est-ce que je partage ?** Ce qu'il montre : les aquarelles (des images refaites, sans les données EXIF de tes photos), les extraits de chants, la carte de ton itinéraire, la date, les heures et les lieux-dits. Il dit donc où et quand tu as marché : choisis à qui tu l'envoies. La copie préparée par « Envoyer à un ami » (`python -m carnet.partage`) retire en plus le lien vers ta collection et, pour une [espèce protégée ou rare](#les-espèces-à-protéger), tout ce qui la situe : l'heure et le lieu-dit de sa planche (« lieu gardé secret »), son repère sur la carte et les passages du récit, du journal et du bilan qui la nomment. L'itinéraire, lui, reste visible.
 
 ### Matériel requis
 
