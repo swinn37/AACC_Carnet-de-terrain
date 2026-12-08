@@ -231,7 +231,7 @@ What people ask before trying it: what stays on your computer, what hardware you
 |---|---|---|
 | First run | Hugging Face, Ollama | nothing about your walk: these are the models |
 | A walk in a new area | OpenFreeMap (map tiles) | the map squares covering the walk, about 2 km wide: the area, not the route or the time |
-| A new species in the notebook | Wikipedia, iNaturalist | its Latin name, for its sheet and, if it was not photographed, for its freely licensed portrait |
+| A new species in the notebook | Wikipedia, iNaturalist | its Latin name, for its sheet and its ["Did you know?"](#did-you-know-one-checked-anecdote-per-species) (the Wikipedia article) and, if it was not photographed, for its freely licensed portrait |
 | Outing sheet, before the walk (optional) | OpenStreetMap (Nominatim), iNaturalist | the name of the place you are going to, then its position, to learn what is seen there |
 | Phone app (optional) | GitHub Pages | the app's page, once; it then works without a network |
 
@@ -274,15 +274,16 @@ Deleting these folders erases everything.
 | Reading aloud, on top | 2 min 17 s to 3 min 16 s | 11 min |
 | English version (`--anglais`), on top | 22 to 29 s | not measured on a real walk (47 s for a mini-walk of four species) |
 | The [walk's summary](#the-summary-of-the-walk-read-aloud) (three highlights), on top | not measured yet | 54 s for Ministral to pick the three highlights, 1 min 47 s for its voice (32 s of listening) |
+| "Did you know?", on top | not measured yet | about 12 s per species, so 3 min for the 16 Fontainebleau species |
 | Outing sheet, before the walk | not measured | 2 to 3 min |
 
-Step by step: [Timings on a real PC](#timings-on-a-real-pc). CPU-only figures were measured on the Fontainebleau walk (the summary's, on the Camargue walk).
+Step by step: [Timings on a real PC](#timings-on-a-real-pc). CPU-only figures were measured on the Fontainebleau walk (the summary's, on the Camargue walk). The summary and "Did you know?" came after the notebook was timed: they add to its time.
 
 **And the first time?** Add the installation (about 4 minutes with `lancer-demo.bat` on the test PC) and the model download (17.8 GB with an NVIDIA card, 9 GB without): at 100 Mbit/s, about 25 minutes with an NVIDIA card. Then, once per area, the map tiles, sheets and portraits.
 
-**What takes the longest?** With the graphics card, painting (FLUX.2 [klein] paints a plate in about 4 s, then BioCLIP checks it) and the voice, which runs on the CPU while Whisper listens back to every sentence. Without a graphics card, Ministral: about 6 minutes of investigation and 5 of writing, at 4 tokens per second.
+**What takes the longest?** With the graphics card, painting (FLUX.2 [klein] paints a plate in about 4 s, then BioCLIP checks it) and the voice, which runs on the CPU while Whisper listens back to every sentence. Without a graphics card, Ministral: about 6 minutes of investigation, 5 of writing and 3 to check the "Did you know?" anecdotes, at 4 tokens per second.
 
-**How can it go faster?** `--sans-voix` skips the reading aloud. `--peinture opencv` replaces FLUX with the classic filter: with both, the notebook is out in a little over a minute on the RTX 5080. On the CPU alone, `--llm none` skips Ministral's investigation and writing (fixed rule, template sentences). `--sans-questions` lets the agent finish without waiting for your answers.
+**How can it go faster?** `--sans-voix` skips the reading aloud. `--peinture opencv` replaces FLUX with the classic filter: with both, the notebook is out in a little over a minute on the RTX 5080. On the CPU alone, `--llm none` skips Ministral's investigation, writing and anecdote check (fixed rule, template sentences). `--sans-questions` lets the agent finish without waiting for your answers.
 
 **Does the time grow with the walk?** Mostly with the number of photos, since each becomes a watercolour, and with the number of doubts: the investigation took 13 s for 5 doubts at Fontainebleau, 21 s for 10 in the Néouvielle. The map is drawn in under a second.
 
