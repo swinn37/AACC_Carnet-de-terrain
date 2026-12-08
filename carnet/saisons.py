@@ -157,7 +157,9 @@ class Saisons:
 
 def _fiche(b: dict, o: dict, dossier: pathlib.Path) -> dict:
     v = dossier / "vignettes" / o["vignette"] if o.get("vignette") else None
+    ch = dossier / "chants" / o["chant"] if o.get("chant") else None  # l'extrait du chant (collection.noter)
     return dict(o, balade=b["id"], vignette_chemin=str(v) if v and v.exists() else "",
+                chant_chemin=str(ch) if ch and ch.exists() else "",
                 rang=o.get("rank", "espèce"))
 
 
@@ -353,12 +355,13 @@ def page(comp: dict, out_html, cache=None, online: bool = True, liens: dict | No
 
     def img(o):
         return datauri(o["vignette_chemin"]) if o.get("vignette_chemin") else ""
+
+    def chant(o):  # le chant enregistré, à réécouter depuis la page (qui reste un seul fichier)
+        return datauri(o["chant_chemin"]) if o.get("chant_chemin") else ""
     for o in comp["seulement_a"] + comp["seulement_b"]:
-        o["image_uri"] = img(o)
-    for c in comp["communes"]:
-        c["image_a"], c["image_b"] = img(c["a"]), img(c["b"])
-    for p in comp["paires"]:
-        p["image_a"], p["image_b"] = img(p["a"]), img(p["b"])
+        o["image_uri"], o["chant_uri"] = img(o), chant(o)
+    for c in comp["communes"] + comp["paires"]:
+        c["image_a"], c["image_b"], c["chant_a"], c["chant_b"] = img(c["a"]), img(c["b"]), chant(c["a"]), chant(c["b"])
     try:
         svg = carte(comp, cache, online)["svg"]
     except Exception as ex:  # pas de tuiles en cache et pas de réseau : la page sans la carte

@@ -24,12 +24,16 @@ class Balades:
 
     def __init__(self, tmp):
         self.tmp, self.dossier = tmp, tmp / "collection"
-        self.aquarelle = tmp / "aquarelle.webp"
+        self.aquarelle, self.chant = tmp / "aquarelle.webp", tmp / "chant.mp3"
         Image.new("RGBA", (800, 600), (120, 160, 90, 255)).save(self.aquarelle)
+        self.chant.write_bytes(b"ID3\x04\x00\x00\x00\x00\x00\x00" + bytes(400))
 
     def entree(self, n, sci, fr, lon, kind="photo", conf="sûr", rank="espèce", group="Plante", lat=LAT, near=None):
-        return {"n": n, "sci": sci, "fr": fr, "kind": kind, "confidence": conf, "rank": rank, "group": group,
-                "time": f"{9 + n} h 00", "near": near, "lat": lat, "lon": lon, "image": str(self.aquarelle)}
+        e = {"n": n, "sci": sci, "fr": fr, "kind": kind, "confidence": conf, "rank": rank, "group": group,
+             "time": f"{9 + n} h 00", "near": near, "lat": lat, "lon": lon, "image": str(self.aquarelle)}
+        if "son" in kind:
+            e["audio"] = str(self.chant)
+        return e
 
     def ranger(self, debut, chemin, *entries, lieu="Forêt de Fontainebleau", nom=None):
         sortie = self.tmp / (nom or debut.strftime("%Y%m%d"))
@@ -251,3 +255,19 @@ def test_le_recit_s_arrete_aux_phrases_finies():
     assert saisons.phrases_entieres(t) == ("La Roche-Éponge en mai s'anime du rossignol, en octobre des champignons. "
                                            "Le pic noir est le seul des deux saisons.")
     assert saisons.phrases_entieres("Une phrase sans fin") == ""
+
+
+def test_les_chants_des_deux_saisons(b, tmp_path):
+    """Chaque espèce entendue garde son chant sur la page des deux saisons : celui de mai et celui d'octobre."""
+    b.mai()
+    b.octobre()
+    s = saisons.comparer(b.dossier, "2023-10-07T13:44")
+    pic = s["communes"][0]
+    assert pic["a"]["chant_chemin"].endswith("2023-05-18T1024_Dryocopus_martius.mp3")
+    assert pic["b"]["chant_chemin"].endswith("2023-10-07T1344_Dryocopus_martius.mp3")
+    saisons.page(s, tmp_path / "saisons.html", cache=tmp_path / "cache", online=False, texte="Deux saisons.")
+    soup = BeautifulSoup((tmp_path / "saisons.html").read_text(encoding="utf-8"), "html.parser")
+    assert [x["data-nom"] for x in soup.select(".communes button.ecoute.petit")] == ["Pic noir, mai", "Pic noir, octobre"]
+    seules = [x["data-nom"] for x in soup.select("article.sp .art button.ecoute")]
+    assert seules == ["Loriot d'Europe", "Merle noir"]  # les plantes et les champignons n'ont pas de chant
+    assert all(x["data-src"].startswith("data:audio/mpeg;base64,") for x in soup.select("button.ecoute"))

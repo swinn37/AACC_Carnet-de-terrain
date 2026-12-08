@@ -6,8 +6,9 @@ premier chant enregistré, première photo) et, pour les autres, depuis quand l'
 Une balade relancée remplace la précédente : rien n'est compté deux fois. Les observations « à confirmer »
 sont gardées, mais ne comptent ni dans la collection ni comme première fois tant qu'elles ne sont pas confirmées.
 
-Le dossier de la collection (par défaut ~/.cache/carnet-de-terrain/collection/) contient collection.json
-et une vignette par espèce et par balade. Il ne quitte pas la machine ; pour tout oublier, efface-le.
+Le dossier de la collection (par défaut ~/.cache/carnet-de-terrain/collection/) contient collection.json,
+une vignette par espèce et par balade, et l'extrait de chaque chant enregistré (chants/), à réécouter depuis la page.
+Il ne quitte pas la machine ; pour tout oublier, efface-le.
 
     python -m carnet.collection [--collection DOSSIER] [--sortie ma-collection.html]
 
@@ -21,6 +22,7 @@ import datetime as dt
 import json
 import os
 import pathlib
+import shutil
 
 MOIS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre",
         "décembre"]  # comme agent.MOIS, sans charger tout l'agent (OpenCV...) pour une page de collection
@@ -59,6 +61,15 @@ def _vignette(src: str, dest: pathlib.Path) -> str:
     return dest.name
 
 
+def _chant(src: str | None, dest: pathlib.Path) -> str:
+    """L'extrait du chant tel que le carnet le fait entendre (quelques secondes, en MP3), gardé pour la page."""
+    if not src or not pathlib.Path(src).exists():
+        return ""
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(src, dest)
+    return dest.name
+
+
 def noter(c: dict, debut: dt.datetime, carnet, dossier=None) -> str:
     """Range la balade `c` (le résultat de agent.run) dans la collection, marque ses premières fois
     (e["premiere"], e["deja"], c["collection"]) et écrit ma-collection.html à côté du carnet.
@@ -76,7 +87,8 @@ def noter(c: dict, debut: dt.datetime, carnet, dossier=None) -> str:
         v = _vignette(art, dossier / "vignettes" / f"{bid.replace(':', '')}_{sci.replace(' ', '_')}.webp") \
             if art and pathlib.Path(art).exists() else ""
         o = {"sci": sci, "fr": e["fr"], "group": e["group"], "kind": e["kind"], "confidence": e["confidence"],
-             "time": e["time"], "near": e.get("near") or "", "vignette": v, "aquarelle": bool(e.get("image"))}
+             "time": e["time"], "near": e.get("near") or "", "vignette": v, "aquarelle": bool(e.get("image")),
+             "chant": _chant(e.get("audio"), dossier / "chants" / f"{bid.replace(':', '')}_{sci.replace(' ', '_')}.mp3")}
         # où et dans quel ordre : de quoi reconnaître le même sentier à une autre saison (carnet/saisons.py)
         o.update({k: e[k] for k in ("n", "lat", "lon") if e.get(k) is not None})
         if espece:
@@ -151,12 +163,17 @@ def resume(dossier=None) -> dict:
     for b in balades:
         for o in b["obs"]:
             s = esp.setdefault(o["sci"], {"sci": o["sci"], "fr": o["fr"], "group": o["group"], "vignette": "",
-                                          "aquarelle": False, "rencontres": [], "a_confirmer": 0})
+                                          "aquarelle": False, "chant": "", "chant_de": None, "rencontres": [],
+                                          "a_confirmer": 0})
             if o["vignette"] and (o["aquarelle"] or not s["aquarelle"]):  # la plus récente aquarelle, sinon un sonogramme
                 s["vignette"], s["aquarelle"] = str(dossier / "vignettes" / o["vignette"]), o["aquarelle"]
             if o["confidence"] not in SURES:
                 s["a_confirmer"] += 1
                 continue
+            chant = dossier / "chants" / o["chant"] if o.get("chant") else None  # le plus récent, d'une balade comptée
+            if chant and chant.exists():
+                s["chant"] = str(chant)
+                s["chant_de"] = {"date": date_fr(b["id"]), "lieu": b["lieu"], "heure": o["time"]}
             s["fr"], s["group"] = o["fr"], o["group"]
             s["rencontres"].append({"balade": b["id"], "date": date_fr(b["id"]), "lieu": b["lieu"], "heure": o["time"],
                                     "lieu_dit": o["near"], "kind": o["kind"], "confidence": o["confidence"]})
@@ -183,7 +200,8 @@ def resume(dossier=None) -> dict:
         "especes": especes,
         "a_confirmer": sorted((s["fr"] for s in esp.values() if s["a_confirmer"] and s["sci"] not in vues), key=str.lower),
         "totaux": {"especes": len(especes), "balades": len(balades), "vues": sum(s["vu"] for s in especes),
-                   "entendues": sum(s["entendu"] for s in especes), "km": round(sum(b["km"] for b in balades), 1),
+                   "entendues": sum(s["entendu"] for s in especes), "chants": sum(bool(s["chant"]) for s in especes),
+                   "km": round(sum(b["km"] for b in balades), 1),
                    "depuis": date_fr(balades[0]["id"]) if balades else ""},
     }
 
@@ -206,6 +224,7 @@ def page(dossier=None, out_html="ma-collection.html", liens: dict | None = None)
     groupes: dict[str, list] = {}
     for s in r["especes"]:
         s["image_uri"] = datauri(s["vignette"]) if s["vignette"] and pathlib.Path(s["vignette"]).exists() else ""
+        s["chant_uri"] = datauri(s["chant"]) if s["chant"] else ""  # dans la page : elle reste un seul fichier
         groupes.setdefault(PLURIEL.get(s["group"], s["group"] + "s"), []).append(s)
     fonts = {k: datauri(HERE / "static" / "fonts" / f) for k, f in
              (("caveat", "caveat.woff2"), ("fell", "fell.woff2"), ("fell_italic", "fell-italic.woff2"))}
