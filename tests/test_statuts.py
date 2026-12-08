@@ -200,12 +200,18 @@ def test_la_copie_a_envoyer_garde_le_secret(protege):
 
 def test_dossiers_journal_et_questions_sans_l_heure():
     page = ('<article class="plate son" id="planche-3"><span class="when">11 h 05<br>Rocher Canon</span>'
+            '<div class="name">Alouette lulu</div>'
             '<p class="note">À 11 h 05, son chant a inspiré un compositeur.</p><details data-sensible="3"></details></article>'
             '<article class="dossier confirme" id="enquete-1"><div class="haut"><span>chant de 11 h 05</span>'
             '<a href="#planche-3">planche n° 3 ↑</a></div></article>'
             '<article class="dossier confirme" id="enquete-2"><div class="haut"><span>photo de 10 h 31</span>'
             '<a href="#planche-2">planche n° 2 ↑</a></div></article>'
-            '<section class="journal"><li>Alouette lulu ? (11 h 05) · je conclus</li><li>Huppe ? (10 h 31)</li></section>'
+            '<section class="bilan" id="bilan" data-voix="data:audio/mpeg;base64,AA" data-quoi="Le bilan de la balade">'
+            '<button type="button" class="ecouter-bilan">▶ Écouter le bilan</button><ol class="moments">'
+            '<li><a class="moment m-premiere" href="#planche-3"><span class="quand">11 h 05 · Rocher Canon</span></a></li>'
+            '<li><a class="moment m-chant" href="#planche-2"><span class="quand">10 h 31 · Mare aux Fées</span></a></li></ol></section>'
+            '<section class="journal"><li>Alouette lulu ? (11 h 05) · je conclus</li><li>Huppe ? (10 h 31)</li>'
+            '<li>Je fais le bilan<br>retenus : 11 h 05 Alouette lulu (première fois), 10 h 31 Huppe (son chant)</li></section>'
             '<ul class="questions"><li>11 h 05, chant : je proposais Alouette lulu</li></ul>')
     copie, sens = partage.masquer_sensibles(page)
     assert sens == [3]
@@ -213,6 +219,10 @@ def test_dossiers_journal_et_questions_sans_l_heure():
     assert "<span>chant</span>" in copie and "<span>photo de 10 h 31</span>" in copie
     assert "Alouette lulu ? · je conclus" in copie and "Huppe ? (10 h 31)" in copie
     assert "<li>chant : je proposais" in copie
+    # le bilan : son moment fort sans heure ni lieu-dit, et sa voix se tait (elle les lit)
+    assert '<span class="quand">lieu gardé secret</span>' in copie and "10 h 31 · Mare aux Fées" in copie
+    assert "data-voix" not in copie and "ecouter-bilan" not in copie
+    assert "retenus : … Alouette lulu (première fois), 10 h 31 Huppe (son chant)" in copie
     assert "11 h 05" not in copie and "Rocher Canon" not in copie
 
 

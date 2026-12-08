@@ -56,8 +56,8 @@ PALIERS = [(None, (780, 76)), (None, (660, 72)), (32, (660, 72)), (24, (600, 68)
 
 # Les espèces à protéger (carnet/statuts.py, encadré data-sensible sur leur planche) : leur position ne part pas.
 # Ce qui la dit : l'heure (la carte rejoue la balade minute par minute), le lieu-dit, le repère numéroté sur la carte,
-# les phrases du récit qui les nomment, et la voix qui lit ces passages. L'itinéraire, lui, reste : elle a été vue
-# quelque part le long de la balade, pas à tel endroit.
+# les phrases du récit qui les nomment, le moment fort du bilan, et la voix qui lit ces passages. L'itinéraire, lui,
+# reste : elle a été vue quelque part le long de la balade, pas à tel endroit.
 SENSIBLE = re.compile(r'data-sensible="(\d+)"')
 PLANCHE = re.compile(r'<article class="plate[^"]*" id="(?:en-)?planche-(\d+)"[^>]*>.*?</article>', re.S)
 QUAND = re.compile(r'<span class="when">([^<]*)(?:<br>[^<]*)?</span>')
@@ -68,6 +68,9 @@ COUVERTURE_VOIX = re.compile(r'(<header class="cover")\s+data-voix="[^"]*"(?:\s+
 DOSSIER = re.compile(r'<article class="dossier.*?</article>', re.S)
 JOURNAL = re.compile(r'<section class="journal">.*?</section>', re.S)
 QUESTIONS = re.compile(r'<ul class="questions">.*?</ul>', re.S)
+MOMENT = re.compile(r'<(a|div) class="moment[^"]*"[^>]*>.*?</\1>', re.S)
+BILAN_VOIX = re.compile(r'(<section class="bilan" id="(?:en-)?bilan")\s+data-voix="[^"]*"(?:\s+data-quoi="[^"]*")?')
+ECOUTER_BILAN = re.compile(r'<button type="button" class="ecouter-bilan">.*?</button>\s*', re.S)
 SECRET = {"fr": "lieu gardé secret", "en": "location kept secret"}
 VAGUES = {"grand", "grande", "petit", "petite", "common", "great", "little", "lesser", "greater"}
 
@@ -145,8 +148,36 @@ def masquer_sensibles(page: str) -> tuple[str, list[int]]:
             d = re.sub(rf"\s(?:de|at)\s{re.escape(h)}(?=</span>)", "", d)
         return d
     page = DOSSIER.sub(dossier, page)
-    for h in heures:  # au journal, chaque enquête porte l'heure de la photo ou du chant : « Alouette lulu ? (12 h 14) »
-        page = JOURNAL.sub(lambda m: m[0].replace(f" ({h})", ""), page)
+    # le bilan : l'heure et le lieu-dit de son moment fort, et sa voix, qui les lit
+    cache = False
+
+    def moment(m: re.Match) -> str:
+        nonlocal cache
+        n = re.search(r'href="#(?:en-)?planche-(\d+)"', m[0])
+        if not (n and int(n[1]) in sens):
+            return m[0]
+        cache = True
+        en = 'href="#en-planche-' in m[0]
+        return re.sub(r'<span class="quand">.*?</span>', f'<span class="quand">{SECRET["en" if en else "fr"]}</span>', m[0],
+                      count=1, flags=re.S)
+    page = MOMENT.sub(moment, page)
+    if cache:
+        page = ECOUTER_BILAN.sub("", BILAN_VOIX.sub(r"\1", page))
+
+    def journal(m: re.Match) -> str:
+        """Au journal, une enquête ou le bilan qui la nomme porte l'heure de la photo ou du chant : « Alouette lulu ?
+        (12 h 14) · je conclus », « n° 3, 12 h 14 ; raisons... »."""
+        def ligne(li: re.Match) -> str:
+            t = li[0]
+            for h in heures:
+                t = t.replace(f" ({h})", "")
+            if any(re.search(rf"(?<!\w){re.escape(html_lib.escape(x))}(?!\w)", t, re.I) for x in noms):
+                for h in heures:
+                    t = t.replace(h, "…")
+            return t
+        return re.sub(r"<li\b.*?</li>", ligne, m[0], flags=re.S)
+    page = JOURNAL.sub(journal, page)
+    for h in heures:
         page = QUESTIONS.sub(lambda m: m[0].replace(f"<li>{h}, ", "<li>"), page)
     return page, sens
 
