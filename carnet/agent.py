@@ -409,6 +409,19 @@ def run(folder: str, out_dir: str, llm_spec: str = "none", lieu: str | None = No
           "garde-fou anti-invention")
     decisions.update(phrases_retirees=removed_sentences, textes=len(ordered) + 2 if llm.kind != "none" else 0)
 
+    # 8 ter. « Le savais-tu ? » : une anecdote par espèce, tirée de son article, relue avant d'entrer au carnet
+    from . import savais
+    anecdotes = savais.anecdotes(ordered, cache, online, llm if llm.kind != "none" else None)
+    for e in ordered:
+        r = e.pop("savais_refus", None)
+        if r:  # la vérification au travail : ce que le modèle avait redit, et pourquoi c'est refusé
+            J.log(f"{e['fr']} · je relis l'anecdote", f"reformulation refusée : {r['pourquoi']} ; "
+                  + ("je cite la phrase de l'article telle quelle" if e.get("savais") else "pas d'anecdote pour cette espèce"),
+                  niveau=2)
+    J.log("Je cherche un « Le savais-tu ? » pour chaque espèce", savais.resume(anecdotes, llm.name),
+          "Wikipédia FR (cache local)" + (f" + {llm.name}" if llm.kind != "none" else ""))
+    decisions["anecdotes"] = anecdotes
+
     result = {"titre": titre, "recit": recit, "mot": mot, "lieu": lieu, "date": date_fr(walk.start),
               "debut": hhmm(walk.start), "fin": hhmm(walk.end), "duree": dh, "km": carte["km"],
               "n_photo": n_photo, "n_son": n_son, "entries": ordered, "carte": carte, "journal": J.steps, "decisions": decisions,
@@ -442,6 +455,7 @@ def run(folder: str, out_dir: str, llm_spec: str = "none", lieu: str | None = No
         [{"n": e["n"], "sci": e["sci"], "fr": e["fr"], "rank": e["rank"], "kind": e["kind"], "confidence": e["confidence"],
           "how": e["how"], "time": e["time"], "near": e.get("near"), "files": [m.path.name for m in e["media"]], "note": e["note"],
           "doute": e.get("doute", ""), "piste": e.get("piste") or "", "groupe": e["group"],
+          "savais": (e.get("savais") or {}).get("texte", ""), "savais_source": (e.get("savais") or {}).get("url", ""),
           # l'heure et la position de la fiche : ce qu'il faut pour la partager (carnet/sciences.py)
           "date": e["time_dt"].isoformat(timespec="seconds"), **_position(e),
           # espèce protégée ou menacée (carnet/statuts.py) : sensible, sa position ne se partage pas
