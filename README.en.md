@@ -8,6 +8,8 @@
 
 **[Project page: videos, full notebooks, installation](https://swinn37.github.io/AACC_Carnet-de-terrain/)**
 
+Before trying it: [FAQ](#faq) on privacy, required hardware and processing time.
+
 ## See the result
 
 Demo videos (French voice-over, also generated locally, on the CPU, with Kyutai's [Pocket TTS](https://github.com/kyutai-labs/pocket-tts)), made from notebooks produced on a Windows PC with an RTX 5080. You hear the real recorded songs. Click an image to play.
@@ -177,6 +179,74 @@ Ollama must be running meanwhile (on Windows and macOS its app starts it at logi
 Your own walk: put your photos and recordings in a folder, then `python -m carnet my-folder --sortie sortie`. Useful options: `--sans-questions` (ask nothing), `--llm ollama:ministral-3:14b` (write with the 14B), `--llm gguf:model.gguf` (a GGUF file without Ollama), `--llm none` (no investigation, template sentences), `--peinture opencv` (classic filter; automatic without an NVIDIA card or with less than 10 GB free), `--hors-ligne` (cache only), `--pdf` (also print an A4 PDF with the Edge or Chrome already installed, offline), `--sans-voix` (no reading aloud), `--anglais` (add the English version). `python -m carnet --help` lists them all.
 
 On first run the models download (BioCLIP 2: 1.7 GB; Ministral 3 8B: 6 GB; FLUX.2 [klein] 4B: 7.8 GB, NVIDIA card only; Pocket TTS: 0.8 GB; Whisper: 1.5 GB on GPU, 0.5 GB otherwise; BirdNET is included), with the map tiles, encyclopedia sheets and portraits of the area. After that, everything works offline.
+
+## FAQ
+
+What people ask before trying it: what stays on your computer, what hardware you need, how long it takes.
+
+### Privacy
+
+**Do my photos and recordings go online?** No. The photos, recordings, GPS track and times of your walk never leave your computer: listening, recognition, investigation, painting, writing and voice all run on your PC, and Ministral goes through Ollama, on the computer itself (`127.0.0.1`). There is no account to create and no API key, and the notebook sends no usage statistics.
+
+**So what goes over the network?** Downloads, and only when they are missing from the cache:
+
+| When | To | What the request reveals |
+|---|---|---|
+| First run | Hugging Face, Ollama | nothing about your walk: these are the models |
+| A walk in a new area | OpenFreeMap (map tiles) | the map squares covering the walk, about 2 km wide: the area, not the route or the time |
+| A new species in the notebook | Wikipedia, iNaturalist | its Latin name, for its sheet and, if it was not photographed, for its freely licensed portrait |
+| Outing sheet, before the walk (optional) | OpenStreetMap (Nominatim), iNaturalist | the name of the place you are going to, then its position, to learn what is seen there |
+| Phone app (optional) | GitHub Pages | the app's page, once; it then works without a network |
+
+With `--hors-ligne`, the notebook makes no request at all and uses its cache only. The phone sends the walk to the PC directly, over the home Wi-Fi, never through the internet; the PC's address and key travel in the QR code, after the `#`, which the browser sends to no server. The citizen-science export sends nothing: it prepares files, and you choose where to upload them.
+
+**Where is my data kept, and how do I erase everything?**
+
+- the notebook, its PDF and its files: in the folder given with `--sortie`; in the app, in `sortie/`, where the folders you drop are copied (`sortie/_envois/`);
+- what the agent remembers: your answers to its questions (`memoire.json`), your collection, your outing sheets, and the cache of maps, sheets and portraits, in `~/.cache/carnet-de-terrain/` (`--cache` picks another folder);
+- the models, in the Hugging Face and Ollama caches;
+- on the phone, walks stay in the app until you delete them (button under each walk).
+
+Deleting these folders erases everything.
+
+**Can the app be reached from the network?** No. The PC app only listens on `127.0.0.1` and refuses any request coming from another site. The small server that receives the phone only opens when you click "Recevoir du téléphone", on the home network, and only accepts the phone that scanned its key.
+
+**If I send a notebook, what am I sharing?** What it shows: the watercolours (new images, without your photos' EXIF data), the song excerpts, the map of your route, the date, the times and the place names. So it tells where and when you walked: choose who you send it to. The copy prepared by "Envoyer à un ami" (`python -m carnet.partage`) also removes the link to your collection.
+
+### Required hardware
+
+**Do I need a graphics card?** No: everything runs on the CPU alone. Watercolours then use the classic filter (OpenCV) and Whisper a smaller model. Plan on 32 GB of RAM in that case: with 16 GB, Ollama ran out of memory once while writing (the notebook still finished, with template sentences).
+
+**What does the graphics card bring?** An NVIDIA card runs BioCLIP 2, Whisper and Ministral much faster, and only it allows the watercolours painted by FLUX.2 [klein] 4B, which needs 10 GB of free video memory; with less, the agent switches to the classic filter on its own. Test PC: RTX 5080 (16 GB), Ryzen 7 9800X3D, 64 GB of RAM, Windows 11. With another graphics card or a Mac, BioCLIP, FLUX and Whisper stay on the CPU (the notebook only accelerates them with CUDA); Ministral runs wherever Ollama can run it. These setups have not been measured.
+
+**Which operating system?** On Windows, `lancer-demo.bat` installs everything; only [Ollama](https://ollama.com) is needed, and Python 3.11 is downloaded if missing (tested on a Windows 11 PC that only had Python 3.13). On Linux and macOS, install by hand, with Python 3.10 to 3.12. Full notebooks have been made on Windows 11 and on Linux, and the automated tests run on both at every change; macOS has not been tried yet.
+
+**How much disk space?** The models take 17.8 GB with an NVIDIA card, 9 GB without (details just above). Add the Python environment, including PyTorch (a 2.75 GB download for an NVIDIA card), and the repository (110 MB with `--depth 1`). Plan on 25 GB free with an NVIDIA card, 15 without.
+
+**Do I need a connection?** On first run, for the models, then once per new area (map, sheets, portraits). After that, not at all.
+
+**Which phone?** Any, as long as its photos carry their position (location turned on in the camera app): copy the folder to the PC, or drop it in the app. [The phone app](#the-phone-a-walking-companion) adds the GPS track and sounds and videos tagged with the time and place; sending directly over Wi-Fi needs an up-to-date Chrome on Android, and on iPhone you use the .zip copy.
+
+### Processing time
+
+**How long does a notebook take?** For a walk of 12 to 14 photos and 6 recordings, models already downloaded:
+
+| | With an RTX 5080 | CPU only (4 cores, 16 GB of RAM) |
+|---|---|---|
+| The notebook, without the voice | **2 min 49 s to 2 min 56 s** | **12 to 13 min** |
+| Reading aloud, on top | 2 min 17 s to 3 min 16 s | 11 min |
+| English version (`--anglais`), on top | 22 to 29 s | not measured on a real walk (47 s for a mini-walk of four species) |
+| Outing sheet, before the walk | not measured | 2 to 3 min |
+
+Step by step: [Timings on a real PC](#timings-on-a-real-pc). CPU-only figures were measured on the Fontainebleau walk.
+
+**And the first time?** Add the installation (about 4 minutes with `lancer-demo.bat` on the test PC) and the model download (17.8 GB with an NVIDIA card, 9 GB without): at 100 Mbit/s, about 25 minutes with an NVIDIA card. Then, once per area, the map tiles, sheets and portraits.
+
+**What takes the longest?** With the graphics card, painting (FLUX.2 [klein] paints a plate in about 4 s, then BioCLIP checks it) and the voice, which runs on the CPU while Whisper listens back to every sentence. Without a graphics card, Ministral: about 6 minutes of investigation and 5 of writing, at 4 tokens per second.
+
+**How can it go faster?** `--sans-voix` skips the reading aloud. `--peinture opencv` replaces FLUX with the classic filter: with both, the notebook is out in a little over a minute on the RTX 5080. On the CPU alone, `--llm none` skips Ministral's investigation and writing (fixed rule, template sentences). `--sans-questions` lets the agent finish without waiting for your answers.
+
+**Does the time grow with the walk?** Mostly with the number of photos, since each becomes a watercolour, and with the number of doubts: the investigation took 13 s for 5 doubts at Fontainebleau, 21 s for 10 in the Néouvielle. The map is drawn in under a second.
 
 ## Why local
 
