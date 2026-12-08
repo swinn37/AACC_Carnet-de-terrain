@@ -500,7 +500,7 @@ Effacer ces dossiers efface tout.
 
 **Quel système ?** Sous Windows, `lancer-demo.bat` installe tout ; il ne faut qu'[Ollama](https://ollama.com), et Python 3.11 est téléchargé s'il manque (testé sur un Windows 11 où seul Python 3.13 était installé). Sous Linux et macOS, l'installation se fait à la main, avec Python 3.10 à 3.12. Des carnets complets ont été faits sous Windows 11 et sous Linux, et les tests automatiques tournent sous les deux à chaque modification ; macOS n'a pas encore été essayé.
 
-**Combien de place sur le disque ?** Les modèles font 17,8 Go avec une carte NVIDIA, 9 Go sans (détail juste au-dessus). S'y ajoutent l'environnement Python, dont PyTorch (2,75 Go à télécharger pour une carte NVIDIA), et le dépôt (110 Mo avec `--depth 1`). Prévois 25 Go libres avec une carte NVIDIA, 15 sans.
+**Combien de place sur le disque ?** Les modèles font 17,8 Go avec une carte NVIDIA, 9 Go sans (détail juste au-dessus). S'y ajoutent l'environnement Python, dont PyTorch (2,75 Go à télécharger pour une carte NVIDIA), et le dépôt (110 Mo avec `--depth 1`). Prévois donc environ 25 Go libres avec une carte NVIDIA, 15 sans.
 
 **Faut-il une connexion ?** Au premier lancement, pour les modèles, puis une fois par région nouvelle (carte, fiches, portraits). Ensuite, plus du tout.
 

@@ -221,7 +221,7 @@ Deleting these folders erases everything.
 
 **Which operating system?** On Windows, `lancer-demo.bat` installs everything; only [Ollama](https://ollama.com) is needed, and Python 3.11 is downloaded if missing (tested on a Windows 11 PC that only had Python 3.13). On Linux and macOS, install by hand, with Python 3.10 to 3.12. Full notebooks have been made on Windows 11 and on Linux, and the automated tests run on both at every change; macOS has not been tried yet.
 
-**How much disk space?** The models take 17.8 GB with an NVIDIA card, 9 GB without (details just above). Add the Python environment, including PyTorch (a 2.75 GB download for an NVIDIA card), and the repository (110 MB with `--depth 1`). Plan on 25 GB free with an NVIDIA card, 15 without.
+**How much disk space?** The models take 17.8 GB with an NVIDIA card, 9 GB without (details just above). Add the Python environment, including PyTorch (a 2.75 GB download for an NVIDIA card), and the repository (110 MB with `--depth 1`). So plan on about 25 GB free with an NVIDIA card, 15 without.
 
 **Do I need a connection?** On first run, for the models, then once per new area (map, sheets, portraits). After that, not at all.
 
